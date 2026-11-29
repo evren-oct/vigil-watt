@@ -7,7 +7,7 @@ namespace VigilWatt.Core.Plugins.Ausdom;
 /// <summary>
 /// 功 能： AUSDOM（阿斯盾）G04 系列插件 —— 纯被动实现，不向设备写任何字节。
 /// 2026/10/31 22:50:34 Zen
-/// 帧布局、型号识别与充电位见 docs/hardware/ausdom.md §1。
+/// 帧布局、型号识别与充电位见 docs/hardware/brands/ausdom.md §1。
 /// G04 全系（Ultra / Pro / AIR，2.4G Dongle 与有线直连同 PID 号段）都走同一套 report 0x0A 状态帧
 /// 与 configuration=me（report 0x4A 无线电量 / 0x87 有线电量），故收下全系 PID 白名单后，
 /// 各形态只要 usage=0xFFA0/usage2 + 64 字节输入通道即可被认领；充电位仍只能靠主动查询 0x4A/0x87。

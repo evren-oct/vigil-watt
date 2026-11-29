@@ -5,7 +5,7 @@ namespace VigilWatt.Core.Plugins.Ausdom;
 /// <summary>
 /// 功 能： 解析 AUSDOM G04 接收器 report 0x0A 的状态帧（64 字节）。
 /// 2026/10/31 22:50:34 Zen
-/// 帧布局来自真机采集（vigilwatt-capture.zip / 20261128-164752-906F），逐字节对齐见 docs/hardware/ausdom.md §1。
+/// 帧布局来自真机采集（vigilwatt-capture.zip / 20261128-164752-906F），逐字节对齐见 docs/hardware/brands/ausdom.md §1。
 /// 充电态一律 Unknown：短帧 C4 的 byte6 是「活动/唤醒」标志而非充电位（见该文 §1.3）。
 /// 充电位的权威字节在主动查询帧 report 0x4A（B5 bit1，需写设备 sendReport(19,[19,74,1,0,…]) 主动查询），
 /// 本插件零写入（WritesEnabled=false），故不解析 0x4A、充电态保持 Unknown。

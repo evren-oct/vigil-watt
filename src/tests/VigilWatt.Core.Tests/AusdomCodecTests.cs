@@ -195,4 +195,23 @@ public class AusdomCodecTests
         Assert.Equal(94, r!.Value.Percent);
         Assert.Equal(ChargingState.Unknown, r.Value.Charging);
     }
+
+    /// <summary>
+    /// 全系 PID 白名单回归护栏：十进制↔十六进制换算曾写错过一次（65434 误写成 0xFF9E）。
+    /// 这里锁定每个型号的权威十六进制 PID，防止再次手滑。
+    /// </summary>
+    [Fact]
+    public void A19_G04全系PID_十六进制正确()
+    {
+        Assert.Equal(0xFF9D, (int)AusdomCodec.G04UltraDongle); // 65437 本机实测
+        Assert.Equal(0xFF9C, (int)AusdomCodec.G04Ultra);       // 65436 有线
+        Assert.Equal(0xFF9B, (int)AusdomCodec.G04ProDongle);   // 65435
+        Assert.Equal(0xFF9A, (int)AusdomCodec.G04Pro);         // 65434
+        Assert.Equal(0xFF93, (int)AusdomCodec.G04AirDongle);   // 65427
+        Assert.Equal(0xFF92, (int)AusdomCodec.G04Air);         // 65426
+        Assert.True(AusdomCodec.IsG04Pid(0xFF9D));
+        Assert.True(AusdomCodec.IsG04Pid(0xFF9A));
+        Assert.False(AusdomCodec.IsG04Pid(0xFF9E)); // 0xFF9E 不是任何 G04 PID（曾写错的坑）
+        Assert.False(AusdomCodec.IsG04Pid(0x1234));
+    }
 }

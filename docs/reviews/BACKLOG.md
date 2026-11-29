@@ -64,6 +64,7 @@
 | **CR-121** | **便携版的数据和日志仍落在 `%LOCALAPPDATA%`**，应在 exe 所在目录。`AppPaths` 现在只按 `#if DEBUG` 分两档（Debug → bin 下 `data\`，Release → `%LOCALAPPDATA%\VigilWatt`），没有「便携模式」这一档。要做得多一个判定（exe 旁标记文件，或按 exe 目录可写性），且老用户升级时已有数据不能丢 | issue #81（`AppPaths`、`dev/build.md` §3.1、`runtime-pitfalls.md` §20） | `open` |
 | **CR-122** | **多显示器不同缩放比例下小组件缩放不对**。贴片是原生子窗口（`SetParent` 进 `Shell_TrayWnd`）、小组件走 `TransparentWindowSurface`，两者对 DPI 的处理本来就不同。issue 没给截图和显示器配置，需先复现：跨屏拖动、各屏缩放不同、拖完再改缩放 | issue #70（`Services/WidgetWindow.xaml.cs`、`runtime-pitfalls.md` §17） | `open` |
 | **CR-123** | issue #41 **混了三个互不相关的问题**，都缺复现信息：① 貔貅75 键盘不识别；② 安装版装完打开即闪退但进程残留（完全卸载重装才恢复）；③ 英菲克 2.4G 鼠标搜不到。②最像真 bug（配置损坏或单实例残留），需先要日志与 `settings.json` | issue #41 | `open` |
+| **CR-124** | AUSDOM G04 电量只在状态变化/交互时刷新（`0x0A` 帧稀疏、静置空闲间隔实测可达 30s、深睡不发帧），静置时托盘电量可能停在最后一次读数。恢复实时刷新需走「查询态插件」写设备主动查 report 0x4A（`B5` bit1=充电，见 ausdom.md §1.3），单独立项。本次「在线状态更新慢」修复（`ProbeAsync` 听不到帧也照常认领 + `NullPercentMeansOffline=false`）已完成并真机验证，不在此项 | `Plugins/Ausdom/AusdomPlugin.cs`（ausdom.md §1.2/§1.3） | `open` |
 
 ## 重构候选（未做）
 

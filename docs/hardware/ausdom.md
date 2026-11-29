@@ -2,9 +2,20 @@
 
 > 从 [protocols.md](protocols.md) 拆出（2026-10-31）。结论均来自真机采集；改协议代码前先读本文。
 
-## 1. AUSDOM G04 Ultra 8K 接收器（VID_363C&PID_FF9D）—— ✅ 被动电量帧已确认
+## 1. AUSDOM G04 系列接收器（VID_363C）—— ✅ 被动电量帧已确认
+
 
 采集来源：`vigilwatt-capture.zip`（方法 usb-hid 只读采集，未向设备写任何字节）。设备名 `G04 Ultra 8K Dongle`，厂商 `AUSDOM`，固件版本 `0x0220`（544）。接口 `VID_363C&PID_FF9D&MI_01&Col05`，usage page `0xFFA0`、usage `2`，输入报告长度 **64** 字节、输出 256 字节、无 feature 报告；输入 report ID 集合为 `[10, 161]`，输出为 `[11, 162]`。
+
+### 1.0 型号表（官方 AHUB 驱动型号表，vendorId 均 `0x363C`、usagePage `0xFFA0`、usage `2`）
+
+| 型号 | 2.4G Dongle | 有线直连 |
+|------|-------------|----------|
+| G04 Ultra（8K，PAW3950） | `PID_FF9D`(65437) ✅ 本机实测 | `PID_FF9C`(65436) |
+| G04 Pro（PAW3950） | `PID_FF9B`(65435) | `PID_FF9A`(65434) |
+| G04 AIR（Nearlink，PAW3395，报率≤1000） | `PID_FF93`(65427) | `PID_FF92`(65426) |
+
+全系共用 `configuration=me` 的 `reportCmd` 分发表：`0x0A` 被动状态帧（电量）/ `0x4A` 无线电量查询帧 / `0x87` 有线电量查询帧。本插件只收 `0x0A` 被动帧，故与具体 PID 无关，白名单收全系；各形态缺真机采集，除 `FF9D` 外均未实测。
 
 ### 1.1 帧布局（report ID 0x0A，64 字节，仅前几字节有意义）
 
@@ -25,8 +36,10 @@ B4.. = 负载
 
 - 新建 `Plugins/Ausdom/AusdomPlugin.cs`（继承 `BatteryPluginBase`，遵循 R2）与 `AusdomCodec.cs`（纯帧解析，便于单测）。设置页只需 `PluginEnabled["Ausdom"]`，**默认关闭**（新品牌默认关）。
 - 纯被动零写入：`WritesEnabled=false`、`ProbeWrites=false`、`SupportsPassiveListen=true`、`SupportsFastDiscovery=true`，探测只被动听 5 秒 `0x0A` 帧，不发任何字节；`ProbeCooldown=5s`。
-- 探测同时接受两类 `0x0A` 帧：`0x12` 状态帧（短帧 B4 / 长帧 B6 载电量，仅在交互/状态变化时出现）与 `0x13` 信息帧（B18 载电量，空闲时 ~3-4 秒一发的周期心拍）。后者是解决「设备插着但鼠标静置时认领不到」的关键——纯 `0x12` 探测会在静置时 5 秒听不到任何帧而静默失败。
-- `IsCandidate`：VID 363C && PID FF9D && usagePage 0xFFA0 && usage 0x0002 && InputReportLength == 64（严格多滤，只收 64 字节电量通道，避开 0x0001/0x0002、0x0001/0x0006、0x000C、0xFFB1 等其它集合）。
+- 探测同时接受两类 `0x0A` 帧：`0x12` 状态帧（短帧 B4 / 长帧 B6 载电量，仅在交互/状态变化时出现）与 `0x13` 信息帧（B18 载电量，空闲时 ~3-4 秒一发的周期心拍），尽量拿到首笔电量。
+- **听不到帧不再判失败（2026-11-29 修复）**：`0x0A` 帧只在状态变化/交互时推、静置/深睡时空闲间隔可达 30 秒，旧版「5 秒听不到 → `return null` → 进 `ProbeCooldown` 冷却」会导致静置时反复探测失败、设备迟迟不进在线列表（用户复报「在线状态更新很慢、先出现在未知设备列表」）。现 `ProbeAsync` 听不到也照常认领（无读数 `null`），电量由后台被动监听在下一帧到达时立刻补上；`ProbeCooldown` 只在真正打开/读取句柄失败时才生效。
+- **`NullPercentMeansOffline => false`**：接收器在位即算在线，静置无帧不判离线（「静置无帧」≠「设备不在」），避免静置时在线/离线反复抖动（与 HECATE 同款做法）。
+- `IsCandidate`：VID 363C && PID ∈ G04 全系白名单（`FF9D`/`FF9C`/`FF9B`/`FF9A`/`FF93`/`FF92`）&& usagePage 0xFFA0 && usage 0x0002 && InputReportLength == 64（严格多滤，只收 64 字节电量通道，避开 0x0001/0x0002、0x0001/0x0006、0x000C、0xFFB1 等其它集合）。
 - 离线策略 `Confirm=6s / Silence=0 / CountPollFailures=false`（与迈从同款稀疏推送策略一致）：0x0A 推送只在状态变化/交互时才有、静置时固件不发帧，沉默毫无信息量，故不按沉默判离线，避免静置误判离线抖动；真关机/没电由 `Confirm` 延迟确认兜底。
 - `BuildDisplayName`：优先用产品串（如 `G04 Ultra 8K Dongle`），空则退回「阿斯盾 (VID_363C&PID_FF9D)」。
 
@@ -54,8 +67,14 @@ B4.. = 负载
 
 实现（`AusdomCodec.TryParse`）：短帧 `C4`/`C7`、长帧 `C6`、信息帧 `0x13` 一律返回 `ChargingState.Unknown`；短帧 `C4` 的 B6 忽略。
 
-> 待办（可选）：若要恢复充电显示，需要采集低电量下「插电→持续充电数分钟→满电」的完整曲线，且分离出真正随充电态变化的字节（当前未见）。
+> **结论（2026-11-28 官方驱动逆向定案）**：对 G04 Ultra Dongle（`363C:FF9D`，`usage 0xFFA0/0x0002`），官方 AHUB 驱动（Electron 前端 `dist/assets/index-BWaUDDOG.js` 的 `reportCmd` 分发表）解析的电量/充电位是 **report 0x4A（无线）**：`B4`=电量、`B5` 高位 bit1=充电（`0x10`/`0x11`=充电中，`0x00`/`0x01`=未充电），bit0=已满。`B6` 只作设备 `sleep`（休眠/活动）标志，与充电无关。
+>
+> 这与本机被动采集的 report 0x0A 状态帧（`0A 12 05 C4 xx ...`）**不是同一通道**——0x0A 帧是接收器自发推流的状态帧，本身**不含充电位**；官方驱动的 0x4A 帧是驱动通过 `sendReport(19,[19,74,1,0,…])` 主动查询（`getBattery`）后由设备回报的查询应答帧。因此 G04 的充电位**只能通过写设备主动查询 0x4A 获得**，纯被动监听拿不到。
+>
+> **决策**：保持 `WritesEnabled=false`（零写入被动插件）与充电态 `Unknown` 不变——本插件不向设备写任何字节，故不引入 0x4A 主动查询；若要恢复充电显示需走「查询态插件」路线（写设备，默认关，类似 Logitech HID++），单独立项，不在本次被动适配范围。
 
 ### 1.4 协议依据
+
+> 官方驱动逆向（AHUB 桌面版 6.2，app.asar → dist/assets/index-BWaUDDOG.js）：G04 电量/充电的权威位在主动查询帧 report 0x4A（无线 `B4`=电量、`B5` bit1=充电、bit0=满）/ report 0x87（有线 `B7`=电量、`B8` bit1=充电）。本机 0x0A 被动帧与 0x4A 查询帧是两条独立通道，被动帧无充电位。见 §1.3。
 
 结论全部来自仓库内真机只读采集（`vigilwatt-capture.zip`、`20261101-135550`、`20261101-140047`、`20261128-164752-906F`），独立解析实现，未复制任何第三方代码。

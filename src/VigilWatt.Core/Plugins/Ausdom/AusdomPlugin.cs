@@ -5,14 +5,22 @@ using VigilWatt.Core.Utils;
 namespace VigilWatt.Core.Plugins.Ausdom;
 
 /// <summary>
-/// 功 能： AUSDOM（阿斯盾）G04 系列 2.4G 接收器插件 —— 纯被动实现，不向设备写任何字节。
+/// 功 能： AUSDOM（阿斯盾）G04 系列插件 —— 纯被动实现，不向设备写任何字节。
 /// 2026/10/31 22:50:34 Zen
-/// 帧布局、型号识别与未验证的充电位见 docs/hardware/ausdom.md §1。
+/// 帧布局、型号识别与充电位见 docs/hardware/ausdom.md §1。
+/// G04 全系（Ultra / Pro / AIR，2.4G Dongle 与有线直连同 PID 号段）都走同一套 report 0x0A 状态帧
+/// 与 configuration=me（report 0x4A 无线电量 / 0x87 有线电量），故收下全系 PID 白名单后，
+/// 各形态只要 usage=0xFFA0/usage2 + 64 字节输入通道即可被认领；充电位仍只能靠主动查询 0x4A/0x87。
 /// </summary>
 public sealed class AusdomPlugin : BatteryPluginBase
 {
     public const ushort AusdomVid = 0x363C;
-    public const ushort G04Pid = 0xFF9D;
+
+    // G04 全系 PID 白名单统一收在 AusdomCodec（纯逻辑，可单测锁定十六进制）。
+    // 有线直连（isDongle=false）与 2.4G Dongle（isDongle=true）各报一个 PID：
+    //   Ultra 有线 65436(0xFF9C) / Dongle 65437(0xFF9D) ← 本机只实测过 65437
+    //   Pro   有线 65434(0xFF9A) / Dongle 65435(0xFF9B)
+    //   AIR   有线 65426(0xFF92) / Dongle 65427(0xFF93)
 
     public override string Name => "Ausdom";
     public override string DisplayName => "阿斯盾";
@@ -20,8 +28,8 @@ public sealed class AusdomPlugin : BatteryPluginBase
     public override DeviceKind Kind => DeviceKind.Mouse;
 
     /// <summary>
-    /// 纯被动零写入：探测失败只是「鼠标睡着了」，不是错误；必须配合 15 秒快速发现节拍重探。
-    /// 与雷柏一致（见 BatteryPluginBase.ProbeCooldown 注释与 Rapoo 取值）。
+    /// 纯被动零写入。探测听不到电量帧不再判失败（见 ProbeAsync），冷却只在真正打开/读取
+    /// 句柄失败时生效；仍取 5 秒与雷柏一致（见 BatteryPluginBase.ProbeCooldown 注释）。
     /// </summary>
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(5);
 
@@ -36,6 +44,13 @@ public sealed class AusdomPlugin : BatteryPluginBase
 
     /// <summary>认领后后台只读状态帧，电量变化立即 StatusPushed。</summary>
     protected override bool SupportsPassiveListen => true;
+
+    /// <summary>
+    /// 接收器在位即算在线，哪怕还没读到电量帧——0x0A 状态帧只在状态变化/交互时出现，
+    /// 静置/深睡时无帧（实测空闲间隔可达 30 秒）。不标离线是因为「静置无帧」≠「设备不在」。
+    /// 电量由后台被动监听在下一帧到达时补上；标离线会导致静置时在线/离线反复抖动。
+    /// </summary>
+    protected override bool NullPercentMeansOffline => false;
 
     /// <summary>
     /// 离线判定策略。
@@ -59,15 +74,18 @@ public sealed class AusdomPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId != AusdomVid) return false;
-        if (info.ProductId != G04Pid) return false;
+        if (!AusdomCodec.IsG04Pid(info.ProductId)) return false;
         if (info.UsagePage != 0xFFA0) return false;
         if (info.Usage != 0x0002) return false;
         return info.InputReportLength == 64;
     }
 
     /// <summary>
-    /// 探测 = 被动听 5 秒状态帧，听不到 = 设备睡着，返回 null 进冷却，下一轮再试。
-    /// 窗口 5 秒 = 短帧约每 1 秒一发的 1.6 倍余量。探测本身不发任何字节。
+    /// 探测 = 被动听 5 秒状态帧，尽量拿到首笔电量；听不到也照常认领（无读数）——
+    /// 接收器在位即认领，后台被动监听会在下一帧到达时立刻补上电量。
+    /// 若听不到就返回 null 进冷却，鼠标静置/深睡时（0x0A 帧稀疏、空闲间隔可达 30 秒）
+    /// 会反复探测失败，设备迟迟不进在线列表（用户复报「在线状态更新很慢」）。
+    /// 探测本身不发任何字节。
     /// </summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
@@ -76,8 +94,9 @@ public sealed class AusdomPlugin : BatteryPluginBase
         HidDeviceHandle handle)
     {
         var read = await ListenStatusAsync(handle, TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-        if (!read.HasValue) return null;
-        return ("ausdom-status-0a", read.Value.Percent, read.Value.Charging);
+        if (read.HasValue) return ("ausdom-status-0a", read.Value.Percent, read.Value.Charging);
+        // 听不到电量帧不判失败：认领后由后台被动监听补齐读数（配合 NullPercentMeansOffline=false 保持在线）。
+        return ("ausdom-status-0a", null, ChargingState.Unknown);
     }
 
     /// <summary>读数由后台被动监听负责；轮询不再占 ReadInput（避免与监听抢同一悬空读）。</summary>

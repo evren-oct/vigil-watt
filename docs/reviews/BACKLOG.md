@@ -94,6 +94,7 @@
 | **CR-157** | P3 | **体系标签只在设备列表显示**：任务栏贴片与桌面小组件是 GDI 自绘、宽度按文案估算（`WidgetWindow.TagWidth`），未同步接收器体系标签，同一台设备在列表显示「Bolt」而贴片没有。要做需同时改列结构、宽度估算与刷新指纹；当前判断为空间紧张、收益低。另：`DeviceConnectionInfo.ReceiverIconKey` 与 `ReceiverLabel` 同生同灭（没展示名就不给图标），贴片若只想画图标不写文字，得先把这层耦合解开 | `App/WidgetWindow.xaml.cs`、`App/ViewModels/DeviceRowModel.cs`、`Core/Models/DeviceConnectionInfo.cs`、`project/architecture.md` 连接章节 | `open` |
 | **CR-158** | P2 | **C548 Bolt 配对信息无回包**：`0x83B5/0x51`、`0x61` 均 3 秒无应答，`TryReadPairingInfo` 返回 false，WPID 保持 null、类型由 `0x0005` 营销类型兜底。不影响链路推断，但鼠标本体 WPID 仍缺证据 | `Plugins/Logitech/LogitechPlugin.cs:TryReadPairingInfo`、`HidppCodec.TryParseBoltPairing`、`hardware/logitech.md` §1.1 | `open` |
 | **CR-159** | P3 | **主列表排序与小组件/贴片不一致**：`Devices` 按「在线 → 显示名」，小组件与贴片按「充电末尾 → 电量升序 → 名字」（注释写着「低电量优先」）。用户 2026-11-11 记的是后者、决定**先不动**，未来单独处理。改动点只有 `Devices` 一处，`DeviceDisplayDeduplicator` 只保证入参顺序、不用动；副作用要一起权衡：按电量排会让行随 1% 变化换位，右键容易点空（可只在跨档时重排） | `Core/Devices/DeviceManager.cs:Devices`、`App/WidgetWindow.xaml.cs`、`App/Services/TaskbarPillWindow.cs:SelectDevices` | `open` |
+| **CR-182** | P2 | AUSDOM G04 电量只在状态变化/交互时刷新（`0x0A` 帧稀疏、静置空闲间隔实测可达 30s、深睡不发帧），静置时托盘电量可能停在最后一次读数。恢复实时刷新需走「查询态插件」写设备主动查 report 0x4A（`B5` bit1=充电，见 ausdom.md §1.3），单独立项。本次「在线状态更新慢」修复（`ProbeAsync` 听不到帧也照常认领 + `NullPercentMeansOffline=false`）已完成并真机验证，不在此项 | `Plugins/Ausdom/AusdomPlugin.cs`（ausdom.md §1.2/§1.3） | `open` |
 
 ## 重构候选（未做）
 

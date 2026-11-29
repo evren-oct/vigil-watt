@@ -84,6 +84,7 @@ Only devices verified on the maintainer's machine are listed here. The full matr
 | HECATE G3M Pro upgraded | Verified on the maintainer's device (charging bit untested) |
 | ATK F1 Pro Max | Verified on the maintainer's device |
 | EDIFIER W820NB · HFP gateway | Verified on the maintainer's device |
+| AUSDOM G04 (receiver `363C:FF9D`) · passive report `0x0A` | Implemented, off by default, zero writes; charging Unknown. See [ausdom.md](docs/hardware/brands/ausdom.md) |
 | System battery | Verified on the maintainer's device (optional) |
 
 The 弱水时砂炽天使 2.4 GHz device (`38FF:0001`) has no battery reporting channel, confirmed through host-side inspection and RoseLink analysis. Other models depend on whether their protocols have been implemented.

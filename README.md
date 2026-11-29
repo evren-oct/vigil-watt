@@ -84,6 +84,7 @@
 | HECATE G3M Pro 升级版 | 本机已验证（充电位未验） |
 | ATK F1 Pro Max | 本机已验证 |
 | EDIFIER W820NB · HFP 网关 | 本机已验证 |
+| 阿斯盾 AUSDOM G04（接收器 `363C:FF9D`）· report `0x0A` 被动 | 已实现，默认关、零写入；充电态 Unknown，见 [ausdom.md](docs/hardware/brands/ausdom.md) |
 | 本机电池 | 本机已验证（可选） |
 
 弱水时砂炽天使 2.4G（`38FF:0001`）经主机侧与 RoseLink 检查确认没有电量通道，因此不支持显示电量。其他型号是否可用取决于其协议是否已适配。

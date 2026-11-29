@@ -84,6 +84,7 @@
 | 飞智 FLYDIGI | APEX5 | `37D7:2501` | NewXInput 心跳 | 贡献者真机 | 关 | [flydigi.md](brands/flydigi.md) |
 | 狼途 LANGTU | T98 | `1A2C:8FFF` | 被动状态帧 | 贡献者真机 | 开 | [langtu.md](devices/langtu.md) |
 | ilovbee | b98 | `258A:01BB` | 被动 20 字节状态帧 | 仅实现待验（贡献者采集包） | 开 | [ilovbee.md](devices/ilovbee.md) |
+| 阿斯盾 AUSDOM | G04 全系（Ultra / Pro / AIR，Dongle 与有线直连） | `363C:FF9D` / `FF9C` / `FF9B` / `FF9A` / `FF93` / `FF92` | report `0x0A` 被动状态帧 | 贡献者真机（仅 `FF9D` 本机验证） | 关 | [ausdom.md](brands/ausdom.md) §1.0 |
 
 ## 2. 蓝牙 / 系统设备
 

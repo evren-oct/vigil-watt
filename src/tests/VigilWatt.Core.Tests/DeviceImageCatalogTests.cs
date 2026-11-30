@@ -168,6 +168,40 @@ public class DeviceImageCatalogTests
         }
     }
 
+    [Fact]
+    public void D8_远端模式_缺本地PNG仍能匹配()
+    {
+        var root = CreatePack(G87Manifest);
+        try
+        {
+            var catalog = DeviceImageCatalog.Load(root, requireLocalFiles: false);
+
+            Assert.True(catalog.TryResolve(Device("迈从 G87"), null, out var asset));
+            Assert.Equal("mchose/G87/G87_white.png", asset.RemoteRelativePath);
+            Assert.False(asset.IsUserOverride);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void D9_用户模式_缺本地PNG仍跳过()
+    {
+        var root = CreatePack(G87Manifest);
+        try
+        {
+            var catalog = DeviceImageCatalog.Load(root);
+
+            Assert.False(catalog.TryResolve(Device("迈从 G87"), null, out _));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
     private static DeviceStatus Device(string name) => new()
     {
         Id = "mchose:test",

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Linq;
 using VigilWatt.App.Controls;
 using VigilWatt.App.Services;
+using VigilWatt.Core.Media;
 using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
@@ -83,6 +84,11 @@ public sealed partial class SettingsPage : Page
         AutostartToggle.IsOn = AutostartService.IsEnabled();
         WidgetToggle.IsOn = s.WidgetEnabled;
         SystemBatteryToggle.IsOn = s.MonitorSystemBattery;
+        DeviceImagesOnlineToggle.IsOn = s.DeviceImagesOnline;
+        SelectByTag(DeviceImageSourceCombo,
+            DeviceImageSourceModes.Normalize(s.DeviceImageSourceMode));
+        UpdateDeviceImageControls();
+        _ = RefreshDeviceImageCacheTextAsync();
 
         // 小组件显示方式：与"窗口背景"同一套路，下拉框存偏好、副标题写实际行为
         var mode = WidgetDisplayMode.Normalize(s.WidgetDisplayMode);
@@ -411,6 +417,70 @@ public sealed partial class SettingsPage : Page
             string.Join(" ", plugins.SelectMany(p => new[] { p.DisplayName, p.DisplayNameEn })));
     }
 
+    private void DeviceImagesOnline_Toggled(object sender, RoutedEventArgs e) =>
+        UpdateDeviceImageControls();
+
+    private void DeviceImageSource_Changed(object sender, SelectionChangedEventArgs e) =>
+        UpdateDeviceImageControls();
+
+    private void UpdateDeviceImageControls()
+    {
+        var online = DeviceImagesOnlineToggle.IsOn;
+        DeviceImageSourceCombo.IsEnabled = online;
+        var mode = DeviceImageSourceModes.Parse(
+            (DeviceImageSourceCombo.SelectedItem as ComboBoxItem)?.Tag as string);
+        DeviceImageSourceHintText.Text = DeviceImageSourceModes.Describe(mode);
+    }
+
+    private async Task RefreshDeviceImageCacheTextAsync()
+    {
+        try
+        {
+            var bytes = await Task.Run(() => App.Services.DeviceImages.GetCacheSize());
+            DeviceImageCacheText.Text = bytes > 0
+                ? $"已缓存 {ByteSize.Format(bytes)}；清空后下次打开详情页重新下载"
+                : "暂无缓存";
+            ClearDeviceImageCacheButton.IsEnabled = bytes > 0;
+        }
+        catch (Exception ex)
+        {
+            DeviceImageCacheText.Text = "缓存大小读取失败";
+            Log.Warn("产品图缓存大小读取失败: " + ex.Message);
+        }
+    }
+
+    private async void ClearDeviceImageCache_Click(object sender, RoutedEventArgs e)
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                Title = "清空产品图缓存？",
+                Content = "只删除按需下载的产品图缓存；用户自定义图片与设置不受影响。",
+                PrimaryButtonText = "清空",
+                CloseButtonText = "取消",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot,
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+            var freed = await App.Services.DeviceImages.ClearCacheAsync();
+            await RefreshDeviceImageCacheTextAsync();
+            ShowSavedFeedback(freed > 0 ? $"已清空 {ByteSize.Format(freed)}" : "缓存已清空");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("清空产品图缓存失败: " + ex.Message);
+            ShowSavedFeedback("清空产品图缓存失败");
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
     private async void PluginManage_Click(object sender, RoutedEventArgs e)
     {
         // 连点会抛「Only a single ContentDialog can be open at any time」，async void 里逃出去直接崩进程
@@ -608,6 +678,8 @@ public sealed partial class SettingsPage : Page
             $"{NumberText(ThresholdBox.Value)}% · 估算{(RemainingTimeEstimateToggle.IsOn ? "开" : "关")}";
         DataSummary.Text =
             $"{NumberText(SampleBox.Value)} 分钟 · {NumberText(RetentionBox.Value)} 天";
+        ProductImageSummary.Text =
+            $"{(DeviceImagesOnlineToggle.IsOn ? "开" : "关")} · {SelectedLabel(DeviceImageSourceCombo, "自动（推荐）")}";
         WidgetSummary.Text =
             $"{(WidgetToggle.IsOn ? "开" : "关")} · {SelectedInt(WidgetMaxCombo, WidgetMaxDevicesOptions.Default)} 台";
         TaskbarSummary.Text =
@@ -901,6 +973,9 @@ public sealed partial class SettingsPage : Page
         s.Autostart = AutostartToggle.IsOn;
         s.WidgetEnabled = WidgetToggle.IsOn;
         s.MonitorSystemBattery = SystemBatteryToggle.IsOn;
+        s.DeviceImagesOnline = DeviceImagesOnlineToggle.IsOn;
+        s.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(
+            (DeviceImageSourceCombo.SelectedItem as ComboBoxItem)?.Tag as string);
         s.WidgetDisplayMode = WidgetModeCombo.SelectedItem is ComboBoxItem modeItem && modeItem.Tag is string modeTag
             ? WidgetDisplayMode.Normalize(modeTag)
             : WidgetDisplayMode.Normal;
@@ -941,6 +1016,7 @@ public sealed partial class SettingsPage : Page
             ? null
             : autostartReason;
         App.Services.Manager.ApplySettings();
+        App.Services.DeviceImages.NotifySettingsChanged();
 
         // 小组件开关即时生效
         if (s.WidgetEnabled && App.Services.Widget == null)

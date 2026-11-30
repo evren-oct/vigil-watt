@@ -15,7 +15,7 @@
 - 罗技 ReceiverIdentity 已全量开放，连接推断覆盖 Bolt / Unifying / LIGHTSPEED / Nano；C548 的 `0xB5/0x03` 真机无回包，容量走目录 6 槽；`0x0005` 设备名改按块读、上限 64，待真机复验（CR-163）。细节见 `hardware/logitech.md` §1。
 - 迈从主动查询已加目录能力白名单：未登记/未验证接口零写入；G87、G87 V2、CZ、0x4D、Gmouse、V9/X9、G75 Pro 保持查询。见 `hardware/safety.md` §3 与 `reviews/beta-1-release-readiness-audit.md`。
 - 设备列表支持右键改名/图标、忽略、删除离线设备与恢复；剩余时间估算至少 3 个时间点且有净下降才显示；贴片可按显示名筛选设备。见 `code-flow.md` §5。
-- 详情页 Hero 已接产品图（迈从 / 罗技 / 雷柏 / 北通），列表 / 贴片 / 小组件不显示产品图；接入规则见 `project/device-images.md`。
+- 详情页 Hero 已接产品图（迈从 / 罗技 / 雷柏 / 北通）；manifest 内置、PNG 当前从 R2 按需下载（123 直链空间要求登录，暂不启用），R2 base 已填并抽样 30 张通过。设置页可切来源/关联网/清缓存；列表 / 贴片 / 小组件不显示产品图。规则见 `project/device-images.md`、`project/device-images-remote.md`。
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。
 - 本机是 Win11 25H2（`10.0.26200.9445`）；基于 Win10 的判断要按新系统重判。
@@ -62,7 +62,7 @@
 | 任务栏贴片 | `Services/TaskbarPillWindow.cs`、`TaskbarPillRenderer.cs`、`TaskbarLayout.cs`。原理 runtime-pitfalls.md §16 |
 | 小组件透明 | `Services/TransparentWindowSurface.cs`。贴片不用它。见 §17 |
 | 设备图标 | `Services/DeviceIconFactory.cs`（不要用字体图标） |
-| 设备产品图 | `Core/Media/DeviceImageCatalog.cs`、`App/Services/DeviceImageService.cs`；**新品牌接入手册见 `device-images.md`** |
+| 设备产品图 | `Core/Media/DeviceImageCatalog.cs`、`Core/Media/DeviceImageDownloader.cs`、`App/Services/DeviceImageService.cs`；**新品牌接入手册见 `device-images.md`**，远端规则见 `device-images-remote.md` |
 | 程序图标 | `scripts/make-app-icon.py` → `Assets/VigilWatt.ico`；csproj `ApplicationIcon` 和 `MainWindow.ApplyWindowIcon` 都要 |
 | 历史库 | `Storage/HistoryStore.cs`；页面 `Views/HistoryPage`、`Views/StatsPage` |
 | 日志 | `Utils/Log.cs`；设置页「日志」；设计 `dev/logging.md` |

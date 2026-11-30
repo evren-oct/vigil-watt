@@ -26,9 +26,9 @@
 | [plugin-standard.md](dev/plugin-standard.md) | 厂商插件架构标准 | — | 2026-11-24 |
 | [protocol-json.md](dev/protocol-json.md) | 协议 JSON 怎么写（数据化的边界） | — | 2026-11-23 |
 | [review-standard.md](dev/review-standard.md) | 代码审查标准与流程 | — | 2026-11-19 |
-| [runtime-pitfalls.md](dev/runtime-pitfalls.md) | 运行时坑 | — | 2026-11-26 |
+| [runtime-pitfalls.md](dev/runtime-pitfalls.md) | 运行时坑 | — | 2026-11-30 |
 | [ui-style.md](dev/ui-style.md) | 界面视觉规则 | — | 2026-11-26 |
-| [vendor-onboarding-process.md](dev/vendor-onboarding-process.md) | 新厂商接入流程 | — | 2026-11-23 |
+| [vendor-onboarding-process.md](dev/vendor-onboarding-process.md) | 新厂商接入流程 | — | 2026-11-30 |
 | [vendor-plugin-reference-index.md](dev/vendor-plugin-reference-index.md) | 四大厂商参考实现索引 | — | 2026-11-23 |
 
 ## dev/runtime-pitfalls
@@ -39,7 +39,7 @@
 | [02-shell-ui.md](dev/runtime-pitfalls/02-shell-ui.md) | 运行时坑 · 窗口、页面与列表 | — | 2026-11-26 |
 | [03-tray.md](dev/runtime-pitfalls/03-tray.md) | 运行时坑 · 托盘 | — | 2026-11-26 |
 | [04-widget.md](dev/runtime-pitfalls/04-widget.md) | 运行时坑 · 桌面小组件 | — | 2026-11-26 |
-| [05-taskbar-pill.md](dev/runtime-pitfalls/05-taskbar-pill.md) | 运行时坑 · 任务栏电量贴片 | — | 2026-11-26 |
+| [05-taskbar-pill.md](dev/runtime-pitfalls/05-taskbar-pill.md) | 运行时坑 · 任务栏电量贴片 | — | 2026-11-30 |
 | [06-runtime-env.md](dev/runtime-pitfalls/06-runtime-env.md) | 运行时坑 · 构建与运行环境 | — | 2026-11-27 |
 | [07-device-state.md](dev/runtime-pitfalls/07-device-state.md) | 运行时坑 · 设备状态与内存 | — | 2026-11-26 |
 
@@ -51,7 +51,7 @@
 | [protocols.md](hardware/protocols.md) | 2.4G 协议手册（索引） | — | 2026-11-23 |
 | [README.md](hardware/README.md) | 硬件协议文档 | — | 2026-11-23 |
 | [safety.md](hardware/safety.md) | 硬件安全规则（必读） | — | 2026-11-23 |
-| [sources.md](hardware/sources.md) | 协议与实现来源索引 | — | 2026-11-11 |
+| [sources.md](hardware/sources.md) | 协议与实现来源索引 | — | 2026-11-30 |
 | [support-matrix.md](hardware/support-matrix.md) | 设备支持矩阵 | — | 2026-11-23 |
 
 ## hardware/brands
@@ -75,7 +75,7 @@
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-11-23 |
 | [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-11-23 |
 | [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-11-11 |
-| [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-11 |
+| [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-30 |
 | [pulsar.md](hardware/brands/pulsar.md) | 派世 Pulsar X2 V2（dongle 3554:F508） | — | 2026-11-11 |
 | [rapoo.md](hardware/brands/rapoo.md) | 雷柏 Rapoo (VID_24AE) —— V2 世代 status-report7 协议 —— ✅ 插件已落地（纯被动） | — | 2026-11-16 |
 | [razer.md](hardware/brands/razer.md) | 雷蛇 Razer (VID_1532) —— 经典 90 字节 feature 协议 —— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-11-11 |
@@ -116,13 +116,13 @@
 |---|---|---|---|
 | [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-11-23 |
 | [capture.md](project/capture.md) | 设备诊断（USB/HID 采集） | — | 2026-11-23 |
-| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-11-27 |
+| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-11-30 |
 | [code-flow.md](project/code-flow.md) | 代码流程 | — | 2026-11-23 |
-| [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-11-25 |
-| [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载（方案） | 未实施 | 2026-11-23 |
+| [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-11-30 |
+| [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-11-23 |
 | [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-11-23 |
 | [experience.md](project/experience.md) | 项目经验 | 经验附录，不是规则 | 2026-11-23 |
-| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-11-26 |
+| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-11-30 |
 | [pointer-telemetry.md](project/pointer-telemetry.md) | 指针遥测（DPI / 回报率） | — | 2026-11-23 |
 | [release-notes.md](project/release-notes.md) | 更新日志（用户向） | — | 2026-11-25 |
 
@@ -140,17 +140,17 @@
 | [2026-11-23-active-query-write-audit.md](reviews/2026-11-23-active-query-write-audit.md) | 主动查询写入点审计（2026-11-23） | M2 阶段 0 完成；只读静态审计，未向任何设备发帧 | 2026-11-24 |
 | [2026-11-24-active-query-capability-coverage.md](reviews/2026-11-24-active-query-capability-coverage.md) | 主动查询能力覆盖与证据盘点（2026-11-24） | M2 阶段 2 只读审计完成；未改代码、协议 JSON、设备目录、测试或运行行为 | 2026-11-24 |
 | [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md) | 手动目标探测设计（2026-11-24） | 设计稿，待审查；未实施 | 2026-11-24 |
-| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-11-27 |
-| [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md) | VigilWatt Beta 1 发版准备审计 | 审计完成，结论 B（需要处理少量阻塞项后进入 Beta） | 2026-11-25 |
+| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-11-30 |
+| [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md) | VigilWatt Beta 1 发版准备审计 | 审计完成，结论 B（需要处理少量阻塞项后进入 Beta） | 2026-11-30 |
 
 ## reviews/archive
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
 | [2026-10-25-asus-razer-adaptation-review.md](reviews/archive/2026-10-25-asus-razer-adaptation-review.md) | 2026-10-25 ASUS / Razer 适配审查 | — | 2026-11-11 |
-| [2026-11-18-betop-p2-design.md](reviews/archive/2026-11-18-betop-p2-design.md) | BETOP 厂商级支持 · 第一批（协议 JSON 数据化）设计说明 | **已实现（2026-11-18）** | 2026-11-18 |
-| [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md) | BACKLOG 分诊表（2026-11-23） | — | 2026-11-23 |
-| [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md) | 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic | 方案，待审查；未实施 | 2026-11-24 |
+| [2026-11-18-betop-p2-design.md](reviews/archive/2026-11-18-betop-p2-design.md) | BETOP 厂商级支持 · 第一批（协议 JSON 数据化）设计说明 | **已实现（2026-11-18）** | 2026-11-30 |
+| [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md) | BACKLOG 分诊表（2026-11-23） | — | 2026-11-30 |
+| [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md) | 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic | 方案，待审查；未实施 | 2026-11-30 |
 | [ajazz-thunderobot-2026-10-19.md](reviews/archive/ajazz-thunderobot-2026-10-19.md) | 黑爵 / 雷神电量适配审查 | — | 2026-11-11 |
 | [akg-n9-2026-10-23.md](reviews/archive/akg-n9-2026-10-23.md) | AKG N9 Hybrid 改动审查 | — | 2026-10-24 |
 | [aula-hero68-air-2026-10-23.md](reviews/archive/aula-hero68-air-2026-10-23.md) | HERO 68 Air 适配审查 | — | 2026-10-23 |
@@ -160,16 +160,16 @@
 | [comment-audit-2026-10-09.md](reviews/archive/comment-audit-2026-10-09.md) | VigilWatt 注释精简审计与 docs 归并映射（2026-10-09） | — | 2026-11-11 |
 | [fix-round-2026-10-10.md](reviews/archive/fix-round-2026-10-10.md) | 修复轮 L2 轻审查（2026-10-10） | — | 2026-10-11 |
 | [memory-growth-2026-10-12.md](reviews/archive/memory-growth-2026-10-12.md) | 主窗口显示后私有字节爬升 · 分析报告（2026-10-12） | — | 2026-10-21 |
-| [README.md](reviews/archive/README.md) | 审查报告归档 | — | 2026-11-23 |
+| [README.md](reviews/archive/README.md) | 审查报告归档 | — | 2026-11-30 |
 
 ## user
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [user-guide.md](user/user-guide.md) | 使用说明 | — | 2026-11-12 |
+| [user-guide.md](user/user-guide.md) | 使用说明 | — | 2026-11-30 |
 
 ## 根目录
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [README.md](README.md) | 文档导航 | — | 2026-11-26 |
+| [README.md](README.md) | 文档导航 | — | 2026-11-30 |

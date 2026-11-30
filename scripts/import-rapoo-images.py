@@ -14,7 +14,7 @@
 telink-3228c 不产生设备条目，不占安装包体积。V700diy 的 LRV 变体在官方
 manifest 里 colors 为空，也没有通用缩略图，直接跳过。
 
-图不在仓库里是刻意取舍：缩略图随包分发，整机图不入库；版权说明见
+图不在仓库里是刻意取舍：缩略图写本地并由同步脚本上传 123/R2，整机图不入库；版权说明见
 docs/project/device-images.md §10。
 """
 
@@ -279,7 +279,7 @@ def main() -> int:
             "colors": written,
             "source": "RAPOO AHUB 2.0 (hid.rapoo.cn/AHUB_WEB/dist)",
             "capturedAt": "2026-11-16",
-            "licenseNote": "厂商产品图，版权归厂商；当前按个人自用处理，缩略图随包分发。",
+            "licenseNote": "厂商产品图，版权归厂商；当前按个人自用处理，缩略图托管在 123/R2。",
         }
         (model_dir / "manifest.json").write_text(
             json.dumps(manifest_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

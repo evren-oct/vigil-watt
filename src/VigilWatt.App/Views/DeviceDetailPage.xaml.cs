@@ -1,5 +1,6 @@
 using VigilWatt.App.Services;
 using VigilWatt.Core.Devices;
+using VigilWatt.Core.Media;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
@@ -27,6 +28,7 @@ public sealed partial class DeviceDetailPage : Page
 
     /// <summary>指标行的内容指纹：值没变就不重建元素，免得每分钟白闪一次。</summary>
     private string _metricsKey = "";
+    private int _heroGeneration;
 
     public DeviceDetailPage()
     {
@@ -157,36 +159,60 @@ public sealed partial class DeviceDetailPage : Page
     /// <summary>有本地产品图就用图，否则回退几何图标；两者共用同一块牌子，切换设备不会跳高度。</summary>
     private void ApplyHeroArt(DeviceStatus raw, DeviceStatus d, Color color)
     {
+        var generation = ++_heroGeneration;
         var settings = App.Services.Settings;
         var imageKey = DeviceCustomizationResolver.ImageKey(raw.Id, settings.DeviceCustomizations);
-        if (App.Services.DeviceImages.TryResolve(raw, imageKey, out var asset))
+        if (!App.Services.DeviceImages.TryResolve(raw, imageKey, out var asset))
         {
-            try
-            {
-                HeroImage.Source = App.Services.DeviceImages.GetImage(asset, 224);
-                HeroImage.Visibility = Visibility.Visible;
-                HeroIconHost.Visibility = Visibility.Collapsed;
-                Plate.Padding = new Thickness(6);
-                Plate.Background = ThemeBrush("CardBackgroundFillColorDefaultBrush",
-                    UiPalette.Tint(UiPalette.Offline, 0x10));
-                Plate.BorderBrush = ThemeBrush("CardStrokeColorDefaultBrush",
-                    UiPalette.Tint(UiPalette.Offline, 0x30));
-                Plate.BorderThickness = new Thickness(1);
-                AdjustImageButton.IsEnabled = true;
-                AdjustImageButton.Visibility = _pointerOverPlate ? Visibility.Visible : Visibility.Collapsed;
-                return;
-            }
-            catch (Exception ex)
-            {
-                // 文件被删/解码失败不能把整页刷新带走，回退几何图标即可
-                Log.Warn($"设备图片加载失败 {asset.ImagePath}: {ex.Message}");
-            }
+            ShowHeroIcon(d, color);
+            return;
         }
 
+        SetHeroImagePlate();
+        AdjustImageButton.IsEnabled = true;
+        AdjustImageButton.Visibility = _pointerOverPlate ? Visibility.Visible : Visibility.Collapsed;
+        if (App.Services.DeviceImages.TryGetCachedImage(asset, 224, out var cached))
+        {
+            ShowHeroImage(cached);
+            return;
+        }
+
+        ShowHeroPlaceholder(d, color);
+        _ = LoadHeroImageAsync(asset, generation);
+    }
+
+    private async Task LoadHeroImageAsync(DeviceImageAsset asset, int generation)
+    {
+        try
+        {
+            var image = await App.Services.DeviceImages.GetImageAsync(asset, 224);
+            if (!_hooked || generation != _heroGeneration || image is null) return;
+            ShowHeroImage(image);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"设备图片加载失败 {asset.ImagePath}: {ex.Message}");
+        }
+    }
+
+    private void ShowHeroImage(ImageSource image)
+    {
+        HeroImage.Source = image;
+        HeroImage.Visibility = Visibility.Visible;
+        HeroIconHost.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowHeroPlaceholder(DeviceStatus d, Color color)
+    {
         HeroImage.Source = null;
         HeroImage.Visibility = Visibility.Collapsed;
         HeroIconHost.Visibility = Visibility.Visible;
         HeroIconHost.Content = DeviceIconFactory.Hero(d.Kind, color, 80);
+    }
+
+    private void ShowHeroIcon(DeviceStatus d, Color color)
+    {
+        ShowHeroPlaceholder(d, color);
         Plate.Padding = new Thickness(0);
         Plate.Background = UiPalette.Brush(UiPalette.Tint(color, 0x1F));
         Plate.BorderThickness = new Thickness(0);
@@ -194,10 +220,20 @@ public sealed partial class DeviceDetailPage : Page
         AdjustImageButton.Visibility = Visibility.Collapsed;
     }
 
+    private void SetHeroImagePlate()
+    {
+        Plate.Padding = new Thickness(6);
+        Plate.Background = ThemeBrush("CardBackgroundFillColorDefaultBrush",
+            UiPalette.Tint(UiPalette.Offline, 0x10));
+        Plate.BorderBrush = ThemeBrush("CardStrokeColorDefaultBrush",
+            UiPalette.Tint(UiPalette.Offline, 0x30));
+        Plate.BorderThickness = new Thickness(1);
+    }
+
     private void Plate_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         _pointerOverPlate = true;
-        if (HeroImage.Visibility == Visibility.Visible) AdjustImageButton.Visibility = Visibility.Visible;
+        if (AdjustImageButton.IsEnabled) AdjustImageButton.Visibility = Visibility.Visible;
     }
 
     private void Plate_PointerExited(object sender, PointerRoutedEventArgs e)
@@ -222,17 +258,19 @@ public sealed partial class DeviceDetailPage : Page
             MinWidth = 360,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
+        var thumbnails = new List<(Image Control, DeviceImageAsset Asset)>();
         combo.Items.Add(new ComboBoxItem { Content = "自动（按型号默认）", Tag = null });
         foreach (var option in options)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            row.Children.Add(new Image
+            var thumbnail = new Image
             {
-                Source = App.Services.DeviceImages.GetImage(option, 64),
                 Width = 48,
                 Height = 30,
                 Stretch = Stretch.Uniform,
-            });
+            };
+            row.Children.Add(thumbnail);
+            thumbnails.Add((thumbnail, option));
             row.Children.Add(new TextBlock
             {
                 Text = option.Label ?? option.ColorKey,
@@ -241,6 +279,7 @@ public sealed partial class DeviceDetailPage : Page
             combo.Items.Add(new ComboBoxItem { Content = row, Tag = option.ColorKey });
         }
         combo.SelectedIndex = 0;
+        _ = LoadOptionThumbnailsAsync(thumbnails);
         if (current?.ImageKey is { } selectedKey)
         {
             for (int i = 1; i < combo.Items.Count; i++)
@@ -284,6 +323,31 @@ public sealed partial class DeviceDetailPage : Page
 
         settings.Save();
         Apply();
+    }
+
+    private async Task LoadOptionThumbnailsAsync(
+        IReadOnlyList<(Image Control, DeviceImageAsset Asset)> items)
+    {
+        using var gate = new SemaphoreSlim(4);
+        var tasks = items.Select(async item =>
+        {
+            await gate.WaitAsync();
+            try
+            {
+                var image = await App.Services.DeviceImages.GetImageAsync(item.Asset, 64);
+                if (image is not null)
+                    DispatcherQueue.TryEnqueue(() => item.Control.Source = image);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"配色缩略图加载失败 {item.Asset.RemoteRelativePath}: {ex.Message}");
+            }
+            finally
+            {
+                gate.Release();
+            }
+        });
+        await Task.WhenAll(tasks);
     }
 
     /// <summary>第三行：状态 · 时刻。剩余时间单独放环下；不可用原因仍写在这里，避免信息丢失。</summary>

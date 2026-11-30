@@ -5,7 +5,7 @@
   python scripts/import-mchose-images.py
   python scripts/import-mchose-images.py --debug-data-dir src/VigilWatt.App/bin/x64/Debug/.../win-x64/data
 
-脚本只读官方 CDN。默认只把缩略图写进项目 Assets（随包分发）；--with-full 时
+脚本只读官方 CDN。默认只把缩略图写进项目 Assets（本地资产，发布时同步 123/R2）；--with-full 时
 才额外下载整机图到本机数据目录，供以后大图预览使用。
 """
 

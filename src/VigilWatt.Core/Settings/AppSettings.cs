@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VigilWatt.Core.Media;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
@@ -118,6 +119,12 @@ public class AppSettings
     /// 注意：纯 bool，老 settings.json 缺该字段时反序列化直接用属性默认值 false，不需要像 <see cref="PluginEnabled"/> 那样手动补键。</summary>
     public bool MonitorSystemBattery { get; set; } = false;
 
+    /// <summary>是否允许联网下载产品图。关闭后只使用本地用户图与已有缓存，不发任何图片请求。</summary>
+    public bool DeviceImagesOnline { get; set; } = true;
+
+    /// <summary>产品图来源偏好。取值见 <see cref="DeviceImageSourceModes"/>：Auto / Domestic / Overseas；未知值按 Auto。</summary>
+    public string DeviceImageSourceMode { get; set; } = DeviceImageSourceModes.Auto;
+
     public Dictionary<string, DeviceCustomization> DeviceCustomizations { get; set; } = new();
 
     /// <summary>用户"永久移除"的设备（黑名单）：Id → 名称与时间。命中则不认领、不探测、不进列表，只能手动解除。
@@ -178,6 +185,7 @@ public class AppSettings
             _cached.BlockedDevices ??= new ConcurrentDictionary<string, BlockedDevice>();
             _cached.DismissedDevices ??= new ConcurrentDictionary<string, long>();
             _cached.IgnoredDevices ??= new ConcurrentDictionary<string, IgnoredDevice>();
+            _cached.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(_cached.DeviceImageSourceMode);
 
             // 老 settings.json 缺新插件的开关键时补默认值：反序列化会用 JSON 里的字典**整体替换**默认字典，
             // 缺键的插件会被 DeviceManager/设置页的 TryGetValue 判成"关闭"，新增插件（如 Betop）装上去默认不工作、用户还以为是功能没实现。

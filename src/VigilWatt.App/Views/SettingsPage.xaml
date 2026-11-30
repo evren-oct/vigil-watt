@@ -235,6 +235,73 @@
                     </Border>
                 </Expander>
 
+                <!-- 产品图：详情页 Hero 用，按需联网下载 -->
+                <Expander x:Name="ProductImageGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
+                          Expanding="Group_Expanding" Collapsed="Group_Collapsed">
+                    <Expander.Header>
+                        <Grid Height="34" Padding="4,0,6,0" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="产品图" Style="{StaticResource AppSectionTitleStyle}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock x:Name="ProductImageSummary" Grid.Column="1" FontSize="11"
+                                       VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        </Grid>
+                    </Expander.Header>
+                    <Border Style="{StaticResource AppCardStyle}">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="联网获取产品图" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="详情页首次打开时只下载当前设备的缩略图；关闭后只使用本地已有图片"
+                                               Style="{StaticResource RowDescStyle}" MaxWidth="460" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" x:Name="DeviceImagesOnlineToggle"
+                                              OnContent="开" OffContent="关"
+                                              MinWidth="0" VerticalAlignment="Center"
+                                              Toggled="DeviceImagesOnline_Toggled" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="产品图来源" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="DeviceImageSourceHintText"
+                                               Style="{StaticResource RowDescStyle}" MaxWidth="460" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" x:Name="DeviceImageSourceCombo" Width="180"
+                                          VerticalAlignment="Center"
+                                          SelectionChanged="DeviceImageSource_Changed">
+                                    <ComboBoxItem Content="自动（推荐）" Tag="Auto" />
+                                    <ComboBoxItem Content="国内优先" Tag="Domestic" />
+                                    <ComboBoxItem Content="海外优先" Tag="Overseas" />
+                                </ComboBox>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="产品图缓存" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="DeviceImageCacheText" Style="{StaticResource RowDescStyle}"
+                                               MaxWidth="460" />
+                                </StackPanel>
+                                <Button Grid.Column="1" x:Name="ClearDeviceImageCacheButton"
+                                        Click="ClearDeviceImageCache_Click"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        <TextBlock Text="清空" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Expander>
+
                 <!-- 2.4G 设备插件（品牌级：只列品牌，具体型号由扫描识别） -->
                 <StackPanel Spacing="6">
                     <TextBlock Text="2.4G 设备插件" Style="{StaticResource AppSectionTitleStyle}" />

@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
@@ -23,6 +24,7 @@ public sealed class TrayService : IDisposable
     private IntPtr _hwnd;
     private bool _iconAdded;
     private IntPtr _currentHIcon;
+    private (int? Percent, bool Charging, string Tip)? _lastIconKey;
     private uint _taskbarCreatedMessage;
     /// <summary>刷新请求是否已排队（1 = 已排）。设备事件每轮会连打好几次，靠它合并成一次。</summary>
     private int _updateQueued;
@@ -31,10 +33,12 @@ public sealed class TrayService : IDisposable
     private int _deviceChangeQueued;
 
     private readonly AppServices _services;
+    private readonly DispatcherQueueHandler _updateHandler;
 
     public TrayService(AppServices services)
     {
         _services = services;
+        _updateHandler = UpdateQueued;
         _instance = this;
     }
 
@@ -66,14 +70,16 @@ public sealed class TrayService : IDisposable
             return;
         }
 
-        if (!queue.TryEnqueue(() =>
-            {
-                Interlocked.Exchange(ref _updateQueued, 0);
-                UpdateIcon();
-            }))
+        if (!queue.TryEnqueue(_updateHandler))
         {
             Interlocked.Exchange(ref _updateQueued, 0);   // 队列已关闭（退出中），忽略本次
         }
+    }
+
+    private void UpdateQueued()
+    {
+        Interlocked.Exchange(ref _updateQueued, 0);
+        UpdateIcon();
     }
 
     // ---------- 消息窗口 ----------
@@ -175,7 +181,8 @@ public sealed class TrayService : IDisposable
 
     // ---------- 图标渲染 ----------
 
-    private (IntPtr HIcon, string Tip) Render()
+    /// <summary>当前托盘要表达的状态：最低电量、是否充电、提示文字。只读，不画图。</summary>
+    private (int? Percent, bool Charging, string Tip) Describe()
     {
         DeviceStatus? lowest = null;
         foreach (var d in _services.Manager.Devices)
@@ -184,12 +191,20 @@ public sealed class TrayService : IDisposable
             // 本机电量不参与托盘的"最低电量"取值（用户 2026-10-06 明确）：笔记本正常用到 30% 是常态，
             // 让它把托盘染红会盖掉"外设快没电了"这个真正的信号。它仍进设备列表/小组件/历史统计。
             if (d.Source == DeviceSource.System) continue;
-            if (lowest == null || p < lowest.BatteryPercent) lowest = DevicePresentation.Apply(d, _services.Settings);
+            if (lowest == null || p < lowest.BatteryPercent) lowest = d;
         }
 
         int? percent = lowest?.BatteryPercent;
         bool charging = lowest != null && DeviceStatusFormatter.IsCharging(lowest.Charging);
 
+        var tip = lowest == null
+            ? "VigilWatt · 暂无在线设备"
+            : $"VigilWatt · {DevicePresentation.DisplayName(lowest.Id, lowest.DisplayName, _services.Settings)} {lowest.BatteryPercent}%";
+        return (percent, charging, tip);
+    }
+
+    private static IntPtr RenderIcon(int? percent, bool charging)
+    {
         using var bmp = new System.Drawing.Bitmap(32, 32);
         using (var g = System.Drawing.Graphics.FromImage(bmp))
         {
@@ -212,18 +227,18 @@ public sealed class TrayService : IDisposable
             using var white = new System.Drawing.SolidBrush(System.Drawing.Color.White);
             g.DrawString(text, font, white, 16 - size.Width / 2, 16 - size.Height / 2 + 1);
         }
-
-        var tip = lowest == null
-            ? "VigilWatt · 暂无在线设备"
-            : $"VigilWatt · {lowest.DisplayName} {lowest.BatteryPercent}%";
-        return (bmp.GetHicon(), tip);
+        return bmp.GetHicon();
     }
 
     public void UpdateIcon()
     {
         try
         {
-            var (hIcon, tip) = Render();
+            var state = Describe();
+            // 电量/充电/提示都没变就别重画：GDI+ 建位图 + Shell_NotifyIcon 频繁重画纯属浪费。
+            if (_iconAdded && _lastIconKey is { } last && state.Equals(last)) return;
+
+            var hIcon = RenderIcon(state.Percent, state.Charging);
             var oldIcon = _currentHIcon;
 
             var data = new Native.NOTIFYICONDATAW
@@ -232,29 +247,32 @@ public sealed class TrayService : IDisposable
                 hWnd = _hwnd,
                 uID = 1,
             };
+            bool ok;
             if (!_iconAdded)
             {
                 data.uFlags = Native.NIF_MESSAGE | Native.NIF_ICON | Native.NIF_TIP;
                 data.uCallbackMessage = CallbackMessage;
                 data.hIcon = hIcon;
-                data.szTip = tip;
-                _iconAdded = Native.Shell_NotifyIconW(Native.NIM_ADD, ref data);
+                data.szTip = state.Tip;
+                ok = Native.Shell_NotifyIconW(Native.NIM_ADD, ref data);
+                _iconAdded = ok;
             }
             else
             {
                 data.uFlags = Native.NIF_ICON | Native.NIF_TIP;
                 data.hIcon = hIcon;
-                data.szTip = tip;
-                Native.Shell_NotifyIconW(Native.NIM_MODIFY, ref data);
+                data.szTip = state.Tip;
+                ok = Native.Shell_NotifyIconW(Native.NIM_MODIFY, ref data);
             }
 
-            if (_iconAdded)
+            if (ok)
             {
                 _currentHIcon = hIcon;
+                _lastIconKey = state;
                 if (oldIcon != IntPtr.Zero) Native.DestroyIcon(oldIcon);
                 // 只在提示真正变化时打日志（轮询期间会频繁刷新），而"提示变了没有"正是排查托盘问题
                 // 最想知道的信息。去重状态由 Log.InfoOnChange 按 key 维护。
-                Log.InfoOnChange("tray-tip", tip, $"托盘提示已更新: {tip}");
+                Log.InfoOnChange("tray-tip", state.Tip, $"托盘提示已更新: {state.Tip}");
             }
             else
             {

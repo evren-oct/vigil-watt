@@ -24,6 +24,9 @@ public sealed class TaskbarPillWindow : IDisposable
     private const int DragIdleTickMs = 100;
     private const int DragIdleTicks = 3;
 
+    /// <summary>第三方窗口扫描节流：几何变了立即扫，否则最多 3 秒扫一次。</summary>
+    private const int OccupiedScanIntervalMs = 3000;
+
     private const double MinHeightDip = 22, MaxHeightDip = 40;
     private const double TaskbarMarginDip = 6;
     private const double EdgeGapDip = 6;
@@ -35,6 +38,7 @@ public sealed class TaskbarPillWindow : IDisposable
     /// <summary>交给非托管代码的回调必须静态压住，否则被 GC 回收后窗口再来消息就是访问已释放内存。</summary>
     private static readonly Native.WndProcDele StaticProc = WndProc;
     private static readonly Native.WndProcDele TipProc = TipWndProc;
+    private static readonly Native.EnumChildProc OccupiedProc = CollectOccupied;
 
     private static bool _classRegistered;
     private static bool _tipClassRegistered;
@@ -47,6 +51,7 @@ public sealed class TaskbarPillWindow : IDisposable
     private readonly DispatcherQueueTimer _dragTimer;
 
     private IntPtr _hwnd, _taskbar, _tipHwnd;
+    private IntPtr _trayHwnd;
     private IntPtr _memDc, _dib, _oldDib, _dibBits;
     private IntPtr _tipMemDc, _tipDib, _tipOldDib, _tipDibBits;
     private int _dibW, _dibH;
@@ -65,7 +70,14 @@ public sealed class TaskbarPillWindow : IDisposable
     private bool _btnWasDown;   // 上轮询左键状态，用于检测按下边缘
     private bool _locked;       // 位置锁定：锁定时不响应拖动，轮询也停掉
     private bool _taskbarHorizontal = true;
+    private bool _wasHidden;
     private PixelRect _taskbarRect, _trayRect;
+    private IReadOnlyList<PixelRect> _occupied = Array.Empty<PixelRect>();
+    private bool _occupiedScanned;
+    private long _lastOccupiedScanTicks;
+    /// <summary>上次真正提交的位图/位置；相同就跳过 CopyToDib + UpdateLayeredWindow。</summary>
+    private (int X, int Y, int W, int H, int Version)? _lastUpload;
+    private int _renderVersion;
     private int _refreshQueued;
     private int _rebuildQueued;
     private bool _needRender = true;
@@ -76,6 +88,8 @@ public sealed class TaskbarPillWindow : IDisposable
     private bool _tipVisible;
     private bool _hoverArmed;
     private readonly Action? _onInvalidate;
+    private readonly DispatcherQueueHandler _refreshHandler;
+    private readonly DispatcherQueueHandler _rebuildHandler;
 
     /// <summary>窗口仍有效（未销毁）。供协调层快速路径判断。</summary>
     public bool IsWindowValid => _hwnd != IntPtr.Zero && Native.IsWindow(_hwnd);
@@ -87,9 +101,11 @@ public sealed class TaskbarPillWindow : IDisposable
         _current = this;
         _taskbar = taskbarHwnd;
         _onInvalidate = onInvalidate;
+        _refreshHandler = RefreshNow;
+        _rebuildHandler = RebuildNow;
         LoadOffsetFromSettings();
 
-        // 拖动轮询表（20Hz，锁定时不启动）：Win11 任务栏 XAML 输入管理器会吃掉子窗口的鼠标消息，
+        // 拖动轮询表（10Hz，锁定时不启动）：Win11 任务栏 XAML 输入管理器会吃掉子窗口的鼠标消息，
         // 不能靠 WM_LBUTTONDOWN 启动拖动，只能轮询检测（runtime-pitfalls.md §16.5.1）。
         _dragTimer = _dispatcher.CreateTimer();
         _dragTimer.Interval = TimeSpan.FromMilliseconds(DragIdleTickMs);
@@ -126,12 +142,15 @@ public sealed class TaskbarPillWindow : IDisposable
     private void RequestRefresh()
     {
         if (Interlocked.Exchange(ref _refreshQueued, 1) == 1) return;
-        _dispatcher.TryEnqueue(() =>
-        {
+        if (!_dispatcher.TryEnqueue(_refreshHandler))
             Interlocked.Exchange(ref _refreshQueued, 0);
-            _needRender = true;
-            Update();
-        });
+    }
+
+    private void RefreshNow()
+    {
+        Interlocked.Exchange(ref _refreshQueued, 0);
+        _needRender = true;
+        Update();
     }
 
     /// <summary>设置保存后的即时生效入口（开关/显示内容/最多台数可能都变了）。</summary>
@@ -144,7 +163,7 @@ public sealed class TaskbarPillWindow : IDisposable
         Update();
     }
 
-    /// <summary>应用锁定状态：锁定时停掉拖动轮询（常驻 20Hz 读全局按键只为支持拖动）。</summary>
+    /// <summary>应用锁定状态：锁定时停掉拖动轮询（常驻 10Hz 读全局按键只为支持拖动）。</summary>
     public void SetLockPosition(bool locked)
     {
         _locked = locked;
@@ -265,7 +284,7 @@ public sealed class TaskbarPillWindow : IDisposable
         {
             var next = Native.FindWindowExW(_taskbar, child, ClassName, null);
             // 只扫本进程：Debug 版与安装版同时跑时，不能把对方正在用的贴片杀掉
-            if (child != _hwnd && Native.GetWindowThreadProcessId(child, IntPtr.Zero) == self)
+            if (child != _hwnd && Native.ProcessIdOf(child) == self)
             {
                 Log.Warn($"任务栏贴片：清掉残留窗口 0x{child.ToInt64():X}");
                 Native.ShowWindow(child, Native.SW_HIDE);
@@ -338,23 +357,26 @@ public sealed class TaskbarPillWindow : IDisposable
     private void RequestRebuild()
     {
         if (Interlocked.Exchange(ref _rebuildQueued, 1) == 1) return;
-        _dispatcher.TryEnqueue(() =>
-        {
+        if (!_dispatcher.TryEnqueue(_rebuildHandler))
             Interlocked.Exchange(ref _rebuildQueued, 0);
-            if (_disposed) return;
-            if (_onInvalidate != null)
-            {
-                _onInvalidate();
-                return;
-            }
-            EndDrag();
-            ReleaseWindow();
-            _taskbarRect = default;
-            _trayRect = default;
-            EnsureWindow();
-            _needRender = true;
-            Update();
-        });
+    }
+
+    private void RebuildNow()
+    {
+        Interlocked.Exchange(ref _rebuildQueued, 0);
+        if (_disposed) return;
+        if (_onInvalidate != null)
+        {
+            _onInvalidate();
+            return;
+        }
+        EndDrag();
+        ReleaseWindow();
+        _taskbarRect = default;
+        _trayRect = default;
+        EnsureWindow();
+        _needRender = true;
+        Update();
     }
 
     private void ReleaseWindow()
@@ -367,10 +389,16 @@ public sealed class TaskbarPillWindow : IDisposable
             _hwnd = IntPtr.Zero;
         }
         _windowDpi = 0;
+        _wasHidden = false;
+        _trayHwnd = IntPtr.Zero;
         ReleaseDib();
         _bitmap?.Dispose();
         _bitmap = null;
         _pillW = _pillH = 0;
+        _occupied = Array.Empty<PixelRect>();
+        _occupiedScanned = false;
+        _lastOccupiedScanTicks = 0;
+        _lastUpload = null;
         _hits = Array.Empty<TaskbarPillRenderer.HitChip>();
         _hoverId = null;
         _hoverArmed = false;
@@ -432,9 +460,19 @@ public sealed class TaskbarPillWindow : IDisposable
             return;
         }
 
-        if (!TryGetTaskbar(out var rect, out var tray, out bool hidden)) return;
+        if (!TryGetTaskbar(out var rect, out var tray, out var occupied, out bool hidden)) return;
         // 任务栏自动隐藏时只剩约 2px 厚的边：子窗口会自己跟着父窗口走，别按 2px 重算尺寸位置
-        if (hidden && _pillH > 0) return;
+        if (hidden)
+        {
+            _wasHidden = true;
+            if (_pillH > 0) return;
+        }
+        else if (_wasHidden)
+        {
+            // 自动隐藏回来后强制重传一次：极少数 DWM 场景会把隐藏期间的分层面丢掉
+            _wasHidden = false;
+            _lastUpload = null;
+        }
 
         if (rect != _taskbarRect || tray != _trayRect)
         {
@@ -442,6 +480,7 @@ public sealed class TaskbarPillWindow : IDisposable
             _trayRect = tray;
             _taskbarHorizontal = TaskbarLayout.IsHorizontal(rect);
         }
+        _occupied = occupied;
 
         // 尺寸每拍按当前矩形与当前缩放重算，不能只在"矩形变了"时算：换线（Type-C / 扩展坞）后
         // 缩放会变而任务栏像素尺寸可能不变，那时贴片会一直用旧尺寸。
@@ -459,11 +498,13 @@ public sealed class TaskbarPillWindow : IDisposable
         ApplyPosition();
     }
 
-    /// <summary>读当前任务栏与托盘矩形（物理像素、屏幕坐标）；<paramref name="hidden"/> 表示自动隐藏已收起。</summary>
-    private bool TryGetTaskbar(out PixelRect taskbar, out PixelRect tray, out bool hidden)
+    /// <summary>读当前任务栏、托盘与第三方窗口矩形（物理像素、屏幕坐标）；<paramref name="hidden"/> 表示自动隐藏已收起。</summary>
+    private bool TryGetTaskbar(
+        out PixelRect taskbar, out PixelRect tray, out IReadOnlyList<PixelRect> occupied, out bool hidden)
     {
         taskbar = default;
         tray = default;
+        occupied = Array.Empty<PixelRect>();
         hidden = false;
 
         if (_taskbar == IntPtr.Zero || !Native.GetWindowRect(_taskbar, out var rect)) return false;
@@ -475,10 +516,67 @@ public sealed class TaskbarPillWindow : IDisposable
             return true;
         }
 
-        // 托盘找不到不算失败：退回用任务栏自身边缘定位，贴片照样显示
-        var trayHwnd = Native.FindWindowExW(_taskbar, IntPtr.Zero, Native.TrayNotifyClassName, null);
-        if (trayHwnd != IntPtr.Zero && Native.GetWindowRect(trayHwnd, out var trayRect))
+        // 托盘找不到不算失败：退回用任务栏自身边缘定位，贴片照样显示。句柄缓存，别每秒 FindWindowEx。
+        if (_trayHwnd == IntPtr.Zero || !Native.IsWindow(_trayHwnd))
+            _trayHwnd = Native.FindWindowExW(_taskbar, IntPtr.Zero, Native.TrayNotifyClassName, null);
+        if (_trayHwnd != IntPtr.Zero && Native.GetWindowRect(_trayHwnd, out var trayRect))
             tray = new PixelRect(trayRect.Left, trayRect.Top, trayRect.Width, trayRect.Height);
+
+        // 任务栏几何没变时，第三方窗口不必每秒扫：3 秒一次足够，新工具出现最多晚 3 秒。
+        bool geometryChanged = taskbar != _taskbarRect || tray != _trayRect;
+        long now = Environment.TickCount64;
+        bool due = now - _lastOccupiedScanTicks >= OccupiedScanIntervalMs;
+        if (!_occupiedScanned || geometryChanged || due)
+        {
+            occupied = GetOccupiedRects(_taskbar, taskbar);
+            _occupiedScanned = true;
+            _lastOccupiedScanTicks = now;
+        }
+        else
+        {
+            occupied = _occupied;
+        }
+        return true;
+    }
+
+    /// <summary>任务栏上其它进程的可见窗口：贴片默认位要避开它们，否则会盖住 TrafficMonitor 之类。</summary>
+    private static IReadOnlyList<PixelRect> GetOccupiedRects(IntPtr taskbarHwnd, PixelRect taskbar)
+    {
+        if (taskbarHwnd == IntPtr.Zero) return Array.Empty<PixelRect>();
+
+        var context = new OccupiedContext(
+            new List<PixelRect>(), taskbar,
+            Native.ProcessIdOf(taskbarHwnd), (uint)Environment.ProcessId);
+        var handle = GCHandle.Alloc(context);
+        try
+        {
+            Native.EnumChildWindows(taskbarHwnd, OccupiedProc, GCHandle.ToIntPtr(handle));
+            return context.Rects;
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    private sealed record OccupiedContext(List<PixelRect> Rects, PixelRect Taskbar, uint ShellPid, uint SelfPid);
+
+    private static bool CollectOccupied(IntPtr hwnd, IntPtr lParam)
+    {
+        var context = (OccupiedContext)GCHandle.FromIntPtr(lParam).Target!;
+        if (!Native.IsWindowVisible(hwnd)) return true;
+
+        uint pid = Native.ProcessIdOf(hwnd);
+        if (pid == context.ShellPid || pid == context.SelfPid) return true;
+        if (Native.ClassNameOf(hwnd) == ClassName) return true;
+
+        if (!Native.GetWindowRect(hwnd, out var rect)) return true;
+        var occupied = new PixelRect(rect.Left, rect.Top, rect.Width, rect.Height);
+        if (occupied.Width <= 0 || occupied.Height <= 0) return true;
+        if (occupied.Right <= context.Taskbar.Left || occupied.Left >= context.Taskbar.Right ||
+            occupied.Bottom <= context.Taskbar.Top || occupied.Top >= context.Taskbar.Bottom) return true;
+
+        context.Rects.Add(occupied);
         return true;
     }
 
@@ -497,6 +595,7 @@ public sealed class TaskbarPillWindow : IDisposable
         _bitmap = bmp;
         _pillW = width;
         _hits = hits;
+        _renderVersion++;
         _needRender = false;
 
         // 电量刷新很勤：同一台仍在鼠标下则只重摆位置，不重新计悬停
@@ -545,7 +644,8 @@ public sealed class TaskbarPillWindow : IDisposable
 
         int gap = (int)Math.Round(EdgeGapDip * Scale);
         int placeOffset = OffsetForCurrentDpi(out _);
-        var (x, y) = TaskbarLayout.Place(_taskbarRect, _trayRect, _pillW, _pillH, placeOffset, gap, out int applied);
+        var (x, y) = TaskbarLayout.Place(
+            _taskbarRect, _trayRect, _pillW, _pillH, placeOffset, gap, _occupied, out int applied);
         // 过渡帧（拔插显示器时任务栏/托盘矩形短暂错位）也会夹紧；只有拖动中才把夹紧结果写回记忆，
         // 否则分辨率往返后用户偏移会被污染。反推写回语义见 docs/dev/runtime-pitfalls.md §16.5。
         if (_dragging) _offsetPx = applied;
@@ -553,14 +653,19 @@ public sealed class TaskbarPillWindow : IDisposable
         // 子窗口的坐标是**相对父窗口客户区**的，定位数学算出来的是屏幕坐标，这里换算一次
         var pt = new Native.POINT { X = x, Y = y };
         Native.ScreenToClient(_taskbar, ref pt);
+        // 位置/尺寸/位图都没变就不提交：UpdateLayeredWindow 要整张拷一遍，每秒一次纯属浪费。
+        if (_lastUpload is { } last &&
+            last.X == pt.X && last.Y == pt.Y &&
+            last.W == _pillW && last.H == _pillH &&
+            last.Version == _renderVersion)
+            return;
         Upload(pt.X, pt.Y);
     }
 
     /// <summary>把记下的偏移换算成当前任务栏 DPI 下的物理像素；旧配置 Dpi=0 时首次只绑定、不改像素。</summary>
     private int OffsetForCurrentDpi(out uint currentDpi)
     {
-        currentDpi = TaskbarDpi();
-        if (currentDpi == 0) currentDpi = 96;
+        currentDpi = _windowDpi == 0 ? 96u : _windowDpi;
         if (_offsetDpi <= 0)
         {
             _offsetDpi = (int)currentDpi;
@@ -633,7 +738,11 @@ public sealed class TaskbarPillWindow : IDisposable
             AlphaFormat = Native.AC_SRC_ALPHA,
         };
         if (!Native.UpdateLayeredWindow(_hwnd, IntPtr.Zero, ref dst, ref size, _memDc, ref src, 0, ref blend, Native.ULW_ALPHA))
+        {
             Log.Warn($"任务栏贴片：UpdateLayeredWindow 失败，err={Marshal.GetLastWin32Error()}");
+            return;
+        }
+        _lastUpload = (x, y, _pillW, _pillH, _renderVersion);
     }
 
     private void CopyToDib(Gdi.Bitmap bmp, int w, int h)
@@ -717,7 +826,8 @@ public sealed class TaskbarPillWindow : IDisposable
         // 用当帧可见（已夹紧）的偏移做起点：屏幕变窄贴片贴边时，一拖不会跳回越界前的记忆值
         int gap = (int)Math.Round(EdgeGapDip * Scale);
         int placeOffset = OffsetForCurrentDpi(out uint dpi);
-        TaskbarLayout.Place(_taskbarRect, _trayRect, _pillW, _pillH, placeOffset, gap, out int visible);
+        TaskbarLayout.Place(
+            _taskbarRect, _trayRect, _pillW, _pillH, placeOffset, gap, _occupied, out int visible);
         _offsetPx = visible;
         _offsetDpi = (int)dpi;
 
@@ -734,7 +844,7 @@ public sealed class TaskbarPillWindow : IDisposable
     }
 
     /// <summary>
-    /// 常驻轮询（20Hz 起步，拖动中切 60Hz）：Win11 任务栏 XAML 会吃掉子窗口鼠标消息，
+    /// 常驻轮询（10Hz 起步，拖动中切 60Hz）：Win11 任务栏 XAML 会吃掉子窗口鼠标消息，
     /// 不能靠 WM_LBUTTONDOWN 启动拖动，只能直接读全局按键状态（runtime-pitfalls.md §16.5.1）。
     /// </summary>
     private void OnDragTick()
@@ -742,57 +852,58 @@ public sealed class TaskbarPillWindow : IDisposable
         if (_disposed || _locked) return;
 
         bool btnDown = (Native.GetAsyncKeyState(Native.VK_LBUTTON) & 0x8000) != 0;
-        var p = Native.GetCursorPos();
 
         if (!_dragging)
         {
             // 检测按下边缘：上一轮没按、这一轮按了，且光标落在贴片内 → 启动拖动
-            if (btnDown && !_btnWasDown && IsCursorInPill(p))
+            if (btnDown && !_btnWasDown)
             {
-                OnLButtonDown();
+                var edgePoint = Native.GetCursorPos();
+                if (IsCursorInPill(edgePoint)) OnLButtonDown();
             }
+            _btnWasDown = btnDown;
+            return;
         }
-        else
+
+        if (!btnDown)
         {
-            if (!btnDown)
-            {
-                EndDrag();
-                _btnWasDown = false;
-                return;
-            }
-
-            bool moved = p.X != _pollX || p.Y != _pollY;
-            _pollX = p.X;
-            _pollY = p.Y;
-
-            // 手停住就退到 20Hz：只有真在拖时才需要 60Hz，松手最多晚 50ms 发现
-            if (!moved)
-            {
-                if (++_dragIdleTicks >= DragIdleTicks)
-                    _dragTimer.Interval = TimeSpan.FromMilliseconds(DragIdleTickMs);
-                _btnWasDown = true;
-                return;
-            }
-
-            _dragIdleTicks = 0;
-            _dragTimer.Interval = TimeSpan.FromMilliseconds(DragTickMs);
-
-            int delta = (_taskbarHorizontal ? p.X : p.Y) - _dragStartCursor;
-            if (Math.Abs(delta) < DragThresholdPx)
-            {
-                _btnWasDown = true;
-                return;
-            }
-
-            int next = _dragStartOffset + delta;
-            if (next == _offsetPx)
-            {
-                _btnWasDown = true;
-                return;
-            }
-            _offsetPx = next;
-            ApplyPosition();
+            EndDrag();
+            _btnWasDown = false;
+            return;
         }
+
+        var p = Native.GetCursorPos();
+        bool moved = p.X != _pollX || p.Y != _pollY;
+        _pollX = p.X;
+        _pollY = p.Y;
+
+        // 手停住就退到 10Hz：只有真在拖时才需要 60Hz，松手最多晚 100ms 发现
+        if (!moved)
+        {
+            if (++_dragIdleTicks >= DragIdleTicks)
+                _dragTimer.Interval = TimeSpan.FromMilliseconds(DragIdleTickMs);
+            _btnWasDown = true;
+            return;
+        }
+
+        _dragIdleTicks = 0;
+        _dragTimer.Interval = TimeSpan.FromMilliseconds(DragTickMs);
+
+        int delta = (_taskbarHorizontal ? p.X : p.Y) - _dragStartCursor;
+        if (Math.Abs(delta) < DragThresholdPx)
+        {
+            _btnWasDown = true;
+            return;
+        }
+
+        int next = _dragStartOffset + delta;
+        if (next == _offsetPx)
+        {
+            _btnWasDown = true;
+            return;
+        }
+        _offsetPx = next;
+        ApplyPosition();
 
         _btnWasDown = btnDown;
     }
@@ -901,12 +1012,13 @@ public sealed class TaskbarPillWindow : IDisposable
 
     private string? HitIdAt(int clientX)
     {
-        if (_hits.Count == 0) return null;
-        var regions = new (int X, int Width)[_hits.Count];
+        // 直接线性扫 _hits：鼠标移动很频繁，别再为 HitTest 拷一个数组。
         for (int i = 0; i < _hits.Count; i++)
-            regions[i] = (_hits[i].X, _hits[i].Width);
-        int iHit = TaskbarLayout.HitTest(regions, clientX);
-        return iHit >= 0 ? _hits[iHit].Id : null;
+        {
+            var hit = _hits[i];
+            if (clientX >= hit.X && clientX < hit.X + hit.Width) return hit.Id;
+        }
+        return null;
     }
 
     private void RepositionTipIfStillHovering()
@@ -1076,11 +1188,7 @@ public sealed class TaskbarPillWindow : IDisposable
     /// <summary>任务栏所在显示器的缩放。贴片是它的子窗口，按任务栏的 DPI 而不是自己的。</summary>
     private float Scale
     {
-        get
-        {
-            uint dpi = TaskbarDpi();
-            return dpi == 0 ? 1f : dpi / 96f;
-        }
+        get => _windowDpi == 0 ? 1f : _windowDpi / 96f;
     }
 
     private uint TaskbarDpi() =>

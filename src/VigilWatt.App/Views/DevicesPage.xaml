@@ -29,6 +29,10 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="DeviceCardStyle" TargetType="Border" BasedOn="{StaticResource AppCardStyle}">
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
     </Page.Resources>
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="40,24,40,88" MaxWidth="900">
@@ -36,7 +40,7 @@
         <!-- 标题 + 副标题 + 右上操作（与统计 / 历史管理页同款） -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <StackPanel Grid.Column="0" Spacing="7" VerticalAlignment="Center">
-                <TextBlock Text="设备电量" Style="{StaticResource AppPageTitleStyle}" />
+                <TextBlock Text="设备列表" Style="{StaticResource AppPageTitleStyle}" />
                 <TextBlock x:Name="SummaryText" Text="—" Style="{StaticResource AppPageSubtitleStyle}" />
             </StackPanel>
             <HyperlinkButton x:Name="RefreshButton" Grid.Column="1" Click="Refresh_Click"
@@ -54,17 +58,26 @@
 
         <ListView x:Name="DeviceList" Grid.Row="1" Margin="0,24,0,0" SelectionMode="None"
                   IsItemClickEnabled="True" ItemClick="DeviceRow_Click">
+            <ListView.Resources>
+                <!-- 卡片自己画悬停底色；把 ListViewItem 默认的灰底关掉，避免卡片下方露出一条"假阴影" -->
+                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+                <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="Transparent" />
+                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="Transparent" />
+            </ListView.Resources>
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="Margin" Value="0" />
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="Background" Value="Transparent" />
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 </Style>
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="v:DeviceRowModel">
-                    <Border Style="{StaticResource AppCardStyle}"
+                    <Border Style="{StaticResource DeviceCardStyle}"
                             Padding="18,20"
                             Margin="0,0,0,12"
                             RightTapped="DeviceRow_RightTapped"

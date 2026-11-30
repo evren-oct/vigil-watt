@@ -13,7 +13,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <FontIcon Glyph="&#xE72B;" FontSize="14"
                               Foreground="{ThemeResource AppAccentBrush}" />
-                    <TextBlock Text="设备电量" FontSize="15"
+                    <TextBlock Text="设备列表" FontSize="15"
                                Foreground="{ThemeResource AppAccentBrush}" />
                 </StackPanel>
                 <HyperlinkButton.KeyboardAccelerators>

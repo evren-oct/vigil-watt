@@ -16,7 +16,7 @@ using System.Text;
 
 namespace VigilWatt.App.Views;
 /// <summary>
-/// 功 能： 设备电量列表页。
+/// 功 能： 设备列表页。
 /// 2026/10/06 15:53:36 xliu
 /// </summary>
 

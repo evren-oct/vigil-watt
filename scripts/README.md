@@ -35,11 +35,6 @@
 | `probe-bolt-battery.py` | **罗技 Bolt 电量探针**（`pip install hidapi`）：在 `046D:C548` 的 `0xFF00/0x02` 长接口上发 HID++ 请求，优先 `0x1004` Unified Battery、回退 `0x1000` Battery Status，打印百分比与充电状态。用来核对插件读数是否与官方 HUB 一致 |
 | `probe-bolt-ping.py` | **罗技 Bolt 连通性探针**：同一接口发 `Root.Ping`，只看有没有回应——用来区分"设备没连、被别的进程占了会话、还是协议读错" |
 | `probe-bolt-receiver-info.py` | **罗技 Bolt 接收器信息 / 配对只读探针**：在 `046D:C548` 的 `0xFF00/0x02` 长接口上先发 `Root.Ping`，再发 `0xB5/0x03`（容量）、`0x5N`（Bolt 配对）与 `0x6N`（名称）读请求，打印原始回包。用于确认接收器是否实现 HID++ 1.0 `RECEIVER_INFO`——本机 C548 实测三次均无回包，容量走目录兜底（`docs/hardware/brands/logitech.md` §1.1） |
-| `test-rose-dongle-interactive.py` | ROSE dongle（38FF:0001）交互式被动监听 5 分钟，零写入——耳机按键操作会经 dongle 出现在这里，可当"耳机已连接"探针 |
-| `test-rose-dongle-passive.py` | ROSE dongle MI_03（consumer）被动监听 60 秒，零写入 |
-| `test-rose-dongle-endpoint.py` | ROSE dongle 接口 3 **绕过 HID 栈直读物理端点**（pyusb/libusb），只读不写。前提是 MI_03 已用 Zadig 换成 WinUSB——HID 驱动下 libusb 打不开设备，且 HID 栈只按描述符的 3 字节取包，端点上的长帧会被它丢掉。`--info` 打印配置/接口/端点，默认监听 0x82 300 秒 |
-| `test-rose-headset-getinfo.py` | FIRST ANGEL USB 直连官方 GET_INFO 查询（report 0xAB，帧格式来自官方升级工具反编译），纯只读 |
-| `test-rose-headset-passive.py` | FIRST ANGEL USB 直连 MI_03 被动监听 60 秒，零写入——看耳机是否自发推 0xAB 帧 |
 | `probe-mojhon-battery.py` | **墨将 E2B7 电量寄存器只读探针**：只重放实录里官方助手用过的读帧 `A5 04 <reg> <cks>`（寄存器 0x04 电量+充电标志 / 0x0B / 0xFA），不做命令枚举。解出 `payload[0]`=电量%、`payload[1]`=充电标志（0x00 放电 / 0x01 充电，见 `docs/hardware/brands/mojhon.md` §6.8）。`python probe-mojhon-battery.py [轮数] [间隔秒]`。**注意写入须 65 字节、首字节 0x00**，见 §6.6 |
 | `decode-frames.py` | **厂商通道帧解码器**（纯标准库）：读 USBPcap 导出脚本产出的 jsonl，按 `A5/A4/5A` 帧格式切包、逐条校验 checksum，打印「请求 → 应答」对照表。用来把抓包转成人能读的寄存器流水，见 `docs/hardware/brands/mojhon.md` §6.4 |
 | `probe-vendor-passive.py` | **通用厂商页 HID 被动监听，零写入**：只打开 `usage page >= 0xFF00` 的可读接口收 input report，不发任何字节。`python probe-vendor-passive.py <VID十六进制> [秒数]`。用于判断某设备的厂商通道是否自发上报（墨将为零自发帧，据此判定为查询型协议） |

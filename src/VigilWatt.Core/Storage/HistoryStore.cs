@@ -77,6 +77,7 @@ public class HistoryStore : IDisposable
                 ts INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_samples_device_ts ON samples(device_id, ts);
+            CREATE INDEX IF NOT EXISTS idx_samples_ts ON samples(ts);
             """;
         cmd.ExecuteNonQuery();
 

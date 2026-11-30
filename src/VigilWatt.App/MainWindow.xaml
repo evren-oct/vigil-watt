@@ -73,7 +73,7 @@
 
             <muxc:NavigationView.MenuItems>
                 <muxc:NavigationViewItemHeader Content="监控" />
-                <muxc:NavigationViewItem Content="设备电量" Tag="devices" IsSelected="True">
+                <muxc:NavigationViewItem Content="设备列表" Tag="devices" IsSelected="True">
                     <muxc:NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xEA34;" FontFamily="{StaticResource TablerIconFont}" FontSize="18" />
                     </muxc:NavigationViewItem.Icon>

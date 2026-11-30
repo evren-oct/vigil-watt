@@ -9,7 +9,7 @@ namespace VigilWatt.Core.Plugins.Mojhon;
 /// 读寄存器 0x04 取电量百分比。
 /// 2026/10/26 00:45:00 workbuddy
 ///
-/// 全部协议依据来自 USBPcap 实录（captures/mojhon-e2b7-20261026.pcap），帧格式与取值见
+/// 全部协议依据来自 USBPcap 实录（原始 pcap 未入库；可读帧见 docs/hardware/reference/captures/mojhon-vendor-frames.jsonl），帧格式与取值见
 /// docs/hardware/brands/mojhon.md §6；本文件不含任何推测字节。
 /// </summary>
 public sealed class MojhonPlugin : BatteryPluginBase

@@ -35,7 +35,7 @@
 | **CR-16** | P2 | 多个文件超过 400 行。拆分见下面的 D 项，不要先按行数硬拆。`MchosePlugin` 已从 1136 降到 1027：gmouse/V9/X9 走解释器、静态缓存改实例、`qhw-push` 改显式状态。**剩下的活**：`Probe` 的形态优先级 if 链、`TryKnownProtocol`、`PollDevice`、`TryParsePassiveInput`、`ResolveKind` 五处仍各认一遍协议名，抽成一张 `protocol → (探测/轮询/被动解析/图标)` 的表即可收成一处；本机只有 G87 可验，其余 5 套协议得逐字搬运 + diff 复核 | `WidgetWindow.xaml.cs`、`LogitechPlugin.cs`、`BatteryPluginBase.cs`、`MchosePlugin.cs`、`DeviceManager.cs`、`BatteryChartControl.xaml.cs` | `open` |
 | **CR-35** | P2 | 罗技打开成功后清了 `Io`，没清 `OpenFailed`。当前无实际后果 | `LogitechPlugin.cs:AttachCore` | `open` |
 | **CR-36** | P2 | `TryEnqueue` 失败时 `_refreshQueued` 不会复位。窗口关掉后不再收请求，当前无实际后果 | `WidgetWindow.xaml.cs:RequestRefresh`、`DevicesPage.xaml.cs:RequestRefresh` | `open` |
-| **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮 | `TaskbarPillWindow.cs:OnLButtonDown`、`TaskbarLayout.cs:Place` | `open` |
+| **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮。**2026-11-27 已避让第三方任务栏窗口（TrafficMonitor 等），任务按钮区（`MSTaskSwWClass`）仍未避让** | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `open` |
 | **CR-41** | P1 | 竖向任务栏、多屏、自动隐藏没有真机看过 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place` | `open` |
 | **CR-42** | P2 | 贴片颜色跟应用主题，不跟任务栏实际明暗 | `TaskbarPillRenderer.cs:SkinFor` | `open` |
 | **CR-48** | P2 | 贴片拖动手感没真机试过。留白靠 alpha=1 的命中层 | `TaskbarPillWindow.cs:OnLButtonDown` | `open` |

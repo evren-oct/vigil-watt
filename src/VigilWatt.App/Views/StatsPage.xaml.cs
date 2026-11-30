@@ -1,4 +1,5 @@
 using VigilWatt.App.Services;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -31,12 +32,26 @@ public sealed partial class StatsPage : Page
     /// <summary>上次画曲线用的数据指纹；相同时跳过重建，避免 DevicesChanged 把悬停气泡冲掉。</summary>
     private string? _chartKey;
 
+    /// <summary>切换时间范围时抑制 SelectionChanged，避免 ItemsSource 重置后重复查一次曲线。</summary>
+    private bool _suppressSelection;
+
+    /// <summary>范围切换去抖：快速来回点只跑最后一次查询。</summary>
+    private readonly DispatcherQueueTimer _rangeTimer;
+
     public StatsPage()
     {
         InitializeComponent();
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
+        _rangeTimer = DispatcherQueue.CreateTimer();
+        _rangeTimer.Interval = TimeSpan.FromMilliseconds(120);
+        _rangeTimer.IsRepeating = false;
+        _rangeTimer.Tick += (_, _) =>
+        {
+            _rangeTimer.Stop();
+            _ = ReloadDeviceListAsync();
+        };
     }
 
     // 页面被缓存复用、构造函数只跑一次：订阅与刷新必须跟着 Loaded/Unloaded 走（同 DevicesPage）
@@ -52,6 +67,7 @@ public sealed partial class StatsPage : Page
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
+        _rangeTimer.Stop();
         if (!_hooked) return;
         _hooked = false;
         App.Services.Manager.DevicesChanged -= OnDevicesChanged;
@@ -81,7 +97,8 @@ public sealed partial class StatsPage : Page
         foreach (var button in new[] { Range24, Range168, Range720 })
             button.IsChecked = ReferenceEquals(button, clicked);
 
-        _ = ReloadDeviceListAsync();
+        _rangeTimer.Stop();
+        _rangeTimer.Start();
     }
 
     /// <summary>查询放到线程池：UI 线程同步跑 SQLite 查询会卡住界面（S5 / CR-06）。</summary>
@@ -111,14 +128,26 @@ public sealed partial class StatsPage : Page
                         cur.Zip(entries, (a, b) => a.Id == b.Id && a.Name == b.Name).All(x => x);
         if (!sameList)
         {
-            DeviceCombo.ItemsSource = entries;
-            DeviceCombo.SelectedItem = entries.FirstOrDefault(e => e.Id == selectedId) ?? entries.FirstOrDefault();
+            _suppressSelection = true;
+            try
+            {
+                DeviceCombo.ItemsSource = entries;
+                DeviceCombo.SelectedItem = entries.FirstOrDefault(e => e.Id == selectedId) ?? entries.FirstOrDefault();
+            }
+            finally
+            {
+                _suppressSelection = false;
+            }
         }
 
         await RenderChartAsync();
     }
 
-    private void Device_SelectionChanged(object sender, SelectionChangedEventArgs e) => _ = RenderChartAsync();
+    private void Device_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressSelection) return;
+        _ = RenderChartAsync();
+    }
 
     private async Task RenderChartAsync()
     {

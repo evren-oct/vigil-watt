@@ -7,7 +7,7 @@ namespace VigilWatt.App.Services;
 /// <summary>
 /// 功 能： 任务栏贴片的协调层：按配置选中目标屏幕，在其任务栏上创建/维持一个 <see cref="TaskbarPillWindow"/>。
 /// 2026/10/20 15:22:00 xliu
-/// 屏幕变化（插拔、显示模式、DPI、任务栏位置）通过「拆旧建新」处理；稳态下 Reconcile 幂等返回、不触发任何窗口重排。
+/// 屏幕变化（插拔、显示模式、DPI、任务栏位置）通过「拆旧建新」处理；稳态只查原屏/DPI，全量解析 30 秒兜底一次。
 /// </summary>
 public sealed class TaskbarPillManager : IDisposable
 {
@@ -17,14 +17,19 @@ public sealed class TaskbarPillManager : IDisposable
     /// <summary>重建去抖拍数：切显示配置时任务栏句柄与 DPI 会连抖几拍，稳定 2 拍再动手。</summary>
     private const int StableTicksRequired = 2;
 
+    /// <summary>快路径最多走多久再强制全量解析一次显示器身份（30 秒）。</summary>
+    private const int FullReconcileIntervalMs = 30000;
+
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private readonly DispatcherQueueTimer _timer;
     private TaskbarPillWindow? _pill;
 
     // 缓存上一次成功 attach 的状态，用于快速路径去重
     private string? _cachedScreenId;
+    private string? _cachedScreenGdiName;
     private IntPtr _cachedTaskbar;
     private uint _cachedDpi;
+    private long _lastFullReconcileTicks;
 
     // 去抖用：待定状态与它连续出现的拍数
     private string? _pendingScreenId;
@@ -73,8 +78,8 @@ public sealed class TaskbarPillManager : IDisposable
         Log.Debug($"任务栏贴片：位置{(locked ? "已锁定" : "已解锁")}");
     }
 
-    /// <summary>稳态幂等；<paramref name="immediate"/> 跳过去抖（启动与设置保存要当场生效）。</summary>
-    private void Reconcile(bool immediate = false)
+    /// <summary>稳态幂等；immediate 跳过去抖，forceFull 跳过快路径但仍去抖。</summary>
+    private void Reconcile(bool immediate = false, bool forceFull = false)
     {
         if (_disposed) return;
 
@@ -84,6 +89,18 @@ public sealed class TaskbarPillManager : IDisposable
             Detach();
             return;
         }
+
+        // 稳态快路径：只查任务栏还在不在原屏、DPI 变没变。全量 QueryDisplayConfig +
+        // EnumDisplayMonitors + 找任务栏太贵，没必要每秒跑；30 秒兜底一次防身份变化。
+        long now = Environment.TickCount64;
+        bool fullDue = now - _lastFullReconcileTicks >= FullReconcileIntervalMs;
+        // 有去抖中的待重建时不能走快路径，否则永远等不到稳定第 2 拍。
+        if (!immediate && !forceFull && !fullDue && _pendingTicks == 0 && TryFastPath())
+        {
+            _pendingTicks = 0;
+            return;
+        }
+        _lastFullReconcileTicks = now;
 
         // 1. 解析目标屏幕：配置的屏不在（拔了 / 换了显示模式）就贴主屏，不能让贴片整块消失
         var screens = MonitorCatalog.AllScreens();
@@ -159,9 +176,28 @@ public sealed class TaskbarPillManager : IDisposable
         Detach();
         _pill = new TaskbarPillWindow(taskbar, OnPillInvalidated);
         _cachedScreenId = target.Value.Id;
+        _cachedScreenGdiName = target.Value.GdiName;
         _cachedTaskbar = taskbar;
         _cachedDpi = dpi;
         Log.Debug($"任务栏贴片：贴到 {target.Value.Label}（{target.Value.GdiName}），任务栏 0x{taskbar.ToInt64():X}，dpi={dpi}");
+    }
+
+    /// <summary>稳态快路径：贴片还在、任务栏还在原 GDI 屏、DPI 没变，就不必枚举显示器。</summary>
+    private bool TryFastPath()
+    {
+        if (_pill == null || !_pill.IsWindowValid) return false;
+        if (_cachedTaskbar == IntPtr.Zero || !Native.IsWindow(_cachedTaskbar)) return false;
+        if (string.IsNullOrEmpty(_cachedScreenGdiName)) return false;
+
+        var monitor = Native.MonitorFromWindow(_cachedTaskbar, Native.MONITOR_DEFAULTTONEAREST);
+        if (monitor == IntPtr.Zero) return false;
+        var info = new Native.MONITORINFOEX { cbSize = (uint)Marshal.SizeOf<Native.MONITORINFOEX>() };
+        if (!Native.GetMonitorInfoW(monitor, ref info)) return false;
+        if (!info.szDevice.Equals(_cachedScreenGdiName, StringComparison.OrdinalIgnoreCase)) return false;
+
+        uint dpi = Native.GetDpiForWindow(_cachedTaskbar);
+        if (dpi == 0) dpi = 96;
+        return dpi == _cachedDpi;
     }
 
     private void Detach()
@@ -169,6 +205,7 @@ public sealed class TaskbarPillManager : IDisposable
         _pill?.Dispose();
         _pill = null;
         _cachedScreenId = null;
+        _cachedScreenGdiName = null;
         _cachedTaskbar = IntPtr.Zero;
         _cachedDpi = 0;
         _pendingScreenId = null;
@@ -187,7 +224,7 @@ public sealed class TaskbarPillManager : IDisposable
         if (!_dispatcher.TryEnqueue(() =>
             {
                 Interlocked.Exchange(ref _invalidateQueued, 0);
-                Reconcile();
+                Reconcile(forceFull: true);
             }))
         {
             Interlocked.Exchange(ref _invalidateQueued, 0);   // 排队失败要复位，否则之后再也不会重建

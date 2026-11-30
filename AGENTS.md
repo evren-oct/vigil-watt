@@ -62,6 +62,7 @@ VigilWatt：Windows 无线设备电量监控（WinUI 3 / .NET 8，个人自用�
 ## 3. 动代码前
 
 - 先读 `docs/project/handoff.md`（会话快照）+ 相关专题文档；冲突时以专题文档为准。
+- 接新厂商 / 新型号 / 新协议前，先加载 [厂商接入 Skill](.agents/skills/vigil-watt-vendor-onboarding/SKILL.md)；Skill 只编排流程，规范仍以 [新厂商接入流程](docs/dev/vendor-onboarding-process.md) 等专题文档为准。
 - **设备验证状态只维护在 `docs/hardware/support-matrix.md`。** `README.md`、`handoff.md`、`protocols.md` 只链接，不复制状态表；新增或升级设备时先改矩阵，再改品牌文档。
 - **`handoff.md` 与 `changelog.md` 不许再写长。** 协议、坑、流程进专题文档，这两份只留指针。
   - `handoff.md` 只改 §1 现状和 §4 未完成待办。不追加本轮经过，不保留已完成待办，不抄发布过程。**全文超过 120 行，先删历史再写。**

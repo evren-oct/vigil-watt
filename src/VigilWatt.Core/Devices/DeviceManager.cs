@@ -739,17 +739,16 @@ public sealed class DeviceManager : IDisposable
         var status = _devices.GetOrAdd(incoming.Id, snapshot);
         bool isNew = ReferenceEquals(status, snapshot);
 
-        // 新设备立即通知 UI（watcher/插件首轮上报不等下一分钟轮询）
+        // 新设备先通知列表；DeviceUpdated 由下面的 changed 分支统一发，避免重复。
         if (isNew)
-        {
             DevicesChanged?.Invoke();
-            DeviceUpdated?.Invoke(status);
-        }
 
         int? previousPercent = isNew ? null : status.BatteryPercent;
         var previousKind = status.Kind;
 
-        bool changed = DeviceChangeDetector.HasChanged(status, snapshot);
+        // isNew 必须算变化：首轮 status 与 snapshot 是同一个对象，HasChanged 恒假，
+        // 否则新设备的第一条采样永远不写，24 小时统计/剩余时间都看不到它。
+        bool changed = isNew || DeviceChangeDetector.HasChanged(status, snapshot);
         // 指针遥测只影响 UI 刷新，**不参与** changed：否则 DPI 一变就写出一条电量采样
         bool pointerChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot);
         // 连接方式同理：插拔线只该刷新徽标，不该写采样

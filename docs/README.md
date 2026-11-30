@@ -52,6 +52,7 @@
 - [review-standard.md](dev/review-standard.md)：审查标准、红线和闭环流程。
 - [plugin-standard.md](dev/plugin-standard.md)：厂商插件的职责边界、三种架构、目录/协议 JSON 切分与提交前清单。
 - [vendor-onboarding-process.md](dev/vendor-onboarding-process.md)：新厂商接入流程、实施红线与验证要求。
+- [厂商接入 Skill](../.agents/skills/vigil-watt-vendor-onboarding/SKILL.md)：AI 的接入路由与停止条件；规范仍以 `vendor-onboarding-process.md` 为准。
 - [vendor-plugin-reference-index.md](dev/vendor-plugin-reference-index.md)：四大厂商参考实现索引与模板选择表。
 
 ## 硬件协议与安全
@@ -79,11 +80,11 @@
 ## 审查跟踪
 
 - [BACKLOG.md](reviews/BACKLOG.md)：仍未修复的审查项（`open` / `doing`）。
-- [2026-11-23-backlog-triage.md](reviews/2026-11-23-backlog-triage.md)：BACKLOG 全量分诊表（VERIFY / BUG / EVID / WONTFIX / SOMEDAY / REFACTOR）。
+- [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md)：BACKLOG 全量分诊表（VERIFY / BUG / EVID / WONTFIX / SOMEDAY / REFACTOR）。
 - [2026-11-23-active-query-write-audit.md](reviews/2026-11-23-active-query-write-audit.md)：M2 主动查询写入点静态盘点、现有闸门与风险。
 - [2026-11-23-active-query-gate-design.md](reviews/2026-11-23-active-query-gate-design.md)：M2 主动查询门控方案、能力覆盖现状与分步实施顺序。
 - [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md)：Beta 1 发版准备审计、阻塞项与社区验证清单。
-- [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/2026-11-24-test-project-core-logic-extraction-plan.md)：测试工程去 150 条 Core `Compile Include`、抽取 `VigilWatt.Core.Logic` 的待审查方案。
+- [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md)：测试工程去 150 条 Core `Compile Include`、抽取 `VigilWatt.Core.Logic` 的待审查方案。
 - [2026-11-24-active-query-capability-coverage.md](reviews/2026-11-24-active-query-capability-coverage.md)：主动查询能力覆盖与证据盘点（未提交，待审查）。
 - [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md)：手动目标探测的身份、授权、ProbePlan、实例证据与实施阶段。
 - [archive/BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md)：已关闭审查项及结论。

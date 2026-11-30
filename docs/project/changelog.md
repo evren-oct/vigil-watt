@@ -6,10 +6,22 @@
 
 > 更早的条目见 `docs/project/archive/`：`changelog-2026-10.md`
 
+## 2026-11-30
+
+- **新设备首条历史采样**：`DeviceManager.Upsert` 的 `changed` 在 `isNew` 时恒假（`status` 与 `snapshot` 是同一个对象），刚连接的设备没有第一条历史，24 小时统计和剩余时间都看不到它；现在 `isNew` 也算变化，首轮立即写采样。
+- **设备列表页改名与悬停样式**：导航、页标题、详情返回从「设备电量」改为「设备列表」；设备卡片加 1px 边框，并关掉 `ListViewItem` 默认灰底，去掉卡片下方那条“假阴影”。
+- **历史统计切换去抖**：范围切换加 120ms 去抖，重置 `ItemsSource` 时抑制 `SelectionChanged`，避免一次切换查两遍曲线；历史库补 `ts` 索引，缩小 24h/7d/30d 查询扫描量。
+- **任务栏悬停提示**：阴影从“外深内浅”改成外浅内深，边框对比度提高，文字改抗锯齿，去掉灰色硬块感。
+- **清理 tracked 冗余文件**：删除 `.cursor` 规则、`.zcodeignore` 和 5 个 ROSE 一次性探针；把测试工程拆分方案、BACKLOG 分诊表、北通 P2 设计归档到 `docs/reviews/archive/`，同步 README/INDEX/archive 索引；根目录 `captures/` 移到 `docs/hardware/reference/captures/`，根目录不再留抓包目录。
+
 ## 2026-11-27
 
 - **删掉两个 post-build 的 `icacls` 目标**（`RestoreExeIntegrityLevel` / `RestoreTestHostIntegrityLevel`）与 `run-app.ps1` 里的同类调用。它们把 SACL 强制标签提到 Medium 需要 `WRITE_OWNER`，普通终端只有 `Modify`，**恒失败（退出码 5）**，每次构建固定留 2 条 `MSB3075` 警告；真出现 Low IL 时也只报警告、修不了。当前工作区路径全链路无强制标签，exe 默认 Medium，前提不成立（CR-180）。遇 Low IL 改由维护者在管理员终端按需执行，步骤见 `dev/runtime-pitfalls.md` §20。
 - **AI 不再自己构建**：编译/运行一律把标准命令原文交给用户，由用户在自己终端执行（`AGENTS.md` §4）。
+- **任务栏贴片避让其它软件**：默认位原来只贴托盘左边，TrafficMonitor / 酷狗歌词等挂在任务栏里的第三方窗口会被整段盖住。现在每拍枚举任务栏后代窗口，把非 explorer / 非本进程的可见矩形传给 `TaskbarLayout.Place`，在任务栏轴上找最近空位；找不到才退回默认位。任务按钮区仍未避让（CR-39）。见 `dev/runtime-pitfalls.md` §16.13。
+- **贴片残留清扫取错 PID**：`GetWindowThreadProcessId` 的返回值是线程 ID，原代码拿它和进程 ID 比，清扫实际从未命中；改成 `out` 参数后按进程 ID 判定。
+- **贴片/托盘去掉无变化重绘**：贴片 1 秒定时器只保留任务栏几何查询，第三方窗口扫描降到 3 秒；位图按「坐标+宽高+渲染版本」跳过重复 `UpdateLayeredWindow`。托盘图标按「最低电量+充电态+提示文字」指纹跳过重画与 `NIM_MODIFY`。见 `dev/runtime-pitfalls.md` §16.14。
+- **常驻轮询继续降开销**：`TaskbarPillManager` 稳态只查任务栏原屏/DPI，全量显示器解析 30 秒兜底；贴片缓存托盘句柄与 DPI，命中测试/避让搜索去掉每拍数组/`List` 分配，`TryEnqueue` 改用缓存 handler；拖动静止时只读一次全局按键。
 
 ## 2026-11-26
 

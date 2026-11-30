@@ -682,7 +682,7 @@ dotnet test src/tests/VigilWatt.Core.Tests -c Release --logger "console;verbosit
 - 本报告没有修改业务代码、版本号、协议 JSON、设备目录或插件实现；并行 AI 的 testhost 完整性修复保留在工作区，但不属于本报告改动。
 - 没有合并分支、没有提交、没有推送、没有创建 GitHub/Gitee Release。
 - 没有创建 Issue、修改 PR 或添加标签；第 8/11 节只是建议关联项。
-- `docs/INDEX.md` 当前由生成器收录了未跟踪的 `docs/reviews/2026-11-24-test-project-core-logic-extraction-plan.md`（并行 AI 的方案稿），不属于本次审计基线；提交前需决定该文档去留后重跑 `python scripts/gen-doc-index.py`，本轮没有手改索引。
+- 2026-11-30 收口：并行 AI 的 `2026-11-24-test-project-core-logic-extraction-plan.md` 已归档到 `docs/reviews/archive/`，索引已重新生成；本报告审计时它尚未跟踪，不属于本次审计基线。
 
 ## 13. 预发布可绑定 Issue 与可引用 PR 证据
 

@@ -4,7 +4,7 @@ using Xunit;
 namespace VigilWatt.Core.Tests;
 
 /// <summary>
-/// 功 能： 任务栏贴片的定位数学（T1–T9）。
+/// 功 能： 任务栏贴片的定位数学（T1–T9、T13–T23）。
 /// 2026/10/10 21:34:00 xliu
 /// 这块算错的表现是"贴片跑到屏幕外 / 盖住时钟 / 拖动空走一截"， 都是纯几何，必须能在单测里复现。
 /// </summary>
@@ -181,6 +181,81 @@ public class TaskbarLayoutTests
         var rightChip = new PixelRect(1720, 400, 200, 36);
         var (rx, _) = TaskbarLayout.PlaceTooltip(rightBar, rightChip, 120, 28, 4, work);
         Assert.Equal(1720 - 120 - 4, rx);
+    }
+
+    // T18：默认位压到第三方任务栏窗口时，往左挪到最近的空位
+    [Fact]
+    public void Place_AvoidsOccupiedWindow()
+    {
+        PixelRect[] occupied = [new(1500, 1032, 190, 48)];
+
+        var (x, _) = TaskbarLayout.Place(BottomTaskbar, BottomTray, 200, 36, 0, 6, occupied, out int applied);
+
+        Assert.Equal(1500 - 6 - 200, x);
+        Assert.Equal(x - (1700 - 200 - 6), applied);
+    }
+
+    // T19：障碍两侧都有空位时取更近的一侧，不一律往左推
+    [Fact]
+    public void Place_ChoosesNearestFreeSide()
+    {
+        PixelRect[] occupied = [new(1200, 1032, 100, 48)];
+
+        var (x, _) = TaskbarLayout.Place(BottomTaskbar, BottomTray, 200, 36, -300, 6, occupied, out _);
+
+        Assert.Equal(1300 + 6, x);
+    }
+
+    // T20：连续两个障碍要一直推到最左边那个的左侧
+    [Fact]
+    public void Place_CascadesAcrossOccupiedWindows()
+    {
+        PixelRect[] occupied =
+        [
+            new(1200, 1032, 100, 48),
+            new(1400, 1032, 100, 48),
+        ];
+
+        var (x, _) = TaskbarLayout.Place(BottomTaskbar, BottomTray, 200, 36, 0, 6, occupied, out _);
+
+        Assert.Equal(1200 - 6 - 200, x);
+    }
+
+    // T21：任务栏被占满时退回默认位，贴片不能因为避让而消失
+    [Fact]
+    public void Place_FallsBackWhenNoFreeSpace()
+    {
+        PixelRect[] occupied = [new(0, 1032, 1920, 48)];
+
+        var (x, _) = TaskbarLayout.Place(BottomTaskbar, BottomTray, 200, 36, 0, 6, occupied, out int applied);
+
+        Assert.Equal(1700 - 200 - 6, x);
+        Assert.Equal(0, applied);
+    }
+
+    // T22：竖向任务栏同样避开托盘上方的第三方窗口
+    [Fact]
+    public void Place_VerticalTaskbar_AvoidsOccupiedWindow()
+    {
+        var taskbar = new PixelRect(0, 0, 48, 1080);
+        var tray = new PixelRect(0, 860, 48, 220);
+        PixelRect[] occupied = [new(0, 810, 48, 40)];
+
+        var (_, y) = TaskbarLayout.Place(taskbar, tray, 200, 36, 0, 6, occupied, out int applied);
+
+        Assert.Equal(810 - 6 - 36, y);
+        Assert.Equal(y - (860 - 36 - 6), applied);
+    }
+
+    // T23：没有第三方窗口时与旧行为完全一致
+    [Fact]
+    public void Place_EmptyOccupiedKeepsDefault()
+    {
+        var (x, _) = TaskbarLayout.Place(
+            BottomTaskbar, BottomTray, 200, 36, 0, 6, Array.Empty<PixelRect>(), out int applied);
+
+        Assert.Equal(1700 - 200 - 6, x);
+        Assert.Equal(0, applied);
     }
 }
 

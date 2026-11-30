@@ -131,7 +131,7 @@ light-dismiss，**用它右键菜单就关不掉**。所以贴片的右键菜单
   路径共用同一个属性，否则消息到达时会被绕过。
 - **锁定（默认关闭）**：`AppSettings.TaskbarBatteryLockPosition` 默认 `false`，与升级前行为一致，
   要彻底固定再自己打开。锁定时 `OnLButtonDown` 直接返回，并且**把轮询表停掉**（`SyncDragTimer`）
-  ——常驻 20Hz 读全局按键只为支持拖动，锁住就没必要跑。解锁时重新起表，间隔回到 `DragIdleTickMs`。
+  ——常驻 10Hz 读全局按键只为支持拖动，锁住就没必要跑。解锁时重新起表，间隔回到 `DragIdleTickMs`。
 
 两个入口都走 `TaskbarPillManager.SetLockPosition`（唯一落盘点）：贴片右键菜单的可勾选项
 （`AppPopupMenu.Show` 的可选参数，小组件不传、菜单不变）与设置页开关（`Toggled` 即时生效，
@@ -243,3 +243,53 @@ Windows 任务栏**自己就有一个电池图标**，贴片再重复一遍纯�
 
 **未定论**：本次没有在复现时抓到"到底漏销毁还是实例被覆盖"（`Log.Debug` 没开，也没有实例→hwnd 映射），
 所以修法是"堵死四个缺口 + 自愈"，不是单点定因。建窗与清残留都会记日志，下次复现能自证。见已归档 CR-107（[BACKLOG-CLOSED.md](../../reviews/archive/BACKLOG-CLOSED.md)）。
+
+### 16.13 避让任务栏上的其它软件（2026-11-27）
+
+**症状**：右侧已经有 TrafficMonitor / 酷狗歌词等任务栏工具时，贴片默认位仍紧贴托盘左边，直接盖在它们上面。
+
+**根因**：`TaskbarLayout.Place` 只认 `TrayNotifyWnd`，默认位 = `tray.Left - pillW - gap`；而任务栏工具的
+窗口恰好也挂在 `Shell_TrayWnd` 下、托盘左边。本机实测（2560×1440、100%）：
+
+| 窗口 | 类名 | 矩形（屏幕像素） |
+|---|---|---|
+| 任务栏 | `Shell_TrayWnd` | 0..2560 × 1392..1440 |
+| 托盘 | `TrayNotifyWnd` | 2284..2560 |
+| TrafficMonitor | `#32770` / `TrafficMonitorTaskbarWindow` | 1981..2286 |
+| 贴片默认位（宽 122） | `VigilWattTaskbarPill` | 2156..2278 |
+
+默认位整段落在 TrafficMonitor 里；用户只能手动往左拖开，重启/重置后又盖回去。
+
+**修法**：`TaskbarPillWindow.TryGetTaskbar` 按 §16.14 的节流用 `EnumChildWindows` 扫任务栏后代，收集「可见、
+有尺寸、与任务栏相交、进程不是 explorer 也不是本进程（并排除另一个 `VigilWattTaskbarPill`）」的窗口矩形，传给
+`TaskbarLayout.Place` 的新重载。纯函数在任务栏轴上找离默认位最近的空位（两侧都看，取距离最小），
+找不到才退回默认位。托盘只参与"换位置"时的判定：用户主动拖到托盘上仍然允许，不会被强行拽回来。
+
+**边界**：只识别独立进程的窗口；跑在 explorer 进程里的 deskband 不会被识别（Win11 已移除该机制）。
+任务栏按钮区（`MSTaskSwWClass`）仍不避让，CR-39 保持 open。
+
+**验证**：`TaskbarLayoutTests` T18–T23 覆盖「往左避让 / 两侧取近 / 连续障碍 / 无空位回退 / 竖向 / 空列表不变」；
+真机看 TrafficMonitor 打开时贴片默认落在它左侧、重置位置不覆盖。
+
+### 16.14 轮询与重绘只在需要时做（2026-11-27）
+
+**动机**：贴片每秒都 `EnumChildWindows` + `CopyToDib` + `UpdateLayeredWindow`；托盘每次设备事件都重画
+32×32 图标并 `NIM_MODIFY`，即使电量/充电/提示文字没变。
+
+**改法**：
+
+- 1 秒定时器保留，只做任务栏/托盘矩形与 DPI 的便宜查询；第三方窗口扫描改为 **3 拍一次**（任务栏几何
+  变化时立即扫），新工具最多晚 3 秒被避让。
+- `TaskbarPillManager` 稳态只查「任务栏还在不在原 GDI 屏、DPI 变没变」；`QueryDisplayConfig` +
+  `EnumDisplayMonitors` + 找任务栏的全量解析改为 **30 秒兜底一次**，不再每秒跑。贴片报告显示配置/
+  DPI 变化时走 `forceFull` 立即全量解析（仍保留 2 拍去抖）。
+- 贴片记住上次真正提交的「客户区坐标 + 宽高 + 渲染版本」；三者都没变就跳过 `CopyToDib` /
+  `UpdateLayeredWindow`。位图只在 `_needRender`（设备读数/主题/DPI 变化）时重画；自动隐藏回来后
+  强制重传一次，防 DWM 丢掉隐藏期间的分层面。
+- 贴片缓存托盘句柄与 `_windowDpi`；命中测试直接线性扫 `_hits`，避让搜索不再为障碍列表分配
+  `List`；`TryEnqueue` 用缓存的 `DispatcherQueueHandler`，队列关闭时复位排队标志。
+- 拖动轮询静止时只读 `GetAsyncKeyState`，只有按下边缘/拖动中才读 `GetCursorPos`。
+- 托盘图标先算「最低电量 + 充电态 + 提示文字」指纹；`_iconAdded` 且指纹没变就直接返回，不再建位图、
+  不再 `NIM_MODIFY`。explorer 重启后 `_iconAdded=false`，仍会重新 ADD。
+
+**边界**：指针遥测/连接方式变化仍可能触发贴片重画（悬停提示要跟着变），但不再有每秒固定重画。

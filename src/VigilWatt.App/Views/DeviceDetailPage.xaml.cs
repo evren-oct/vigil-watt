@@ -29,6 +29,8 @@ public sealed partial class DeviceDetailPage : Page
     /// <summary>指标行的内容指纹：值没变就不重建元素，免得每分钟白闪一次。</summary>
     private string _metricsKey = "";
     private int _heroGeneration;
+    /// <summary>已经为哪个远端路径弹过提示：用户手动关掉后不再每分钟重弹。</summary>
+    private string _imageErrorKey = "";
 
     public DeviceDetailPage()
     {
@@ -49,6 +51,7 @@ public sealed partial class DeviceDetailPage : Page
         _pointerOverPlate = false;
         AdjustImageButton.Visibility = Visibility.Collapsed;
         GoneText.Visibility = Visibility.Collapsed;
+        HideImageError();
         Apply();
     }
 
@@ -164,6 +167,7 @@ public sealed partial class DeviceDetailPage : Page
         var imageKey = DeviceCustomizationResolver.ImageKey(raw.Id, settings.DeviceCustomizations);
         if (!App.Services.DeviceImages.TryResolve(raw, imageKey, out var asset))
         {
+            HideImageError();
             ShowHeroIcon(d, color);
             return;
         }
@@ -173,6 +177,7 @@ public sealed partial class DeviceDetailPage : Page
         AdjustImageButton.Visibility = _pointerOverPlate ? Visibility.Visible : Visibility.Collapsed;
         if (App.Services.DeviceImages.TryGetCachedImage(asset, 224, out var cached))
         {
+            HideImageError();
             ShowHeroImage(cached);
             return;
         }
@@ -185,15 +190,58 @@ public sealed partial class DeviceDetailPage : Page
     {
         try
         {
-            var image = await App.Services.DeviceImages.GetImageAsync(asset, 224);
-            if (!_hooked || generation != _heroGeneration || image is null) return;
-            ShowHeroImage(image);
+            var result = await App.Services.DeviceImages.LoadAsync(asset, 224);
+            if (!_hooked || generation != _heroGeneration) return;
+            if (result.Image is not null)
+            {
+                HideImageError();
+                ShowHeroImage(result.Image);
+                return;
+            }
+            // 关掉联网、本机没图都不弹；只有真的下载失败才打扰用户一次
+            if (result.Failure == DeviceImageLoadFailure.DownloadFailed) ShowImageError(asset, result.Error);
         }
         catch (Exception ex)
         {
             Log.Warn($"设备图片加载失败 {asset.ImagePath}: {ex.Message}");
         }
     }
+
+    /// <summary>同一张图只弹一次：用户点关闭后，每分钟的轮询不该把提示再顶出来。</summary>
+    private void ShowImageError(DeviceImageAsset asset, string? error)
+    {
+        if (_imageErrorKey == asset.RemoteRelativePath) return;
+        _imageErrorKey = asset.RemoteRelativePath;
+        ImageErrorBar.Message = string.IsNullOrWhiteSpace(error)
+            ? $"{asset.Model} 的产品图没能取到，已回退为图标。"
+            : $"{asset.Model} 的产品图没能取到（{error}），已回退为图标。";
+        ImageErrorBar.IsOpen = true;
+    }
+
+    private void HideImageError()
+    {
+        _imageErrorKey = "";
+        ImageErrorBar.IsOpen = false;
+    }
+
+    /// <summary>重试：先清掉这张图的失败记忆，再走一遍 Hero 重画。</summary>
+    private void RetryImage_Click(object sender, RoutedEventArgs e)
+    {
+        if (_deviceId.Length == 0) return;
+        var device = App.Services.Manager.Find(_deviceId);
+        if (device is null) return;
+
+        var settings = App.Services.Settings;
+        var imageKey = DeviceCustomizationResolver.ImageKey(device.Id, settings.DeviceCustomizations);
+        if (App.Services.DeviceImages.TryResolve(device, imageKey, out var asset))
+            App.Services.DeviceImages.ClearFailure(asset);
+
+        HideImageError();
+        Apply();
+    }
+
+    private void OpenImageSettings_Click(object sender, RoutedEventArgs e) =>
+        App.Services.MainWindow?.ShowSettings();
 
     private void ShowHeroImage(ImageSource image)
     {

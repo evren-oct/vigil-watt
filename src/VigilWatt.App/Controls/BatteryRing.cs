@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
 using Windows.UI;
 using XamlPath = Microsoft.UI.Xaml.Shapes.Path;
@@ -78,39 +77,31 @@ public sealed class BatteryRing : ContentControl
         var grid = new Grid { Width = size, Height = size };
 
         // 轨道用同色压淡：换成灰色会和"离线"撞色，同色轨道才读得出"这是同一条尺子"
-        grid.Children.Add(new Ellipse
-        {
-            Width = radius * 2,
-            Height = radius * 2,
-            Stroke = new SolidColorBrush(Color.FromArgb(0x33, RingColor.R, RingColor.G, RingColor.B)),
-            StrokeThickness = StrokeWidth,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        });
+        grid.Children.Add(BuildCircle(center, radius,
+            new SolidColorBrush(Color.FromArgb(0x33, RingColor.R, RingColor.G, RingColor.B))));
 
         double fraction = IsKnown ? Math.Clamp(Percent / 100d, 0d, 1d) : 0d;
         var brush = new SolidColorBrush(RingColor);
 
-        if (fraction >= 0.9999)
-        {
-            // 满格：起终点重合的 ArcSegment 画不出来，直接画整圆
-            grid.Children.Add(new Ellipse
-            {
-                Width = radius * 2,
-                Height = radius * 2,
-                Stroke = brush,
-                StrokeThickness = StrokeWidth,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
-        }
-        else if (fraction > 0)
-        {
-            grid.Children.Add(BuildArc(center, radius, fraction, brush));
-        }
+        // 满格：起终点重合的 ArcSegment 画不出来，直接画整圆
+        if (fraction >= 0.9999) grid.Children.Add(BuildCircle(center, radius, brush));
+        else if (fraction > 0) grid.Children.Add(BuildArc(center, radius, fraction, brush));
 
         Content = grid;
     }
+
+    /// <summary>整圆也走 Path：Ellipse 的描边画在边界内，与圆弧（描边居中）不同心，会差半个线宽。</summary>
+    private static XamlPath BuildCircle(double center, double radius, Brush brush) => new()
+    {
+        Data = new EllipseGeometry
+        {
+            Center = new Point(center, center),
+            RadiusX = radius,
+            RadiusY = radius,
+        },
+        Stroke = brush,
+        StrokeThickness = StrokeWidth,
+    };
 
     /// <summary>从 12 点方向顺时针扫 fraction 圈。</summary>
     private static XamlPath BuildArc(double center, double radius, double fraction, Brush brush)

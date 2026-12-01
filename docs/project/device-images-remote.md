@@ -69,7 +69,7 @@ $env:VIGILWATT_IMAGE_R2_BASE  = "https://..."
 2. 设备上线后按显示名 / VID+PID 匹配，得到 `RemoteRelativePath`。
 3. 读取顺序：用户 `device-images\` > `device-images-cache\<版本>\` > 远端。
 4. 缓存未命中 → 按来源模式下载 → 校验魔数 → 写缓存 → 解码显示。
-5. 任一步失败 → 静默回退 `DeviceIconFactory` 的几何图标，不弹错、不阻塞界面。
+5. 任一步失败 → 回退 `DeviceIconFactory` 的几何图标，不阻塞界面；**远端真的失败**时详情页顶部弹一次 `InfoBar`（可「重试」/「打开设置」），关联网与本机没图不弹。
 
 ## 5. 来源模式与超时
 
@@ -119,16 +119,19 @@ powershell -ExecutionPolicy Bypass -File scripts\sync-device-images.ps1 `
 `VigilWatt.App.csproj`：
 
 - 始终复制 `Assets\device-images\**\manifest.json`；
-- 仅 Debug 复制 `*.png`，Release/publish 不含 PNG。
+- `*.png` **默认一律不复制**（Debug 也不带，直接走按需下载）；本地开发要看本地图时显式加
+  `-p:DeviceImagesLocal=true`，只对 Debug 生效。
 
-Release 输出应为 315 个 manifest、0 张 PNG。升级用户安装目录可能残留旧 PNG，不影响功能，不做安装目录清理。
+Release 输出应为 315 个 manifest、0 张 PNG，Debug 默认同样如此。升级用户安装目录可能残留旧 PNG，不影响功能，不做安装目录清理。
 `scripts/build-installer.ps1` 在 publish 后会再清一次 `publish\Assets\device-images` 里的 PNG，防止旧输出被 vpk 打进包。
 直接手动 `dotnet publish -o publish` 时，先删一次 `publish\Assets\device-images` 下的旧 PNG。
 
 ## 9. 验收
 
 - [ ] 全新安装 Release：`publish/Assets/device-images` 只有 manifest；联网打开详情页出图。
+- [ ] Debug 默认构建：输出目录同样只有 manifest，打开详情页即触发一次下载。
 - [ ] 断网 → 几何图标，无报错、无卡顿、无弹窗。
+- [ ] 远端失败（断网 / 地址改坏）打开详情页：顶部 `InfoBar` 只弹一次，点「重试」重新请求，点关闭后轮询不再重弹；关联网开关时不弹。
 - [ ] 缓存命中零请求；关闭联网开关零请求；清缓存后重新下载。
 - [ ] 国内优先/海外优先分别屏蔽一个源，确认回退。
 - [ ] 配色弹窗、切设备、快速返回不串图；列表/托盘/贴片/小组件不变。

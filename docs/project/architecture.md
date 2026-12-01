@@ -119,7 +119,7 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 | `%LOCALAPPDATA%\VigilWatt\history.db` | SQLite `samples(device_id, name, percent, charging, ts)`，索引 (device_id, ts)。**ts = UTC 毫秒**（`DateTimeOffset.ToUnixTimeMilliseconds`） |
 | `%LOCALAPPDATA%\VigilWatt\logs\app-yyyy-MM-dd.log` | **按本地日期每天一个文件**的运行日志（协议原始报文也在）。行首为**本地时间**；文件首行是"时间基准"声明，用于与 history.db 的 UTC 时间对齐 |
 | `%LOCALAPPDATA%\VigilWatt\logs\log-error.txt` | 兜底文件：连续写日志失败时记录（带节流与上限），正常运行时不产生 |
-| `src/VigilWatt.App/Assets/device-images/` | 产品图 manifest（随包分发）；PNG 仅 Debug 本地开发图，Release 走远端 |
+| `src/VigilWatt.App/Assets/device-images/` | 产品图 manifest（随包分发）；PNG 需 `-p:DeviceImagesLocal=true` 才复制，默认与 Release 都走远端 |
 | `%LOCALAPPDATA%\VigilWatt\device-images\` | 用户产品图覆盖包（可选整机图；Debug 在 exe 旁 `data\device-images\`） |
 | `%LOCALAPPDATA%\VigilWatt\device-images-cache\<版本>\` | 远端产品图按需下载缓存（可清空；Debug 在 exe 旁 `data\device-images-cache\`） |
 

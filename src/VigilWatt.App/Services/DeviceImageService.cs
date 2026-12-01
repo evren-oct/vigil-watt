@@ -9,9 +9,27 @@ using Windows.Storage.Streams;
 
 namespace VigilWatt.App.Services;
 
+/// <summary>取图失败的原因；详情页只在 <see cref="DownloadFailed"/> 时提示，其余属于“本来就没图”。</summary>
+public enum DeviceImageLoadFailure
+{
+    None,
+    OnlineDisabled,
+    DownloadFailed,
+}
+
+/// <summary>一次取图的结局：Image 为空时 Failure 说明能不能给用户看提示。</summary>
+public readonly record struct DeviceImageLoadResult(
+    ImageSource? Image, DeviceImageLoadFailure Failure, string? Error)
+{
+    public static DeviceImageLoadResult None => default;
+
+    public static DeviceImageLoadResult Ok(ImageSource image) =>
+        new(image, DeviceImageLoadFailure.None, null);
+}
+
 /// <summary>
 /// 功 能： 把设备图片包接到详情页：本地优先、版本缓存、远端按需下载。
-/// 2026/11/12 20:05:00 20211；2026/11/30 加远端双源与缓存
+/// 2026/11/12 20:05:00 20211；2026/11/30 加远端双源与缓存；2026/12/01 失败带原因
 /// 图片只在详情页用；列表、托盘、贴片和小组件仍走 DeviceIconFactory 的几何图标。
 /// </summary>
 public sealed class DeviceImageService : IDisposable
@@ -25,8 +43,8 @@ public sealed class DeviceImageService : IDisposable
     private readonly string _version;
     private readonly string _cacheRoot;
     private readonly Dictionary<string, ImageSource> _cache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, Task<ImageSource?>> _inflight = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, DateTimeOffset> _failed = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Task<DeviceImageLoadResult>> _inflight = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTimeOffset At, string? Error)> _failed = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
     private CancellationTokenSource _cacheCts = new();
     private long _cacheGeneration;
@@ -89,9 +107,14 @@ public sealed class DeviceImageService : IDisposable
     /// <summary>同一路径只解码一次；远端未命中时才发请求，失败静默返回 null。</summary>
     public async Task<ImageSource?> GetImageAsync(
         DeviceImageAsset asset, int decodeWidth, CancellationToken ct = default)
+        => (await LoadAsync(asset, decodeWidth, ct).ConfigureAwait(false)).Image;
+
+    /// <summary>带原因的取图：区分“本来没图”与“下载失败”，只有后者值得打扰用户。</summary>
+    public async Task<DeviceImageLoadResult> LoadAsync(
+        DeviceImageAsset asset, int decodeWidth, CancellationToken ct = default)
     {
-        if (_disposed) return null;
-        if (TryGetCachedImage(asset, decodeWidth, out var cached)) return cached;
+        if (_disposed) return DeviceImageLoadResult.None;
+        if (TryGetCachedImage(asset, decodeWidth, out var cached)) return DeviceImageLoadResult.Ok(cached);
 
         var local = LocalPath(asset);
         if (local is not null)
@@ -100,34 +123,39 @@ public sealed class DeviceImageService : IDisposable
             if (image is not null)
             {
                 CacheImage(local, decodeWidth, image);
-                return image;
+                return DeviceImageLoadResult.Ok(image);
             }
-            if (asset.IsUserOverride) return null;
+            if (asset.IsUserOverride) return DeviceImageLoadResult.None;
             if (string.Equals(local, CachePath(asset), StringComparison.OrdinalIgnoreCase))
             {
                 try { File.Delete(local); } catch { /* 下次重下 */ }
             }
         }
 
-        if (asset.IsUserOverride || string.IsNullOrWhiteSpace(asset.RemoteRelativePath)) return null;
+        if (asset.IsUserOverride || string.IsNullOrWhiteSpace(asset.RemoteRelativePath))
+            return DeviceImageLoadResult.None;
 
         var settings = App.Services.Settings;
-        if (!settings.DeviceImagesOnline) return null;
+        if (!settings.DeviceImagesOnline)
+            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.OnlineDisabled, "已关闭联网下载");
 
         var mode = DeviceImageSourceModes.Parse(settings.DeviceImageSourceMode);
         ResetFailuresIfModeChanged(mode);
 
         var cachePath = CachePath(asset);
-        if (cachePath is null) return null;
+        if (cachePath is null) return DeviceImageLoadResult.None;
         if (File.Exists(cachePath))
         {
             var image = await DecodeFileAsync(cachePath, decodeWidth, ct).ConfigureAwait(false);
-            if (image is not null) CacheImage(cachePath, decodeWidth, image);
-            return image;
+            if (image is not null)
+            {
+                CacheImage(cachePath, decodeWidth, image);
+                return DeviceImageLoadResult.Ok(image);
+            }
         }
 
         var key = $"{asset.RemoteRelativePath}|{decodeWidth}";
-        Task<ImageSource?>? existing;
+        Task<DeviceImageLoadResult>? existing;
         lock (_gate) _inflight.TryGetValue(key, out existing);
         if (existing is not null) return await existing.ConfigureAwait(false);
 
@@ -143,11 +171,12 @@ public sealed class DeviceImageService : IDisposable
         }
     }
 
-    private async Task<ImageSource?> LoadRemoteAsync(
+    private async Task<DeviceImageLoadResult> LoadRemoteAsync(
         DeviceImageAsset asset, string cachePath, int decodeWidth,
         DeviceImageSourceMode mode, CancellationToken ct)
     {
-        if (IsFailureCached(asset.RemoteRelativePath)) return null;
+        if (IsFailureCached(asset.RemoteRelativePath, out var cachedError))
+            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, cachedError);
 
         var cacheCts = _cacheCts;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, cacheCts.Token);
@@ -156,37 +185,37 @@ public sealed class DeviceImageService : IDisposable
             .DownloadAsync(asset.RemoteRelativePath, _version, mode, linked.Token)
             .ConfigureAwait(false);
 
-        if (linked.IsCancellationRequested) return null;
+        if (linked.IsCancellationRequested) return DeviceImageLoadResult.None;
         if (!result.Success || result.Data is null)
         {
             MarkFailure(asset.RemoteRelativePath, result.Error);
-            return null;
+            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, result.Error);
         }
 
-        if (generation != Interlocked.Read(ref _cacheGeneration)) return null;
+        if (generation != Interlocked.Read(ref _cacheGeneration)) return DeviceImageLoadResult.None;
         try
         {
             await WriteCacheAsync(cachePath, result.Data, linked.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            return null;
+            return DeviceImageLoadResult.None;
         }
         catch (Exception ex)
         {
             Log.Warn($"产品图缓存写入失败 {cachePath}: {ex.Message}");
-            return null;
+            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, "缓存写入失败");
         }
 
         var image = await DecodeAsync(result.Data, decodeWidth).ConfigureAwait(false);
         if (image is null)
         {
             try { File.Delete(cachePath); } catch { /* 下次重下 */ }
-            return null;
+            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, "图片解码失败");
         }
         CacheImage(cachePath, decodeWidth, image);
         Log.Info($"产品图已下载（{result.SourceName}）: {asset.RemoteRelativePath}");
-        return image;
+        return DeviceImageLoadResult.Ok(image);
     }
 
     private async Task<ImageSource?> DecodeFileAsync(string path, int decodeWidth, CancellationToken ct)
@@ -372,20 +401,31 @@ public sealed class DeviceImageService : IDisposable
         lock (_gate) _failed.Clear();
     }
 
-    private bool IsFailureCached(string key)
+    /// <summary>详情页点“重试”时只清这一张图的失败记忆，绕过 5 分钟冷却。</summary>
+    public void ClearFailure(DeviceImageAsset asset)
+    {
+        if (string.IsNullOrWhiteSpace(asset.RemoteRelativePath)) return;
+        lock (_gate) _failed.Remove(asset.RemoteRelativePath);
+    }
+
+    private bool IsFailureCached(string key, out string? error)
     {
         lock (_gate)
         {
-            if (_failed.TryGetValue(key, out var at) && DateTimeOffset.UtcNow - at < FailureTtl)
+            if (_failed.TryGetValue(key, out var entry) && DateTimeOffset.UtcNow - entry.At < FailureTtl)
+            {
+                error = entry.Error;
                 return true;
+            }
             _failed.Remove(key);
+            error = null;
             return false;
         }
     }
 
     private void MarkFailure(string key, string? error)
     {
-        lock (_gate) _failed[key] = DateTimeOffset.UtcNow;
+        lock (_gate) _failed[key] = (DateTimeOffset.UtcNow, error);
         Log.Warn($"产品图下载失败 {key}: {error}");
     }
 

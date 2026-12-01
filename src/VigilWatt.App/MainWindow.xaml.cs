@@ -80,6 +80,19 @@ public sealed partial class MainWindow : Window
         WorkingSetTrim.Queue();
     }
 
+    /// <summary>从其它页面跳设置页：走 NavigationView 选中项，左侧高亮才不会和内容对不上。</summary>
+    public void ShowSettings()
+    {
+        foreach (var item in Nav.MenuItems)
+        {
+            if (item is NavigationViewItem { Tag: "settings" } target)
+            {
+                Nav.SelectedItem = target;
+                return;
+            }
+        }
+    }
+
     /// <summary>
         /// 按用户设置 + 本机能力应用窗口背景材质（设置页改完也会调这里即时生效）。
         /// 三级回退：Mica（Win11）→ Acrylic（Win10 1809+）→ 纯色分层底。

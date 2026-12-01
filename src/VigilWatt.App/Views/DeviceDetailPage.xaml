@@ -39,6 +39,17 @@
                       HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="24" Padding="0,0,0,8">
 
+                <!-- 产品图取不到时提示一次：静默回退会让用户以为是“这台设备本来没图” -->
+                <InfoBar x:Name="ImageErrorBar" IsOpen="False" Severity="Warning"
+                         Title="产品图下载失败" IsClosable="True">
+                    <InfoBar.Content>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="重试" Click="RetryImage_Click" />
+                            <Button Content="打开设置" Click="OpenImageSettings_Click" />
+                        </StackPanel>
+                    </InfoBar.Content>
+                </InfoBar>
+
                 <!-- Hero：设备身份 + 电量，不着卡片底色 -->
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>

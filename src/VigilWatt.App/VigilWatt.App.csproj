@@ -72,10 +72,11 @@
     <!-- 导航图标字体：Tabler Icons 3.31.0 子集（6 个字形）+ MIT 许可 -->
     <Content Include="Assets\tabler-icons.ttf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\tabler-icons-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <!-- 设备产品图：manifest 随包分发；PNG 只在 Debug 带本地开发图，Release 走远端按需下载 -->
+    <!-- 设备产品图：manifest 随包分发；PNG 默认一律不带（Debug 也按需下载），
+         本地开发要看图时显式加 -p:DeviceImagesLocal=true（device-images-remote.md §8） -->
     <Content Include="Assets\device-images\**\manifest.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\device-images\**\*.png" CopyToOutputDirectory="PreserveNewest"
-             Condition="'$(Configuration)' == 'Debug'" />
+             Condition="'$(Configuration)' == 'Debug' and '$(DeviceImagesLocal)' == 'true'" />
     <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <!-- 更新日志随包分发：关于页离线可看全部历史版本，不必联网；格式契约见该文件头 -->
     <Content Include="..\..\docs\project\release-notes.md" Link="release-notes.md" CopyToOutputDirectory="PreserveNewest" />

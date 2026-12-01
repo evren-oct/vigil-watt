@@ -166,7 +166,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 - `VigilWattApp-win-Setup.exe`：安装包（**仅当前用户**、无 UAC、装到 `%LocalAppData%\VigilWattApp`，自动建桌面+开始菜单快捷方式、写卸载条目）
 - `VigilWattApp-win-Portable.zip`：绿色免安装版（vpk 顺带生成）
 - `VigilWattApp-*-full.nupkg`、`RELEASES`、`releases.win.json`：Velopack 更新数据；发布上传时（GitHub 主下载 / Gitee 镜像）由维护者将 `dist/` 全部产物作为附件上传，确保清单引用的包都可下载
-- 设备产品图：Release 只带 `Assets/device-images/**/manifest.json`，PNG 不再进包；发版前先把资产同步到 123/R2 并校验，见 `docs/project/device-images-remote.md` §7。
+- 设备产品图：只带 `Assets/device-images/**/manifest.json`，PNG 默认一律不进包（Debug 也是，见 `docs/project/device-images-remote.md` §8）；发版前先把资产同步到 123/R2 并校验，见同文档 §7。
 
 ### 关键决策与坑
 

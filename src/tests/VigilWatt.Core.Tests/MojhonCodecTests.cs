@@ -6,7 +6,7 @@ namespace VigilWatt.Core.Tests;
 /// <summary>
 /// 功 能： MojhonCodec —— 墨将 A5 帧协议的纯编解码。
 /// 2026/10/26 00:45:00 workbuddy
-/// 全部用例帧取自本机真机 USBPcap 实录（captures/mojhon-e2b7-20261026.pcap），
+/// 全部用例帧取自本机真机 USBPcap 实录（原始 pcap 未入库；可读帧见 docs/hardware/reference/captures/mojhon-vendor-frames.jsonl），
 /// 35/35 帧校验通过，出处见 docs/hardware/brands/mojhon.md §6.4。
 /// </summary>
 public class MojhonCodecTests

@@ -1,8 +1,9 @@
 # 设备产品图接入
 
 > 这是产品图的**单一接入手册**。新品牌/新型号按本文走，不要重新设计一套图片加载逻辑。
-> 当前内置资产：迈从键盘 31 款 / 170 个配色；罗技办公线 151 款；雷柏 96 款 / 296 个配色。
-> 合计 294 个型号 / 633 个配色 / 927 个文件、约 23.1 MB。快速校验：`python scripts/check-device-images.py`
+> 当前资产：迈从键盘 31 款 / 170 个配色；罗技 151 款办公线 + 16 款 G 系列（合计 167 款）；雷柏 96 款 / 296 个配色；北通 21 款 / 34 个配色。
+> 合计 315 个型号 / 667 个配色 / 982 个文件、约 25.8 MB（PNG 在 123/R2，仓库只留 manifest）。快速校验：`python scripts/check-device-images.py`
+> **代码与打包只依赖 manifest；PNG 已远端化并按需下载，见 [device-images-remote.md](device-images-remote.md)。**
 
 ## 0. 一句话流程
 
@@ -21,15 +22,18 @@ src/VigilWatt.App/Assets/device-images/<品牌>/<型号>/
     <配色>_thumb.png
 ```
 
-`VigilWatt.App.csproj` 用下面的规则把它复制到输出目录：
+`VigilWatt.App.csproj` 始终复制 manifest；PNG 只在 Debug 复制本地开发图，Release 走远端：
 
 ```xml
-<Content Include="Assets\device-images\**\*" CopyToOutputDirectory="PreserveNewest" />
+<Content Include="Assets\device-images\**\manifest.json" CopyToOutputDirectory="PreserveNewest" />
+<Content Include="Assets\device-images\**\*.png" CopyToOutputDirectory="PreserveNewest"
+         Condition="'$(Configuration)' == 'Debug'" />
 ```
 
-构建后运行时路径是 exe 旁的 `Assets\device-images\`；安装包和便携包会一并带走。
+构建后运行时路径是 exe 旁的 `Assets\device-images\`；Release 安装包和便携包只带 manifest。
 
 **内置资产只放缩略图。** 详情页 Hero 只显示缩略图；整机大图体积大，不作为默认项目资产。
+PNG 源文件放在本地同目录并被 `.gitignore` 忽略；123 网盘为主备份、R2 为镜像。
 
 ### 1.2 用户覆盖资产
 
@@ -45,9 +49,10 @@ src/VigilWatt.App/Assets/device-images/<品牌>/<型号>/
 `DeviceImageService` 的读取顺序是：
 
 1. 用户数据目录（可放整机图或用户自己的修正）；
-2. 项目内置 `Assets/device-images`。
+2. `device-images-cache\<应用版本>\` 的远端下载缓存；
+3. 项目内置 `Assets/device-images` 的本地开发图。
 
-用户目录命中就优先用；没有才回退内置缩略图。两者都没有才回退 `DeviceIconFactory`。
+用户目录命中就优先用；没有才查缓存；再没有才下载远端。三者都没有才回退 `DeviceIconFactory`。
 
 ## 2. 清单格式
 
@@ -178,12 +183,13 @@ src/VigilWatt.App/Assets/device-images/<品牌>/<型号>/
 ### Step 8：校验
 
 ```powershell
-python scripts/check-device-images.py
+python scripts/check-device-images.py --root src/VigilWatt.App/Assets/device-images
 dotnet build VigilWatt.sln -c Debug
 ```
 
 校验脚本会检查：每个 `thumbnail`/`image` 是否存在、显示名是否跨型号冲突、型号/配色/文件数/体积。
 退出码 1 表示有缺失或冲突，不能提交。
+发布前还要把资产同步到 123/R2，并跑 `scripts/verify-device-images-remote.ps1`。
 
 ### Step 9：更新文档
 
@@ -309,7 +315,26 @@ PID 分不出型号。`scripts/import-openmouse-images.py` 取 16 个 G / PRO �
   底座、OHID、telink-3228c 的 `implementation` 为 `none`，不产生设备条目，不导。
 - **匹配**：`match.productIds` 同时写有线/无线两个 PID；`displayNames` 写 `雷柏 <型号>` 与裸型号。
   配色名从官方 i18n 表取中文，取不到才退回英文 key。
-- **版权**：同其它产品图，厂商渲染图、当前按个人自用处理，缩略图随包分发。
+- **版权**：同其它产品图，厂商渲染图、当前按个人自用处理，缩略图托管在 123/R2。
+
+### 7.7 北通全量（2026-11-18）
+
+官方 BetopGame 2.6.2 资源包里有两套产品图：
+
+- 新型号卡片图：`/third/clientv2/img/handle_kpXX_img.png`（KP20/40/50/70 系列，含配色变体）；
+- 老型号图：`/images/index/t6pro_0..4.png`（宙斯 Pro）、`t9*.png`（宙斯2 / 永劫无间）。
+
+- **脚本**：`python scripts/import-betop-images.py`。默认只读本机 asar
+  （`E:\APP Data\betopgame\3aiJsbhs\resources\app\20261111.asar`），
+  按型号表抽取、裁透明边、缩到 300px；`--clean` 重建品牌目录，`--only-model` 导单款，
+  `--dry-run` 只统计，`--asar` 指向另一版资源包。
+- **结果**：21 款 / 34 个配色 / 55 个文件，约 2.6 MB。
+- **映射**：KP20 系列用 `handle_kp20*`；KP40 按明末/御铠/风驰/电掣/精英/鸣潮分别取图；
+  KP50 用 `kp50B`/`kp50C`/`kp50jxj*`；KP70 用 `kp70`/`kp70bm`/`kp70c`/`kp70a1`/`kp70c*`；
+  宙斯 Pro 用 `t6pro_0..4`；宙斯2 用 `t9` + `zs2b`/`zs2h`；永劫无间用 `t9_7`/`t9_8`。
+- **跳过**：`5125/5127/5145/5146/5074` 的 `model` 为空，产品串只能分出系列、无法确定具体型号图，
+  继续回退几何图标；`20DD` 身份与 `20BC` 同显示名，靠 `displayNames` 命中同一张图。
+- **版权**：同其它产品图，厂商渲染图、当前按个人自用处理，缩略图托管在 123/R2。
 
 ## 8. 已知坑（接新品牌前先看）
 
@@ -319,7 +344,7 @@ PID 分不出型号。`scripts/import-openmouse-images.py` 取 16 个 G / PRO �
 4. **共用别名不要写进 manifest**：`Ace 68 Air` 这类营销名可能同时属于 II/III。
 5. **URL 中文/空格要编码**：否则下载线程会直接失败。
 6. **压缩后不要改文件名**：manifest 引用的是文件名；改名必须同步改 JSON。
-7. **内置资产只放缩略图**：整机图放用户目录，避免仓库/安装包膨胀。
+7. **本地资产只放缩略图**：整机图放用户目录；PNG 已 gitignore 并由同步脚本上传 123/R2。
 8. **不同品牌不要共用 `<型号>` 目录**：品牌目录是匹配边界的一部分。
 9. **cardList 不是所有品牌都有**：MCHOSE 键盘有，鼠标/耳机没有；新品牌先确认源结构。
 10. **同一型号多种写法先归一化再分组**：`M336 / M337` 与 `M336/M337` 归一化后同键，
@@ -327,29 +352,22 @@ PID 分不出型号。`scripts/import-openmouse-images.py` 取 16 个 G / PRO �
 
 ## 9. 验证清单
 
-- [ ] `python scripts/check-device-images.py`：`missing=0`、`duplicateDisplayNames=0`
+- [ ] `python scripts/check-device-images.py --root src/VigilWatt.App/Assets/device-images`：`missing=0`、`duplicateDisplayNames=0`
 - [ ] `dotnet build VigilWatt.sln -c Debug`：0 警告 0 错误
-- [ ] 输出目录有 `Assets/device-images/<品牌>/<型号>/manifest.json` 与缩略图
+- [ ] Debug 输出目录有 manifest 与本地缩略图；Release 输出目录只有 manifest
 - [ ] 详情页 Hero 能显示图；无图设备回退几何图标
+- [ ] 断网/关闭联网开关时回退几何图标；清缓存后可重新下载
 - [ ] Hero 悬停调整按钮能切换配色，保存后立即生效
 - [ ] 列表、托盘、任务栏贴片、桌面小组件没有变化
 
 ## 10. 边界
 
-- 产品图只读本地文件，不联网；不参与设备认领、轮询、历史库。**这条是当前实现，不是永久约束**——
-  按需下载的改造方向见 §11。
-- 厂商产品图版权归厂商；当前按个人自用处理，缩略图作为项目资源随包分发。将来若商用，
-  需要重新评估授权。
+- 产品图读取顺序为「用户本地 > 版本缓存 > 远端」；只在详情页触发，不参与设备认领、轮询、历史库。
+- 厂商产品图版权归厂商；当前按个人自用处理，缩略图托管在 123/R2。将来若商用，需要重新评估授权。
 - 新增品牌/型号优先只加资产与 manifest；只有通用匹配/加载能力确实不够时才改代码。
 
-## 11. 未来方向：远端图床 + 按需下载
+## 11. 远端图床 + 按需下载
 
-**现在为什么内置**：开发与验证方便——不用起服务、不用管网络、`check-device-images.py` 一次扫完。
-这是刻意的取舍，不是没想到体积问题。
-
-**问题在规模**：图片 633 张 / 23.1 MB，占全量安装包的比重已接近一半；而 294 个 manifest
-合计约 269 KB。再补雷蛇、ATK/VGN 与整机大图，很容易到几十 MB。
-
-**方案与已拍板的决策单独成文：[device-images-remote.md](device-images-remote.md)**——
-那边记了数据流、URL 规则、缓存目录、验收标准与「明确不做」的清单。本文不重复，
-避免两处各写一半。对应待办 `docs/reviews/BACKLOG.md` CR-162。
+**已实施（2026-11-30）**：manifest 内置，PNG 从 Cloudflare R2 按需下载（123 直链空间当前要求登录，暂不启用）；
+缓存按应用版本隔离，设置页可关闭联网/清空缓存。数据流、Phase 0 门槛、脚本与验收见
+[device-images-remote.md](device-images-remote.md)。对应待办 `docs/reviews/BACKLOG.md` CR-162（已关闭并归档）。

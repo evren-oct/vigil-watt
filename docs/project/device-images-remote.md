@@ -1,125 +1,147 @@
-# 产品图远端化与按需下载（方案）
+# 产品图远端化与按需下载
 
-> **状态：未实施。** 当前仍是全内置（294 型号 / 633 张 / 23.1 MB），接入方式见
-> [device-images.md](device-images.md)。本文只记录目标方案与已拍板的决策；
-> 实施前先读第 5 节，不要凭本文直接改代码。
+> 状态：已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证。
+> manifest 全内置；PNG 从 Cloudflare R2 按需下载。123 直链空间复制文件夹直链仍要求登录，
+> 且没有空 Referer 设置，暂只作手工备份。Git 索引移除待维护者完成。
+> 接入格式仍见 [device-images.md](device-images.md)。
 >
-> 对应待办：`docs/reviews/BACKLOG.md` CR-162。
+> 对应待办：`docs/reviews/BACKLOG.md` CR-162（已关闭并归档）。
 
 ## 0. 一句话
 
-manifest 全内置，PNG 放远端对象存储；用户第一次打开某台设备的详情页时，只下载这一张。
+315 个 manifest 随包内置；667 张 PNG 不再进 Release 安装包，详情页首次打开时只下载当前设备的一张。
 
 ## 1. 为什么
 
-| 项 | 现在 |
-|---|---|
-| 图片 | 633 张 / 23.1 MB |
-| manifest | 294 个 / 269 KB |
-| 占全量安装包 | **接近一半**（约 48 MB） |
+| 项 | 数值 |
+|---|---:|
+| 图片 | 667 张 / 约 25.5 MB |
+| manifest | 315 个 / 约 290 KB |
+| 安装包收益 | 预计减少 15–25 MB，以实际打包为准 |
 
 - 用户通常只有 1~3 台设备，却要背全部型号的图；
 - 每加一个品牌，所有用户的安装包都跟着变大；
-- 仓库与安装包同步膨胀，发版要带全部历史资产。
+- manifest 很便宜，内置它才能离线区分「没图」与「有图但没下载」。
 
-## 2. manifest 为什么不远端化
+## 2. 托管与地址
 
-294 个 manifest 一共只有 **269 KB**，内置成本可以忽略，但换来一个关键能力：
-**离线时能区分「这台设备没图」和「这台设备有图但没下载」**。
+远端目录树统一为：`device-images/<brand>/<model>/<file>`。
 
-如果 manifest 也远端取，没网时程序不知道 G502 到底有没有图，只能一律回退几何图标，
-用户会误以为「不支持我的设备」。
-
-**结论：只把 PNG 放远端，manifest 全内置。**
-
-## 3. 数据流
-
-1. 启动 → 加载内置 manifest（全量，零网络）；
-2. 设备上线 → 按显示名 / VID+PID 匹配 → 得到 `品牌 / 型号 / 文件名`；
-3. 查缓存 `<数据根>\device-images-cache\<品牌>\<型号>\<文件>`；
-   - 命中 → 直接显示，不发请求；
-   - 未命中 → 走第 4 步；
-4. 拼 URL → 下载 → 校验文件头 → 写缓存 → 显示；
-5. 任一步失败 → 静默回退 `DeviceIconFactory` 的几何图标，不弹错、不阻塞界面。
-
-## 4. URL 规则：不需要索引文件
-
-manifest 里已经带齐 `brand` / `model` / `colors[].thumbnail`，远端目录结构与仓库保持一致，
-URL 直接拼出来：
-
-```
-<base>/device-images/<brand>/<model>/<file>
-```
-
-例：`<base>/device-images/logitech/MX_Master_3S/mx_master_3s.png`
-
-**不需要额外维护一份「型号 → URL」的索引 JSON**，也就没有索引与资产不同步的风险。
-
-## 5. 已拍板的决策
-
-| 决策 | 结论 | 理由 |
+| 源 | 用途 | 约束 |
 |---|---|---|
-| manifest | 全内置 | 146 KB；换来离线可判断「有图没下」 |
-| 内置图片 | **一张不带** | 图是锦上添花，没图有几何图标；「常用 Top N」靠猜，猜错照样白占体积 |
-| 下载时机 | 详情页首次打开时 | 后台预热会白下用户根本不看的型号，还要启动即联网 |
-| 缓存淘汰 | 不自动淘汰 | 全量缓存也就 11 MB，不值得做 LRU |
-| 清理入口 | 设置页手动「清空产品图缓存」 | |
-| 换图失效 | **不做 per-file hash** | 换图可能性不大；真要换，清缓存即可 |
-| 缓存目录 | 独立 `device-images-cache\` | 与用户自定义的 `device-images\` 分开，否则下载会覆盖用户自己的图、清缓存会误删 |
-| 读取顺序 | 用户自定义 > 下载缓存 > 项目内置 | 复用现有两级，中间加一层 |
-| 文件校验 | 文件头魔数（PNG / JPEG / WebP） | 防止 CDN 返回 404 页面被当成图；与导入脚本的 `is_image` 同规则 |
+| 123 网盘直链 | 暂不启用（仅手工备份） | 直连空间复制文件夹直链仍要求登录，且无空 Referer 设置 |
+| Cloudflare R2 | 当前唯一运行时源 | 公开读桶 + `r2.dev`；免费 10 GB 存储、免出站 |
 
-## 6. 待定
+地址集中在 `src/VigilWatt.Core/Media/DeviceImageSources.cs`：
 
-- **托管方**：Cloudflare R2（公开读 + 免费额度够个人用）或其它。要先确认国内可达性。
-- **联网开关默认值**：倾向默认开（否则功能白做），设置页可关，关掉后只用本地已有图。
-- **是否加「图未下载」提示**：倾向不加，静默回退几何图标即可。
+```csharp
+public const string Pan123Base = ""; // 123 直链空间要求登录，暂不启用
+public const string R2Base = "https://pub-aef31c7c5eaa4a48910f887ded23f032.r2.dev/device-images";
+```
 
-## 7. 改动清单（实施时参考）
+R2 地址已填入下面的常量。开发期仍可用环境变量覆盖：
 
-| 文件 | 改动 |
-|---|---|
-| `src/VigilWatt.App/Services/DeviceImageService.cs` | 读取顺序加缓存层；未命中时触发下载 |
-| 新增 `src/VigilWatt.App/Services/DeviceImageDownloader.cs` | 下载、超时、校验、写缓存、失败静默 |
-| `src/VigilWatt.Core/Settings/AppSettings.cs` | 联网开关、缓存路径 |
-| `src/VigilWatt.App/Views/SettingsPage.xaml(.cs)` | 开关与清理按钮 |
-| `src/VigilWatt.App/Assets/device-images/**/*.png` | 移出仓库，只留 `manifest.json` |
-| `src/VigilWatt.App/VigilWatt.App.csproj` | `Content` 规则改为只复制 manifest |
-| `scripts/` | 新增上传/同步脚本（把资产推到远端） |
+```powershell
+$env:VIGILWATT_IMAGE_123_BASE = "https://..."
+$env:VIGILWATT_IMAGE_R2_BASE  = "https://..."
+```
 
-预计 300~400 行 C#，2 个新文件。匹配逻辑（`DeviceImageCatalog`）**一行不用改**。
+当前使用 `r2.dev`；以后 R2 换自定义域名需要发版改常量。123 只有在绑定域名并确认匿名可访问后才重新启用。
 
-## 8. 验收标准
+## 3. Phase 0 硬门槛
 
-- [ ] 全新安装后 manifest 齐全、PNG 一张不在；
-- [ ] 打开详情页 → 下载 → 显示；再次打开不重复下载；
-- [ ] 断网 → 回退几何图标，无报错、无卡顿、无弹窗；
-- [ ] 缓存命中时不发任何网络请求；
-- [ ] 设置页可关闭联网、可清空缓存，关闭后行为与当前版本一致；
-- [ ] 列表、托盘、任务栏贴片、桌面小组件行为不变（它们本来就不用产品图）。
+上线前由维护者手动验证，结果记在本节：
 
-## 9. 明确不做
+1. 上传 3 张样图到 123 专用目录，尝试复制文件夹直链；若复制仍要求登录或必须绑定自定义域名，直接判不通过。
+2. R2 同树上传，国内与海外均返回 200 + PNG 魔数。
+3. 无 Referer/Cookie 的 HTTPS GET 必须返回 200、PNG 魔数、目录层级保留、URL 稳定；海外网络 5 秒内可达。
+4. 判定：
+   - 123 不通过 → 运行时只用 R2，123 仅作手工备份；
+   - R2 不通过但 123 通过 → 保留双源，R2 仅海外；
+   - 两者都不通过 → 停止，不删除内置图。
 
-- **per-file hash 失效**：换图可能性不大，真要换就清缓存（用户 2026-11-13 判断）；
-- LRU 自动淘汰；
-- 后台预热下载；
-- 多 CDN 回退（先单源 + 超时）。
+> 结果（2026-11-30）：123 直链空间复制文件夹直链要求登录，且无空 Referer 设置，暂不启用；当前 R2 单源，
+> 公开地址 `https://pub-aef31c7c5eaa4a48910f887ded23f032.r2.dev/device-images`；抽样 30 张全部返回 PNG。
 
-## 10. 与「资产移出仓库」的关系
+## 4. 数据流
 
-| 方案 | 仓库 | 安装包 | 改运行时 | 联网 |
-|---|---|---|---|---|
-| 现状 | 23.1 MB | ~48 MB | — | 否 |
-| A. 只移出仓库 | ~0 | ~48 MB | 否 | 否 |
-| **B. 按需下载（本文）** | ~0 | **~25 MB** | 是 | 是 |
+1. 启动加载内置 manifest（全量，零网络）。
+2. 设备上线后按显示名 / VID+PID 匹配，得到 `RemoteRelativePath`。
+3. 读取顺序：用户 `device-images\` > `device-images-cache\<版本>\` > 远端。
+4. 缓存未命中 → 按来源模式下载 → 校验魔数 → 写缓存 → 解码显示。
+5. 任一步失败 → 回退 `DeviceIconFactory` 的几何图标，不阻塞界面；**远端真的失败**时详情页顶部弹一次 `InfoBar`（可「重试」/「打开设置」），关联网与本机没图不弹。
 
-A 是 B 的前置步骤：先把资产从 git 里挪走（`.gitignore` + 构建时下载再打包），
-仓库立刻瘦身，代码一行不改；B 在此基础上再把运行时改成按需下载。
+## 5. 来源模式与超时
 
-## 11. 风险
+设置页「产品图」分组提供：
 
-- **国内可达性**：Cloudflare R2 的公开域名在部分地区不稳。必须有超时与静默降级，
-  参考项目已有的「GitHub 8 秒不通回退 Gitee」策略。
-- **版权**：这些是厂商渲染图。现在已在公开仓库里分发，改到公开图床性质变化不大，
-  但商用仍需重新评估（见 `device-images.md` §10）。
-- **首次体验**：新装用户第一次打开详情页前没有产品图，可能误以为不支持设备。
+- **自动（推荐）**：123 立即请求，R2 延迟 400 ms 对冲；第一个有效图片获胜。
+- **国内优先**：123 优先；失败立即回退，2.5 秒无响应也启动 R2。
+- **海外优先**：R2 优先；同样回退 123。
+
+当前 123 未启用，三种模式实际都走 R2；以后 123 绑定域名并验证匿名访问后再恢复双源。
+
+单源超时 5 秒，整体不超过 8 秒；只接受 HTTPS；响应上限 2 MB；拒绝 HTML/登录页。
+
+## 6. 缓存与换图
+
+- 缓存根：`<数据根>\device-images-cache\<应用版本>\`，与用户自定义目录分开。
+- URL 带 `?v=<应用版本>`；应用版本变化时缓存目录也变化，启动后台清理旧版本目录。
+- 换图随发版生效；123 若忽略 query，发版清单里加一步手动刷新该文件 CDN。
+- 不做逐文件内容哈希、LRU、后台预热、整机大图。
+- 设置页可关闭联网、清空缓存；关闭后只读本地/缓存，不发图片请求。
+
+## 7. 资产工作流
+
+- 目标状态是仓库只保留 manifest；PNG 放本地 `src/VigilWatt.App/Assets/device-images` 并已 gitignore。
+- 当前提交仍跟踪 PNG；维护者确认后执行下面的命令，保留工作区文件，再提交：
+
+```powershell
+git ls-files src/VigilWatt.App/Assets/device-images |
+  Where-Object { $_ -match '\.(png|jpe?g|webp)$' } |
+  git rm --cached --pathspec-from-file=-
+```
+- 新克隆没有 PNG；开发时用 `scripts/pull-device-images.ps1` 从 R2/123 拉取。
+- 发布前用 `scripts/sync-device-images.ps1` 同步到两个源，再跑
+  `scripts/verify-device-images-remote.ps1` 抽样/全量校验。
+- 123 网盘为主备份，R2 为镜像；脚本只从 rclone 配置/环境读取凭据。
+- 所有上传、提交、Release、push 由维护者手动执行，AI 不碰远程。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sync-device-images.ps1 `
+  -PanRemote pan123:vigilwatt/device-images `
+  -R2Remote r2:vigilwatt-assets/device-images `
+  -PanBase https://<123-base> -R2Base https://<r2-base> -Verify
+```
+
+## 8. 打包
+
+`VigilWatt.App.csproj`：
+
+- 始终复制 `Assets\device-images\**\manifest.json`；
+- `*.png` **默认一律不复制**（Debug 也不带，直接走按需下载）；本地开发要看本地图时显式加
+  `-p:DeviceImagesLocal=true`，只对 Debug 生效。
+
+Release 输出应为 315 个 manifest、0 张 PNG，Debug 默认同样如此。升级用户安装目录可能残留旧 PNG，不影响功能，不做安装目录清理。
+`scripts/build-installer.ps1` 在 publish 后会再清一次 `publish\Assets\device-images` 里的 PNG，防止旧输出被 vpk 打进包。
+直接手动 `dotnet publish -o publish` 时，先删一次 `publish\Assets\device-images` 下的旧 PNG。
+
+## 9. 验收
+
+- [ ] 全新安装 Release：`publish/Assets/device-images` 只有 manifest；联网打开详情页出图。
+- [ ] Debug 默认构建：输出目录同样只有 manifest，打开详情页即触发一次下载。
+- [ ] 断网 → 几何图标，无报错、无卡顿、无弹窗。
+- [ ] 远端失败（断网 / 地址改坏）打开详情页：顶部 `InfoBar` 只弹一次，点「重试」重新请求，点关闭后轮询不再重弹；关联网开关时不弹。
+- [ ] 缓存命中零请求；关闭联网开关零请求；清缓存后重新下载。
+- [ ] 国内优先/海外优先分别屏蔽一个源，确认回退。
+- [ ] 配色弹窗、切设备、快速返回不串图；列表/托盘/贴片/小组件不变。
+- [ ] `python scripts/check-device-images.py --root <本地资产>` 通过。
+- [ ] `scripts/verify-device-images-remote.ps1` 对当前启用的源通过（目前 R2）。
+
+## 10. 回滚与风险
+
+- 回滚：保留本地资产 zip 与 123 备份；必要时恢复 PNG、改回 csproj 条件复制并重打上一版。
+- 123 直链空间当前要求登录，不能作为匿名客户端源；只有绑定域名并验证匿名访问后才考虑重新启用。
+- `r2.dev` 有速率限制；个人使用足够，后续可换自定义域名但需发版。
+- 产品图公开可读；URL 只含品牌/型号，不含设备 ID 或用户信息。
+- 厂商渲染图版权归厂商；当前按个人自用处理，商用需重新评估。

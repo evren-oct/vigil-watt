@@ -1,5 +1,6 @@
 using VigilWatt.App.Services;
 using VigilWatt.Core.Devices;
+using VigilWatt.Core.Media;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
@@ -27,6 +28,9 @@ public sealed partial class DeviceDetailPage : Page
 
     /// <summary>指标行的内容指纹：值没变就不重建元素，免得每分钟白闪一次。</summary>
     private string _metricsKey = "";
+    private int _heroGeneration;
+    /// <summary>已经为哪个远端路径弹过提示：用户手动关掉后不再每分钟重弹。</summary>
+    private string _imageErrorKey = "";
 
     public DeviceDetailPage()
     {
@@ -47,6 +51,7 @@ public sealed partial class DeviceDetailPage : Page
         _pointerOverPlate = false;
         AdjustImageButton.Visibility = Visibility.Collapsed;
         GoneText.Visibility = Visibility.Collapsed;
+        HideImageError();
         Apply();
     }
 
@@ -113,6 +118,7 @@ public sealed partial class DeviceDetailPage : Page
 
         ApplyHero(raw, d, charging, online, color);
         ApplyBattery(percent, charging, online, color);
+        ApplyRemaining(d);
         ApplyMetrics(d);
         ApplyConnection(d, online);
         ApplyIdentity(raw, d);
@@ -143,10 +149,10 @@ public sealed partial class DeviceDetailPage : Page
         var family = DeviceConnectionInfo.ReceiverLabel(d.Receiver);
         var iconKey = DeviceConnectionInfo.ReceiverIconKey(d.Receiver);
         RecText.Text = family ?? "";
-        RecText.Foreground = UiPalette.Brush(tone);
+        RecText.Foreground = Tertiary;
         RecIcon.IconKey = iconKey;
-        RecIcon.IconColor = tone;
-        RecPill.Background = UiPalette.Brush(UiPalette.Tint(tone, 0x1A));
+        RecIcon.IconColor = TertiaryColor;
+        RecPill.Background = NeutralPill;
         RecPill.Visibility = family is null ? Visibility.Collapsed : Visibility.Visible;
 
         ChargeMark.Visibility = charging ? Visibility.Visible : Visibility.Collapsed;
@@ -156,36 +162,105 @@ public sealed partial class DeviceDetailPage : Page
     /// <summary>有本地产品图就用图，否则回退几何图标；两者共用同一块牌子，切换设备不会跳高度。</summary>
     private void ApplyHeroArt(DeviceStatus raw, DeviceStatus d, Color color)
     {
+        var generation = ++_heroGeneration;
         var settings = App.Services.Settings;
         var imageKey = DeviceCustomizationResolver.ImageKey(raw.Id, settings.DeviceCustomizations);
-        if (App.Services.DeviceImages.TryResolve(raw, imageKey, out var asset))
+        if (!App.Services.DeviceImages.TryResolve(raw, imageKey, out var asset))
         {
-            try
-            {
-                HeroImage.Source = App.Services.DeviceImages.GetImage(asset, 224);
-                HeroImage.Visibility = Visibility.Visible;
-                HeroIconHost.Visibility = Visibility.Collapsed;
-                Plate.Padding = new Thickness(6);
-                Plate.Background = ThemeBrush("CardBackgroundFillColorDefaultBrush",
-                    UiPalette.Tint(UiPalette.Offline, 0x10));
-                Plate.BorderBrush = ThemeBrush("CardStrokeColorDefaultBrush",
-                    UiPalette.Tint(UiPalette.Offline, 0x30));
-                Plate.BorderThickness = new Thickness(1);
-                AdjustImageButton.IsEnabled = true;
-                AdjustImageButton.Visibility = _pointerOverPlate ? Visibility.Visible : Visibility.Collapsed;
-                return;
-            }
-            catch (Exception ex)
-            {
-                // 文件被删/解码失败不能把整页刷新带走，回退几何图标即可
-                Log.Warn($"设备图片加载失败 {asset.ImagePath}: {ex.Message}");
-            }
+            HideImageError();
+            ShowHeroIcon(d, color);
+            return;
         }
 
+        SetHeroImagePlate();
+        AdjustImageButton.IsEnabled = true;
+        AdjustImageButton.Visibility = _pointerOverPlate ? Visibility.Visible : Visibility.Collapsed;
+        if (App.Services.DeviceImages.TryGetCachedImage(asset, 224, out var cached))
+        {
+            HideImageError();
+            ShowHeroImage(cached);
+            return;
+        }
+
+        ShowHeroPlaceholder(d, color);
+        _ = LoadHeroImageAsync(asset, generation);
+    }
+
+    private async Task LoadHeroImageAsync(DeviceImageAsset asset, int generation)
+    {
+        try
+        {
+            var result = await App.Services.DeviceImages.LoadAsync(asset, 224);
+            if (!_hooked || generation != _heroGeneration) return;
+            if (result.Image is not null)
+            {
+                HideImageError();
+                ShowHeroImage(result.Image);
+                return;
+            }
+            // 关掉联网、本机没图都不弹；只有真的下载失败才打扰用户一次
+            if (result.Failure == DeviceImageLoadFailure.DownloadFailed) ShowImageError(asset, result.Error);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"设备图片加载失败 {asset.ImagePath}: {ex.Message}");
+        }
+    }
+
+    /// <summary>同一张图只弹一次：用户点关闭后，每分钟的轮询不该把提示再顶出来。</summary>
+    private void ShowImageError(DeviceImageAsset asset, string? error)
+    {
+        if (_imageErrorKey == asset.RemoteRelativePath) return;
+        _imageErrorKey = asset.RemoteRelativePath;
+        ImageErrorBar.Message = string.IsNullOrWhiteSpace(error)
+            ? $"{asset.Model} 的产品图没能取到，已回退为图标。"
+            : $"{asset.Model} 的产品图没能取到（{error}），已回退为图标。";
+        ImageErrorBar.IsOpen = true;
+    }
+
+    private void HideImageError()
+    {
+        _imageErrorKey = "";
+        ImageErrorBar.IsOpen = false;
+    }
+
+    /// <summary>重试：先清掉这张图的失败记忆，再走一遍 Hero 重画。</summary>
+    private void RetryImage_Click(object sender, RoutedEventArgs e)
+    {
+        if (_deviceId.Length == 0) return;
+        var device = App.Services.Manager.Find(_deviceId);
+        if (device is null) return;
+
+        var settings = App.Services.Settings;
+        var imageKey = DeviceCustomizationResolver.ImageKey(device.Id, settings.DeviceCustomizations);
+        if (App.Services.DeviceImages.TryResolve(device, imageKey, out var asset))
+            App.Services.DeviceImages.ClearFailure(asset);
+
+        HideImageError();
+        Apply();
+    }
+
+    private void OpenImageSettings_Click(object sender, RoutedEventArgs e) =>
+        App.Services.MainWindow?.ShowSettings();
+
+    private void ShowHeroImage(ImageSource image)
+    {
+        HeroImage.Source = image;
+        HeroImage.Visibility = Visibility.Visible;
+        HeroIconHost.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowHeroPlaceholder(DeviceStatus d, Color color)
+    {
         HeroImage.Source = null;
         HeroImage.Visibility = Visibility.Collapsed;
         HeroIconHost.Visibility = Visibility.Visible;
-        HeroIconHost.Content = DeviceIconFactory.Hero(d.Kind, color, 44);
+        HeroIconHost.Content = DeviceIconFactory.Hero(d.Kind, color, 80);
+    }
+
+    private void ShowHeroIcon(DeviceStatus d, Color color)
+    {
+        ShowHeroPlaceholder(d, color);
         Plate.Padding = new Thickness(0);
         Plate.Background = UiPalette.Brush(UiPalette.Tint(color, 0x1F));
         Plate.BorderThickness = new Thickness(0);
@@ -193,10 +268,20 @@ public sealed partial class DeviceDetailPage : Page
         AdjustImageButton.Visibility = Visibility.Collapsed;
     }
 
+    private void SetHeroImagePlate()
+    {
+        Plate.Padding = new Thickness(6);
+        Plate.Background = ThemeBrush("CardBackgroundFillColorDefaultBrush",
+            UiPalette.Tint(UiPalette.Offline, 0x10));
+        Plate.BorderBrush = ThemeBrush("CardStrokeColorDefaultBrush",
+            UiPalette.Tint(UiPalette.Offline, 0x30));
+        Plate.BorderThickness = new Thickness(1);
+    }
+
     private void Plate_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         _pointerOverPlate = true;
-        if (HeroImage.Visibility == Visibility.Visible) AdjustImageButton.Visibility = Visibility.Visible;
+        if (AdjustImageButton.IsEnabled) AdjustImageButton.Visibility = Visibility.Visible;
     }
 
     private void Plate_PointerExited(object sender, PointerRoutedEventArgs e)
@@ -221,17 +306,19 @@ public sealed partial class DeviceDetailPage : Page
             MinWidth = 360,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
+        var thumbnails = new List<(Image Control, DeviceImageAsset Asset)>();
         combo.Items.Add(new ComboBoxItem { Content = "自动（按型号默认）", Tag = null });
         foreach (var option in options)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            row.Children.Add(new Image
+            var thumbnail = new Image
             {
-                Source = App.Services.DeviceImages.GetImage(option, 64),
                 Width = 48,
                 Height = 30,
                 Stretch = Stretch.Uniform,
-            });
+            };
+            row.Children.Add(thumbnail);
+            thumbnails.Add((thumbnail, option));
             row.Children.Add(new TextBlock
             {
                 Text = option.Label ?? option.ColorKey,
@@ -240,6 +327,7 @@ public sealed partial class DeviceDetailPage : Page
             combo.Items.Add(new ComboBoxItem { Content = row, Tag = option.ColorKey });
         }
         combo.SelectedIndex = 0;
+        _ = LoadOptionThumbnailsAsync(thumbnails);
         if (current?.ImageKey is { } selectedKey)
         {
             for (int i = 1; i < combo.Items.Count; i++)
@@ -285,7 +373,32 @@ public sealed partial class DeviceDetailPage : Page
         Apply();
     }
 
-    /// <summary>第三行：状态 · 剩余 · 时刻。离线时不写"更新于"，改成"最后已知"。</summary>
+    private async Task LoadOptionThumbnailsAsync(
+        IReadOnlyList<(Image Control, DeviceImageAsset Asset)> items)
+    {
+        using var gate = new SemaphoreSlim(4);
+        var tasks = items.Select(async item =>
+        {
+            await gate.WaitAsync();
+            try
+            {
+                var image = await App.Services.DeviceImages.GetImageAsync(item.Asset, 64);
+                if (image is not null)
+                    DispatcherQueue.TryEnqueue(() => item.Control.Source = image);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"配色缩略图加载失败 {item.Asset.RemoteRelativePath}: {ex.Message}");
+            }
+            finally
+            {
+                gate.Release();
+            }
+        });
+        await Task.WhenAll(tasks);
+    }
+
+    /// <summary>第三行：状态 · 时刻。剩余时间单独放环下；不可用原因仍写在这里，避免信息丢失。</summary>
     private string StateLine(DeviceStatus d, bool charging, bool online)
     {
         if (!online) return $"离线 · 最后已知 {d.LastUpdated:MM-dd HH:mm}";
@@ -296,11 +409,8 @@ public sealed partial class DeviceDetailPage : Page
 
         var parts = new List<string> { charge };
         var remaining = App.Services.Manager.GetRemainingTimeEstimate(d);
-        if (remaining.IsAvailable)
-        {
-            parts.Add($"约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余");
-        }
-        else if (remaining.Reason is not (RemainingTimeUnavailableReason.Charging or RemainingTimeUnavailableReason.Full))
+        if (!remaining.IsAvailable &&
+            remaining.Reason is not (RemainingTimeUnavailableReason.Charging or RemainingTimeUnavailableReason.Full))
         {
             // 充/满两种原因上面那个状态词已经说过了，别重复；其余原因要写出来，否则这一行看着像"没算"
             parts.Add(remaining.Explain());
@@ -315,13 +425,26 @@ public sealed partial class DeviceDetailPage : Page
         Ring.IsKnown = percent.HasValue;
         Ring.RingColor = color;
 
-        // 数字只在异常态上色：正常用主文字色，别让彩色数字跟环抢注意力
-        Color? figure = !online ? UiPalette.Offline
-            : charging ? UiPalette.Charging
-            : percent is <= 20 ? UiPalette.Low
-            : null;
-        PctText.Foreground = figure is { } value ? UiPalette.Brush(value) : Primary;
+        // 环和数字同一把尺子：数字也按电量状态取色
+        PctText.Foreground = UiPalette.Brush(color);
         PctNumber.Text = percent?.ToString() ?? "—";
+        PctUnit.Text = percent.HasValue ? "%" : "";
+    }
+
+    /// <summary>环下的剩余时间：只在估算可用时显示；不可用原因已经写在状态行。</summary>
+    private void ApplyRemaining(DeviceStatus d)
+    {
+        var remaining = App.Services.Manager.GetRemainingTimeEstimate(d);
+        if (remaining.IsAvailable)
+        {
+            RemainingText.Text = $"可用约 {RemainingTimeEstimator.Format(remaining.Remaining!.Value)}";
+            RemainingText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            RemainingText.Text = "";
+            RemainingText.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void ApplyMetrics(DeviceStatus d)
@@ -348,7 +471,7 @@ public sealed partial class DeviceDetailPage : Page
         _metricsKey = "";
         MetricsHost.Children.Clear();
         MetricsHost.ColumnDefinitions.Clear();
-        MetricsCard.Visibility = Visibility.Collapsed;
+        MetricsSection.Visibility = Visibility.Collapsed;
     }
 
     /// <summary>指标行按实际项数建列：1~3 项都成立，缺项不留空位（能力未声明就不出现）。</summary>
@@ -357,11 +480,7 @@ public sealed partial class DeviceDetailPage : Page
         MetricsHost.Children.Clear();
         MetricsHost.ColumnDefinitions.Clear();
 
-        MetricsCard.Visibility = Visibility.Visible;
-
-        Brush rule = UiPalette.Brush(Color.FromArgb(0x1A, 0, 0, 0));
-        if (Application.Current.Resources.TryGetValue("CardStrokeColorDefaultBrush", out var stroke) && stroke is Brush strokeBrush)
-            rule = strokeBrush;
+        MetricsSection.Visibility = Visibility.Visible;
 
         for (int i = 0; i < metrics.Count; i++)
             MetricsHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -375,7 +494,7 @@ public sealed partial class DeviceDetailPage : Page
             {
                 Text = metric.Label,
                 FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = FontWeights.Medium,
                 Foreground = UiPalette.Brush(labelColor),
             };
             var value = new TextBlock
@@ -384,14 +503,14 @@ public sealed partial class DeviceDetailPage : Page
                 Foreground = metric.IsKnown ? Primary : Tertiary,
                 TextTrimming = TextTrimming.CharacterEllipsis,
             };
-            // 有值用 18 号（与页面标题同档）；未知降到 14 号，免得"未获取"比真值还显眼
+            // 有值用 22 号；未知降到 15 号，免得"未获取"比真值还显眼
             if (metric.IsKnown)
             {
                 value.Style = (Style)Application.Current.Resources["AppMetricValueStyle"];
             }
             else
             {
-                value.FontSize = 14;
+                value.FontSize = 15;
                 value.FontWeight = FontWeights.Normal;
             }
             var note = new TextBlock
@@ -402,17 +521,9 @@ public sealed partial class DeviceDetailPage : Page
                 TextTrimming = TextTrimming.CharacterEllipsis,
             };
 
-            var stack = new StackPanel { Spacing = 1, Children = { label, value, note } };
-            var cell = new Border
-            {
-                // 分隔线画在第 2 项起的左侧：第一项左边不留一条悬空竖线
-                BorderThickness = new Thickness(i == 0 ? 0 : 1, 0, 0, 0),
-                BorderBrush = rule,
-                Padding = new Thickness(i == 0 ? 0 : 16, 0, 0, 0),
-                Child = stack,
-            };
-            Grid.SetColumn(cell, i);
-            MetricsHost.Children.Add(cell);
+            var stack = new StackPanel { Spacing = 4, Children = { label, value, note } };
+            Grid.SetColumn(stack, i);
+            MetricsHost.Children.Add(stack);
         }
     }
 
@@ -475,6 +586,15 @@ public sealed partial class DeviceDetailPage : Page
 
     private static Brush Tertiary =>
         Application.Current.Resources["TextFillColorTertiaryBrush"] as Brush ?? UiPalette.Brush(UiPalette.Offline);
+
+    private static Color TertiaryColor =>
+        (Application.Current.Resources["TextFillColorTertiaryBrush"] as SolidColorBrush)?.Color
+        ?? Color.FromArgb(255, 128, 128, 128);
+
+    private static Brush NeutralPill =>
+        Application.Current.Resources.TryGetValue("AppNeutralPillFillBrush", out var value) && value is Brush brush
+            ? brush
+            : UiPalette.Brush(UiPalette.Tint(UiPalette.Offline, 0x1A));
 
     private static Brush ThemeBrush(string key, Color fallback) =>
         Application.Current.Resources.TryGetValue(key, out var value) && value is Brush brush

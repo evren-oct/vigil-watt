@@ -45,6 +45,8 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Akg\AkgN9Transport.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaHero68Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaHero68PacketAssembler.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaHero68Transport.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Ajazz\AjazzCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\BatteryPluginBase.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\AppSettings.cs" />
@@ -66,6 +68,9 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseMouseProtocol.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseInterfaceClassifier.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceCatalog.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseActiveQueryPolicy.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchosePlugin.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseA5Plugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceIdentity.cs" />
     <!-- 回报率"该不该发布"的判定是纯函数，四条边界（不一致/无表/越界/正常）必须能单测 -->
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseRatePolicy.cs" />
@@ -100,10 +105,10 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Langtu\LangtuT87Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Ilovbee\IlovbeeCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Sony\DualSenseCodec.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Betop\BetopCodec.cs" />
     <!-- T9 开机瞬态的稳定判定（IsSettled）是纯计时逻辑，值得单测；BetopPlugin 只依赖已链接的 Hid/Log/Models -->
     <Compile Include="..\..\VigilWatt.Core\Plugins\Betop\BetopPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Betop\BetopDeviceIdentity.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Betop\BetopDisplayName.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Betop\BetopOfficialAppGuard.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Darkrim\DarkrimCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Darkrim\OfficialAppGuard.cs" />
@@ -151,6 +156,9 @@
     <Compile Include="..\..\VigilWatt.Core\Models\ChargingStateMap.cs" />
     <!-- 设备图片包清单是纯文件/JSON 逻辑（零 WinRT），型号匹配与路径越界必须能在单测里钉住 -->
     <Compile Include="..\..\VigilWatt.Core\Media\DeviceImageCatalog.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Media\DeviceImageSourceMode.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Media\DeviceImageSources.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Media\DeviceImageDownloader.cs" />
     <Compile Include="..\..\VigilWatt.Core\Devices\DeviceStatusMerger.cs" />
     <Compile Include="..\..\VigilWatt.Core\Devices\DeviceChangeDetector.cs" />
     <!-- 删除设备后的"该不该收这条上报"判定：黑名单/删除标记四种组合，写错就是删了又复活 -->
@@ -213,6 +221,12 @@
 
   <!-- 分类器要查设备目录，资源名必须与 Core 项目一致（MchoseDeviceCatalog 按名字取流） -->
   <ItemGroup>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Betop\betop-catalog.json">
+      <LogicalName>VigilWatt.Core.Plugins.Betop.betop-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Betop\specs\betop.protocols.json">
+      <LogicalName>VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\mchose-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.mchose-catalog.json</LogicalName>
     </EmbeddedResource>

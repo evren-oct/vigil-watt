@@ -36,19 +36,27 @@ public static class TaskbarLayout
     }
 
     /// <summary>
-    /// 贴片左上角（物理像素）。默认位 = 紧贴托盘左边（竖向任务栏则是托盘上边），再叠加用户拖动出来的
-    /// <paramref name="offset"/>；结果夹在任务栏内，并把"实际落点"反推回 <paramref name="appliedOffset"/>——
-    /// 这样拖到头再往回拖不会有一段"空走"。
+    /// 贴片左上角（物理像素），不避让任务栏上的其它窗口。
     /// </summary>
     public static (int X, int Y) Place(
         PixelRect taskbar, PixelRect tray, int pillW, int pillH, int offset, int gapPx, out int appliedOffset)
+        => Place(taskbar, tray, pillW, pillH, offset, gapPx, null, out appliedOffset);
+
+    /// <summary>
+    /// 贴片左上角（物理像素）；<paramref name="occupied"/> 是其它软件的矩形，默认位压到时改放最近空位。
+    /// </summary>
+    public static (int X, int Y) Place(
+        PixelRect taskbar, PixelRect tray, int pillW, int pillH, int offset, int gapPx,
+        IReadOnlyList<PixelRect>? occupied, out int appliedOffset)
     {
         if (IsHorizontal(taskbar))
         {
             int anchor = (tray.Width > 0 ? tray.Left : taskbar.Right) - pillW - gapPx;
             int min = taskbar.Left + EdgeInsetPx;
             int max = Math.Max(min, taskbar.Right - pillW - EdgeInsetPx);
-            int x = Math.Clamp(anchor + offset, min, max);
+            int desired = Math.Clamp(anchor + offset, min, max);
+            int x = NearestFree(desired, min, max, pillW, gapPx, occupied, tray,
+                taskbar.Left, taskbar.Right, horizontal: true);
             appliedOffset = x - anchor;
             return (x, taskbar.Top + (taskbar.Height - pillH) / 2);
         }
@@ -56,7 +64,9 @@ public static class TaskbarLayout
         int anchorY = (tray.Height > 0 ? tray.Top : taskbar.Bottom) - pillH - gapPx;
         int minY = taskbar.Top + EdgeInsetPx;
         int maxY = Math.Max(minY, taskbar.Bottom - pillH - EdgeInsetPx);
-        int y = Math.Clamp(anchorY + offset, minY, maxY);
+        int desiredY = Math.Clamp(anchorY + offset, minY, maxY);
+        int y = NearestFree(desiredY, minY, maxY, pillH, gapPx, occupied, tray,
+            taskbar.Top, taskbar.Bottom, horizontal: false);
         appliedOffset = y - anchorY;
 
         int centeredX = taskbar.Left + (taskbar.Width - pillW) / 2;
@@ -67,6 +77,69 @@ public static class TaskbarLayout
             centeredX = taskbar.Left <= 0 ? taskbar.Left : taskbar.Right - pillW;
         }
         return (centeredX, y);
+    }
+
+    /// <summary>在任务栏轴上找离 <paramref name="desired"/> 最近的空位；托盘只在换位时参与判定。</summary>
+    private static int NearestFree(
+        int desired, int min, int max, int length, int gapPx,
+        IReadOnlyList<PixelRect>? occupied, PixelRect tray,
+        int axisMin, int axisMax, bool horizontal)
+    {
+        if (occupied == null || occupied.Count == 0) return desired;
+        int count = occupied.Count;
+
+        int trayStart = Math.Max(horizontal ? tray.Left : tray.Top, axisMin);
+        int trayEnd = Math.Min(horizontal ? tray.Right : tray.Bottom, axisMax);
+        bool hasTray = trayEnd > trayStart;
+
+        bool IsFree(int pos, bool avoidTray)
+        {
+            if (pos < min || pos > max) return false;
+            for (int i = 0; i < count; i++)
+            {
+                var rect = occupied[i];
+                int start = Math.Max(horizontal ? rect.Left : rect.Top, axisMin);
+                int end = Math.Min(horizontal ? rect.Right : rect.Bottom, axisMax);
+                if (end <= start) continue;
+                if (pos < end + gapPx && pos + length > start - gapPx) return false;
+            }
+            if (avoidTray && hasTray &&
+                pos < trayEnd + gapPx && pos + length > trayStart - gapPx) return false;
+            return true;
+        }
+
+        // 用户自己拖到的位置先尊重：只避开第三方窗口，不因为压到托盘就拽回来
+        if (IsFree(desired, avoidTray: false)) return desired;
+
+        int best = desired;
+        int bestDistance = int.MaxValue;
+
+        void Consider(int pos)
+        {
+            pos = Math.Clamp(pos, min, max);
+            if (!IsFree(pos, avoidTray: true)) return;
+            int distance = Math.Abs(pos - desired);
+            if (distance < bestDistance || (distance == bestDistance && pos > best))
+            {
+                bestDistance = distance;
+                best = pos;
+            }
+        }
+
+        Consider(min);
+        Consider(max);
+        for (int i = 0; i < count; i++)
+        {
+            var rect = occupied[i];
+            int start = Math.Max(horizontal ? rect.Left : rect.Top, axisMin);
+            int end = Math.Min(horizontal ? rect.Right : rect.Bottom, axisMax);
+            if (end <= start) continue;
+            Consider(start - gapPx - length);
+            Consider(end + gapPx);
+        }
+
+        // 任务栏被占满时退回默认位：宁可压住，也不能让贴片消失
+        return bestDistance == int.MaxValue ? desired : best;
     }
 
     /// <summary>把记下偏移时的物理像素换算到当前 DPI；Dpi=0 或未变则原样返回（勿逐帧累乘，见 §16.5）。</summary>

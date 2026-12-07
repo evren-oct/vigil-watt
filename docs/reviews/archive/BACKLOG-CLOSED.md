@@ -7,6 +7,15 @@
 
 | 编号 | 结论 |
 |---|---|
+| CR-162 | 2026-11-30 已实施：manifest 内置、PNG 走 123/R2 双源按需下载，缓存按版本隔离；Release 不再带 25.8 MB 图片。 |
+| CR-72 | issue #11 已关闭，按 2026-11-24 口径随 Issue 关闭；断电死锁现象未单独修复，不再单列。 |
+| CR-107 | issue #67 已关闭；显示配置切换导致贴片重叠已由 `b3006fa` 的四道防线收口，残留单点成因不再跟踪。 |
+| CR-123 | issue #41 已关闭；三个子问题未单独修复，按口径随 Issue 关闭。 |
+| CR-132 | issue #71 已关闭；ATK A9 Ultra Max 2.0 `0x11FE` 已登记，本体 PID 未知不再单列。 |
+| CR-133 | issue #40 已关闭；狼途 T98 零写入被动帧已落地，充电位仍 `Unknown`，随 Issue 关闭。 |
+| CR-135 | issue #83 已关闭；西伯利亚 X7 单点样本未再补，随 Issue 关闭；新采集以 open issue #94 为准。 |
+| CR-136 | issue #82 已关闭；飞智冰原狼3 采错接口未再重采，随 Issue 关闭。 |
+| CR-69 | 删除离线设备（连带清历史 + 永久移除黑名单）、忽略设备、展示去重已落地；社区 PR #16 的「只显示在线」「电量条对齐」不纳入。 |
 | CR-99 | 2026-10-24 使用真实 DeviceManager 原生一分钟节拍完成首次认领及五轮自然轮询：初次第 14 次读取返回长度 0，其后各轮第 1 次返回长度 0，均读取 100%，未失败或熔断。原始日志与边界见 `hardware/akg.md` §3。原分支编号 CR-94 与 dev 的迈从条目重号，合入时迁为 CR-99。 |
 | CR-95 | AKG 空闲态确认及响应阶段对瞬时空读、其它报告 ID 有界重试；持续失败不写入或不重发，格式错误仍立即停止。回归覆盖恢复、耗尽窗口及等待中关闭开关。 |
 | CR-96 | AKG 只在本轮按有效区域跳过相邻重复快照，空闲态及新查询重置比较；回归覆盖重复分片、尾部旧缓存变化及连续两轮相同电量。无事务号的剩余歧义见 `hardware/akg.md` §2。 |
@@ -72,7 +81,7 @@
 | CR-76 | 与 CR-75 同一修法落地。Inphic/Hecate/Delux 的读窗口 `continue` 有 deadline 兜住（不无限循环），未改 |
 | CR-77 | `MarkOffline` 注释改为"插件内软离线的唯一落地点"，并注明拔出走 `ReconcileRemovals`（不该盖 `LastUpdated`）。行为本来就对，是注释过满 |
 | CR-68 | 未采用 PR #14 的按显示名去重，改为按 MAC 判定自研实现：`Ble/DualChannelId` 归一 `btc:`/`ble:` 端点，`DeviceManager.AbsorbDualChannel` 收敛到经典那条。PR #14 的 `Devices` getter 副作用与 `NormalizeName` 大小写问题随之不适用 |
-| CR-86 | 历史库时间戳按本地时区读回（`HistoryStore.LocalTime`）：离线设备的「更新于」原先显示成 UTC，比本地时间少 8 小时。见 runtime-pitfalls.md §21 |
+| CR-179 | 历史库时间戳按本地时区读回（`HistoryStore.LocalTime`）：离线设备的「更新于」原先显示成 UTC，比本地时间少 8 小时。见 runtime-pitfalls.md §21 |
 | CR-108 | 半开探活的闸门改成 opt-in 本身：`IBatteryPlugin` 新增 `HasHalfOpenProbe`（= 覆写了 `BreakerProbeInterval`），`DeviceManager.DiscoverOnlyAsync` 的探活循环不再按 `SupportsDiscoveryProbe`/`SupportsFastDiscovery` 过滤。原写法下"只覆写间隔、没开发现 flag"的插件会静默空转（无帧、无日志）。线上零变化：唯一开探活的 ATK 两个 flag 本来就都开着。新增用例 `NudgeHalfOpenWorksWithoutDiscoveryFlags` 钉住语义 |
 | CR-109 | `SupportsDiscoveryProbe` 的注释口径按实现改写：`ProbeCooldown` 小于 15 秒才吃得到每个节拍，大于 15 秒不会多写帧、只是部分节拍被挡住白跑（VGN 就是 20 秒）。VGN 的冷却值未动——它没有被动监听，有效节拍 30 秒已够用，降到 10 秒是写入预算变更 |
 | CR-111 | `NudgeHalfOpen` 的 XML 注释压回 `AGENTS.md` §2 配额（原约 10 行），并补上"只在 `_passGate` 内调用"的线程前提。压缩前先把「与 CR-53 通道的分工」「闸门不是那两个 flag」两句补进 `runtime-pitfalls.md` §23，避免信息丢失 |
@@ -88,6 +97,13 @@
 
 | 编号 | 为什么不修 |
 |---|---|
+| CR-57 | Win10 小组件投影判据已过时（本机 Win11）；不做 |
+| CR-70 | BLE 大改未纳入；通用 GATT 已够用，不做 |
+| CR-71 | 与 CR-39 同源；贴片避让托盘等 CR-39 真机结论，不单独立项 |
+| CR-102 | 插件级策略按型号分化不做通用化；现有拆类方案足够 |
+| CR-113 | ATK 充电虚高属固件电压估电量，codec 不修正；展示层平滑不做 |
+| CR-114 | 不新增插件学习名持久化；用户手动改名已覆盖 |
+| CR-141 | 插件按需下载已被作者部分否决；保留“插件认领设备”方案 |
 | CR-30 | HID 枚举改只读打开会改变能看见的设备。每分钟几十次打开不值得换这个风险 |
 | CR-31 | 更新源由用户自己填，下载前有确认。签名属于发布流程 |
 | CR-32 | GitHub token 已在 `.gitignore`。分享仓库目录前先删那个文件 |
@@ -102,3 +118,4 @@
 | CR-147 | `"qhw-push"` 不再进设备协议名：协议名统一记 `qhw`，"只拿到被动推送"另记在 `_pushOnly`（按路径）。`PollDevice` / `TryParsePassiveInput` 改查显式状态，UI 副标题也不会再显示内部标记 |
 | CR-148 | `capabilities` 写在设备 `override` 里会被静默丢弃：它先深合并进协议对象，再在 `ProtocolDto` 反序列化时丢掉（`ProtocolDto` 没有该字段）。已在 `ReadDevices` 合并前拒绝，报错带 `VID:PID` 与完整字段路径（含嵌套对象与数组元素），`map` / `mapValue` 的取值表不参与扫描；设备条目顶层 `capabilities` 与现有 7 条 `passive.fields` override 不受影响。回归见 `ProtocolSpecLoaderTests.LoadFromJson_Override*`，规则见 `dev/protocol-json.md` §2.1 |
 | CR-143 | 2026-11-08 复核：**合并 `qhw` / `mouse-k7` 后问题已消失**。`Claim0x4D` 恒返回协议名 `mchose-0x4d`，插件里已没有任何路径产出 `qhw`，而 `ResolveKind` 把 `mchose-0x4d` 映射到 `DeviceKind.Mouse`；只剩 `cz-block` 落 `Keyboard`，那批是 CZ 族键盘，本就正确。**无需再缓存 `DeviceKind`** |
+| CR-180 | **已修（2026-11-27）**：不是修好 `icacls`，而是**删除**它。两个 post-build 目标（`RestoreExeIntegrityLevel` / `RestoreTestHostIntegrityLevel`）与 `run-app.ps1` 里的同类调用全部移除——它们写 SACL 强制标签需要 `WRITE_OWNER`，普通终端只有 `Modify`，恒失败（退出码 5），真出事时只留 `MSB3075` 警告而不能修复，属净负收益噪音。当前工作区路径（`D:\project-personal\vigil-watt`）全链路无强制标签，exe 默认 Medium，前提不成立。遇 Low IL 改由维护者在管理员终端按需执行，见 `runtime-pitfalls.md` §20 |

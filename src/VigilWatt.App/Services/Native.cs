@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace VigilWatt.App.Services;
 /// <summary>
@@ -9,6 +10,7 @@ namespace VigilWatt.App.Services;
 internal static class Native
 {
     public delegate IntPtr WndProcDele(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+    public delegate bool EnumChildProc(IntPtr hwnd, IntPtr lParam);
 
     public const int GWL_EXSTYLE = -20;
     public const int GWLP_WNDPROC = -4;
@@ -168,6 +170,16 @@ internal static class Native
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr GetModuleHandleW(string? name);
 
+    // ---- 工作集修剪（隐藏到托盘后让任务管理器「内存」列回落，见 runtime-pitfalls.md §26）----
+    /// <summary>当前进程伪句柄，不需要 CloseHandle。</summary>
+    [DllImport("kernel32.dll")]
+    public static extern IntPtr GetCurrentProcess();
+
+    /// <summary>两个尺寸都传 -1 表示"尽量把驻留页还给系统"；只动工作集，提交量不变。</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetProcessWorkingSetSizeEx(
+        IntPtr hProcess, IntPtr minimumWorkingSetSize, IntPtr maximumWorkingSetSize, uint flags);
+
     // ---- 任务栏定位（任务栏电量贴片用）----
     // 贴片窗口靠"找任务栏窗口 → 读它的矩形 → 把自己摆进去"来定位，不是 deskband（Win11 已移除该机制）。
     [StructLayout(LayoutKind.Sequential)]
@@ -188,6 +200,23 @@ internal static class Native
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern IntPtr FindWindowExW(IntPtr parent, IntPtr childAfter, string? className, string? windowName);
+
+    /// <summary>枚举任务栏的子窗口（含后代）：贴片要避开其它软件在任务栏上占用的位置。</summary>
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool EnumChildWindows(IntPtr hwndParent, EnumChildProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr hwnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int GetClassNameW(IntPtr hwnd, StringBuilder className, int maxCount);
+
+    public static string ClassNameOf(IntPtr hwnd)
+    {
+        var buffer = new StringBuilder(256);
+        int length = GetClassNameW(hwnd, buffer, buffer.Capacity);
+        return length > 0 ? buffer.ToString(0, length) : string.Empty;
+    }
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
@@ -604,7 +633,13 @@ internal static class Native
 
     /// <summary>贴片清扫残留窗口时要排除别的进程（Debug 版与安装版同时跑不能互相杀）。</summary>
     [DllImport("user32.dll")]
-    public static extern uint GetWindowThreadProcessId(IntPtr hwnd, IntPtr processId);
+    public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    public static uint ProcessIdOf(IntPtr hwnd)
+    {
+        GetWindowThreadProcessId(hwnd, out uint pid);
+        return pid;
+    }
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool DestroyWindow(IntPtr hwnd);

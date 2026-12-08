@@ -2,7 +2,7 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-11-23。改状态时同时改这一行。
+> 最后核对：2026-12-08。改状态时同时改这一行。
 
 ## 状态口径
 
@@ -91,6 +91,7 @@
 |---|---|---|---|---|---|---|
 | EDIFIER | W820NB | HFP 网关 | `DEVPKEY_Device_BatteryLevel` | 本机已验证 | 开 | [code-flow.md](../project/code-flow.md) §3 |
 | 经典蓝牙耳机 | 通用 HFP 网关 | — | `DEVPKEY_Device_BatteryLevel` | 本机已验证（EDIFIER 样本） | 开 | [code-flow.md](../project/code-flow.md) §3 |
+| 小米 Xiaomi | Redmi Buds 5 Pro | 蓝牙地址（无 VID/PID） | RFCOMM `fd2d` 通道 24 + SAFER+ 认证 | 贡献者真机 | 开（纯只读） | [xiaomi.md](brands/xiaomi.md) |
 | 本机电池 | `sys:battery` | — | `GetSystemPowerStatus` | 本机已验证 | 关 | [code-flow.md](../project/code-flow.md) §3.1 |
 
 ## 3. 不支持 / 无电量通道

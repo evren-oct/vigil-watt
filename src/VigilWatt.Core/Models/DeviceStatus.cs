@@ -39,6 +39,15 @@ public class DeviceStatus
 
     public ChargingState Charging { get; set; } = ChargingState.Unknown;
 
+    /// <summary>分体设备的左耳电量。null = 没有读数或该部件未上报，不是 0。</summary>
+    public int? PartLeftPercent { get; set; }
+
+    /// <summary>分体设备的右耳电量。null 语义同 <see cref="PartLeftPercent"/>。</summary>
+    public int? PartRightPercent { get; set; }
+
+    /// <summary>分体设备充电仓电量。耳机取出时设备固定报未知（协议行为），所以 null 是常态而非读失败。</summary>
+    public int? PartCasePercent { get; set; }
+
     /// <summary>协议来源描述（如 "Logitech HID++"），排错用。</summary>
     public string Protocol { get; set; } = "";
 
@@ -78,6 +87,9 @@ public class DeviceStatus
         Kind = Kind,
         BatteryPercent = BatteryPercent,
         Charging = Charging,
+        PartLeftPercent = PartLeftPercent,
+        PartRightPercent = PartRightPercent,
+        PartCasePercent = PartCasePercent,
         Protocol = Protocol,
         LastUpdated = LastUpdated,
         IsOnline = IsOnline,

@@ -34,6 +34,9 @@ public sealed class DeviceManager : IDisposable
     private readonly BleBatteryWatcher _ble = new();
     private readonly BluetoothClassicWatcher _classic = new();
     private readonly SystemBatteryWatcher _system = new();
+
+    /// <summary>小米 TWS：RFCOMM + SAFER+ 认证，无 HID 接口，独立数据源。见 docs/hardware/brands/xiaomi.md。</summary>
+    private readonly XiaomiBudsWatcher _xiaomi = new();
     private readonly List<IBatteryPlugin> _plugins;
     private readonly DeviceClaimRegistry _claims = new();
     private readonly ConcurrentDictionary<string, DeviceStatus> _devices = new();
@@ -76,6 +79,7 @@ public sealed class DeviceManager : IDisposable
         _ble.DeviceUpdated += d => Upsert(d);
         _classic.DeviceUpdated += Upsert;
         _system.DeviceUpdated += Upsert;
+        _xiaomi.DeviceUpdated += Upsert;
         // 罗技等插件的 HID++ 自发通知（插拔电）不走 60 秒轮询，直接推送
         foreach (var p in _plugins)
             p.StatusPushed += Upsert;
@@ -158,6 +162,7 @@ public sealed class DeviceManager : IDisposable
         _ble.Start();
         _classic.Start();
         if (_settings.MonitorSystemBattery) _system.Start();
+        _xiaomi.Start();
         RestoreOfflineTombstones();
         StartTimers();
         Log.Info("DeviceManager 已启动");
@@ -904,6 +909,7 @@ public sealed class DeviceManager : IDisposable
         _ble.Dispose();
         _classic.Dispose();
         _system.Dispose();
+        _xiaomi.Dispose();
         _passGate.Dispose();
     }
 }

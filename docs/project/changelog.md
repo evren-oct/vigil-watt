@@ -3,6 +3,12 @@
 > 只留「改了什么 + 为什么」。协议、坑、流程在专题文档，这里不抄第二份。
 > 新会话不必读。每条一两句；单日新增超过 15 行就是写长了。发版只在文末版本表加一行。构建结果、打包耗时、文件清单不记（`AGENTS.md` §3）。
 
+## 2026-12-08
+
+- **新增小米 / Redmi TWS 耳机（蓝牙经典 RFCOMM + SAFER+）**：`Ble/XiaomiBudsWatcher` 作为第 4 个数据源，与 `BleBatteryWatcher` / `BluetoothClassicWatcher` 平行。耳机无 HID 接口，Windows 也不报 `DEVPKEY_Device_BatteryLevel`，只能走私有协议：服务 `fd2d`（`xiaoai`）通道 24，8 步 SAFER+ 认证后由 `GET_DEVICE_INFO` 的 TLV `0x07` 给三路电量。真机验证左/右/仓分别可读，充电位随入仓翻转（`0x50`→`0xD0`）。协议见 `hardware/brands/xiaomi.md`。
+- **`DeviceStatus` 增加分体电量三字段**（`PartLeft/PartRight/PartCase`，可空）：TWS 只显示一个百分比看不出哪只快没电。合并规则是"来源带了任一分项才整体替换"——同一台耳机还会被经典蓝牙通道上报（它只有单值），无条件覆盖会洗掉左右耳读数；反过来逐字段非空才覆盖，又会让仓永远停在最后一次读到的值。两个方向的坑各有一条单测钉住。
+- **`DeviceChangeDetector.HasChanged` 纳入分项**：整体百分比取的是最没电那只，左耳 81→80 而右耳不变时整体仍是 80，不比分项就会判定"无变化"，界面停在旧数字上。
+
 ## 2026-11-25
 
 - **`0xB5` 长寄存器加会话级负缓存**：`ReceiverSession.ReceiverInfoUnavailable` —— 一次超时后本会话不再为它的其他子寄存器白等。C548 对 `0xB5/0x03`（槽位容量）和 `0xB5/0x51`（Bolt 配对）都不回包，此前每次启动白等 **1.73 秒**（877 + 856ms）；改后 `0x83B5` 超时 2 次→1 次，设备出现 5.72→**3.70s**。重开句柄时连同 `SlotCountProbed` 一起复位。回包但解析不出**不**记负缓存（说明接收器答了，只是布局不同）。

@@ -213,6 +213,11 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mojhon\MojhonCodec.cs" />
     <!-- 英菲克 IN9 的 feature 0x0C 帧：偏移固定、全 0 与截断边界只能靠真机帧字面量锁住 -->
     <Compile Include="..\..\VigilWatt.Core\Plugins\Inphic\InphicIn9Codec.cs" />
+    <!-- 小米 TWS：SAFER+ 认证、RFCOMM 帧、TLV 电量解析全是纯算法（零 WinRT），能脱离真机回归。
+         真机挑战/应答向量固定在 XiaomiBudsTests 里，算法写错会立刻失败，而不是表现为"连上了但没数据"。 -->
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Xiaomi\SaferPlus.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Xiaomi\XiaomiBudsFrame.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Xiaomi\XiaomiBudsCodec.cs" />
   </ItemGroup>
 
   <!-- 分类器要查设备目录，资源名必须与 Core 项目一致（MchoseDeviceCatalog 按名字取流） -->

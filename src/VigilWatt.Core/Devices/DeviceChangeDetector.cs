@@ -9,11 +9,17 @@ namespace VigilWatt.Core.Devices;
 /// </summary>
 public static class DeviceChangeDetector
 {
-    /// <summary>电量 / 充电 / 在线三项任一变化即算变化。充电标志必须参与：拔线瞬间电量常停在原值（见 docs/project/changelog.md 2026-10-06）。</summary>
+    /// <summary>
+    /// 电量 / 充电 / 在线任一变化即算变化（拔线瞬间电量常停在原值，充电标志必须参与）。
+    /// 分体电量也参与：整体取最没电那只，只比整体会漏掉单耳 81→80 这类变化。
+    /// </summary>
     public static bool HasChanged(DeviceStatus stored, DeviceStatus incoming) =>
         stored.BatteryPercent != incoming.BatteryPercent
         || stored.Charging != incoming.Charging
-        || stored.IsOnline != incoming.IsOnline;
+        || stored.IsOnline != incoming.IsOnline
+        || stored.PartLeftPercent != incoming.PartLeftPercent
+        || stored.PartRightPercent != incoming.PartRightPercent
+        || stored.PartCasePercent != incoming.PartCasePercent;
 
     /// <summary>Pointer 是否带来新值（只比 Value + Source，不看 ObservedAt）。**不能并进 HasChanged**：那会让 DPI 变化写出一条电量采样。</summary>
     public static bool HasPointerChanged(DeviceStatus stored, DeviceStatus incoming)

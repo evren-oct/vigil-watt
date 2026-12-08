@@ -18,6 +18,29 @@ public static class DeviceStatusFormatter
     public static string PercentText(int? percent, string unknown = "--") =>
         percent is { } p ? $"{p}%" : unknown;
 
+    /// <summary>分体电量的一行文本（"左 80% · 右 90% · 仓 100%"）：缺失部件不占位，写"仓 --"会被误读成读失败。</summary>
+    public static string PartsText(int? left, int? right, int? casePercent)
+    {
+        var parts = new List<string>(3);
+        if (left.HasValue) parts.Add($"左 {left}%");
+        if (right.HasValue) parts.Add($"右 {right}%");
+        if (casePercent.HasValue) parts.Add($"仓 {casePercent}%");
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>
+    /// 贴片用的紧凑文本：左右不同时写 <c>"80/90%"</c>（顺序固定"左/右"），相同则退回单值。
+    /// 任务栏横向空间紧张，这里不写"左/右"二字，靠顺序约定；完整说明留在悬停提示里。
+    /// </summary>
+    public static string CompactPartsText(DeviceStatus status)
+    {
+        if (status.PartLeftPercent is { } left && status.PartRightPercent is { } right && left != right)
+            return $"{left}/{right}%";
+
+        if (status.BatteryPercent is { } percent) return $"{percent}%";
+        return "--";
+    }
+
     /// <summary>充电状态后缀（设备列表页用）：" ⚡充电中" / " 已充满" / 空串。</summary>
     public static string ChargeSuffix(ChargingState state) => state switch
     {

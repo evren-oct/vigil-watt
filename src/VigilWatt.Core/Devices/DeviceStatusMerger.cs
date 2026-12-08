@@ -16,8 +16,31 @@ public static class DeviceStatusMerger
     {
         status.Name = incoming.Name;
         if (incoming.Kind != DeviceKind.Unknown) status.Kind = incoming.Kind;
-        status.BatteryPercent = incoming.BatteryPercent;
-        status.Charging = incoming.Charging;
+        // 同一台 TWS 耳机还会被经典蓝牙通道上报（那个只有单值）。单值能覆盖的话，
+        // "左 85 / 右 90" 立刻塌成一个数，分体显示就失效了——所以已存分体时不吃单值。
+        // 反向也不能逐字段"非 null 才覆盖"：耳机取出后仓必须能变回未知，那是另一维的错。
+        bool incomingSplit = incoming.PartLeftPercent.HasValue
+                             || incoming.PartRightPercent.HasValue
+                             || incoming.PartCasePercent.HasValue;
+        bool storedSplit = status.PartLeftPercent.HasValue
+                           || status.PartRightPercent.HasValue
+                           || status.PartCasePercent.HasValue;
+
+        if (incomingSplit)
+        {
+            // 分体来源知道左右耳各自的值：整体值与充电状态一起换掉。
+            status.BatteryPercent = incoming.BatteryPercent;
+            status.Charging = incoming.Charging;
+            status.PartLeftPercent = incoming.PartLeftPercent;
+            status.PartRightPercent = incoming.PartRightPercent;
+            status.PartCasePercent = incoming.PartCasePercent;
+        }
+        else if (!storedSplit)
+        {
+            // 两个来源都是单值：保持原有语义（允许报 null 把读数清掉）。
+            status.BatteryPercent = incoming.BatteryPercent;
+            status.Charging = incoming.Charging;
+        }
         if (incoming.Protocol.Length > 0) status.Protocol = incoming.Protocol;
         status.LastUpdated = incoming.LastUpdated;
         status.IsOnline = incoming.IsOnline;

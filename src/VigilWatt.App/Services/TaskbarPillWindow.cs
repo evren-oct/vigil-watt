@@ -589,7 +589,8 @@ public sealed class TaskbarPillWindow : IDisposable
             devices, overflowNames,
             devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d)),
             TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
-            out int width, out var hits);
+            out int width, out var hits,
+            App.Services.Settings.DeviceCustomizations);
 
         _bitmap?.Dispose();
         _bitmap = bmp;

@@ -56,6 +56,9 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
 
     public Color IconColor { get => _iconColor; private set => Set(ref _iconColor, value); }
 
+    private ImageSource? _iconImage;
+    public ImageSource? IconImage { get => _iconImage; private set => Set(ref _iconImage, value); }
+
     public string Name { get => _name; private set => Set(ref _name, value); }
 
     public string PercentText { get => _percentText; private set => Set(ref _percentText, value); }
@@ -136,6 +139,8 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
         IsCharging = charging;
         IsOnline = online;
 
+        settings.DeviceCustomizations.TryGetValue(d.Id, out var custom);
+        IconImage = DeviceIconStore.Bitmap(custom?.IconImage);
         SetProgressColor(online ? UiPalette.BatteryLevel(percent, charging) : UiPalette.Offline);
         SetPercentColor(online ? UiPalette.BatteryLevel(percent, charging) : UiPalette.Offline);
         ReceiverBrush = Tertiary;

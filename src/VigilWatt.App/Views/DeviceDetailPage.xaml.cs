@@ -363,8 +363,7 @@ public sealed partial class DeviceDetailPage : Page
         var imageKey = combo.SelectedItem is ComboBoxItem { Tag: string key } ? key : null;
         if (current is null) current = new DeviceCustomization();
         current.ImageKey = imageKey;
-        if (string.IsNullOrWhiteSpace(current.Name) && current.IconKind is null &&
-            string.IsNullOrWhiteSpace(current.ImageKey))
+        if (current.IsEmpty)
             settings.DeviceCustomizations.Remove(_deviceId);
         else
             settings.DeviceCustomizations[_deviceId] = current;

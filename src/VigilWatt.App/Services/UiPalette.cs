@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Media;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Settings;
 using Windows.UI;
 
 namespace VigilWatt.App.Services;

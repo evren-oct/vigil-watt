@@ -59,6 +59,25 @@ public static class MonitorCatalog
         return null;
     }
 
+    /// <summary>
+    /// 那块屏的缩放比例（1.0 = 96 DPI）。窗口刚构造时 `GetDpiForWindow` 还拿不到目标屏的 DPI（窗口
+    /// 尚未落到那块屏上，返回 96），所以要按屏幕自己问，不能问窗口。
+    /// </summary>
+    public static double DpiScaleOf(MonitorScreen screen)
+    {
+        var center = new Native.POINT
+        {
+            X = screen.WorkArea.Left + screen.WorkArea.Width / 2,
+            Y = screen.WorkArea.Top + screen.WorkArea.Height / 2,
+        };
+        IntPtr monitor = Native.MonitorFromPoint(center, Native.MONITOR_DEFAULTTONEAREST);
+        if (monitor == IntPtr.Zero) return 1.0;
+        // 失败（老系统 / 非 DPI 感知进程）就按 100% 算，绝不把窗口尺寸算成 0
+        return Native.GetDpiForMonitor(monitor, Native.MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 && dpiX > 0
+            ? dpiX / 96.0
+            : 1.0;
+    }
+
     /// <summary>GDI 名 → (友好名, 设备路径)。QDC 失败就返回空表，上层退回"显示器 N"文案，不影响贴片本身。</summary>
     private static Dictionary<string, (string Label, string Id)> QueryIdentities()
     {

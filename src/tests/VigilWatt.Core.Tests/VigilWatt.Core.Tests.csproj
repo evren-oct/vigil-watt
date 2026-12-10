@@ -35,6 +35,8 @@
     <Compile Include="..\..\VigilWatt.Core\Hid\HidDeviceInfo.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusKeyboardCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusHeadsetCodec.cs" />
+    <!-- 耳机链路推断决定徽标写"2.4G"还是"未知"，纯函数必须能单测 -->
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusConnectionPolicy.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerHeadsetCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerViperSeCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerDeviceProfile.cs" />

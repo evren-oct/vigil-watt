@@ -42,6 +42,9 @@ public sealed class AppServices : IDisposable
             // DevicesChanged 覆盖设备增删。
         Manager.DeviceUpdated += _ => tray.RequestUpdate();
         Manager.DevicesChanged += tray.RequestUpdate;
+
+        // 耳机接入自动切换系统输出：后台线程直接处理，不回 UI 线程
+        Manager.DeviceUpdated += device => AudioAutoSwitch.OnDeviceUpdated(device, Settings);
     }
 
     public void Dispose()

@@ -14,14 +14,27 @@ public static class WriteBackoff
     public static readonly TimeSpan Max = TimeSpan.FromMinutes(5);
 
     /// <summary>第 <paramref name="trips"/> 次熔断的退避时长：30s → 1m → 2m → 4m → 5m（封顶）。</summary>
-    public static TimeSpan For(int trips)
+    public static TimeSpan For(int trips) => For(trips, Max);
+
+    /// <summary>同上，但按 <paramref name="cap"/> 提前封顶（下限 1 秒）。给"耳机开关机要秒级响应"这类插件用。</summary>
+    public static TimeSpan For(int trips, TimeSpan cap)
     {
+        if (cap < TimeSpan.FromSeconds(1)) cap = TimeSpan.FromSeconds(1);
         var span = First;
-        for (int i = 1; i < trips && span < Max; i++) span += span;
-        return span < Max ? span : Max;
+        if (span > cap) span = cap;
+        for (int i = 1; i < trips && span < cap; i++)
+        {
+            span += span;
+            if (span > cap) span = cap;
+        }
+        return span;
     }
 
     /// <summary>停写是否已到期、可以重试一轮（边界取"达到即到期"）。</summary>
     public static bool IsExpired(int trips, DateTimeOffset disabledAt, DateTimeOffset now)
         => now - disabledAt >= For(trips);
+
+    /// <summary>带封顶的到期判断。</summary>
+    public static bool IsExpired(int trips, DateTimeOffset disabledAt, DateTimeOffset now, TimeSpan cap)
+        => now - disabledAt >= For(trips, cap);
 }

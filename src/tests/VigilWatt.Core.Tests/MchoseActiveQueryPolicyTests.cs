@@ -67,6 +67,19 @@ public sealed class MchoseActiveQueryPolicyTests
     }
 
     [Fact]
+    public void G87V3_OnlyExactInterfaceIsAllowed()
+    {
+        Assert.True(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1015, 0xFF80, 0x0001, 64, 64, 0, 0x4D), "keyboard-v3"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1015, 0xFF80, 0x0002, 64, 64, 0, 0x4D), "keyboard-v3"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1015, 0xFF80, 0x0001, 64, 64, 0, 0x00), "keyboard-v3"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1015, 0xFF80, 0x0001, 65, 64, 0, 0x4D), "keyboard-v3"));
+    }
+
+    [Fact]
     public void ProtocolMismatch_IsDenied()
     {
         var cz = Info(0x3837, 0x3033, 0xFF31, 0x0074, 65, 65, 0, 0x00);

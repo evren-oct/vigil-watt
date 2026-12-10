@@ -21,6 +21,7 @@
 | 品牌 | 型号 / 设备 | VID:PID | 通道 / 协议 | 状态 | 默认 | 文档 |
 |---|---|---|---|---|---|---|
 | 迈从 MCHOSE | G87 键盘 | `41E4:2001` | 0x13 会话 | 本机已验证 | 关 | [mchose.md](brands/mchose.md) |
+| 迈从 MCHOSE | G87 V3 键盘 | `3837:1015` | `0x4D` 设备信息查询 | 本机已验证（合并后待复测） | 关 | [mchose.md](brands/mchose.md) |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | CZ 分块读 `cz-block` | 本机已验证 | 关 | [mchose.md](brands/mchose.md) §2.4 |
 | 迈从 MCHOSE | G87 V2 / A7 V2 Pro | `3837:201B` / `100A` | 0x13 会话 / E2 被动帧 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §1.6 |
 | 迈从 MCHOSE | 0x4D 鼠标通道（K7 V2 Ultra+ 等） | `3837:1018` | `0x0900` 查询 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §3 |

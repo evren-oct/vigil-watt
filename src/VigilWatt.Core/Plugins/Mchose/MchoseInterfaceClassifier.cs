@@ -9,6 +9,9 @@ public enum MchoseInterfaceKind
     /// <summary>键盘 V1 会话通道（20 字节 `0x13`，G87 / G87 V2 接收器）。</summary>
     KeyboardV1,
 
+    /// <summary>键盘 G87 V3（`3837:1015`，usage `0xFF80`，64 字节 `0x4D` 设备信息查询）。</summary>
+    KeyboardV3,
+
     /// <summary>鼠标 V2 世代厂商接口（≥60 字节，含 report ID）。</summary>
     MouseV2,
 
@@ -96,6 +99,11 @@ public static class MchoseInterfaceClassifier
         if (outputLength == KeyboardReportLength && inputLength == KeyboardReportLength)
             return MchoseInterfaceKind.KeyboardV1;
 
+        // 精确指纹必须先于宽泛的鼠标形态兜底。
+        if (MchoseG87V3Codec.IsSupportedInterface(vendorId, productId, usagePage, usage,
+                inputLength, outputLength) && outputReportId == MchoseG87V3Codec.ReportId)
+            return MchoseInterfaceKind.KeyboardV3;
+
         // 0x4D 通道必须排在下面的"≥60 字节只走鼠标"之前：它正好也是 64/64，
         // 落到 V2 分支会被当成"等 E2 状态帧"的接收器，白等两轮、一帧读不到。
         // ① `0x1018`：唯一有真机指纹的一颗，按完整指纹收窄（同 dongle 的 61 字节旁路接口不会被误认）。
@@ -126,6 +134,7 @@ public static class MchoseInterfaceClassifier
     public static MchoseInterfaceKind KindOfProtocol(string protocol) => protocol switch
     {
         "keyboard-v1" => MchoseInterfaceKind.KeyboardV1,
+        "keyboard-v3" => MchoseInterfaceKind.KeyboardV3,
         "qhw" => MchoseInterfaceKind.Qhw,
         "mchose-0x4d" => MchoseInterfaceKind.Mouse0x4D,
         "gmouse" => MchoseInterfaceKind.Gmouse,

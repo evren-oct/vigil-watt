@@ -28,6 +28,14 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// <summary>键盘 V1 会话协议（report 0x13）。</summary>
     private const string ProtocolKeyboardV1 = "keyboard-v1";
 
+    /// <summary>键盘 G87 V3（`3837:1015`，FF80 通道）：64 字节 0x4D，flags 0x03，0x0900 设备信息查询。</summary>
+    private const string ProtocolKeyboardV3 = "keyboard-v3";
+
+    private static readonly TimeSpan KeyboardV3ReplyWindow = TimeSpan.FromMilliseconds(1200);
+
+    /// <summary>0x0900 的序号由设备回显；进程内递增即可，不要求与设备严格同步。</summary>
+    private static byte _keyboardV3Seq;
+
     /// <summary>鼠标 V2 世代：纯被动 E2 状态帧 + 0x11/0x06 触发上报。</summary>
     private const string ProtocolMouseV2 = "mouse-v2";
 
@@ -357,9 +365,14 @@ public sealed class MchosePlugin : BatteryPluginBase
             return Claim0x4D(path, Try0x4D(handle, requireReading: true));
         }
 
-        // ≥60 的接口只可能是鼠标接收器：它不是 0x13 会话通道，在这条通道上发键盘帧没有意义。
-        // **必须先试 0x4D**：它与 V2 同为 ≥60 字节、接口形态区分不了，而 0x4D 写失败会立即返回、
-        // 不会拖慢 E2 路径；反过来先等 E2 会把 0x4D 设备永久卡在这条分支（2026-11-01 修）。
+        if (kind == MchoseInterfaceKind.KeyboardV3)
+        {
+            var v3 = TryKeyboardV3(handle);
+            if (v3 != null) KnownProtocolByPath[path] = ProtocolKeyboardV3;
+            return v3;
+        }
+
+        // 宽泛接口由各协议的目录授权继续收窄，不能盲发查询。
         if (kind == MchoseInterfaceKind.MouseV2)
         {
             var first = Claim0x4D(path, Try0x4D(handle, requireReading: true));
@@ -410,6 +423,7 @@ public sealed class MchosePlugin : BatteryPluginBase
                 ? (ProtocolKeyboardV1, kb.Percent, kb.Charging)
                 : null,
             ProtocolMouseV2 => TryMouseV2(handle),
+            ProtocolKeyboardV3 => TryKeyboardV3(handle),
             ProtocolGmouse or ProtocolHeadsetV9 or ProtocolHeadsetX9 or ProtocolCzBlock => TrySpec(handle),
             _ => null,
         };
@@ -457,6 +471,7 @@ public sealed class MchosePlugin : BatteryPluginBase
         var read = dev.Protocol switch
         {
             ProtocolKeyboardV1 => PollKeyboardV1(dev),
+            ProtocolKeyboardV3 => TryKeyboardV3(dev.Handle) is { } v3 ? (v3.Percent, v3.Charging) : null,
             _ => null,
         };
 
@@ -734,6 +749,35 @@ public sealed class MchosePlugin : BatteryPluginBase
     // ══════════════════════════════════════════════════════════════════
     //  0x4D（原 qhw / mouse-k7 合并）：帧格式与字段表见 Mchose0x4DCodec
     // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// G87 V3：发一条 <c>0x0900</c> 读设备信息，应答里带电量 / 充电 / 连接状态。
+    /// 设备会把自己的输出原样回显成输入帧，回显必须跳过；没有应答就返回 null（交给离线判定）。
+    /// </summary>
+    private static (string Protocol, int? Percent, ChargingState Charging)? TryKeyboardV3(HidDeviceHandle handle)
+    {
+        if (!IsWritesEnabled(SettingsKey) || !MchoseActiveQueryPolicy.Allows(handle.Info, ProtocolKeyboardV3)) return null;
+        if (handle.Info.OutputReportLength < MchoseG87V3Codec.FrameLength) return null;
+
+        byte seq = unchecked(++_keyboardV3Seq);
+        var query = MchoseG87V3Codec.BuildDeviceInfoQuery(seq);
+        if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), quiet: true)) return null;
+
+        var deadline = DateTime.UtcNow + KeyboardV3ReplyWindow;
+        while (DateTime.UtcNow < deadline)
+        {
+            var input = handle.ReadInput(TimeSpan.FromMilliseconds(200));
+            if (input == null) continue;
+            if (input.AsSpan().SequenceEqual(query)) continue;
+
+            if (MchoseG87V3Codec.TryParseDeviceInfo(input, out int percent, out var charging, out int connect))
+            {
+                Log.Info($"迈从 G87 V3 设备信息: 电量={percent} 充电={charging} 连接={connect} 原始={Log.Hex(input)}");
+                return (ProtocolKeyboardV3, percent, charging);
+            }
+        }
+        return null;
+    }
 
     /// <summary>
     /// 0x4D 轮询：一条 <c>0x0900</c>，最多重试 2 次。

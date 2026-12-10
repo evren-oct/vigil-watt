@@ -33,6 +33,12 @@ public sealed record OfflinePolicy
     public int MaxFailures { get; init; } = 3;
 
     /// <summary>
+    /// 该插件熔断退避的封顶时长（默认沿用全局 5 分钟）。
+    /// 有"设备开关机要秒级反映到上层"诉求的插件可调短：退避封顶越短，关机→开机后的恢复确认越快。
+    /// </summary>
+    public TimeSpan BackoffCap { get; init; } = WriteBackoff.Max;
+
+    /// <summary>
     /// 轮询返回 null 是否**直接**计入失败。默认 true（传统查询型插件）；
     /// 置 false 的两种情况：协议根本没有查询命令（雷柏），或 null 与"未开写入 / 熔断中 /
     /// 纯推送协议"不可区分、只有插件自己知道这一轮发没发帧（迈从、北通）。

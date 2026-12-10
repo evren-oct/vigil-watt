@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Models;
 using Windows.UI;
@@ -21,6 +22,11 @@ public sealed class DeviceIconPresenter : ContentControl
         nameof(IconColor), typeof(Color), typeof(DeviceIconPresenter),
         new PropertyMetadata(Microsoft.UI.Colors.Gray, OnIconChanged));
 
+    /// <summary>用户自定义的图标图片：非空就画图片，空才按 Kind 画内置图标。</summary>
+    public static readonly DependencyProperty IconImageProperty = DependencyProperty.Register(
+        nameof(IconImage), typeof(ImageSource), typeof(DeviceIconPresenter),
+        new PropertyMetadata(null, OnIconChanged));
+
     public DeviceKind Kind
     {
         get => (DeviceKind)GetValue(KindProperty);
@@ -31,6 +37,12 @@ public sealed class DeviceIconPresenter : ContentControl
     {
         get => (Color)GetValue(IconColorProperty);
         set => SetValue(IconColorProperty, value);
+    }
+
+    public ImageSource? IconImage
+    {
+        get => (ImageSource?)GetValue(IconImageProperty);
+        set => SetValue(IconImageProperty, value);
     }
 
     public DeviceIconPresenter()
@@ -45,5 +57,9 @@ public sealed class DeviceIconPresenter : ContentControl
     private static void OnIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         => ((DeviceIconPresenter)d).Rebuild();
 
-    private void Rebuild() => Content = DeviceIconFactory.Scaled(Kind, IconColor, 28);
+    private void Rebuild() => Content = IconImage is { } image
+        ? ImageFor(image)
+        : DeviceIconFactory.Scaled(Kind, IconColor, 28);
+
+    private static Image ImageFor(ImageSource source) => new() { Source = source, Width = 28, Height = 28, Stretch = Stretch.Uniform };
 }

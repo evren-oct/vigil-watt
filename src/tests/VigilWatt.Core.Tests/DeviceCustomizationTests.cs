@@ -96,4 +96,15 @@ public sealed class DeviceCustomizationTests
         Assert.Equal("color-pink-side", restored["device-1"].ImageKey);
         Assert.Equal("MX Master 3S", restored["device-1"].OriginalName);
     }
+
+    [Fact]
+    public void IsEmpty_TracksEveryKindOfOverride()
+    {
+        Assert.True(new DeviceCustomization().IsEmpty);
+        Assert.False(new DeviceCustomization { Name = "x" }.IsEmpty);
+        Assert.False(new DeviceCustomization { IconKind = DeviceKind.Mouse }.IsEmpty);
+        Assert.False(new DeviceCustomization { IconImage = "abcd_123.png" }.IsEmpty);
+        Assert.False(new DeviceCustomization { ImageKey = "color-pink-side" }.IsEmpty);
+        Assert.True(new DeviceCustomization { OriginalName = "Mouse" }.IsEmpty);
+    }
 }

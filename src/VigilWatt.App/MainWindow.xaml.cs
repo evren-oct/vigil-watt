@@ -2,9 +2,11 @@ using System.Runtime.InteropServices;
 using VigilWatt.App.Services;
 using VigilWatt.App.Views;
 using VigilWatt.Core.Utils;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.Graphics;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace VigilWatt.App;
@@ -18,8 +20,15 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);
 
+    [DllImport("user32.dll")]
+    private static extern bool IsZoomed(IntPtr hwnd);
+
+    private const double MinWindowWidth = 640;
+    private const double MinWindowHeight = 480;
+
+    private readonly IntPtr _hwnd;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _saveSizeTimer;
     private bool _firstNavigation = true;
-    private bool _initialSizeApplied;
 
     public MainWindow()
     {
@@ -29,11 +38,10 @@ public sealed partial class MainWindow : Window
         AppWindow.Title = "VigilWatt";
         ApplyWindowIcon();
         VersionHeader.Content = $"v{GetType().Assembly.GetName().Version?.ToString(3) ?? "—"}";
-        // 构造期 GetDpiForWindow 可能还是 96；先给一个兜底尺寸，Loaded 后再按真实 DPI 定尺
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        var dpiScale = GetDpiForWindow(hwnd) / 96.0;
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(
-            (int)(900 * dpiScale), (int)(640 * dpiScale)));
+        // 尺寸记在设置里（DIP），位置每次启动都居中到记住的那块屏 —— 交给系统的默认位置会逐次偏移
+        _hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        PlaceCentered(LoadSavedWidth(), LoadSavedHeight());
+        HookSizePersistence();
 
             // 标题栏融入内容：Win11 / Win10 都做，与背景材质无关。
             // 旧版塞在 MicaController.IsSupported() 分支里，于是 Win10 上系统照常画标准标题栏，
@@ -44,11 +52,7 @@ public sealed partial class MainWindow : Window
         ApplyBackdrop();
         SyncTitleBarButtonColors();
         Activated += (_, _) => App.OnMainWindowActivated();
-        Root.Loaded += (_, _) =>
-        {
-            SyncTitleBarButtonColors();
-            ApplyInitialSize();
-        };
+        Root.Loaded += (_, _) => SyncTitleBarButtonColors();
         Root.ActualThemeChanged += (_, _) => SyncTitleBarButtonColors();
 
         // 关闭按钮 = 隐藏到托盘
@@ -62,22 +66,87 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigate(typeof(DevicesPage));
     }
 
-    /// <summary>窗口真正显示后再取一次 DPI：构造期常拿到 96，直接按物理像素算会在 150% 屏上缩成 600 DIP。</summary>
-    private void ApplyInitialSize()
-    {
-        if (_initialSizeApplied) return;
-        _initialSizeApplied = true;
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        var dpiScale = GetDpiForWindow(hwnd) / 96.0;
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(
-            (int)(900 * dpiScale), (int)(640 * dpiScale)));
-    }
-
     /// <summary>隐藏到托盘并安排一次工作集修剪：用户 2026-11-25 明确，隐藏后要的就是任务管理器那个数字。</summary>
     public void HideToTray()
     {
         AppWindow.Hide();
         WorkingSetTrim.Queue();
+    }
+
+    /// <summary>读回上次的宽（DIP）；缺失或异常值回落到 800。</summary>
+    private static double LoadSavedWidth()
+        => Math.Clamp(App.Services.Settings.WindowWidth is > 0 ? App.Services.Settings.WindowWidth : 800,
+            MinWindowWidth, 10000);
+
+    /// <summary>读回上次的高（DIP）；缺失或异常值回落到 600。</summary>
+    private static double LoadSavedHeight()
+        => Math.Clamp(App.Services.Settings.WindowHeight is > 0 ? App.Services.Settings.WindowHeight : 600,
+            MinWindowHeight, 10000);
+
+    /// <summary>
+    /// 按 DIP 尺寸换算成物理像素，居中到记住的那块屏；那块屏不在就回落主屏。
+    /// ⚠ 缩放比例必须问**目标屏幕**（MonitorCatalog.DpiScaleOf），不能问窗口：本方法在构造函数里跑，
+    /// 那时窗口还没落到那块屏上，GetDpiForWindow 返回 96 —— 1000 DIP 被当成 1000 物理像素，
+    /// 窗口每次启动缩水 1/scale，缩完的尺寸又被 SaveWindowSize 写回设置，于是越开越小。
+    /// </summary>
+    private void PlaceCentered(double widthDip, double heightDip)
+    {
+        var target = MonitorSelection.Resolve(MonitorCatalog.AllScreens(),
+            App.Services.Settings.WindowScreen, out string note);
+        if (note.Length > 0) Log.Info($"主窗口: {note}");
+        var work = target?.WorkArea ?? new PixelRect(0, 0, 1920, 1080);
+        double scale = target is { } screen ? MonitorCatalog.DpiScaleOf(screen) : 1.0;
+        if (scale <= 0) scale = 1;
+
+        int width = Math.Min((int)(widthDip * scale), work.Width);
+        int height = Math.Min((int)(heightDip * scale), work.Height);
+        AppWindow.MoveAndResize(new RectInt32(
+            work.Left + (work.Width - width) / 2, work.Top + (work.Height - height) / 2, width, height));
+    }
+
+    /// <summary>窗口中心落在哪块屏；屏幕刚拔掉时返回 null（此时保留旧记录，别写空）。</summary>
+    private MonitorScreen? CurrentScreen()
+    {
+        var pos = AppWindow.Position;
+        var size = AppWindow.Size;
+        int cx = pos.X + size.Width / 2, cy = pos.Y + size.Height / 2;
+        foreach (var s in MonitorCatalog.AllScreens())
+            if (cx >= s.Bounds.Left && cx < s.Bounds.Left + s.Bounds.Width
+                && cy >= s.Bounds.Top && cy < s.Bounds.Top + s.Bounds.Height)
+                return s;
+        return null;
+    }
+
+    /// <summary>尺寸或位置变化后延迟落盘：拖动会连续触发，直接写会把设置文件刷爆。</summary>
+    private void HookSizePersistence()
+    {
+        _saveSizeTimer = DispatcherQueue.CreateTimer();
+        _saveSizeTimer.Interval = TimeSpan.FromMilliseconds(800);
+        _saveSizeTimer.IsRepeating = false;
+        _saveSizeTimer.Tick += (_, _) => SaveWindowSize();
+        AppWindow.Changed += (_, args) =>
+        {
+            // 只拖到另一块屏、不改尺寸时也要记屏，所以位置变化同样触发
+            if (!args.DidSizeChange && !args.DidPositionChange) return;
+            _saveSizeTimer.Stop();
+            _saveSizeTimer.Start();
+        };
+    }
+
+    /// <summary>所在屏与尺寸写回设置（尺寸按 DIP）。最大化时尺寸虚高，只记屏不记尺寸。</summary>
+    private void SaveWindowSize()
+    {
+        var settings = App.Services.Settings;
+        if (CurrentScreen() is { } screen) settings.WindowScreen = screen.Id;
+
+        double scale = GetDpiForWindow(_hwnd) / 96.0;
+        if (!IsZoomed(_hwnd) && scale > 0)
+        {
+            var size = AppWindow.Size;
+            settings.WindowWidth = Math.Max(MinWindowWidth, Math.Round(size.Width / scale));
+            settings.WindowHeight = Math.Max(MinWindowHeight, Math.Round(size.Height / scale));
+        }
+        settings.Save();
     }
 
     /// <summary>从其它页面跳设置页：走 NavigationView 选中项，左侧高亮才不会和内容对不上。</summary>

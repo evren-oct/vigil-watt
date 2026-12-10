@@ -1,3 +1,4 @@
+using VigilWatt.Core.Hid;
 using VigilWatt.Core.Plugins.Asus;
 using Xunit;
 
@@ -87,6 +88,28 @@ public class AsusHeadsetCodecTests
         var data = new byte[] { 0 };
         Assert.True(AsusHeadsetCodec.TryParseCharging(data, out bool charging));
         Assert.False(charging);
+    }
+
+    [Theory]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 1, 64, 64, 0xCC, true)]
+    [InlineData(0x0B05, 0x1ACE, 0xFF00, 1, 64, 64, 0xCC, false)]
+    [InlineData(0x1234, 0x1AFA, 0xFF00, 1, 64, 64, 0xCC, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF01, 1, 64, 64, 0xCC, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 0xFF00, 64, 64, 0xCC, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 1, 63, 64, 0xCC, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 1, 64, 63, 0xCC, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 1, 64, 64, 2, false)]
+    [InlineData(0x0B05, 0x1AFA, 0xFF00, 1, 64, 64, -1, false)]
+    public void SharedFingerprintIsRecognised(int vid, int pid, int page, int usage,
+        int input, int output, int reportId, bool expected)
+    {
+        var info = new HidDeviceInfo
+        {
+            DevicePath = "test", VendorId = (ushort)vid, ProductId = (ushort)pid,
+            UsagePage = (ushort)page, Usage = (ushort)usage, InputReportLength = (ushort)input,
+            OutputReportLength = (ushort)output, OutputReportId = reportId < 0 ? null : (byte)reportId,
+        };
+        Assert.Equal(expected, AsusHeadsetCodec.IsHeadsetInterface(info));
     }
 
     [Fact]

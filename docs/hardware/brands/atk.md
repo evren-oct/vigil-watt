@@ -487,7 +487,7 @@ return availableDevices
   `HidD_SetOutputReport`（非独占、经 HID 类驱动路由，可与 ATK HUB 的 WebHID 驱动同开）
 - **会写帧 → 插件默认关闭**（`docs/hardware/safety.md` R1），用户在设置页自行开启
 - 连续 3 次查询失败 → 熔断停写 + 递增退避（基类机制），鼠标休眠时的常见表现
-- **熔断期开半开探活**（`BreakerProbeInterval` 30 秒，本仓库唯一开启的品牌）：鼠标一天睡几十次，
+- **熔断期开半开探活**（`BreakerProbeInterval` 30 秒，2026-10-27 起最先开启；2026-12-11 起华硕耳机也开了，间隔 3 秒）：鼠标一天睡几十次，
   只靠递增退避会让用户唤醒后干等 4~5 分钟。间隔是按本机的实测行为定的，别的品牌要开需按
   `dev/runtime-pitfalls.md` §23.1 逐个评估，别照抄这个数字
 

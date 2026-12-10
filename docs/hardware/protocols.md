@@ -53,6 +53,7 @@
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
+| 华硕 ASUS ROG | DELTA II（耳机） | `0B05:1AFA` | [asus-headset.md](asus-headset.md) | 详见设备文档 |
 | 飞智 FLYDIGI | APEX5 2.4G 接收器 | `37D7:2501` | [flydigi.md](brands/flydigi.md) | 贡献者真机，维护者未复测 |
 | ATK | N9 系列耳机（dongle） | `373B:1204` | [atk-n9.md](devices/atk-n9.md) | 协议已记录，**未实现**（电量走 CDC-ACM 串口） |
 | ilovbee | b98 键盘 | `258A:01BB` | [ilovbee.md](devices/ilovbee.md) | 贡献者采集包（issue #68），维护者未复测 |

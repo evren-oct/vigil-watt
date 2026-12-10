@@ -18,6 +18,14 @@ public sealed class AsusPlugin : BatteryPluginBase
     protected override int MinValidPercent(HidDeviceInfo info) => 0;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
+    /// <summary>耳机开机时接收器不主动上报，只能靠写帧问；熔断后退避 30 秒太慢（实测切换要 30.2 秒），改每 3 秒探一帧诊断"耳机回来了"。</summary>
+    /// 失败不记账、不升档，只在熔断停写期生效；帧数代价与用户批准见 `hardware/safety.md` §3.1。
+    protected override TimeSpan BreakerProbeInterval => TimeSpan.FromSeconds(3);
+
+    /// <summary>认领时就把耳机标成 2.4G：0xCC 帧里没有链路字段，不补这一下徽标会一直显示"未知"。</summary>
+    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
+        => AsusConnectionPolicy.For(info, DateTimeOffset.Now);
+
     protected override bool IsCandidate(HidDeviceInfo info) =>
         AsusKeyboardCodec.IsKeyboardInterface(info.VendorId, info.ProductId, info.UsagePage,
             info.Usage, info.InputReportLength, info.OutputReportLength, info.OutputReportId, info.DevicePath)

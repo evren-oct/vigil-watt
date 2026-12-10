@@ -33,12 +33,17 @@
    ⚠️ **固定 10 分钟是错的口径**（2026-10-11 改，CR-53）：设备休眠是常态，固定长退避会把"唤醒检测"一起挡死——实测唤醒后盲区达 **12 分 52 秒**。
    配套三条：① **事件驱动放行**——设备自己推通知触发的那次"核实查询"不受熔断限制（仍受插件开关约束），放行频率 ≤1 帧/30 秒；
    ② 退避期满由被动空闲 tick **立刻**发起半开重试，不再苦等 60 秒轮询拍。
-   ③ **半开探活是第三条通道，默认关闭、按品牌逐个评估**（`BreakerProbeInterval`，2026-10-27 起只有 ATK 开）。
+  ③ **半开探活是第三条通道，默认关闭、按品牌逐个评估**（`BreakerProbeInterval`，2026-10-27 起 ATK 开；2026-12-11 起华硕耳机开 3 秒，见下面那条例外）。
       它只在**熔断停写期间**发帧——设备本来就不应答，所以边际写入不落在正常使用时段；成功即解除熔断，
       失败不记账、不升档。**各厂商对"睡着的设备被定期戳一帧"的容忍度不一样，能不能开、间隔多长，
       必须按实际设备确认，不能照抄**（有会话占用史的协议、对同刻第二帧不应答的 dongle 尤其要小心）。
       **建议 30 秒起步**（= 每轮 60 秒主轮询之间最多一帧）；要更密先算清每小时帧数。判断清单见
       `dev/runtime-pitfalls.md` §23.1。
+      - **华硕例外（2026-12-11 用户批准，间隔 3 秒）**：ROG 耳机 `0B05:1AFA` 开机时接收器不主动上报，
+        只能写 `12 07` 去问；而耳机断电后 3 次失败即熔断、退避 30 秒，于是"再开机"要等第一帧发出才被发现，
+        日志实测三次插拔都是 **30.2 秒**才切默认输出。改成每 3 秒探一帧后压到约 3 秒。代价：耳机不在时熔断期内
+        ≈20 帧/分钟，全是同一条 `12 07`、不重试、不引入新命令；键盘链路平时不受影响，只在键盘自身熔断时
+        同样按 3 秒探活（发送器常插着不睡，实际很少触发）。要退回 30 秒只需删掉 `AsusPlugin` 里的一行覆写。
 4. **限频**：每个轮询周期最多 1 条查询帧 + 每句柄一次的会话帧。重试最多 2 次、带 500ms 间隔。
    - **例外（2026-10-08 用户批准）**：迈从键盘参与 **15 秒发现节拍**（`SupportsDiscoveryProbe`），
      把"键盘开机后多久被认出"从最坏 ~60 秒压到 ~15 秒（起因：用户复报"键盘启动了但程序要一段时间
@@ -66,7 +71,7 @@
 | 插件 | 写入开关（= 插件开关） | 默认 | 说明 |
 |---|---|---|---|
 | 雷蛇 | `PluginEnabled["Razer"]` | **false** | 鼠标/毒蝰 SE 走 feature 查询、耳机走 PA 或 64 字节 `0x02` 报告；Kraken V4 电量与充电两条命令每轮交替发一条，共用一个开关，见 `razer*.md` |
-| 华硕 | `PluginEnabled["Asus"]` | **false** | Omni 只读配对身份核实与 Scope II 96 的 12/01 查询；耳机 `0x1AFA` 每轮 2 帧（`12 07` 电量 + `12 08` 充电位，2026-10-27 用户批准），见 [asus-rog.md](brands/asus-rog.md) |
+| 华硕 | `PluginEnabled["Asus"]` | **false** | Omni 只读配对身份核实与 Scope II 96 的 12/01 查询；耳机 `0x1AFA` 每轮 2 帧（`12 07` 电量 + `12 08` 充电位，2026-10-27 用户批准），**熔断期半开探活 3 秒**（2026-12-11 用户批准，见 §3 规则 3 ③ 华硕例外），见 [asus-rog.md](brands/asus-rog.md) |
 | 迈从（含 X9 耳机） | `PluginEnabled["Mchose"]` | **false** | dongle 协议未破解，探测写入可能干扰设备，故默认关；开插件即授权写帧。**一个开关管键盘、鼠标、V9 Pro / X9 耳机、K7 鼠标、G3 V2（gmouse）、A5 V2 Ultra（反码 Feature）七类设备**（品牌级，`AGENTS.md` §9） |
 | 北通 | `PluginEnabled["Betop"]` | **true** | 鲲鹏20 的 2.4G 广播通道**纯听零写入**，只有有线静默接口才发 `02 15` 查询； 查询是官方客户端同款只读命令（cmd=0x5），风险低，故默认开 |
 | 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 历史路径保留 `HidppIO.WritesAllowed` 与专用会话处理 |
@@ -86,7 +91,7 @@
 | GANSS / 狼蛛 F108 | `PluginEnabled["Ganss"]` | **false** | 发固定查询帧才能读电量；两个品牌同指纹共用这一行开关；不进 15 秒发现，见 `ganss.md` §7 |
 | DualSense | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读蓝牙 HID `054C:0CE6` |
 | Haute42 | `PluginEnabled["Haute42Gaming"]` | **false** | 只发 `HidD_GetFeature`（`0xF8` 固件串 / `0xFA` 芯片 ID / `0xF9` 电量），零写入；与 DualSense 插件按「USB / 蓝牙」互斥，见 `haute42.md` §5 |
-| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`；两条链路共用一个开关，见 `atk.md` §5 §7。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
+| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`；两条链路共用一个开关，见 `atk.md` §5 §7。**半开探活最早开启的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③；2026-12-11 起华硕耳机也开了，间隔 3 秒） |
 | HyperX | 无（纯被动） | **true** | `WritesEnabled => false` + `ProbeWrites => false`；dongle 固件只实现 interrupt OUT，写帧一律 `ERROR_INVALID_FUNCTION`，只读 `FF90` 推送帧 |
 | 墨将 | `PluginEnabled["Mojhon"]` | **false** | `E2B7:122C` 厂商页 `0xFFAB` 只发官方助手实录里的只读帧 `A5 04 04`（电量+充电标志）与认领时一次的 `A5 04 E2`（型号标识）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，见 `mojhon.md` §7 |
 | 飞智 | `PluginEnabled["Flydigi"]` | **false** | `37D7:2501` 厂商口 `0xFFA0/0x0001` 发官方同款心跳（帧出自官方 `service_log`）；见 `flydigi.md` §2 |

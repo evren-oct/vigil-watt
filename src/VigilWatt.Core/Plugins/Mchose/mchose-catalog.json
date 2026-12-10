@@ -4,6 +4,14 @@
  "transports": [
   {
    "vid": "0x3837",
+   "pid": "0x1015",
+   "role": "dongle-wireless",
+   "protocol": "keyboard-v3",
+   "note": "G87 V3：本机实测 0x4D 设备信息查询，完整接口指纹见品牌文档。",
+   "capabilities": { "batteryRead": "supported", "chargingRead": "supported" }
+  },
+  {
+   "vid": "0x3837",
    "pid": "0x1014",
    "role": "dongle-wireless",
    "protocol": "mchose-0x4d",

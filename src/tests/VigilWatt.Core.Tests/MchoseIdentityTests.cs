@@ -170,7 +170,7 @@ public sealed class MchoseIdentityTests
         Assert.Equal(MchoseInterfaceKind.None,
             MchoseInterfaceClassifier.Classify(0x3837, 0x1014, path, 0x0001, 0x0006, 20, 20, 0, 0x00));
 
-        // A5 的 Feature 通道仍归 MchoseA5Plugin，不能被 0x4D 抢走
+        // A5 的 Feature 通道由主插件的 A5 族承接，不能被 0x4D 抢走
         Assert.Equal(MchoseInterfaceKind.MouseA5,
             MchoseInterfaceClassifier.Classify(0x3837, 0x100C, path, 0xFF01, 0x0001, 0, 0, 21, 0x00));
 

@@ -145,6 +145,8 @@ VigilWatt：Windows 无线设备电量监控（WinUI 3 / .NET 8，个人自用�
 - 新增设备/新协议**先改 JSON**（写法见 `docs/dev/protocol-json.md`）；只有"新的判断或状态逻辑"
   才写 `codeFamily` 指向的 C# 族。
 - 例外只限**协议流程本身**（握手顺序、会话状态机、校验和算法），且要在提交说明里写一句理由。
+- 新增/修改插件 C# 后跑 `python scripts/check-protocol-hardcode.py`；在 `Plugins/Protocol/` 之外
+  新增 VID/PID、report ID、帧偏移、码表、协议名或查询 hex 即失败，例外必须显式标记并审查。
 - 改了 JSON 必须跑 `dotnet test --no-build --filter "FullyQualifiedName~Rapoo"`：真机帧用例会挡住偏移写错。
 
 ## 11. 产品原则：只读设备状态

@@ -443,6 +443,17 @@ public sealed class ProtocolSpecLoaderTests
             .Devices[((ushort)0x1234, (ushort)0x0001)].Capabilities;
 
     [Fact]
+    public void LoadFromJson_ProductContains_AllowsBrandSpecificRoutingMetadata()
+    {
+        var bundle = ProtocolSpecLoader.LoadFromJson(MinimalProtocols,
+            OneDevice("""
+                , "productContains": "K7 Ultra"
+                """));
+
+        Assert.Single(bundle.Devices);
+    }
+
+    [Fact]
     public void LoadFromJson_Capabilities_LoadsAllSix()
     {
         var caps = CapsOf(OneDevice("""

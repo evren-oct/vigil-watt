@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "protocol": "mchose-k7-ultra",
+  "feature": {
+    "reportId": 17,
+    "queryPayloadHex": "F9 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+    "responseLength": 21,
+    "payloadOffset": 2,
+    "payloadLength": 11,
+    "payloadXor": 255,
+    "windowMs": 600,
+    "attempts": 6,
+    "pollIntervalMs": 100,
+    "notification": {
+      "reportId": 19,
+      "prefixHex": "1A F9",
+      "allowMissingReportId": true
+    },
+    "interfacePages": [65281, 65291],
+    "minFeatureLength": 21,
+    "minBattery": 1,
+    "maxBattery": 100,
+    "fullAt": 100,
+    "fields": {
+      "vid": { "offset": 0, "type": "u16" },
+      "pid": { "offset": 2, "type": "u16" },
+      "firmware": { "offset": 4, "type": "u32" },
+      "connectMode": {
+        "offset": 8,
+        "mask": 7,
+        "map": { "0": "wired", "1": "wireless2g" }
+      },
+      "connectStatus": { "offset": 8, "bit": 3 },
+      "battery": { "offset": 9, "type": "u8" },
+      "charge": {
+        "offset": 10,
+        "type": "u8",
+        "map": {
+          "0": "discharging",
+          "1": "charging",
+          "2": "full"
+        },
+        "onMiss": "unknown"
+      }
+    }
+  }
+}

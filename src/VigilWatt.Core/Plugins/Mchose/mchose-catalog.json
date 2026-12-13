@@ -1,6 +1,6 @@
 {
- "version": "2026-11-08",
- "source": "M HUB WEB cardList.json + Vb + zye (MCHOSE HUB 1.2.05)",
+ "version": "2026-12-03",
+ "source": "M HUB WEB cardList.json + Vb + zye (MCHOSE HUB 1.2.05) + K7 Ultra mouseDeviceReadParser",
  "transports": [
   {
    "vid": "0x3837",
@@ -507,6 +507,43 @@
    "pid": "0x2133",
    "model": "Ace 68 Air III",
    "protocol": "qhw"
+  },
+  {
+   "vid": "0x3837",
+   "pid": "0x1001",
+   "model": "K7 Ultra",
+   "protocol": "mchose-k7-ultra",
+   "capabilities": {
+    "batteryRead": "supported"
+   }
+  },
+  {
+   "vid": "0x3837",
+   "pid": "0x4150",
+   "model": "K7 Ultra",
+   "protocol": "mchose-k7-ultra",
+   "capabilities": {
+    "batteryRead": "supported"
+   }
+  },
+  {
+   "vid": "0x5253",
+   "pid": "0x1020",
+   "model": "K7 Ultra",
+   "productContains": "K7 Ultra",
+   "protocol": "mchose-k7-ultra",
+   "capabilities": {
+    "batteryRead": "supported"
+   }
+  },
+  {
+   "vid": "0x5253",
+   "pid": "0x1021",
+   "model": "K7 Ultra",
+   "protocol": "mchose-k7-ultra",
+   "capabilities": {
+    "batteryRead": "supported"
+   }
   },
   {
    "vid": "0x3837",

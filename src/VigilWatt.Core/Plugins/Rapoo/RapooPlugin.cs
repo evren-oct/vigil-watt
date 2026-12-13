@@ -71,6 +71,9 @@ public sealed class RapooPlugin : BatteryPluginBase
     /// <summary>认领判据完全由 JSON 的 interface 段决定：目录命中先定协议，未收录才按注册顺序比形态。</summary>
     protected override bool IsCandidate(HidDeviceInfo info) => _engine.Matches(info);
 
+    /// <summary>测试接缝：直接验证目录命中与未收录兜底，不打开真实设备。</summary>
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
+
     /// <summary>同一只鼠标插线后有线/无线共用 SN，归一到同一 ID，避免列表两行（rapoo.md §4.3）。</summary>
     protected override string BuildDeviceId(HidDeviceInfo info)
         => RapooDeviceIdentity.StableId(_engine, info, Name.ToLowerInvariant()) ?? base.BuildDeviceId(info);

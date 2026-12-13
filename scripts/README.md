@@ -17,6 +17,11 @@
 | `check-doc-links.py` | **文档链接与表格校验器**（纯标准库）：四类检查——Markdown 相对链接是否存在、代码/脚本/文档里以 `docs/` 开头的 md 路径是否存在、`§2.4` 这类小节锚点在目标文档里是否真有对应标题、**表格是否被空行截断，或分隔行 / 数据行的列数与表头不符**。**Markdown 坏链不报错，C# 注释里的死路径也不报错，表格断了只在页面上看得出来**，所以改目录结构、批量改文件名、拆文档、往表里插行前后各跑一次；退出码 1 表示有问题。表格检查会跳过围栏代码块、并认 `\|` 转义（否则 `\|\| a.includes()` 和单元格内的管道会误报）。`docs/reviews/archive/` 只查文件存在性、不查小节号（冻结的历史记录，旧编号已随协议文档拆分消失） |
 | `gen-doc-index.py` | **文档索引生成器**（纯标准库）：扫描 `docs/**/*.md`，取首行标题、`> 状态：` 行与 git 最后修改日期，生成 `docs/INDEX.md`。新增/移动文档后重跑；`--check` 只校验，索引过期时退出码 1 |
 | `check-doc-health.py` | **文档健康检查**（纯标准库）：孤儿文档、顶层章节编号乱序/重复、日期小节重复、文档体积预算、支持矩阵是否覆盖全部品牌/型号文档，以及 **changelog 预算**（超 250 行、残留旧月份、归档没人引用算硬错误；单日超 15 行只警告）。硬错误退出码 1；体积偏大只警告 |
+| `check-vendor-coverage.py` | **厂商目录覆盖审计**（纯标准库，只读）：按 `vendor-coverage.json` 读取 Rapoo/Betop 目录与 Mchose/VGN 官方账本，统计官方记录/身份、运行条目、未匹配身份、未实现协议、`supported` 能力及其证据指针。默认只报告，`--strict` 对未归属身份、缺证据、重复键和 BLOCKED 返回非零；当前 `--all --strict` 已通过。不会启动应用、打开 HID 或发帧 |
+| `check-protocol-hardcode.py` | **协议硬编码门禁**（纯标准库，只读）：扫描本次改动/新增的插件 `.cs`，在 `Plugins/Protocol/` 之外发现 VID/PID、report ID、帧偏移、码表等数字常量即失败；例外必须写 `// protocol-data-exception: 理由`。新增/修改插件后必须跑 |
+| `import-vgn-official.py` | **VGN 官方设备表导入**（纯标准库）：解析 Issue #125 的 `_device_table.txt`，生成 `vgn-official.json`；只把当前代码已支持的 F1 V5 / F2 标运行态，其余保持 candidate。 |
+| `import-mchose-official.py` | **MCHOSE 官方源导入**（纯标准库）：解压官方 `cardList.json` 的压缩载荷，并从官方运行时 JS 抽取 productKey；生成 cardList 与 productKey 两份只读源数据。 |
+| `build-mchose-ledger.py` | **MCHOSE 账本合并**（纯标准库）：把官方 cardList/productKey 与文档 BY/鼠标/耳机表合并，生成 `mchose-official-ledger.json`；未验证条目保持 candidate。 |
 | `make-app-icon.py` | **程序图标生成器**（纯标准库，无需 Pillow）：解析式绘制绿色圆角方块 + 白色闪电，超采样抗锯齿，输出 `src/VigilWatt.App/Assets/VigilWatt.ico`（16~256 共 9 档）。`--preview x.png` 出一张放大预览图便于肉眼比对。**改图标配色/字形改这个脚本后重跑即可，不要手改 .ico** |
 | `import-mchose-images.py` | **迈从键盘全量产品图导入**（纯标准库）：下载官方 `cardList.json`，按型号/PID 分组，默认只下载缩略图并写入项目 `src/VigilWatt.App/Assets/device-images/mchose`；`--with-full` 才额外下载整机图到 `%LOCALAPPDATA%\VigilWatt`，`--debug-data-dir` 可同步到 Debug 数据目录 |
 | `import-logitech-images.py` | **罗技办公线产品图导入**（读本机 Options+，不联网）：`devices.json` 按 `displayName` 归一化分组，从 `depots/*/logioptionsplus/thumbnails` 复制主图到 `Assets/device-images/logitech`，`--model "MX Master 3S"` 只导单型号，`--dry-run` 只统计。需要 Pillow 才会缩到 300px 宽（缺则原样复制，体积约 22MB）。Options+ 只管办公线，G 系列不在这个源里，见 `docs/project/device-images.md` §7 |
@@ -41,6 +46,7 @@
 | `probe-mojhon-battery.py` | **墨将 E2B7 电量寄存器只读探针**：只重放实录里官方助手用过的读帧 `A5 04 <reg> <cks>`（寄存器 0x04 电量+充电标志 / 0x0B / 0xFA），不做命令枚举。解出 `payload[0]`=电量%、`payload[1]`=充电标志（0x00 放电 / 0x01 充电，见 `docs/hardware/brands/mojhon.md` §6.8）。`python probe-mojhon-battery.py [轮数] [间隔秒]`。**注意写入须 65 字节、首字节 0x00**，见 §6.6 |
 | `decode-frames.py` | **厂商通道帧解码器**（纯标准库）：读 USBPcap 导出脚本产出的 jsonl，按 `A5/A4/5A` 帧格式切包、逐条校验 checksum，打印「请求 → 应答」对照表。用来把抓包转成人能读的寄存器流水，见 `docs/hardware/brands/mojhon.md` §6.4 |
 | `probe-vendor-passive.py` | **通用厂商页 HID 被动监听，零写入**：只打开 `usage page >= 0xFF00` 的可读接口收 input report，不发任何字节。`python probe-vendor-passive.py <VID十六进制> [秒数]`。用于判断某设备的厂商通道是否自发上报（墨将为零自发帧，据此判定为查询型协议） |
+| `probe-mchose-k7-ultra.py` | **迈从 K7 Ultra 官方 Feature 只读验证**：精确匹配 `3837:1001/4150`、`5253:1021`，以及产品串含 K7 Ultra 的 `5253:1020`；要求 `0xFF01/0xFF0B`、Feature ≥21。`--yes` 后只发一条官方 `0x11/0x06`（`11 06 00×19` 取反），轮询 `GetFeature` 解析电量/充电/连接。默认只列接口，不发帧；不扫描命令、不重试写帧 |
 | `probe-mojhon-wired.py` | **墨将 E2B7 双形态（2.4G / 有线）体检**：按 PID 分组列出所有接口的 usage page 与 IN/OUT/FEATURE 报文长度、报告描述符，再对厂商通道逐个发 `A5 04 04`（电量）与 `A5 04 E2`（型号标识）。`--caps` 只列能力、一帧不发。用来区分「接收器形态」与「有线直连形态」——实测两者同为 `122C`，见 `docs/hardware/brands/mojhon.md` §7.4 |
 | `probe-mojhon-jitter.py` | **墨将 E2B7 链路抖动测量**（只读）：10Hz 连发 `A5 04 04`，统计丢包率、往返延迟中位/最大、最长连续应答间隔、读数变化序列。`python probe-mojhon-jitter.py [秒数] [毫秒间隔]`。实测有线 241/241 全中、往返 3ms，见 §7.4 |
 | `probe-mojhon-linkwatch.py` | **墨将 E2B7 联合监控**（只读）：250ms 采一次 HID 接口集合 + 每轮一帧 `A5 04 04`，输出「USB 层 / 协议层」合并时间线。用于把"手柄断连重连"定位到具体层：接口集合变化=USB 重枚举，集合不变但无应答=仅协议掉线。实测插接收器会让有线设备断 0.5 秒，见 §7.5 |

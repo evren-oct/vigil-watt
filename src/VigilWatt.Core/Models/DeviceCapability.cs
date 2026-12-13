@@ -9,7 +9,7 @@ namespace VigilWatt.Core.Models;
 /// </summary>
 public enum DeviceCapability
 {
-    /// <summary>读电量。已有真机读数的设备才能标 Supported。</summary>
+    /// <summary>读电量。已有真机读数、录制帧，或维护者认可的官方客户端完整实现，才能标 Supported。</summary>
     BatteryRead = 0,
 
     /// <summary>读当前生效 DPI 数值。</summary>
@@ -43,7 +43,7 @@ public enum CapabilityState
     /// <summary>尚未验证，或证据不足。**默认态，不许改成 Supported/Unsupported**。</summary>
     Unverified = 0,
 
-    /// <summary>已实现，且有足够证据（真机读数 / 单测钉住的解析）验证。</summary>
+    /// <summary>已实现，且有足够证据（真机读数 / 录制帧 / 维护者认可的官方完整实现）验证。</summary>
     Supported,
 
     /// <summary>已确认当前 VigilWatt 适配不提供该能力。</summary>

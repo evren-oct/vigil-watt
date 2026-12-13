@@ -45,6 +45,26 @@ public sealed class MchoseActiveQueryPolicyTests
     }
 
     [Fact]
+    public void VerifiedK7Ultra_RemainsAllowed()
+    {
+        Assert.True(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1001, 0xFF01, 0x0001, 0, 0, 21, 0x11), "mchose-k7-ultra"));
+        Assert.True(MchoseActiveQueryPolicy.Allows(
+            Info(0x5253, 0x1021, 0xFF0B, 0x00C4, 0, 0, 21, 0x11), "mchose-k7-ultra"));
+    }
+
+    [Fact]
+    public void SharedK7UltraPid_RequiresK7Product()
+    {
+        Assert.True(MchoseActiveQueryPolicy.Allows(
+            Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE K7 Ultra"),
+            "mchose-k7-ultra"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE A7 V2 Pro+"),
+            "mchose-k7-ultra"));
+    }
+
+    [Fact]
     public void UnregisteredMouseV2_AllActiveProtocolsDenied()
     {
         var info = Info(0x3837, 0x4099, 0xFF00, 0x0002, 64, 64, 0, 0x4D);
@@ -67,6 +87,11 @@ public sealed class MchoseActiveQueryPolicyTests
     }
 
     [Fact]
+    public void K7UltraShapeMismatch_IsDeniedEvenIfIdentityMatches()
+        => Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x1001, 0xFF02, 0x0001, 0, 0, 21, 0x11), "mchose-k7-ultra"));
+
+    [Fact]
     public void ProtocolMismatch_IsDenied()
     {
         var cz = Info(0x3837, 0x3033, 0xFF31, 0x0074, 65, 65, 0, 0x00);
@@ -76,7 +101,7 @@ public sealed class MchoseActiveQueryPolicyTests
 
     private static HidDeviceInfo Info(
         ushort vid, ushort pid, ushort page, ushort usage,
-        ushort input, ushort output, ushort feature, byte reportId)
+        ushort input, ushort output, ushort feature, byte reportId, string? product = null)
         => new()
         {
             DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{input}-{output}-{feature}",
@@ -88,5 +113,6 @@ public sealed class MchoseActiveQueryPolicyTests
             OutputReportLength = output,
             FeatureReportLength = feature,
             OutputReportId = reportId,
+            Product = product ?? "",
         };
 }

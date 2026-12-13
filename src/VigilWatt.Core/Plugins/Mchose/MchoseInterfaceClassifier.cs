@@ -27,15 +27,55 @@ public enum MchoseInterfaceKind
     /// <summary>X9 耳机（同帧结构，VID/PID 为 `3837:6045`，与键鼠同号段）。</summary>
     HeadsetX9,
 
-    /// <summary>A5 V2 Ultra 的厂商 Feature 通道（`3837:100C`）——归 <c>MchoseA5Plugin</c>，主插件必须让路。</summary>
+    /// <summary>A5 V2 Ultra 的厂商 Feature 通道（`3837:100C`）——归迈从主插件的 A5 族。</summary>
     MouseA5,
+
+    /// <summary>K7 Ultra 的官方 Feature `0x11/0x06` 通道（`3837:1001/4150`、`5253:1020/1021`）——归迈从主插件。</summary>
+    MouseK7Ultra,
+}
+
+/// <summary>协议族：兼容矩阵的稳定分类；一个族可以有多个型号，但不按型号分叉。</summary>
+public enum MchoseProtocolFamily
+{
+    /// <summary>未知协议，不能进入运行分派。</summary>
+    None,
+
+    /// <summary>BY / V1 会话键盘。</summary>
+    KeyboardV1,
+
+    /// <summary>CZ 分块读键盘。</summary>
+    CzBlock,
+
+    /// <summary>QHW 目录分派名；当前仍由主插件按形态转交。</summary>
+    Qhw,
+
+    /// <summary>4D / Vb 鼠标命令通道。</summary>
+    Mouse4D,
+
+    /// <summary>V2 / E2 被动鼠标。</summary>
+    MouseV2,
+
+    /// <summary>Gmouse 主动查询鼠标。</summary>
+    Gmouse,
+
+    /// <summary>V9 Pro 耳机。</summary>
+    HeadsetV9,
+
+    /// <summary>X9 耳机。</summary>
+    HeadsetX9,
+
+    /// <summary>A5 Feature 鼠标。</summary>
+    MouseA5,
+
+    /// <summary>K7 Ultra Feature 鼠标。</summary>
+    K7Ultra,
 }
 
 /// <summary>
 /// 功 能： 按接口指纹判定一个 HID 接口属于迈从家族的哪条链路。
 /// 2026/10/19 21:10:00 xliu
 /// 纯函数、零 I/O：插件分流与单测共用同一份判据，避免"判据写在两处、改一处忘一处"。
-/// 帧与判据来源见 docs/hardware/brands/mchose.md §1、§1.6，以及 docs/hardware/devices/mchose-v9-pro.md。
+/// 帧与判据来源见 docs/hardware/brands/mchose.md §1、§1.6、§7，以及 docs/hardware/devices/mchose-v9-pro.md。
 /// </summary>
 public static class MchoseInterfaceClassifier
 {
@@ -57,7 +97,7 @@ public static class MchoseInterfaceClassifier
     /// </summary>
     public static MchoseInterfaceKind Classify(ushort vendorId, ushort productId, string path,
         ushort usagePage, ushort usage, ushort inputLength, ushort outputLength,
-        ushort featureLength, byte? outputReportId)
+        ushort featureLength, byte? outputReportId, string? product = null)
     {
         // 耳机是独立 VID/PID，判据与键鼠完全独立；同 VID 的其它 PID 一律不认（不做型号推断）
         if (vendorId == MchoseV9ProCodec.VendorId)
@@ -66,19 +106,24 @@ public static class MchoseInterfaceClassifier
                 ? MchoseInterfaceKind.HeadsetV9
                 : MchoseInterfaceKind.None;
 
-        if (vendorId != MchoseVid && vendorId != MchoseLegacyVid) return MchoseInterfaceKind.None;
-
         // X9 的 VID 与键鼠同号段，必须排在鼠标分支之前：它也是 64 字节输出，
         // 落到鼠标分支会往耳机发 0x11/0x06 触发帧。
         if (MchoseX9Codec.IsSupportedInterface(vendorId, productId, path, usagePage, usage,
                 inputLength, outputLength, featureLength, outputReportId))
             return MchoseInterfaceKind.HeadsetX9;
 
+        // K7 Ultra 的 0x5253 身份由运行目录与 Feature 页精确认领；不是通用 VID 白名单。
+        if (MchoseK7UltraCodec.IsSupportedInterface(vendorId, productId, usagePage, featureLength, product))
+            return MchoseInterfaceKind.MouseK7Ultra;
+
+        if (vendorId != MchoseVid && vendorId != MchoseLegacyVid)
+            return MchoseInterfaceKind.None;
+
         // consumer/system/标准键盘接口即使产品名含 MCHOSE 也不是配置通道，必须是厂商用法 + 可用 I/O
         if (usagePage < 0xFF00 && usage < 0xFF00) return MchoseInterfaceKind.None;
 
-        // A5 靠**身份**归属（不是靠形态猜）：它走厂商 Feature 通道，归 MchoseA5Plugin。
-        // 主插件必须让路，否则会把 feature-only 集合当成鼠标接口、往上写 0x4D 握手帧。
+        // A5 靠**身份**归属（不是靠形态猜）：它走厂商 Feature 通道，由主插件的 A5 族分流。
+        // 不能让 feature-only 集合落到鼠标 0x4D 分支。
         if (MchoseDeviceCatalog.TryGet(vendorId, productId, out var a5) && a5.Protocol == "mouse-a5")
             return featureLength >= MchoseA5Codec.PayloadLength + 1
                 ? MchoseInterfaceKind.MouseA5
@@ -122,6 +167,27 @@ public static class MchoseInterfaceClassifier
         return MchoseInterfaceKind.None;
     }
 
+    /// <summary>协议名 → 协议族；未知协议返回 None。</summary>
+    public static MchoseProtocolFamily FamilyOf(string protocol)
+    {
+        // CZ 分块读与 mouse-v2 共用接口形态，但它们是两个族。
+        if (protocol == "cz-block") return MchoseProtocolFamily.CzBlock;
+
+        return KindOfProtocol(protocol) switch
+        {
+            MchoseInterfaceKind.KeyboardV1 => MchoseProtocolFamily.KeyboardV1,
+            MchoseInterfaceKind.MouseV2 => MchoseProtocolFamily.MouseV2,
+            MchoseInterfaceKind.Qhw => MchoseProtocolFamily.Qhw,
+            MchoseInterfaceKind.Mouse0x4D => MchoseProtocolFamily.Mouse4D, // protocol-data-exception: 既有枚举名，不是新增协议常量
+            MchoseInterfaceKind.Gmouse => MchoseProtocolFamily.Gmouse,
+            MchoseInterfaceKind.HeadsetV9 => MchoseProtocolFamily.HeadsetV9,
+            MchoseInterfaceKind.HeadsetX9 => MchoseProtocolFamily.HeadsetX9,
+            MchoseInterfaceKind.MouseA5 => MchoseProtocolFamily.MouseA5,
+            MchoseInterfaceKind.MouseK7Ultra => MchoseProtocolFamily.K7Ultra,
+            _ => MchoseProtocolFamily.None,
+        };
+    }
+
     /// <summary>协议名 → 接口形态；未知协议返回 None，由调用方回落形态判定。</summary>
     public static MchoseInterfaceKind KindOfProtocol(string protocol) => protocol switch
     {
@@ -134,6 +200,8 @@ public static class MchoseInterfaceClassifier
         "mouse-v2" => MchoseInterfaceKind.MouseV2,
         "cz-block" => MchoseInterfaceKind.MouseV2,
         "mouse-a5" => MchoseInterfaceKind.MouseA5,
+        MchoseMouseProtocol.Name => MchoseInterfaceKind.MouseA5,
+        "mchose-k7-ultra" => MchoseInterfaceKind.MouseK7Ultra,
         _ => MchoseInterfaceKind.None,
     };
 

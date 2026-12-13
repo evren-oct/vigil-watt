@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-01",
-  "vendors": ["0x3837", "0x41E4", "0x291D"],
+  "version": "2026-12-03",
+  "vendors": ["0x3837", "0x41E4", "0x291D", "0x5253"],
   "protocols": {
 
     "headset-v9": {
@@ -166,6 +166,19 @@
         "usage": { "min": 65280 },
         "inputLength": { "min": 20 },
         "outputLength": { "min": 20 }
+      }
+    },
+
+    "mchose-k7-ultra": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "MchosePlugin",
+      "interface": {
+        "featureLength": { "min": 21 },
+        "anyOf": [
+          { "usagePage": 65281, "featureLength": { "min": 21 } },
+          { "usagePage": 65291, "featureLength": { "min": 21 } }
+        ]
       }
     },
 

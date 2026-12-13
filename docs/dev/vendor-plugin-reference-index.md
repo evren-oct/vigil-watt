@@ -102,7 +102,7 @@
 ### 入口与配置
 
 - 主插件入口：`MchosePlugin`，`src/VigilWatt.Core/Plugins/Mchose/MchosePlugin.cs`
-- 第二个插件类：`MchoseA5Plugin`，`src/VigilWatt.Core/Plugins/Mchose/MchoseA5Plugin.cs`
+- A5 / K7 Feature 族已并入 `MchosePlugin`，不再新增第二个插件类
 - 协议规格：`src/VigilWatt.Core/Plugins/Mchose/specs/mchose.protocols.json`
 - 设备/传输目录：`src/VigilWatt.Core/Plugins/Mchose/mchose-catalog.json`
 - 接口分类：`src/VigilWatt.Core/Plugins/Mchose/MchoseInterfaceClassifier.cs`
@@ -113,8 +113,8 @@
 ### 认领与身份
 
 - `MchosePlugin.IsCandidate` 委托 `MchoseInterfaceClassifier.Classify`；分类器是正向 VID 白名单，并单独处理与 AULA 共用的 `3554:FA09` 指纹。
-- `MchoseA5Plugin` 是“同品牌第二个插件类”的范例：共用 `Name = "Mchose"`，用 `ClaimId = "Mchose#A5"` 保持认领互斥；主插件明确排除 `MouseA5`。
-- `MchosePlugin` 不覆写 `BuildDeviceId`，默认使用基类路径哈希；型号/自报身份通过 `MchoseDeviceIdentity`、`KnownIdentityByPath`、`FillIdentitySnapshot` 作为快照补充，不拿来改设备 ID。
+- A5 / K7 在主插件内用 `MchoseProtocolFamily` 分流；同品牌仍只有一个 `MchosePlugin` 认领者。
+- `MchosePlugin` 只对 K7 覆写 `BuildDeviceId` 做同 SN 归一；其它设备默认使用基类路径哈希。型号/自报身份通过 `MchoseDeviceIdentity`、`KnownIdentityByPath`、`FillIdentitySnapshot` 作为快照补充，不拿来改设备 ID。
 - `KnownProtocolByPath` 只在探测成功后写入，失败不清记忆；`AttachAsync` 清理已消失路径，`Detach` 清空全部缓存。
 
 ### 读取与解析

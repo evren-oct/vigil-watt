@@ -2,6 +2,8 @@
 
 > 两个世代、两套协议、两个号段：F1 V5 走 VGN 自家 `0x391D` 的 `kc2` 配置帧，F2 大师+ 走 Compx 号段 `0x3554` 的 `y2` 电量查询。
 > 结论来自官方前端 bundle 与真机验证；改协议代码前先读本文。共用号段的陷阱见 [protocols.md](../protocols.md) §2。
+> 2026-12-03 已导入 Issue #125 的 155 条官方设备表和 [18 类官方协议族账本 + 1 条项目例外](../reference/vgn-protocols.json)：
+> 3 类运行态（含 V98 Pro 代码例外）、2 类 SDK-only unsupported、14 类 candidate，共 19 条记录。
 
 ## 1. F1 V5 Turbo+（`kc2`）
 

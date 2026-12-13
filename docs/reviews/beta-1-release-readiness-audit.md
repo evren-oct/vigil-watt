@@ -152,7 +152,7 @@ CodeGraph 当前识别到 **40 个 `BatteryPluginBase` 实现**。这比“每�
 | 0x4D 设备信息 / DPI / 回报率 | 已实现 + 已自动化测试 + 已包含于候选 | `Mchose0x4DCodec`、`Mchose0x4D*Tests` |
 | CZ 分块读 | 已实现 + 已自动化测试 + 已包含于候选 | `cz-block` JSON、`MchoseCzSpecTests`、`MchosePlugin.TrySpec` |
 | Gmouse G3 V2 | 已实现 + 已自动化测试 + 已包含于候选 | `gmouse` JSON、`MchoseGmouseCodecTests` |
-| A5 V2 Ultra 反码 Feature | 已实现 + 已自动化测试 + 已包含于候选 | `MchoseA5Plugin`、`MchoseA5CodecTests` |
+| A5 V2 Ultra 反码 Feature | 已实现 + 已自动化测试 + 已包含于候选 | `MchosePlugin` 的 A5 族、`MchoseA5CodecTests` |
 | V9 Pro / X9 耳机 | 已实现 + 已自动化测试 + 已包含于候选 | `MchoseV9ProCodec`、`MchoseX9Codec` 及测试 |
 | 本机真机验证 | 已有真机验证（本机） | 支持矩阵记录 G87、通用 dongle `3837:3033` |
 | 贡献者真机 | 已有真机验证（贡献者） | G87 V2 / A7 V2 Pro、0x4D、G3 V2、G75 Pro、V9 Pro、X9 |

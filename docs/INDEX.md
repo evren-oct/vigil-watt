@@ -2,7 +2,7 @@
 
 > 本文件由 `python scripts/gen-doc-index.py` 生成，不要手改。
 > 新增/移动文档后重跑；`--check` 会在过期时退出码 1。日期取 git 最后提交，未入库文件用文件时间。
-> 共 105 份 Markdown；最后生成：2026-11-30。
+> 共 109 份 Markdown；最后生成：2026-12-08。
 
 ## architecture
 
@@ -14,12 +14,13 @@
 | [protocol-engine-roadmap.md](architecture/protocol-engine-roadmap.md) | 通用协议引擎治理路线图 | M1 文档收尾完成；M2 阶段 1 方案定稿，手动目标探测设计稿待审查，受能力覆盖阻塞，待实施 | 2026-11-24 |
 | [protocol-regression-testing.md](architecture/protocol-regression-testing.md) | 协议回归测试规范 | 规范生效；M3 待开展，现有测试分散但可复用 | 2026-11-23 |
 | [protocol-telemetry-integration.md](architecture/protocol-telemetry-integration.md) | 统一遥测衔接规范 | 规范生效；指针遥测与连接方式已有统一模型，电量/充电仍是原始字段 | 2026-11-23 |
+| [vendor-catalog-coverage.md](architecture/vendor-catalog-coverage.md) | 厂商目录全量覆盖与设备接入方案 | 方案（2026-12-01，2026-12-03 修订）；只读覆盖审计脚本已落地；Rapoo/Betop 的严格目录开关已加但尚未启用，当前仍保留形态兜底，运行协议帧未改 | 2026-12-08 |
 
 ## dev
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [build.md](dev/build.md) | 构建与环境坑 | — | 2026-11-27 |
+| [build.md](dev/build.md) | 构建与环境坑 | — | 2026-12-01 |
 | [comment-style.md](dev/comment-style.md) | 注释规范 | — | 2026-11-11 |
 | [logging.md](dev/logging.md) | 日志设计 | 已实施（2026-10-09 起；2026-10-10 改为按日分文件） | 2026-10-16 |
 | [monitor-identity.md](dev/monitor-identity.md) | 显示器身份与名称（任务栏贴片选屏） | — | 2026-10-26 |
@@ -106,7 +107,9 @@
 |---|---|---|---|
 | [betop-catalog.md](hardware/reference/betop-catalog.md) | 北通设备目录（2026-11-16） | — | 2026-11-23 |
 | [betop-official-client.md](hardware/reference/betop-official-client.md) | 北通（BETOP）智控客户端协议逆向报告 | — | 2026-11-18 |
-| [mchose-catalog.md](hardware/reference/mchose-catalog.md) | 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向） | — | 2026-11-19 |
+| [coverage-audit.md](hardware/reference/coverage-audit.md) | 厂商目录覆盖审计 | — | 2026-12-05 |
+| [mchose-catalog.md](hardware/reference/mchose-catalog.md) | 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向；2026-12-03 补 K7 Ultra Feature） | — | 2026-11-19 |
+| [mchose-compatibility-matrix.md](hardware/reference/mchose-compatibility-matrix.md) | 迈从 MCHOSE 协议族兼容矩阵（方案） | 方案 / 未实现（2026-12-08） | 2026-12-08 |
 | [mchose-dpi-report-rate-audit.md](hardware/reference/mchose-dpi-report-rate-audit.md) | MCHOSE 0x4D：DPI / 回报率只读协议证据审计（M2-4A） | — | 2026-11-11 |
 | [rapoo-catalog.md](hardware/reference/rapoo-catalog.md) | 雷柏设备目录与协议族（2026-11-01 逆向 AHUB 2.0） | — | 2026-11-19 |
 
@@ -114,23 +117,24 @@
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-11-23 |
+| [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-12-01 |
 | [capture.md](project/capture.md) | 设备诊断（USB/HID 采集） | — | 2026-11-23 |
-| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-11-30 |
+| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-01 |
 | [code-flow.md](project/code-flow.md) | 代码流程 | — | 2026-11-23 |
 | [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-11-30 |
-| [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-11-23 |
-| [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-11-23 |
+| [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-12-01 |
+| [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-11-30 |
 | [experience.md](project/experience.md) | 项目经验 | 经验附录，不是规则 | 2026-11-23 |
 | [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-11-30 |
 | [pointer-telemetry.md](project/pointer-telemetry.md) | 指针遥测（DPI / 回报率） | — | 2026-11-23 |
-| [release-notes.md](project/release-notes.md) | 更新日志（用户向） | — | 2026-11-25 |
+| [release-notes.md](project/release-notes.md) | 更新日志（用户向） | — | 2026-11-30 |
 
 ## project/archive
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
 | [changelog-2026-10.md](project/archive/changelog-2026-10.md) | 变更历史归档 · 2026-10 | — | 2026-11-26 |
+| [changelog-2026-11.md](project/archive/changelog-2026-11.md) | 变更历史归档 · 2026-11 | — | 2026-12-01 |
 
 ## reviews
 
@@ -140,7 +144,7 @@
 | [2026-11-23-active-query-write-audit.md](reviews/2026-11-23-active-query-write-audit.md) | 主动查询写入点审计（2026-11-23） | M2 阶段 0 完成；只读静态审计，未向任何设备发帧 | 2026-11-24 |
 | [2026-11-24-active-query-capability-coverage.md](reviews/2026-11-24-active-query-capability-coverage.md) | 主动查询能力覆盖与证据盘点（2026-11-24） | M2 阶段 2 只读审计完成；未改代码、协议 JSON、设备目录、测试或运行行为 | 2026-11-24 |
 | [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md) | 手动目标探测设计（2026-11-24） | 设计稿，待审查；未实施 | 2026-11-24 |
-| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-11-30 |
+| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-12-01 |
 | [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md) | VigilWatt Beta 1 发版准备审计 | 审计完成，结论 B（需要处理少量阻塞项后进入 Beta） | 2026-11-30 |
 
 ## reviews/archive
@@ -154,7 +158,7 @@
 | [ajazz-thunderobot-2026-10-19.md](reviews/archive/ajazz-thunderobot-2026-10-19.md) | 黑爵 / 雷神电量适配审查 | — | 2026-11-11 |
 | [akg-n9-2026-10-23.md](reviews/archive/akg-n9-2026-10-23.md) | AKG N9 Hybrid 改动审查 | — | 2026-10-24 |
 | [aula-hero68-air-2026-10-23.md](reviews/archive/aula-hero68-air-2026-10-23.md) | HERO 68 Air 适配审查 | — | 2026-10-23 |
-| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-11-27 |
+| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-11-30 |
 | [code-review-2026-10-06.md](reviews/archive/code-review-2026-10-06.md) | 全仓代码与架构审查（2026-10-06） | — | 2026-10-11 |
 | [code-review-followup-2026-10-06.md](reviews/archive/code-review-followup-2026-10-06.md) | 审查报告复核与优化路线图（2026-10-06） | — | 2026-11-11 |
 | [comment-audit-2026-10-09.md](reviews/archive/comment-audit-2026-10-09.md) | VigilWatt 注释精简审计与 docs 归并映射（2026-10-09） | — | 2026-11-11 |

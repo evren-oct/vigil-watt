@@ -38,6 +38,8 @@
 - [protocol-definition-standard.md](architecture/protocol-definition-standard.md)：JSON 与 C# 的高层边界、定义结构、`extends` / `override`、`schemaVersion` 与加载失败原则。
 - [active-query-safety.md](architecture/active-query-safety.md)：主动查询、握手、会话帧的全局/插件/设备/运行时授权层级与测试要求。
 - [device-identity-and-capabilities.md](architecture/device-identity-and-capabilities.md)：设备身份、接口匹配、多接口/接收器、能力声明与证据边界。
+- [vendor-catalog-coverage.md](architecture/vendor-catalog-coverage.md)：厂商目录全量覆盖、运行认领、证据账本与跨品牌接入方案；含迈从 K7 Ultra 复盘。
+- [coverage-audit.md](hardware/reference/coverage-audit.md)：Rapoo/Betop/Mchose/VGN 的目录覆盖审计结果；覆盖不是设备验证状态。
 - [protocol-regression-testing.md](architecture/protocol-regression-testing.md)：Golden Frame、测试分层、主动查询授权测试与最小可靠测试集。
 - [protocol-telemetry-integration.md](architecture/protocol-telemetry-integration.md)：厂商协议与统一遥测的职责边界、来源、未知值、过期与重连。
 
@@ -67,13 +69,13 @@
 - [safety.md](hardware/safety.md)：硬件写入规则与事故复盘；任何写入改动前必读。
 - [debugging.md](hardware/debugging.md)：官方软件抓包、HID 观测和协议验证步骤。
 
-品牌 / 型号 / 逆向资料（41 份 md，按职责分三层）：
+品牌 / 型号 / 逆向资料（42 份 md，按职责分三层）：
 
 | 目录 | 份数 | 内容 |
 |---|---|---|
 | [hardware/brands/](hardware/brands/) | 23 | 一品牌一份，品牌内多套协议同份分节 |
 | [hardware/devices/](hardware/devices/) | 13 | 单型号深挖（耳机、适配器、单型号鼠标） |
-| [hardware/reference/](hardware/reference/) | 5 + 1 份数据 | 厂商软件逆向出的型号表 / 命令表 / 档位表 |
+| [hardware/reference/](hardware/reference/) | 6 + 1 份数据 | 厂商软件逆向出的型号表 / 命令表 / 档位表 |
 
 按设备找文档，先查 [support-matrix.md](hardware/support-matrix.md) 的状态与文档入口，再查 [protocols.md](hardware/protocols.md) 的 VID:PID 对照表，比翻目录快。
 

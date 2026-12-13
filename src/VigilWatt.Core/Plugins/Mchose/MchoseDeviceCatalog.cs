@@ -14,13 +14,22 @@ namespace VigilWatt.Core.Plugins.Mchose;
 /// </summary>
 internal static class MchoseDeviceCatalog
 {
-    /// <summary>目录条目：型号名可能为空串，协议族为 <c>MchoseInterfaceClassifier.KindOfProtocol</c> 认得的名字。</summary>
-    public readonly record struct Entry(string Model, string Protocol, CapabilitySet Capabilities);
+    /// <summary>目录条目：型号名可能为空串，协议名由 <see cref="MchoseInterfaceClassifier.FamilyOf"/> 映射到族。</summary>
+    public readonly record struct Entry(
+        string Model, string Protocol, CapabilitySet Capabilities, string? ProductContains = null)
+    {
+        /// <summary>目录协议所属的协议族；未知协议为 None，不参与运行分派。</summary>
+        public MchoseProtocolFamily Family => MchoseInterfaceClassifier.FamilyOf(Protocol);
+    }
 
     /// <summary>传输通道条目：说明这颗 PID 是哪种 dongle 以及它承载的协议，**不携带型号**（同 PID 多型号共用）。</summary>
     public readonly record struct TransportEntry(
         string Role, string Protocol, string Note, CapabilitySet Capabilities,
-        string? DisplayName = null, string? IconKey = null);
+        string? DisplayName = null, string? IconKey = null)
+    {
+        /// <summary>传输通道所属的协议族；未知协议为 None。</summary>
+        public MchoseProtocolFamily Family => MchoseInterfaceClassifier.FamilyOf(Protocol);
+    }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -42,6 +51,18 @@ internal static class MchoseDeviceCatalog
     /// <summary>按 VID/PID 查传输通道角色；未登记返回 false——**不按 dongle PID 推断型号**。</summary>
     public static bool TryGetTransport(ushort vendorId, ushort productId, out TransportEntry entry)
         => Transports.Value.TryGetValue((vendorId, productId), out entry);
+
+    /// <summary>目录全部本体条目；只供族完整性与诊断使用，不参与认领。</summary>
+    public static IReadOnlyCollection<Entry> Entries => Data.Value.Values;
+
+    /// <summary>目录全部传输通道条目；只供族完整性与诊断使用，不参与认领。</summary>
+    public static IReadOnlyCollection<TransportEntry> TransportEntries => Transports.Value.Values;
+
+    /// <summary>本体目录的能力声明；只用于按身份认领的 Feature 插件，不借用传输通道声明。</summary>
+    public static CapabilitySet CapabilitiesOfDevice(HidDeviceInfo info)
+        => Data.Value.TryGetValue((info.VendorId, info.ProductId), out var entry)
+            ? entry.Capabilities
+            : CapabilitySet.Empty;
 
     /// <summary>
     /// 传输通道的能力声明：只认目录写过的，且**这条接口得真能跑 0x4D**——同 dongle 的 61 字节静默接口
@@ -72,7 +93,8 @@ internal static class MchoseDeviceCatalog
             if (!TryParseHex(d.Vid, out var vid) || !TryParseHex(d.Pid, out var pid)) continue;
             if (string.IsNullOrWhiteSpace(d.Protocol)) continue;
             map[(vid, pid)] = new Entry(d.Model?.Trim() ?? "", d.Protocol.Trim(),
-                ReadCapabilities(d.Capabilities, vid, pid));
+                ReadCapabilities(d.Capabilities, vid, pid),
+                string.IsNullOrWhiteSpace(d.ProductContains) ? null : d.ProductContains!.Trim());
         }
         return map;
     }
@@ -204,6 +226,7 @@ internal static class MchoseDeviceCatalog
         [JsonPropertyName("pid")] public string? Pid { get; set; }
         [JsonPropertyName("model")] public string? Model { get; set; }
         [JsonPropertyName("protocol")] public string? Protocol { get; set; }
+        [JsonPropertyName("productContains")] public string? ProductContains { get; set; }
         [JsonPropertyName("capabilities")] public Dictionary<string, string>? Capabilities { get; set; }
     }
 

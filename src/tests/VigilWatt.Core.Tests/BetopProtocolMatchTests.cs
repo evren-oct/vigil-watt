@@ -152,4 +152,25 @@ public sealed class BetopProtocolMatchTests
             Assert.Equal(CapabilityState.Unverified, Engine.CapabilityOf(info, DeviceCapability.ChargingRead));
         }
     }
+
+    [Fact]
+    public void StrictCatalog_DoesNotClaimUnlistedPid()
+    {
+        var strict = ProtocolEngine.Load(ProtocolsResource, CatalogResource);
+        strict.AllowShapeFallback = false;
+        Assert.Equal("betop-zeus-keyevent",
+            strict.Resolve(Info(0x20BC, 0x500B, 0xFF00, 0x02, 24))?.Name);
+        Assert.Null(strict.Resolve(Info(0x20BC, 0x9999, 0xFF00, 0x01, 24)));
+    }
+
+    [Fact]
+    public void StrictCatalog_DropsUnlistedStatus15Identity()
+    {
+        var info = Info(0x20DD, 0x5161, 0x00FF, 0x03, 64);
+        Assert.Equal("betop-status15", Engine.Resolve(info)?.Name);
+
+        var strict = ProtocolEngine.Load(ProtocolsResource, CatalogResource);
+        strict.AllowShapeFallback = false;
+        Assert.Null(strict.Resolve(info));
+    }
 }

@@ -34,18 +34,6 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// <summary>0x4D 协议（原 qhw 与 mouse-k7 合并）：帧构造与解析全在 <see cref="Mchose0x4DCodec"/>。</summary>
     private const string Protocol0x4D = Mchose0x4DCodec.ProtocolName;
 
-    /// <summary>Gmouse 世代鼠标（G3 V2）：65 字节主动查询帧（55 30 A5…），判据与帧见 <see cref="MchoseGmouseCodec"/>。</summary>
-    private const string ProtocolGmouse = "gmouse";
-
-    /// <summary>V9 Pro 耳机：64 字节固定查询帧（帧结构与判据见 <see cref="MchoseV9ProCodec"/>）。同品牌另一条链路，与键鼠判据完全独立。</summary>
-    private const string ProtocolHeadsetV9 = "headset-v9";
-
-    /// <summary>X9 耳机：与 V9 Pro 同帧结构（判据见 <see cref="MchoseX9Codec"/>），VID 却与键鼠同号段。</summary>
-    private const string ProtocolHeadsetX9 = "headset-x9";
-
-    /// <summary>CZ 分块读（官方 web 驱动对通用 dongle 用的通道，帧在 mchose.protocols.json）。</summary>
-    private const string ProtocolCzBlock = "cz-block";
-
     /// <summary>探测"只拿到被动推送"的内部标记——只在 <see cref="Claim0x4D"/> 内部用，不进设备协议名。</summary>
     private const string ProtocolPushOnly = "push-only";
 
@@ -87,27 +75,42 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// </summary>
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(10);
 
+    /// <summary>A5 / K7 的 Feature 查询比键盘会话探测更贵，单独保持 30 秒冷却。</summary>
+    protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
+        => Classify(info) is MchoseInterfaceKind.MouseA5 or MchoseInterfaceKind.MouseK7Ultra
+            ? TimeSpan.FromSeconds(30)
+            : base.ResolveProbeCooldown(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
     {
-        // 判据全在分类器里：它是**正向 VID 白名单**（0x291D / 0x3837 / 0x41E4），别家 VID 必然判 None。
+        // 判据全在分类器里：它是**正向 VID 白名单**（0x291D / 0x3837 / 0x41E4）；0x5253 只认 K7 的精确目录身份。
         // 原来这里逐个排除罗技/雷柏/北通/英菲克/HECATE/AULA，与白名单等价、纯冗余，且让本插件硬依赖 6 个别家命名空间。
         // 与 AULA 共用指纹的例外见 docs/hardware/brands/aula.md §1.1。
-        if (Classify(info) is var kind and not MchoseInterfaceKind.None)
-            // A5 的 Feature 通道归 MchoseA5Plugin（同品牌另一个插件类），主插件不认领
-            return kind != MchoseInterfaceKind.MouseA5;
+        if (Classify(info) != MchoseInterfaceKind.None) return true;
         // 与 AULA 共用的 3554:FA09：分类器按 VID 白名单必然判 None，这里单独放行，归属交给 Probe 按 ACK 型号定
         return IsSharedWithAula(info);
     }
+
+    /// <summary>K7 的 0 表示未连接、1% 仍是真实读数；A5 的 0% 是真实读数。</summary>
+    protected override int MinValidPercent(HidDeviceInfo info)
+        => Classify(info) switch
+        {
+            MchoseInterfaceKind.MouseK7Ultra => 1,
+            MchoseInterfaceKind.MouseA5 => 0,
+            _ => base.MinValidPercent(info),
+        };
 
     /// <summary>测试接缝：直接跑真实探测路径，验证未验证接口零写入。</summary>
     internal (string Protocol, int? Percent, ChargingState Charging)? ProbeForTest(HidDeviceHandle handle)
         => Probe(handle);
 
+    internal string DeviceIdForTest(HidDeviceInfo info) => BuildDeviceId(info);
+
     /// <summary>把 <see cref="HidDeviceInfo"/> 摊成分类器要的字段，避免判据在两处各写一遍。</summary>
     private static MchoseInterfaceKind Classify(HidDeviceInfo info)
         => MchoseInterfaceClassifier.Classify(info.VendorId, info.ProductId, info.DevicePath,
             info.UsagePage, info.Usage, info.InputReportLength, info.OutputReportLength,
-            info.FeatureReportLength, info.OutputReportId);
+            info.FeatureReportLength, info.OutputReportId, info.Product);
 
     /// <summary>G75 与 AULA F99 Pro 的接口指纹完全一致（3554:FA09 / 0xFF02:0x0002 / 20 字节），以会话 ACK 的型号密码定归属。</summary>
     private static bool IsSharedWithAula(HidDeviceInfo info)
@@ -117,12 +120,14 @@ public sealed class MchosePlugin : BatteryPluginBase
            && info.OutputReportLength >= MchoseV1Codec.FrameLength;
 
     protected override DeviceKind ResolveKind(string protocol)
-        => protocol switch
+        => MchoseInterfaceClassifier.FamilyOf(protocol) switch
         {
-            ProtocolMouseV2 => DeviceKind.Mouse,
-            Protocol0x4D => DeviceKind.Mouse,
-            ProtocolGmouse => DeviceKind.Mouse,
-            ProtocolHeadsetV9 or ProtocolHeadsetX9 => DeviceKind.Headset,
+            MchoseProtocolFamily.MouseV2
+                or MchoseProtocolFamily.Mouse4D
+                or MchoseProtocolFamily.Gmouse
+                or MchoseProtocolFamily.MouseA5
+                or MchoseProtocolFamily.K7Ultra => DeviceKind.Mouse,
+            MchoseProtocolFamily.HeadsetV9 or MchoseProtocolFamily.HeadsetX9 => DeviceKind.Headset,
             _ => DeviceKind.Keyboard,
         };
 
@@ -145,6 +150,10 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// </summary>
     protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info)
     {
+        if (MchoseDeviceCatalog.TryGet(info.VendorId, info.ProductId, out var device)
+            && device.Family is MchoseProtocolFamily.K7Ultra or MchoseProtocolFamily.MouseA5)
+            return device.Capabilities;
+
         var transport = MchoseDeviceCatalog.CapabilitiesOf(info);
         return transport.IsEmpty ? Engine.CapabilitiesOf(info) : transport;
     }
@@ -202,6 +211,13 @@ public sealed class MchosePlugin : BatteryPluginBase
                  : model;
         return string.IsNullOrEmpty(name) ? $"迈从 ({info.VidPid})" : $"迈从 {name}";
     }
+
+    /// <summary>K7 同 SN 的 0xFF01 / 0xFF0B 归一到同一设备 ID。</summary>
+    protected override string BuildDeviceId(HidDeviceInfo info)
+        => Classify(info) == MchoseInterfaceKind.MouseK7Ultra
+           && !string.IsNullOrWhiteSpace(info.SerialNumber)
+            ? $"{Name.ToLowerInvariant()}:k7:{info.SerialNumber}"
+            : base.BuildDeviceId(info);
 
     /// <summary>
     /// 接口路径 → 已判定协议（进程内学习）。**只在探测成功后写入，失败不抹掉**：
@@ -312,9 +328,6 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// <summary>协议探测：共用指纹（AULA/G75）→ 鼠标 V2（被动等 E2）→ 官方 QHW（新世代）→ 键盘 V1 会话协议（G87 / G87 V2）。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
-        // consumer/system 等小接口没有可用的输出通道，直接排除（避免握手帧越界）
-        if (handle.Info.OutputReportLength < 20 || handle.Info.InputReportLength < 20) return null;
-
         var path = handle.Info.DevicePath;
 
         // 共用指纹：分类器不认识这个 VID，绝不能往下走 QHW（会往键盘接口写 0x4D），只能走 V1 会话
@@ -328,10 +341,15 @@ public sealed class MchosePlugin : BatteryPluginBase
 
         var kind = MchoseInterfaceClassifier.Classify(handle.Info.VendorId, handle.Info.ProductId, path,
             handle.Info.UsagePage, handle.Info.Usage, handle.Info.InputReportLength,
-            handle.Info.OutputReportLength, handle.Info.FeatureReportLength, handle.Info.OutputReportId);
+            handle.Info.OutputReportLength, handle.Info.FeatureReportLength, handle.Info.OutputReportId,
+            handle.Info.Product);
 
-        // A5 的 Feature 通道归 MchoseA5Plugin；主插件在这里就退出，绝不往上写 0x4D 帧
-        if (kind == MchoseInterfaceKind.MouseA5) return null;
+        // A5 / K7 是 Feature-only 通道，可能没有输入/输出端点，必须在长度门槛前分流。
+        if (kind == MchoseInterfaceKind.MouseA5) return ProbeA5(handle);
+        if (kind == MchoseInterfaceKind.MouseK7Ultra) return ProbeK7(handle);
+
+        // consumer/system 等小接口没有可用的输出通道，直接排除（避免握手帧越界）
+        if (handle.Info.OutputReportLength < 20 || handle.Info.InputReportLength < 20) return null;
 
         // 耳机与 Gmouse 的帧模板、窗口、重试次数都在 JSON 里，交给解释器；抢在下面「≥60 字节只走鼠标」之前。
         if (kind is MchoseInterfaceKind.HeadsetV9 or MchoseInterfaceKind.HeadsetX9 or MchoseInterfaceKind.Gmouse)
@@ -403,16 +421,50 @@ public sealed class MchosePlugin : BatteryPluginBase
     /// <summary>按已判定的协议只试那一条通道（避免每次探测都先空等 0x4D 窗口）。</summary>
     private (string Protocol, int? Percent, ChargingState Charging)? TryKnownProtocol(
         HidDeviceHandle handle, string known)
-        => known switch
+        => MchoseInterfaceClassifier.FamilyOf(known) switch
         {
-            Protocol0x4D => Claim0x4D(handle.Info.DevicePath, Try0x4D(handle, requireReading: false)),
-            ProtocolKeyboardV1 => TryKeyboardV1(handle, IsSharedWithAula(handle.Info)) is { } kb
+            MchoseProtocolFamily.MouseA5 => ProbeA5(handle),
+            MchoseProtocolFamily.K7Ultra => ProbeK7(handle),
+            MchoseProtocolFamily.Mouse4D =>
+                Claim0x4D(handle.Info.DevicePath, Try0x4D(handle, requireReading: false)), // protocol-data-exception: 既有方法名，不是新增协议常量
+            MchoseProtocolFamily.KeyboardV1 =>
+                TryKeyboardV1(handle, IsSharedWithAula(handle.Info)) is { } kb
                 ? (ProtocolKeyboardV1, kb.Percent, kb.Charging)
                 : null,
-            ProtocolMouseV2 => TryMouseV2(handle),
-            ProtocolGmouse or ProtocolHeadsetV9 or ProtocolHeadsetX9 or ProtocolCzBlock => TrySpec(handle),
+            MchoseProtocolFamily.MouseV2 => TryMouseV2(handle),
+            MchoseProtocolFamily.CzBlock
+                or MchoseProtocolFamily.Gmouse
+                or MchoseProtocolFamily.HeadsetV9
+                or MchoseProtocolFamily.HeadsetX9 => TrySpec(handle),
             _ => null,
         };
+
+    /// <summary>A5 V2 Ultra 的 Feature 查询；与 K7 共用品牌开关，但独立帧。</summary>
+    private (string Protocol, int? Percent, ChargingState Charging)? ProbeA5(HidDeviceHandle handle)
+    {
+        if (!MchoseActiveQueryPolicy.Allows(handle.Info, MchoseMouseProtocol.CatalogProtocol))
+            return null;
+
+        var read = MchoseMouseProtocol.QueryAsync(handle, WritesEnabled).GetAwaiter().GetResult();
+        if (read is not { } value) return null;
+
+        KnownProtocolByPath[handle.Info.DevicePath] = MchoseMouseProtocol.Name;
+        return (MchoseMouseProtocol.Name, value.Percent, value.Charging);
+    }
+
+    /// <summary>K7 Ultra 的 Feature 查询；只读，失败由基类冷却。</summary>
+    private (string Protocol, int? Percent, ChargingState Charging)? ProbeK7(HidDeviceHandle handle)
+    {
+        if (!MchoseActiveQueryPolicy.Allows(handle.Info, MchoseK7UltraCodec.ProtocolName))
+            return null;
+
+        var read = MchoseK7UltraProtocol.QueryAsync(handle, WritesEnabled).GetAwaiter().GetResult();
+        if (read is not { } value || !value.Connected) return null;
+
+        KnownProbeConnection[handle.Info.DevicePath] = value.Connection;
+        KnownProtocolByPath[handle.Info.DevicePath] = MchoseK7UltraCodec.ProtocolName;
+        return (MchoseK7UltraCodec.ProtocolName, value.Percent, value.Charging);
+    }
 
     /// <summary>形态固定的协议交给解释器：帧模板、窗口、重试次数全在 JSON 里，这里只剩一次调用。</summary>
     private (string Protocol, int? Percent, ChargingState Charging)? TrySpec(HidDeviceHandle handle)
@@ -421,7 +473,9 @@ public sealed class MchosePlugin : BatteryPluginBase
         var activeAllowed = spec is not null && MchoseActiveQueryPolicy.Allows(handle.Info, spec.Name);
         var reading = Engine.ProbeAsync(handle, IsWritesEnabled(SettingsKey), activeAllowed)
             .GetAwaiter().GetResult();
-        if (reading is not { } r || r.Protocol != ProtocolCzBlock) return reading;
+        if (reading is not { } r ||
+            MchoseInterfaceClassifier.FamilyOf(r.Protocol) != MchoseProtocolFamily.CzBlock)
+            return reading;
 
         var (percent, charging) = MchoseSpecs.ResolveFull(r.Percent, r.Charging);
         return (r.Protocol, percent, charging);
@@ -429,18 +483,30 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
+        var family = MchoseInterfaceClassifier.FamilyOf(dev.Protocol);
+
         // 熔断 / 未开写入 / 纯推送协议：读数交给后台被动监听。这几条都没发帧，故不计失败。
         // mouse-v2 的读数是接收器自发 E2 推送，这里发帧只会干扰鼠标。
-        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Info.DevicePath) || dev.Protocol == ProtocolMouseV2)
+        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Info.DevicePath)
+            || family == MchoseProtocolFamily.MouseV2)
             return null;
 
         // 0x4D 的记账规则与其它协议不同——"只回 1 字节 0xFF"也算应答，故整段交给 Poll0x4D 自己数，
         // 不走下面那套"有读数算应答 / 无读数算失败"的通用规则（理由见该方法注释）。
-        if (dev.Protocol == Protocol0x4D)
+        if (family == MchoseProtocolFamily.Mouse4D)
             return Poll0x4D(dev);
 
+        if (family == MchoseProtocolFamily.MouseA5)
+            return PollA5(dev);
+
+        if (family == MchoseProtocolFamily.K7Ultra)
+            return PollK7(dev);
+
         // 形态固定的协议由解释器发帧与解析；"没发帧"与"发了没应答"必须分开，否则会被误记成失败
-        if (dev.Protocol is ProtocolGmouse or ProtocolHeadsetV9 or ProtocolHeadsetX9 or ProtocolCzBlock)
+        if (family is MchoseProtocolFamily.CzBlock
+            or MchoseProtocolFamily.Gmouse
+            or MchoseProtocolFamily.HeadsetV9
+            or MchoseProtocolFamily.HeadsetX9)
         {
             var outcome = Engine.Poll(dev.Handle, RefOf(dev), dev.Protocol, IsWritesEnabled(SettingsKey),
                 activeAllowed: MchoseActiveQueryPolicy.Allows(dev.Info, dev.Protocol));
@@ -449,16 +515,12 @@ public sealed class MchosePlugin : BatteryPluginBase
             else ReportPollFailure(dev);
             if (outcome.Attempt != PollAttempt.Answered) return null;
 
-            return dev.Protocol == ProtocolCzBlock
+            return family == MchoseProtocolFamily.CzBlock
                 ? MchoseSpecs.ResolveFull(outcome.Percent, outcome.Charging)
                 : (outcome.Percent, outcome.Charging);
         }
 
-        var read = dev.Protocol switch
-        {
-            ProtocolKeyboardV1 => PollKeyboardV1(dev),
-            _ => null,
-        };
+        var read = family == MchoseProtocolFamily.KeyboardV1 ? PollKeyboardV1(dev) : null;
 
         // 发过帧才由自己报账：有应答 → 清零，无应答 → 记账（满 3 次标离线 + 熔断停写）。
         // 必须自己数——本插件把 CountPollFailures 置了 false（null 有歧义），基类不会替我们数。
@@ -466,6 +528,51 @@ public sealed class MchosePlugin : BatteryPluginBase
         else ReportPollFailure(dev);
 
         return read;
+    }
+
+    /// <summary>A5 V2 Ultra 轮询：发 Feature 查询，失败走插件自己的失败记账。</summary>
+    private (int? Percent, ChargingState Charging)? PollA5(TrackedDevice dev)
+    {
+        if (!MchoseActiveQueryPolicy.Allows(dev.Info, MchoseMouseProtocol.CatalogProtocol))
+            return null;
+
+        var read = MchoseMouseProtocol.QueryAsync(dev.Handle, WritesEnabled).GetAwaiter().GetResult();
+        if (read.HasValue)
+        {
+            ReportPollAnswered(dev);
+            return (read.Value.Percent, read.Value.Charging);
+        }
+
+        ReportPollFailure(dev);
+        Log.Debug($"迈从 A5 查询无应答: {dev.Info.DevicePath}");
+        return null;
+    }
+
+    /// <summary>K7 Ultra 轮询：未连接是明确证据，无应答走失败记账。</summary>
+    private (int? Percent, ChargingState Charging)? PollK7(TrackedDevice dev)
+    {
+        if (!MchoseActiveQueryPolicy.Allows(dev.Info, MchoseK7UltraCodec.ProtocolName))
+            return null;
+
+        var read = MchoseK7UltraProtocol.QueryAsync(dev.Handle, WritesEnabled).GetAwaiter().GetResult();
+        if (read is { } value)
+        {
+            if (!value.Connected)
+            {
+                ReportPollAnswered(dev);
+                RequestOffline(dev);
+                Log.Info($"迈从 K7 Ultra 未连接: {dev.Info.DevicePath}");
+                return null;
+            }
+
+            ReportPollAnswered(dev);
+            SetConnection(dev, value.Connection);
+            return (value.Percent, value.Charging);
+        }
+
+        ReportPollFailure(dev);
+        Log.Debug($"迈从 K7 Ultra 查询无应答: {dev.Info.DevicePath}");
+        return null;
     }
 
     /// <summary>

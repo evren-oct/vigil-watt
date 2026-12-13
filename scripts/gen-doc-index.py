@@ -77,7 +77,14 @@ def build() -> str:
 def main() -> int:
     content = build()
     if "--check" in sys.argv:
-        if not INDEX.exists() or INDEX.read_text(encoding="utf-8") != content:
+        # “最后生成”日期每天变化；校验时只比较内容，不把当天日期当成过期。
+        def comparable(text: str) -> str:
+            return "\n".join(
+                line for line in text.splitlines()
+                if not line.startswith("> 共 ")
+            )
+
+        if not INDEX.exists() or comparable(INDEX.read_text(encoding="utf-8")) != comparable(content):
             print("docs/INDEX.md 已过期，请运行 python scripts/gen-doc-index.py")
             return 1
         print("docs/INDEX.md 是最新的")

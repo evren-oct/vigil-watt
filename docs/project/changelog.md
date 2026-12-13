@@ -6,8 +6,27 @@
 
 > 更早的条目见 `docs/project/archive/`：`changelog-2026-10.md`、`changelog-2026-11.md`
 
+## 2026-12-08
+
+- **迈从协议族兼容矩阵**：新增 [mchose-compatibility-matrix.md](../hardware/reference/mchose-compatibility-matrix.md)，把 BY、CZ、0x4D、V2、Gmouse、A5、K7、V9/X9、WCH 和音频设备拆成协议族；同时落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试，后续按族补证据，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。
+- **迈从收尾**：A5/K7 `ProbeCooldown` 改为 30 秒；K7 查询拆出 `ReadWindowAsync` 并补 echo→有效帧/只有 echo/无帧三条单测；`probe-mchose-k7-ultra.py` 同步窗口等待；`DeviceCapability` 证据口径对齐 S1/S2/S3。未改协议帧。
+- **K7 合并进迈从主插件**：删除独立 `MchoseK7UltraPlugin`，K7 的认领、探测、轮询、SN 归一、能力与显示名全部并入 `MchosePlugin`；协议族仍是独立的 `K7Ultra` 分支，不再按型号单独成插件。
+- **A5 合并进迈从主插件**：删除独立 `MchoseA5Plugin`，A5 的 Feature 查询、轮询、冷却和能力并入 `MchosePlugin` 的 A5 族；同品牌不再保留按型号拆分的插件类。
+
+## 2026-12-05
+
+- **K7 Ultra 数据边界与回显修正**：固定帧、偏移、码表和窗口迁入 `specs/mchose-k7-ultra.protocols.json`；查询窗口内不再把回显提前当成离线，补齐数据硬编码门禁。
+- **覆盖账本纠正**：迈从共享 PID 不再复制运行态，99 条账本改为 5 运行态/56 被动/38 candidate，另记 7 条运行目录例外；VGN 明确为 18 类官方协议 + 1 条项目例外。
+
+## 2026-12-03
+
+- **迈从 K7 Ultra 官方 Feature 路径**：新增 `MchoseK7UltraCodec` / `MchoseK7UltraProtocol`，按官方 `0x11/0x06` 读四个身份（`3837:1001` / `4150`、`5253:1020` / `1021`）；分类器、目录与 `0x5253` 白名单已接。K7 后续已合并进 `MchosePlugin`，不再单独成插件。官方客户端完整实现经维护者认可作为 S3 证据，`batteryRead` 已标 `supported`；真机复测待做。账本更新为 7 运行态 / 53 被动 / 39 candidate。
+- **纠正 K7 Ultra 旧结论**：仓库此前处理的是 K7 V2 Ultra+（`0x4028` / `0x1018`），不是 K7 Ultra；官方 `mouseDeviceReadOrder` / `mouseDeviceReadParser` 一直有 K7 Ultra 数据，缺的是 VigilWatt 实现。见 `hardware/brands/mchose.md` §7。
+- **K7 Ultra 校验按官方代码对齐**：官方 `readState` 只用 `pid==0` / `batteryLevel<=0` 判未连接，`chargeStatus` 未知值不丢整帧；代码改为自报 VID 仅记录、PID 为 0 拒绝、未知充电码保留读数，避免把本体身份或新枚举误判掉。
+
 ## 2026-12-01
 
+- **厂商覆盖审计落地**：新增只读 `scripts/check-vendor-coverage.py` 与 `vendor-coverage.json`，从现有 Rapoo/Betop 目录计算官方/运行身份差集、未实现协议和 BLOCKED 品牌；北通 6 PID / 8 身份已记 candidate，雷柏 195 PID / 109 型号、11 台未实现已记状态，现有 supported 能力证据已补。另从官方软件/Issue #125 导入 VGN 155 条设备账本（5 运行态 / 151 candidate）、18 类协议族账本（3 运行态/2 SDK-only/14 candidate）和 MCHOSE 合并账本 99 条（6 运行态/53 被动/40 candidate）；`--all --strict` 已通过。严格目录开关与测试已加但暂未启用。
 - **产品图下载失败会提示**：详情页顶部加 `InfoBar`，只在远端真的失败时弹一次（关联网、本机没图都不弹），带「重试」（清掉该图 5 分钟失败冷却）与「打开设置」；`DeviceImageService` 新增 `LoadAsync` 返回失败原因，原 `GetImageAsync` 语义不变。此前失败完全静默，用户分不清“下载失败”和“这台设备本来没图”。
 - **Debug 默认不再带本地产品图**：`*.png` 只在显式 `-p:DeviceImagesLocal=true` 时复制，默认构建与 Release 一样走按需下载，否则本地命中就永远验证不了下载链路。
 - **详情页电量环修正为同心**：轨道与满格原来用 `Ellipse`（描边画在边界内），圆弧用 `Path`（描边居中），两者半径差半个线宽 3.25px，中间百分比时看着像两个错开的圆；现在整圆也走 `Path + EllipseGeometry`。

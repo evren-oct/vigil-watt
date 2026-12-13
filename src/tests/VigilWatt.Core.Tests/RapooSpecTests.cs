@@ -364,6 +364,16 @@ public sealed class RapooSpecTests
             Engine.Resolve(MakeInfo(0x24AE, 0x9999, 0xFF00, 0x0002, 19, 19))?.Name);
 
     [Fact]
+    public void 严格目录不认未收录设备()
+    {
+        var strict = ProtocolEngine.Load(ProtocolsResource, DevicesResource);
+        strict.AllowShapeFallback = false;
+        Assert.Equal("status-report7",
+            strict.Resolve(MakeInfo(0x24AE, 0x1412, 0xFF00, 0x0002, 19, 19))?.Name);
+        Assert.Null(strict.Resolve(MakeInfo(0x24AE, 0x9999, 0xFF00, 0x0002, 19, 19)));
+    }
+
+    [Fact]
     public void 别家VID一律不认领()
         => Assert.Null(Engine.Resolve(MakeInfo(0x046D, 0xC548, 0xFF00, 0x0001, 19, 19)));
 

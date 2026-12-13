@@ -42,10 +42,19 @@ public sealed class MchoseInterfaceClassifierTests
     [InlineData(0x3837, 0x1014, @"\\?\hid#vid_3837&pid_1014&mi_02&col03#test", 0xFF01, 0x0001, 61, 61, 0, 0x00, MchoseInterfaceKind.MouseV2)]
     // 鼠标：Gmouse 主动查询接口（3837:4245，FF01/0x0010，65 字节）——必须抢在 MouseV2 之前
     [InlineData(0x3837, 0x4245, @"\\?\hid#vid_3837&pid_4245&mi_02#test", 0xFF01, 0x0010, 65, 65, 0, 0x00, MchoseInterfaceKind.Gmouse)]
-    // A5 V2 Ultra（3837:100C）：靠**身份**归属，主插件让路给 MchoseA5Plugin（CR-145）
+    // A5 V2 Ultra（3837:100C）：靠**身份**归属，主插件内走 A5 族
     [InlineData(0x3837, 0x100C, @"\\?\hid#vid_3837&pid_100c&mi_02&col01#test", 0xFF01, 0x0001, 0, 0, 21, 0x00, MchoseInterfaceKind.MouseA5)]
     // 同 PID 但 feature 长度不足 21：不是 A5 的电量集合，主插件也不能接手
     [InlineData(0x3837, 0x100C, @"\\?\hid#vid_3837&pid_100c&mi_01&col01#test", 0xFF01, 0x0001, 0, 0, 20, 0x00, MchoseInterfaceKind.None)]
+    // K7 Ultra 官方 Feature 0x11/0x06：精确配对；5253:1020 与 A7 共用，需产品串确认
+    [InlineData(0x3837, 0x1001, @"\\?\hid#vid_3837&pid_1001&mi_02&col01#test", 0xFF01, 0x0001, 0, 0, 21, 0x11, MchoseInterfaceKind.MouseK7Ultra)]
+    [InlineData(0x3837, 0x4150, @"\\?\hid#vid_3837&pid_4150&mi_02&col02#test", 0xFF0B, 0x00C4, 0, 0, 21, 0x11, MchoseInterfaceKind.MouseK7Ultra)]
+    [InlineData(0x5253, 0x1020, @"\\?\hid#vid_5253&pid_1020&mi_02&col01#test", 0xFF01, 0x0001, 0, 0, 21, 0x11, MchoseInterfaceKind.None)]
+    [InlineData(0x5253, 0x1021, @"\\?\hid#vid_5253&pid_1021&mi_02&col02#test", 0xFF0B, 0x00C4, 0, 0, 21, 0x11, MchoseInterfaceKind.MouseK7Ultra)]
+    // 同 PID 但 feature 长度不足 21：不是 K7 Ultra 的 Feature 集合，不能认领
+    [InlineData(0x3837, 0x1001, @"\\?\hid#vid_3837&pid_1001&mi_01&col01#test", 0xFF01, 0x0001, 0, 0, 20, 0x11, MchoseInterfaceKind.None)]
+    // K7 Ultra 的标准键盘页不是命令通道
+    [InlineData(0x3837, 0x1001, @"\\?\hid#vid_3837&pid_1001&mi_00&col01#test", 0x0001, 0x0006, 0, 0, 21, 0x00, MchoseInterfaceKind.None)]
     // 同一颗 G3 V2 dongle 的其它厂商集合（FF05/0x0002，64 字节无输出）：不按 Gmouse 认，落 MouseV2 兜底
     [InlineData(0x3837, 0x4245, @"\\?\hid#vid_3837&pid_4245&mi_01&col05#test", 0xFF06, 0x0002, 64, 64, 0, 0x00, MchoseInterfaceKind.MouseV2)]
     // 标准键盘用法：即使 VID 是迈从也不是配置通道
@@ -73,6 +82,57 @@ public sealed class MchoseInterfaceClassifierTests
     public void HeadsetRequiresFeatureLengthZeroAndReportId55(ushort feature, byte id)
         => Assert.Equal(MchoseInterfaceKind.None, MchoseInterfaceClassifier.Classify(
             0x291D, 0x385D, HeadsetPath, 0xFF90, 0x0001, 64, 64, feature, id));
+
+    [Fact]
+    public void SharedK7UltraPidRequiresK7Product()
+    {
+        const string path = @"\\?\hid#vid_5253&pid_1020&mi_02&col01#test";
+
+        Assert.Equal(MchoseInterfaceKind.MouseK7Ultra, MchoseInterfaceClassifier.Classify(
+            0x5253, 0x1020, path, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE K7 Ultra"));
+        Assert.NotEqual(MchoseInterfaceKind.MouseK7Ultra, MchoseInterfaceClassifier.Classify(
+            0x5253, 0x1020, path, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE A7 V2 Pro+"));
+    }
+
+    [Theory]
+    [InlineData("keyboard-v1", MchoseProtocolFamily.KeyboardV1)]
+    [InlineData("cz-block", MchoseProtocolFamily.CzBlock)]
+    [InlineData("qhw", MchoseProtocolFamily.Qhw)]
+    [InlineData("mchose-0x4d", MchoseProtocolFamily.Mouse4D)]
+    [InlineData("mouse-v2", MchoseProtocolFamily.MouseV2)]
+    [InlineData("gmouse", MchoseProtocolFamily.Gmouse)]
+    [InlineData("headset-v9", MchoseProtocolFamily.HeadsetV9)]
+    [InlineData("headset-x9", MchoseProtocolFamily.HeadsetX9)]
+    [InlineData("mouse-a5", MchoseProtocolFamily.MouseA5)]
+    [InlineData("mchose-k7-ultra", MchoseProtocolFamily.K7Ultra)]
+    public void ProtocolNamesMapToStableFamilies(string protocol, MchoseProtocolFamily expected)
+        => Assert.Equal(expected, MchoseInterfaceClassifier.FamilyOf(protocol));
+
+    [Fact]
+    public void UnknownProtocolHasNoFamily()
+        => Assert.Equal(MchoseProtocolFamily.None, MchoseInterfaceClassifier.FamilyOf("unknown"));
+
+    [Fact]
+    public void CatalogEntriesExposeFamilies()
+    {
+        Assert.True(MchoseDeviceCatalog.TryGet(0x3837, 0x2019, out var qhw));
+        Assert.Equal(MchoseProtocolFamily.Qhw, qhw.Family);
+
+        Assert.True(MchoseDeviceCatalog.TryGet(0x3837, 0x100C, out var a5));
+        Assert.Equal(MchoseProtocolFamily.MouseA5, a5.Family);
+
+        Assert.True(MchoseDeviceCatalog.TryGet(0x3837, 0x1001, out var k7));
+        Assert.Equal(MchoseProtocolFamily.K7Ultra, k7.Family);
+    }
+
+    [Fact]
+    public void EveryRuntimeCatalogEntryHasKnownFamily()
+    {
+        Assert.All(MchoseDeviceCatalog.Entries,
+            entry => Assert.NotEqual(MchoseProtocolFamily.None, entry.Family));
+        Assert.All(MchoseDeviceCatalog.TransportEntries,
+            entry => Assert.NotEqual(MchoseProtocolFamily.None, entry.Family));
+    }
 
     /// <summary>
     /// 设备目录命中时按目录给的协议族分流（2026-11-01 新增，mchose-catalog.md §1）。

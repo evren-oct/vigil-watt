@@ -1,10 +1,17 @@
-# 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向）
+# 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向；2026-12-03 补 K7 Ultra Feature）
 
 > 来源：M HUB WEB 运行时 JS（`main-CRYCuU75.js`，2026-11-07 抓取；旧版 `purify.es-*.js`）+ `theme-*.js` + 配置中心
 > `configCenter/custom/cardList.json`。**除注明外全部是静态分析，本机未真机验证**——
 > 本机只有 G87 V1（`41E4:2001`），没有鼠标、CZ 族键盘和耳机。
 > 协议实现细节见 [mchose.md](../brands/mchose.md)；本文只放**设备清单、协议族判定、取数口径**。
-> **已落地**：本体 63 条进 `Plugins/Mchose/mchose-catalog.json` 的 `devices[]`；**共用 dongle 不进 `devices[]`**
+> 按协议族（而不是型号）整理的兼容边界与落地顺序见 [mchose-compatibility-matrix.md](mchose-compatibility-matrix.md)。
+> 全量覆盖口径、99 条账本与 K7 Ultra 方案见 [vendor-catalog-coverage.md](../../architecture/vendor-catalog-coverage.md)。
+> 2026-12-03 已导入官方 cardList（31 条，当前 G87 V3 等新条目）和官方运行时 productKey（47 条）到
+> [mchose-official-cardList-data.json](mchose-official-cardList-data.json) / [mchose-official-productkeys.json](mchose-official-productkeys.json)；
+> 当前账本合并 productKey 与文档表，cardList 作为未合并源单独保留；已生成 [mchose-official-ledger.json](mchose-official-ledger.json)：
+> 当前 99 条（历史口径 97 条 + 官方新增条目），
+> 5 运行态 / 56 被动 / 38 candidate，另有 7 条运行目录例外；K7 Ultra 已按官方实现证据标 `supported`，处于 `runtime-active`，真机复测待做。
+> **已落地**：本体 67 条进 `Plugins/Mchose/mchose-catalog.json` 的 `devices[]`；**共用 dongle 不进 `devices[]`**
 > （会被当成型号），另记在 `transports[]`——只描述"这颗 PID 是哪种通道、承载哪个协议"，不带型号。
 > 2026-11-08 起 `transports[]` 还承载能力声明：只有 `3837:1018` 写了 `batteryRead / connectionRead /
 > chargingRead = supported`，其余通道一律不写（= `Unverified`）。认领仍走 `Probe` 的「先试 0x4D 再试 V2」。
@@ -137,6 +144,10 @@ mouseType:   {RY:1, FRK:2, NDK:3}
 | V7 Pro | 0x403E / 0x101D | 42000 | 0.7 | 1000 |
 | G3 V3 | 0x4029 / 0x101D | 18000 | 1 | 1000 |
 | G3 S | 0x4041 / 0x101D | 18000 | 1 | 1000 |
+
+> **K7 Ultra 不在这张 `Vb` 表里**：官方 productKey 的身份（`3837:1001/4150`、
+> `5253:1020/1021`；其中 `5253:1020` 与 A7 共用，需产品串确认）走 Feature `0x11/0x06`，不是 `Vb`/`0x4D`；字段与证据见
+> [mchose.md](../brands/mchose.md) §7。运行目录对 `5253:1020` 用 `productContains` 做共享身份消歧。
 
 > **`0x1014` / `0x1016` / `0x1018` / `0x101C` / `0x101D` 是通用 dongle PID，多型号共用**；
 > `0x4762` 是 4K dongle（不是 Realtek 设备）。所以**不能按 PID 反推型号**，只能按本体 PID 或 `0x0900` 回执。

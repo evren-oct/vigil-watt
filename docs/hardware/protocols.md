@@ -15,6 +15,7 @@
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | [mchose-v9-pro.md](devices/mchose-v9-pro.md) | 贡献者真机 |
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | [mchose-x9.md](devices/mchose-x9.md) | 贡献者声明 |
 | 迈从 MCHOSE | A5 V2 Ultra 鼠标（反码 Feature） | `3837:100C` | [mchose.md](brands/mchose.md) §6 | 贡献者声明 |
+| 迈从 MCHOSE | K7 Ultra 鼠标（官方 Feature `0x11/0x06`） | `3837:1001` / `4150`、`5253:1021`；`5253:1020` 需产品串确认 | [mchose.md](brands/mchose.md) §7 | 状态见 [support-matrix.md](support-matrix.md) |
 | 迈从 MCHOSE | G75 Pro 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [mchose.md](brands/mchose.md) §5 | 贡献者真机 36% |
 | 凌豹 LINGBAO | M5PRO Max 鼠标 | `3151:402D` | [lingbao.md](brands/lingbao.md) | 贡献者真机 88%/95%，充电位已校准 |
 | 罗技 Logitech | Bolt C548 + MX Master 3S | `046D` | [logitech.md](brands/logitech.md) | 本机验证 |
@@ -64,7 +65,7 @@
 
 厂商软件里逆出来的静态资料（型号表、命令表、档位表），不是某台设备的实时协议：
 
-- [mchose-catalog.md](reference/mchose-catalog.md)：迈从设备全景（97 条记录）、鼠标 `0x4D` 命令表、DPI/回报率取数口径。
+- [mchose-catalog.md](reference/mchose-catalog.md)：迈从设备全景（99 条记录）、鼠标 `0x4D` 命令表、DPI/回报率取数口径。
 - [rapoo-catalog.md](reference/rapoo-catalog.md)：雷柏设备目录（109 台 / 195 个 VID:PID / 12 套协议族）、设备图 URL 与档位。
 - [mchose-dpi-report-rate-audit.md](reference/mchose-dpi-report-rate-audit.md)：迈从 `0x4D` 的 DPI / 回报率只读协议证据审计。
 
@@ -87,4 +88,4 @@
 - CZ 键盘驱动 SPA：`https://www.mchose.com.cn/cizhou/CZ_SHARED_DATA/asset-manifest.json`（内含 layout-g87_v2.js）
 - 配置中心版本清单：`https://cdn.mchose.com.cn/configCenter/config/global.json`（base64 zip，内含 keyboardConfig 哈希）
 - 桌面版 MCHOSE HUB：`https://cdn.mchose.com.cn/MCHOSE_HUB_installer.zip`（Electron，未验证是否支持 41E4 老款）
-- 官方设备表（打包在主 JS 里）：G87 V2 有线 = 0x3837:0x2015，官方通用 dongle = 0x3837:0x3033；0x41E4 世代 = Ace60/Ace68/Jet75/Mix87/Zero75 等有线型号 + 老款 dongle（0x41E4:0x2001 不在官方表里，但协议同代）
+- 官方设备表（打包在主 JS 里）：G87 V2 有线 = 0x3837:0x2015，官方通用 dongle = 0x3837:0x3033；0x41E4 世代 = Ace60/Ace68/Jet75/Mix87/Zero75 等有线型号 + 老款 dongle（0x41E4:0x2001 不在官方表里，但协议同代）；K7 Ultra = `3837:1001/4150`、`5253:1021`（`5253:1020` 与 A7 共用，需产品串确认），走 Feature `0x11/0x06`

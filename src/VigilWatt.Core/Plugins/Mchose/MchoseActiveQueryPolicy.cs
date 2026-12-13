@@ -21,12 +21,19 @@ internal static class MchoseActiveQueryPolicy
             && transport.Capabilities.Of(DeviceCapability.BatteryRead) == CapabilityState.Supported
             && MchoseInterfaceClassifier.KindOfProtocol(protocol) == MchoseInterfaceClassifier.Classify(
                 info.VendorId, info.ProductId, info.DevicePath, info.UsagePage, info.Usage,
-                info.InputReportLength, info.OutputReportLength, info.FeatureReportLength, info.OutputReportId))
+                info.InputReportLength, info.OutputReportLength, info.FeatureReportLength,
+                info.OutputReportId, info.Product))
             return true;
 
         // 本体目录：3554:FA09 与 AULA 共用指纹，分类器故意不认它，故这里按目录身份放行。
-        return MchoseDeviceCatalog.TryGet(info.VendorId, info.ProductId, out var device)
-               && device.Protocol == protocol
-               && device.Capabilities.Of(DeviceCapability.BatteryRead) == CapabilityState.Supported;
+        if (!MchoseDeviceCatalog.TryGet(info.VendorId, info.ProductId, out var device)
+            || device.Protocol != protocol
+            || device.Capabilities.Of(DeviceCapability.BatteryRead) != CapabilityState.Supported)
+            return false;
+
+        // K7 Ultra 的 Feature 通道必须再核一次接口形态，避免目录身份被同 PID 的旁路集合借走。
+        return protocol != MchoseK7UltraCodec.ProtocolName
+               || MchoseK7UltraCodec.IsSupportedInterface(info.VendorId, info.ProductId,
+                   info.UsagePage, info.FeatureReportLength, info.Product);
     }
 }

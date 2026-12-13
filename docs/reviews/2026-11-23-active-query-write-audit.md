@@ -39,7 +39,7 @@
 | `ProtocolEngine` / `QueryRunner` | `ProbeAsync`、`Poll` → `QueryRunner.RunAsync/Run` | 调用方 `writesEnabled` + `activeAllowed`（默认 `true`） | 仅北通传 `BatteryReadVerified`；Mchose 未传；Rapoo 传 `false` | `BetopActiveGateTests`；其它引擎调用无零写入测试 |
 | `BetopPlugin` | `ProbeAsync`、`PollDevice` | `WritesEnabled` + `CanWrite` + `activeAllowed` | `BatteryReadVerified` | `BetopActiveGateTests`，当前参考实现 |
 | `RapooPlugin` | 引擎探测/轮询 | `WritesEnabled => false` | 不适用（纯被动） | `RapooSpecTests`；零写入 |
-| `MchosePlugin` / `MchoseA5Plugin` / `MchoseMouseProtocol` | 引擎探测/轮询 + 直接 `WriteOutput` / `SetFeature` | `IsWritesEnabled` + `CanWrite`；直接方法再查开关 | 无 | codec/协议单测；无零写入门控测试 |
+| `MchosePlugin`（A5 / K7 族）/ `MchoseMouseProtocol` | 引擎探测/轮询 + 直接 `WriteOutput` / `SetFeature` | `IsWritesEnabled` + `CanWrite`；直接方法再查开关 | 无 | codec/协议单测；无零写入门控测试 |
 | `LogitechPlugin` / `HidppIO` | HID++ `HidppIO.Request`；Centurion `WriteOutput` | `WritesAllowed`（可空）/ `WritesEnabled` / `CanWrite` | 无 | 连接/编解码测试；无零写入门控测试 |
 | `RazerPlugin` / `RazerKrakenPlugin` | `SetFeature` / `WriteOutput` | `WritesEnabled`、`CanWrite`、`authorized` | 无 | codec 单测；无零写入门控测试 |
 | `AsusPlugin` | `WriteOutput` | 基类探测门 + `WritesEnabled` + `CanWrite`；`VerifyPairedModel` 只做身份核实 | 无 | codec 单测；无零写入门控测试 |

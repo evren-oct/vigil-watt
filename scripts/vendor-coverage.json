@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "brands": [
+    {
+      "id": "Rapoo",
+      "display": "雷柏",
+      "catalog": "src/VigilWatt.Core/Plugins/Rapoo/rapoo-catalog.json",
+      "protocols": "src/VigilWatt.Core/Plugins/Rapoo/specs/rapoo.protocols.json",
+      "officialSource": "catalog",
+      "runtimeSource": "devices",
+      "auditStatus": "ready",
+      "completeness": "catalog-derived",
+      "note": "目录本身来自官方 AHUB 2.0；只能证明目录内账目一致，不能独立证明厂商目录无漏项",
+      "modelStatus": {
+        "ESK800-75RT": { "status": "unsupported", "reason": "ohid 网吧专供，无电量通道" },
+        "ESPR5": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "ESPR7": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "ESPR7PRO": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "ESPR8": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "ESPR8PRO": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "P5 PLUS": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "P6 PLUS": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "VPR8 PLUS": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "VPR8 RT MASTER": { "status": "unsupported", "reason": "底座/无电量通道" },
+        "VT2 ULTRA V2": { "status": "candidate", "reason": "telink-3228c 需要主动查询，尚无真机证据" }
+      },
+      "capabilityEvidence": {
+        "device:0x24ae:0x1b13": { "batteryRead": "S1: docs/hardware/brands/rapoo.md §1.1" },
+        "device:0x24ae:0x4b13": { "batteryRead": "S1: docs/hardware/brands/rapoo.md §1.1" },
+        "device:0x24ae:0x1412": {
+          "batteryRead": "S1: docs/hardware/brands/rapoo.md §1.1",
+          "dpiRead": "S1: docs/hardware/brands/rapoo.md §1.1",
+          "dpiLevelRead": "S1: docs/hardware/brands/rapoo.md §1.1"
+        }
+      }
+    },
+    {
+      "id": "Betop",
+      "display": "北通",
+      "catalog": "src/VigilWatt.Core/Plugins/Betop/betop-catalog.json",
+      "protocols": "src/VigilWatt.Core/Plugins/Betop/specs/betop.protocols.json",
+      "officialSource": "officialDevices",
+      "runtimeSource": "devices",
+      "auditStatus": "ready",
+      "completeness": "official",
+      "note": "官方账本已存在；按 officialDevices 与 devices 的身份差集报告未接入项",
+      "identityStatus": {
+        "0x20bc:0x501e": { "status": "candidate", "reason": "官方注册调用被注释，未进 devices[]" },
+        "0x20bc:0x502c": { "status": "candidate", "reason": "官方注册调用被注释，未进 devices[]" },
+        "0x20bc:0x5161": { "status": "candidate", "reason": "盘古；0xFF80/64 未进运行目录" },
+        "0x20bc:0x5162": { "status": "candidate", "reason": "盘古；0xFF80/64 未进运行目录" },
+        "0x20dd:0x5161": { "status": "candidate", "reason": "盘古；status15 fallback 但未进 devices[]" },
+        "0x20dd:0x5162": { "status": "candidate", "reason": "盘古；0xFF80/64 未进运行目录" },
+        "0x0517:0x5350": { "status": "candidate", "reason": "鲲鹏50 第三 VID；未进 vendors" },
+        "0x20bc:0x2104": { "status": "candidate", "reason": "海心桥项目；无已知协议匹配" }
+      },
+      "capabilityEvidence": {
+        "device:0x20bc:0x5073": { "batteryRead": "S1: docs/hardware/brands/betop.md §1.4" },
+        "device:0x20bc:0x5158": {
+          "batteryRead": "S2: docs/hardware/brands/betop.md §1.8.1",
+          "chargingRead": "S2: docs/hardware/brands/betop.md §1.8.1"
+        },
+        "device:0x20bc:0x5159": {
+          "batteryRead": "S2: docs/hardware/brands/betop.md §1.8",
+          "chargingRead": "S2: docs/hardware/brands/betop.md §1.8"
+        }
+      }
+    },
+    {
+      "id": "Mchose",
+      "display": "迈从",
+      "catalog": "src/VigilWatt.Core/Plugins/Mchose/mchose-catalog.json",
+      "protocols": "src/VigilWatt.Core/Plugins/Mchose/specs/mchose.protocols.json",
+      "officialSource": "ledger",
+      "runtimeSource": "devices+transports",
+      "officialLedger": "docs/hardware/reference/mchose-official-ledger.json",
+      "auditStatus": "ready",
+      "completeness": "merged-official+docs",
+      "note": "当前 99 条（历史口径 97 条 + 官方新增条目）；5 运行态 / 56 被动 / 38 candidate，另有 7 条运行目录例外；K7 Ultra 按官方实现证据标 supported",
+      "officialSources": [
+        "docs/hardware/reference/mchose-official-cardList-data.json",
+        "docs/hardware/reference/mchose-official-productkeys.json"
+      ],
+      "capabilityEvidence": {
+        "device:0x291d:0x385d": { "batteryRead": "S2: docs/hardware/brands/mchose.md §6" },
+        "device:0x3554:0xfa09": { "batteryRead": "S2: docs/hardware/brands/mchose.md §5" },
+        "device:0x3837:0x4245": { "batteryRead": "S2: docs/hardware/brands/mchose.md §4" },
+        "device:0x3837:0x6045": { "batteryRead": "S2: docs/hardware/brands/mchose.md §3.3" },
+        "device:0x3837:0x1001": { "batteryRead": "S3: official M HUB WEB mouseDeviceReadOrder/parser; docs/hardware/brands/mchose.md §7" },
+        "device:0x3837:0x4150": { "batteryRead": "S3: official M HUB WEB mouseDeviceReadOrder/parser; docs/hardware/brands/mchose.md §7" },
+        "device:0x5253:0x1020": { "batteryRead": "S3: official M HUB WEB mouseDeviceReadOrder/parser; shared with A7 V2 Pro+/Ultra+, requires K7 product string; docs/hardware/brands/mchose.md §7" },
+        "device:0x5253:0x1021": { "batteryRead": "S3: official M HUB WEB mouseDeviceReadOrder/parser; docs/hardware/brands/mchose.md §7" },
+        "transport:0x3837:0x1018": {
+          "batteryRead": "S1: docs/hardware/brands/mchose.md §3.3",
+          "connectionRead": "S1: docs/hardware/brands/mchose.md §3.3",
+          "chargingRead": "S1: docs/hardware/brands/mchose.md §3.3"
+        },
+        "transport:0x3837:0x100a": { "batteryRead": "S2: docs/hardware/brands/mchose.md §1.6" },
+        "transport:0x3837:0x3033": { "batteryRead": "S1: docs/hardware/brands/mchose.md §2.4" },
+        "transport:0x3837:0x201b": { "batteryRead": "S2: docs/hardware/brands/mchose.md §1.6" },
+        "transport:0x41e4:0x2001": { "batteryRead": "S1: docs/hardware/brands/mchose.md §1" }
+      }
+    },
+    {
+      "id": "Vgn",
+      "display": "VGN",
+      "catalog": null,
+      "protocols": null,
+      "officialSource": "issue-125",
+      "runtimeSource": "code",
+      "officialLedger": "docs/hardware/reference/vgn-official.json",
+      "protocolLedger": "docs/hardware/reference/vgn-protocols.json",
+      "auditStatus": "ready",
+      "runtimeProtocols": [
+        "vgn-kc2",
+        "vgn-y2",
+        "vgn-v98pro-1a"
+      ],
+      "note": "Issue #125 的 155 条官方设备表已导入；5 条运行态、151 条 candidate"
+    }
+  ]
+}

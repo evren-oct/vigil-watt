@@ -66,11 +66,13 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseX9Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseA5Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseMouseProtocol.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraSpec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraProtocol.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseInterfaceClassifier.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceCatalog.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseActiveQueryPolicy.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchosePlugin.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseA5Plugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceIdentity.cs" />
     <!-- 回报率"该不该发布"的判定是纯函数，四条边界（不一致/无表/越界/正常）必须能单测 -->
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseRatePolicy.cs" />
@@ -89,6 +91,7 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\FrameReader.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\QueryRunner.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\ProtocolEngine.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDisplayName.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDeviceIdentity.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Cherry\CherryCodec.cs" />
@@ -228,6 +231,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\mchose-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.mchose-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\specs\mchose-k7-ultra.protocols.json">
+      <LogicalName>VigilWatt.Core.Plugins.Mchose.specs.mchose-k7-ultra.protocols.json</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Rapoo\rapoo-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Rapoo.rapoo-catalog.json</LogicalName>

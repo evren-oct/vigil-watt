@@ -62,9 +62,12 @@ internal sealed class ProtocolEngine
     /// <summary>已注册的协议条数（单测用）。</summary>
     public int ProtocolCount => _bundle.Protocols.Count;
 
+    /// <summary>目录未命中时是否按协议形态兜底；品牌启用严格目录后关闭。</summary>
+    public bool AllowShapeFallback { get; set; } = true;
+
     /// <summary>
     /// 认领判据。<b>目录优先</b>：收录过的设备先由目录定协议，再校验接口形态——
-    /// 底座与旁路接口在第一步就被挡掉；未收录设备才按注册顺序取第一个形态相符的协议。
+    /// 底座与旁路接口在第一步就被挡掉；未收录设备仅在 <see cref="AllowShapeFallback"/> 时按形态兜底。
     /// </summary>
     public ProtocolSpec? Resolve(HidDeviceInfo info)
     {
@@ -75,6 +78,7 @@ internal sealed class ProtocolEngine
         }
 
         if (!_bundle.Vendors.Contains(info.VendorId)) return null;
+        if (!AllowShapeFallback) return null;
         foreach (var spec in _bundle.Ordered)
         {
             if (spec.Implementation == SpecImplementation.None) continue;

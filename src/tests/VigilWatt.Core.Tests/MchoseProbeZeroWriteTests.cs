@@ -73,7 +73,47 @@ public sealed class MchoseProbeZeroWriteTests
 
         WithMchoseEnabled(() =>
         {
-            Assert.Null(new MchoseA5Plugin().ProbeForTest(fake.Handle));
+            Assert.Null(new MchosePlugin().ProbeForTest(fake.Handle));
+            Assert.Equal(0, fake.Length);
+        });
+    }
+
+    [Fact]
+    public void K7UltraWrongInterface_ProbeDoesNotWrite()
+    {
+        var info = Info(0x3837, 0x1001, 0xFF02, 0x0001, 0, 0, 21, 0x11);
+        using var fake = new TrackingHandle(info);
+
+        WithMchoseEnabled(() =>
+        {
+            Assert.Null(new MchosePlugin().ProbeForTest(fake.Handle));
+            Assert.Equal(0, fake.Length);
+        });
+    }
+
+    [Fact]
+    public void VerifiedK7Ultra_PluginDisabled_ProbeDoesNotWrite()
+    {
+        var info = Info(0x3837, 0x1001, 0xFF01, 0x0001, 0, 0, 21, 0x11);
+        using var fake = new TrackingHandle(info);
+
+        WithMchoseDisabled(() =>
+        {
+            Assert.Null(new MchosePlugin().ProbeForTest(fake.Handle));
+            Assert.Equal(0, fake.Length);
+        });
+    }
+
+    [Fact]
+    public void SharedK7UltraPid_A7Product_ProbeDoesNotWrite()
+    {
+        var info = Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11,
+            "MCHOSE A7 V2 Pro+");
+        using var fake = new TrackingHandle(info);
+
+        WithMchoseEnabled(() =>
+        {
+            Assert.Null(new MchosePlugin().ProbeForTest(fake.Handle));
             Assert.Equal(0, fake.Length);
         });
     }
@@ -136,7 +176,7 @@ public sealed class MchoseProbeZeroWriteTests
 
     private static HidDeviceInfo Info(
         ushort vid, ushort pid, ushort page, ushort usage,
-        ushort input, ushort output, ushort feature, byte reportId)
+        ushort input, ushort output, ushort feature, byte reportId, string? product = null)
         => new()
         {
             DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{input}-{output}-{feature}",
@@ -148,6 +188,7 @@ public sealed class MchoseProbeZeroWriteTests
             OutputReportLength = output,
             FeatureReportLength = feature,
             OutputReportId = reportId,
+            Product = product ?? "",
         };
 
     private sealed class TrackingHandle : IDisposable

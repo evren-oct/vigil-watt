@@ -1,0 +1,2979 @@
+{
+  "schemaVersion": 1,
+  "brand": "VGN",
+  "source": {
+    "issue": "https://github.com/evren-oct/vigil-watt/issues/125",
+    "attachment": "protocols.zip",
+    "capturedAt": "2026-12-03",
+    "sha256": "e3935690fa694c9248cb4a63f49b9a220aa6c005c4ac85ac60ba434274ac39e3",
+    "files": [
+      "_device_table.txt",
+      "_overview.md"
+    ],
+    "license": "Issue #125 未声明许可；仅作设备事实与协议证据，不复制实现代码"
+  },
+  "runtimeExceptions": [
+    {
+      "officialKey": "vgn:320f:5088",
+      "model": "V98 Pro",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "protocol:vgn-v98pro-1a",
+      "notes": "当前代码已有运行条目；不在 Issue #125 的 155 条设备表中"
+    }
+  ],
+  "records": [
+    {
+      "officialKey": "vgn:9981:6002:VGN Dragonfly King",
+      "model": "VGN Dragonfly King",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-king",
+      "identities": [
+        {
+          "vid": "0x9981",
+          "pid": "0x6002",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 32,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:9981:7002:RX VGN Dragonfly King",
+      "model": "RX VGN Dragonfly King",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-king",
+      "identities": [
+        {
+          "vid": "0x9981",
+          "pid": "0x7002",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 32,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:372e:10ac:VGN Dragonfly King",
+      "model": "VGN Dragonfly King",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-king",
+      "identities": [
+        {
+          "vid": "0x372e",
+          "pid": "0x10ac",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 32,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:372e:10ad:RX VGN Dragonfly King",
+      "model": "RX VGN Dragonfly King",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-king",
+      "identities": [
+        {
+          "vid": "0x372e",
+          "pid": "0x10ad",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 32,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f511:VGN F1 SE",
+      "model": "VGN F1 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf511",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb51:VGN F1 SE",
+      "model": "VGN F1 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb51",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb50:RX VGN F1 SE",
+      "model": "RX VGN F1 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb50",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb3d:VGN Gaming Mouse Y2 Ultra",
+      "model": "VGN Gaming Mouse Y2 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb3d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb3e:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb3e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb49:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb49",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb4a:RX UFO Pro",
+      "model": "RX UFO Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb4a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb4b:RX UFO Ultra",
+      "model": "RX UFO Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb4b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb53:VGN Gaming Mouse Y2 Master",
+      "model": "VGN Gaming Mouse Y2 Master",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb53",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb52:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb52",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb55:VGN Gaming Mouse Y2 Pro Max",
+      "model": "VGN Gaming Mouse Y2 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb55",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb54:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb54",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb57:VGN F2 Master",
+      "model": "VGN F2 Master",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb57",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "runtime-active",
+      "runtimeRef": "protocol:vgn-y2",
+      "runtimeName": "F2 有线",
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "officialKey": "vgn:3554:fb56:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb56",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "runtime-active",
+      "runtimeRef": "protocol:vgn-y2",
+      "runtimeName": "F2 2.4G",
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "officialKey": "vgn:3554:f502:VGN vgn-f1-pm (unnamed)",
+      "model": "VGN vgn-f1-pm (unnamed)",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf502",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f50a:VGN vgn-f1-pm (unnamed)",
+      "model": "VGN vgn-f1-pm (unnamed)",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf50a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f50b:RX",
+      "model": "RX",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf50b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f503:RX",
+      "model": "RX",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf503",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f505:RX",
+      "model": "RX",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf505",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:f506:VGN F1 MOBA",
+      "model": "VGN F1 MOBA",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-f1-pm",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xf506",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:25aa:1001:VGN Flash75 keyboard",
+      "model": "VGN Flash75 keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "flash75",
+      "identities": [
+        {
+          "vid": "0x25aa",
+          "pid": "0x1001",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:1ca6:0104:VGN Neon75 Keyboard",
+      "model": "VGN Neon75 Keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "flashextreme",
+      "identities": [
+        {
+          "vid": "0x1ca6",
+          "pid": "0x0104",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:1ca6:0105:VGN Neon75 Extreme Keyboard",
+      "model": "VGN Neon75 Extreme Keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "flashextreme",
+      "identities": [
+        {
+          "vid": "0x1ca6",
+          "pid": "0x0105",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:1ca6:0103:VGN Flash75 keyboard",
+      "model": "VGN Flash75 keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "flashextreme",
+      "identities": [
+        {
+          "vid": "0x1ca6",
+          "pid": "0x0103",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN S99",
+      "model": "VGN S99",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN S99 2.4G Dongle",
+      "model": "RX VGN S99 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN V98pro V2",
+      "model": "VGN V98pro V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN V98pro V2 2.4G Dongle",
+      "model": "RX VGN V98pro V2 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN V98pro",
+      "model": "VGN V98pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN V98 PRO 2.4G Dongle",
+      "model": "RX VGN V98 PRO 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN N75 PRO",
+      "model": "VGN N75 PRO",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN N75 PRO 2.4G Dongle",
+      "model": "RX VGN N75 PRO 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN VXE75 V2",
+      "model": "VGN VXE75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN VXE75 V2 2.4G Dongle",
+      "model": "RX VGN VXE75 V2 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VGN VXE75",
+      "model": "VGN VXE75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VGN VXE75 2.4G Dongle",
+      "model": "RX VGN VXE75 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VXE V87",
+      "model": "VXE V87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5088:RX VXE V87 2.4G dongle",
+      "model": "RX VXE V87 2.4G dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5088",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:320f:5055:VXE V87 RGB",
+      "model": "VXE V87 RGB",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x320f",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:373b:1028:VGN S87",
+      "model": "VGN S87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x373b",
+          "pid": "0x1028",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:373b:1029:RX VGN S87 Dongle",
+      "model": "RX VGN S87 Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "weisheng",
+      "identities": [
+        {
+          "vid": "0x373b",
+          "pid": "0x1029",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 4,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:024e:VGN V98pro V3",
+      "model": "VGN V98pro V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x024e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:024f:RX VGN V98pro V3 2.4G Dongle",
+      "model": "RX VGN V98pro V3 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x024f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:027e:VGN V98pro V3",
+      "model": "VGN V98pro V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x027e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:027f:RX VGN V98pro V3 2.4G Dongle",
+      "model": "RX VGN V98pro V3 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x027f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3151:502f:RX VGN Neon75",
+      "model": "RX VGN Neon75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x3151",
+          "pid": "0x502f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3151:5038:RX VGN Neon75 Dongle",
+      "model": "RX VGN Neon75 Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x3151",
+          "pid": "0x5038",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3151:5054:VGN Neon75 Extreme Tri-mode Keyboard",
+      "model": "VGN Neon75 Extreme Tri-mode Keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x3151",
+          "pid": "0x5054",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3151:5055:RX VGN Neon75 Extreme 2.4G Dongle",
+      "model": "RX VGN Neon75 Extreme 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x3151",
+          "pid": "0x5055",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:010c:VXE V87pro Keyboard",
+      "model": "VXE V87pro Keyboard",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x010c",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 6,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fa09:RX VXE V87pro 2.4G Dongle",
+      "model": "RX VXE V87pro 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfa09",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3151:502d:RX VGN Neon75 He",
+      "model": "RX VGN Neon75 He",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x3151",
+          "pid": "0x502d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:026a:VGN V87 V2",
+      "model": "VGN V87 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x026a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:258a:027b:RX VXE V87 V2 2.4G Dongle",
+      "model": "RX VXE V87 V2 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x258a",
+          "pid": "0x027b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3837:4042:VGN Dragonfly3 SE",
+      "model": "VGN Dragonfly3 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4042",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1001:VGN Dragonfly3 SE",
+      "model": "VGN Dragonfly3 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1001",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a01:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a01",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1003:VGN Dragonfly3 Pro",
+      "model": "VGN Dragonfly3 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1003",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a03:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a03",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1004:Dragonfly3 Pro Max",
+      "model": "Dragonfly3 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1004",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a04:RX Dragonfly3 Pro Max",
+      "model": "RX Dragonfly3 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a04",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb59:Dragonfly 3 Master",
+      "model": "Dragonfly 3 Master",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb59",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:3554:fb58:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfb58",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1005:Dragonfly 3 Master",
+      "model": "Dragonfly 3 Master",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1005",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a05:RX VGN USB Receiver",
+      "model": "RX VGN USB Receiver",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a05",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2002:VGN Neon68 Extreme+",
+      "model": "VGN Neon68 Extreme+",
+      "kind": "keyboard",
+      "officialProtocolFamily": "flashextreme",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2002",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2001:VGN Neon68 Extreme",
+      "model": "VGN Neon68 Extreme",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2001",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1008:Dragonfly Y2 V2 Pro Max",
+      "model": "Dragonfly Y2 V2 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1008",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a08:RX Dragonfly Y2 V2 Pro Max",
+      "model": "RX Dragonfly Y2 V2 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a08",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2003:VGN N75 V2",
+      "model": "VGN N75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2003",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a01:RX VGN N75 V2 2.4G Dongle",
+      "model": "RX VGN N75 V2 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a01",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2004:VGN N75 V2",
+      "model": "VGN N75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2004",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2005:VGN V108",
+      "model": "VGN V108",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2005",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2006:VGN V108",
+      "model": "VGN V108",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2006",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a02:RX VGN V108 2.4G Dongle",
+      "model": "RX VGN V108 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "beiying",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a02",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 19,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:100a:Dragonfly Y2 V2 Pro",
+      "model": "Dragonfly Y2 V2 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x100a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a09:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a09",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:100b:Dragonfly Y2 V2 Plus",
+      "model": "Dragonfly Y2 V2 Plus",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x100b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a0a:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a0a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1017:Dragonfly F1 V2 Pro",
+      "model": "Dragonfly F1 V2 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1017",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a14:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a14",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1019:Dragonfly F1 V2 SE",
+      "model": "Dragonfly F1 V2 SE",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1019",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a16:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a16",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1018:Dragonfly F1 V2 Plus",
+      "model": "Dragonfly F1 V2 Plus",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a15:RX 2.4G Wireless Mouse",
+      "model": "RX 2.4G Wireless Mouse",
+      "kind": "mouse",
+      "officialProtocolFamily": "yongjiaxin",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a15",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2007:VGN FLASH68",
+      "model": "VGN FLASH68",
+      "kind": "keyboard",
+      "officialProtocolFamily": "arbit",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2007",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2011:VGN FLASH68",
+      "model": "VGN FLASH68",
+      "kind": "keyboard",
+      "officialProtocolFamily": "arbit",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2011",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2009:VGN FLASH68+",
+      "model": "VGN FLASH68+",
+      "kind": "keyboard",
+      "officialProtocolFamily": "arbit",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2009",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:101b:Dragonfly F1 V2 Extreme",
+      "model": "Dragonfly F1 V2 Extreme",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x101b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a18:RX Dragonfly F1 V2 Extreme 2.4G",
+      "model": "RX Dragonfly F1 V2 Extreme 2.4G",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a18",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:102e:Falcon 3 Extreme",
+      "model": "Falcon 3 Extreme",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x102e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a2a:RX Falcon 3 Extreme 2.4G",
+      "model": "RX Falcon 3 Extreme 2.4G",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a2a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1037:Falcon 3 Extreme+",
+      "model": "Falcon 3 Extreme+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1037",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a29:RX Falcon 3 Extreme+ 2.4G",
+      "model": "RX Falcon 3 Extreme+ 2.4G",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ldMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a29",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 160,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:101d:Dragonfly 3 MasterGT",
+      "model": "Dragonfly 3 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x101d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a1a:RX Dragonfly 3 MasterGT",
+      "model": "RX Dragonfly 3 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a1a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:200b:VGN V98Pro V4 8K",
+      "model": "VGN V98Pro V4 8K",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x200b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a03:RX VGN V98Pro V4 8K 2.4G Dongle",
+      "model": "RX VGN V98Pro V4 8K 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a03",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:201c:VGN V98Pro V4 8K TIMI",
+      "model": "VGN V98Pro V4 8K TIMI",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x201c",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a0a:RX VGN V98Pro V4 8K TIMI",
+      "model": "RX VGN V98Pro V4 8K TIMI",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a0a",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:200c:VGN V98Pro V4 1K",
+      "model": "VGN V98Pro V4 1K",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x200c",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a04:RX VGN V98Pro V4 1K 2.4G Dongle",
+      "model": "RX VGN V98Pro V4 1K 2.4G Dongle",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a04",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1034:Dragonfly Y2 V2 MasterGT",
+      "model": "Dragonfly Y2 V2 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1034",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a2f:RX Dragonfly Y2 V2 MasterGT",
+      "model": "RX Dragonfly Y2 V2 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a2f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1032:Dragonfly F2 MasterGT",
+      "model": "Dragonfly F2 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1032",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:102d:RX Dragonfly F2 MasterGT",
+      "model": "RX Dragonfly F2 MasterGT",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x102d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:200d:VGN Neon75 Air",
+      "model": "VGN Neon75 Air",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x200d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a05:RX VGN Neon75 Air 2.4G",
+      "model": "RX VGN Neon75 Air 2.4G",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a05",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:200f:VGN Neon75 Air",
+      "model": "VGN Neon75 Air",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x200f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1028:Dragonfly 3 Ultra",
+      "model": "Dragonfly 3 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1028",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a25:RX Dragonfly 3 Ultra",
+      "model": "RX Dragonfly 3 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a25",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:102f:Dragonfly F1 V5 Ultra",
+      "model": "Dragonfly F1 V5 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x102f",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a2b:RX Dragonfly F1 V5 Ultra",
+      "model": "RX Dragonfly F1 V5 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a2b",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1025:Dragonfly F1 V5 Turbo",
+      "model": "Dragonfly F1 V5 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1025",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a22:RX Dragonfly F1 V5 Turbo",
+      "model": "RX Dragonfly F1 V5 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a22",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1026:Dragonfly F1 V5 Turbo+",
+      "model": "Dragonfly F1 V5 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1026",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "runtime-active",
+      "runtimeRef": "protocol:vgn-kc2",
+      "runtimeName": "F1 V5 有线",
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "officialKey": "vgn:391d:1a23:RX Dragonfly F1 V5 Turbo+",
+      "model": "RX Dragonfly F1 V5 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a23",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "runtime-active",
+      "runtimeRef": "protocol:vgn-kc2",
+      "runtimeName": "F1 V5 2.4G",
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "officialKey": "vgn:391d:1038:Dragonfly F1 V2 SE+",
+      "model": "Dragonfly F1 V2 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1038",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a32:RX Dragonfly F1 V2 SE+",
+      "model": "RX Dragonfly F1 V2 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a32",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1036:Dragonfly F2 Turbo+",
+      "model": "Dragonfly F2 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1036",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a31:RX Dragonfly F2 Turbo+",
+      "model": "RX Dragonfly F2 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a31",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1035:Dragonfly F2 Turbo",
+      "model": "Dragonfly F2 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1035",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a30:RX Dragonfly F2 Turbo",
+      "model": "RX Dragonfly F2 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a30",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2016:VGN Neon75 Turbo",
+      "model": "VGN Neon75 Turbo",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2016",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a07:RX VGN Neon75 Turbo2.4G",
+      "model": "RX VGN Neon75 Turbo2.4G",
+      "kind": "keyboard",
+      "officialProtocolFamily": "rongyuan",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a07",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1033:Dragonfly F1 V2 SE+",
+      "model": "Dragonfly F1 V2 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1033",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a2e:RX Dragonfly F1 V2 SE+",
+      "model": "RX Dragonfly F1 V2 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a2e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:103e:Dragonfly F1 V2 Pro+",
+      "model": "Dragonfly F1 V2 Pro+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x103e",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1039:Dragonfly 3 MINI SE+",
+      "model": "Dragonfly 3 MINI SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1039",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a37:RX Dragonfly F1 V2 Pro+",
+      "model": "RX Dragonfly F1 V2 Pro+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a37",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a33:RX Dragonfly 3 MINI SE+",
+      "model": "RX Dragonfly 3 MINI SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-y2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a33",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:103c:Dragonfly 3 MINI Turbo",
+      "model": "Dragonfly 3 MINI Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x103c",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a35:RX Dragonfly 3 MINI Turbo",
+      "model": "RX Dragonfly 3 MINI Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a35",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:103d:Dragonfly 3 MINI Turbo+",
+      "model": "Dragonfly 3 MINI Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x103d",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a36:RX Dragonfly 3 MINI Turbo+",
+      "model": "RX Dragonfly 3 MINI Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a36",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1023:Dragonfly 3 Turbo",
+      "model": "Dragonfly 3 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1023",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a20:RX Dragonfly 3 Turbo",
+      "model": "RX Dragonfly 3 Turbo",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a20",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1024:Dragonfly 3 Turbo+",
+      "model": "Dragonfly 3 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1024",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a21:RX Dragonfly 3 Turbo+",
+      "model": "RX Dragonfly 3 Turbo+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-kc2",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a21",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:a8a4:2355:VGN N87",
+      "model": "VGN N87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "yjxkeyboard",
+      "identities": [
+        {
+          "vid": "0xa8a4",
+          "pid": "0x2355",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 240,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:a8a5:2255:RX VGN N87",
+      "model": "RX VGN N87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "yjxkeyboard",
+      "identities": [
+        {
+          "vid": "0xa8a5",
+          "pid": "0x2255",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 240,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2015:VGN V87Pro V2",
+      "model": "VGN V87Pro V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2015",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a06:RX VGN V87Pro V2",
+      "model": "RX VGN V87Pro V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a06",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1053:Dragonfly M3 SE+",
+      "model": "Dragonfly M3 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1053",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a44:RX Dragonfly M3 SE+",
+      "model": "RX Dragonfly M3 SE+",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-byMs",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a44",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 8,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1015:Dragonfly F1 V2 Pro Max",
+      "model": "Dragonfly F1 V2 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1015",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a13:RX Dragonfly F1 V2 Pro Max",
+      "model": "RX Dragonfly F1 V2 Pro Max",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a13",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2018:VGN V108Pro",
+      "model": "VGN V108Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2018",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:2a08:RX VGN V108Pro",
+      "model": "RX VGN V108Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "bykeyboard",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x2a08",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 9,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1048:Dragonfly F2 V2 Ultra",
+      "model": "Dragonfly F2 V2 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1048",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    },
+    {
+      "officialKey": "vgn:391d:1a41:RX Dragonfly F2 V2 Ultra",
+      "model": "RX Dragonfly F2 V2 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "vgn-ry-mouse",
+      "identities": [
+        {
+          "vid": "0x391d",
+          "pid": "0x1a41",
+          "role": "unknown"
+        }
+      ],
+      "reportId": 0,
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "runtimeName": null,
+      "evidence": [],
+      "notes": "Issue #125 官方设备表；协议与接口指纹尚未接入 VigilWatt"
+    }
+  ]
+}

@@ -8,6 +8,8 @@
 > **已落地**：195 条 PID 收进 `Plugins/Rapoo/rapoo-catalog.json`，12 套协议收进
 > `Plugins/Rapoo/specs/rapoo.protocols.json`（都是内嵌资源），由 `Plugins/Protocol/` 的解释器统一解析（§2.1）。
 > 加新机型 = 改目录一行；加形态固定的协议 = 改 protocols 一段 JSON，代码不动。
+> 当前覆盖差异（11 台未实现型号、底座/无电量分类）见 [coverage-audit.md](coverage-audit.md)。
+> `ProtocolEngine.AllowShapeFallback` 已实现，但 Rapoo 当前仍保留形态兜底；候选/被动路径完成后再启用严格目录。
 
 ## 1. 数据来源与提取口径
 
@@ -89,8 +91,8 @@ manifest 的字段形状：
 1. **派发键用 `TrackedDevice.Protocol`**（基类已存），不需要迈从那种 `KnownProtocolByPath` 旁路字典。
 2. **一套协议可以覆盖多个官方 driver**：`lm20rt` / `vt-ch584` 用 `extends: status-report7`，
    因为三者帧布局逐字节相同、只差 report ID；`DeviceStatus.Protocol` 仍保留官方名。
-3. **目录优先 + 形态兜底**：收录过的设备只试它那一套协议（省探测窗口、防误认），未收录的才按注册顺序逐个试。
-   底座与升级口用 `implementation: "none"` 显式排除，不会每 5 秒白等一个窗口。
+3. **目录优先 + 严格目录**：收录过的设备只试它那一套协议（省探测窗口、防误认）；
+   `ProtocolEngine.AllowShapeFallback` 已实现但生产尚未启用；当前仍保留未收录 PID 的形态兜底，底座与升级口用 `implementation: "none"` 显式排除。
 4. **读数与链路位分开返回**（`PassiveOutcome`）：电量越界的休眠瞬态帧没有读数，但链路位仍然可信，
    必须继续驱动离线候选（rapoo.md §3），所以不能用一个可空读数把两者绑在一起。
 

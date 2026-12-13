@@ -1,6 +1,6 @@
 # 会话交接（给下一个 AI / 未来的自己）
 
-> 快照时间：2026-11-27。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
+> 快照时间：2026-12-08。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
 > 逐轮原因在 **[changelog.md](changelog.md)**。本文只留当前状态、环境、未完成的待办、注意事项、文件速查。
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
@@ -19,6 +19,11 @@
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。
 - 本机是 Win11 25H2（`10.0.26200.9445`）；基于 Win10 的判断要按新系统重判。
+- **厂商覆盖审计（2026-12-05）**：`scripts/check-vendor-coverage.py --all --strict` 已通过；Rapoo/Betop 严格目录开关已加但暂未启用，北通 6 PID / 8 身份、雷柏 11 台未实现已记状态；Mchose 合并账本 99 条（5 运行态/56 被动/38 candidate，另有 7 条运行目录例外；K7 Ultra 已按官方实现标 `batteryRead=supported`）；VGN 155 条官方账本（5 运行态/151 candidate）与 18 类官方协议族账本 + 1 条项目例外（3 运行态/2 SDK-only/14 candidate，共 19 条记录）。见 `docs/hardware/reference/coverage-audit.md`。
+- **K7 Ultra 官方 Feature 路径（2026-12-05）**：新增 `MchoseK7UltraCodec` / `MchoseK7UltraProtocol` 与 `specs/mchose-k7-ultra.protocols.json`，按官方 `0x11/0x06` 读四个身份（`3837:1001` / `4150`、`5253:1020` / `1021`）；K7 已作为 `MchosePlugin` 内的协议族分派，不再单独成插件。官方客户端完整实现经维护者认可作为 S3 支持证据，`batteryRead` 已标 `supported`，真机复测待做；不恢复 `MouseV2 >= 60` 或未知接口 `0x4D` 兜底。见 `hardware/brands/mchose.md` §7。
+- **迈从协议族兼容矩阵（2026-12-08）**：新增 `hardware/reference/mchose-compatibility-matrix.md`，并落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试；后续按 BY/CZ/0x4D/V2/Gmouse/A5/K7/V9/X9/WCH/音频族推进，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。
+- **迈从收尾（2026-12-08）**：A5/K7 `ProbeCooldown` 改 30 秒；K7 `ReadWindowAsync` 覆盖 echo→有效帧/只有 echo/无帧；probe 脚本同步窗口；`DeviceCapability` 证据口径对齐 S1/S2/S3。构建/目标单测未跑。
+- **迈从单插件收口（2026-12-08）**：A5 / K7 都并入 `MchosePlugin`，删除 `MchoseA5Plugin` / `MchoseK7UltraPlugin`；同品牌不再按型号拆分插件类。
 
 ## 2. 设备清单
 
@@ -38,6 +43,7 @@
 8. **本机无设备的真机复核**：墨将 GALE2 应用内验证（开关默认关、须用本仓库源码构建，看列表条目与电量/充电标志是否与官方助手一致，边看边插拔接收器确认有线↔2.4G 切换那 0.5 秒是否闪离线，mojhon.md §7.5、§9）；狼途 T98 看默认开、插线电量爬升，`Silence = 300 秒` 需一份真实休眠样本确认不误判离线（langtu.md §2）；ATK `11FE` 要补本体 PID，否则插数据线会多一条记录（atk.md §10.3）；ilovbee 要一份**插上充电器后静置 3 分钟**的采集，确认 `[7] bit0` 是否保持、`[6]` 是否爬升（ilovbee.md §3）。另：雷柏 VT3 有线 `0x4612` 没声明 `capabilities`（无独立真机记录），要用就插线验一次再补（`hardware/rapoo-catalog.md` §6.2）。 迈从 0x4D 的 DPI / 回报率代码与审计已完成、**零真机样本**，`DpiRead` / `DpiLevelRead` / `RateRead` 仍 `Unverified`；插上 0x4D 鼠标后看日志里 `迈从 0x4D 回报率 / DPI(X) / DPI(Y)` 三行即可取证（`hardware/mchose.md` §3.9）。
 9. **雷柏本轮真机复核**：插线后只留一条且优先有线（同 SN 归一）；VT3 之外至少一台看 DPI/档位/回报率；详情页 Hero 看雷柏产品图与配色切换（96 款 / 296 色）。旧历史/自定义名/黑名单会按新 ID 重记，未做迁移。
 10. **协议引擎治理**：M1 文档收尾完成，M2 主动查询安全治理进行中；写入点盘点、自动门控方案与手动目标探测设计稿已完成，见 `docs/reviews/2026-11-23-active-query-write-audit.md`、`docs/reviews/2026-11-23-active-query-gate-design.md` 与 `docs/reviews/2026-11-24-manual-target-probing-design.md`。北通、迈从已完成设备级先行门控；全面实施先补能力声明，避免误停现有设备。
+11. **迈从协议族重构**：矩阵与 `MchoseProtocolFamily` 映射已落；下一步按 BY/CZ/0x4D/V2 的族级数据与映射收敛，未确认前不要继续按型号补 C#，也不要先删兜底。
 
 ## 5. 给下一个 AI 的注意事项
 

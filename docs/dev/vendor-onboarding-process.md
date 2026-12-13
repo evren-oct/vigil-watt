@@ -20,7 +20,7 @@
 
 - **先被动、后查询、最后才写入验证**；任何写入必须有官方抓包或公开文档出处（[硬件安全规则](../hardware/safety.md) §3）。
 - **不改变现有设备识别和遥测行为**；新品牌接入不得顺手改老插件的身份、离线或读数口径。
-- **不把未验证能力标成 `supported`**；没有证据就写 `unverified`，确认不支持才写 `unsupported`。
+- **不把未验证能力标成 `supported`**；没有证据就写 `unverified`，确认不支持才写 `unsupported`。厂商官方客户端完整实现经维护者明确认可，可作为 S3 支持证据，需记录来源与版本。
 - **发现问题先判断是否影响实际设备**：影响读数/离线/写入安全的先处理；纯代码整洁问题记 BACKLOG，不扩大本轮范围。
 
 ## 1. 协议调研
@@ -135,6 +135,7 @@
 实施红线：
 
 - 能由现有 JSON 规格表达的设备身份、接口指纹、帧偏移、码表、协议名优先写进 JSON；C# 中保留品牌专用常量时必须有明确协议或实现理由。不得为了 JSON 化把状态机、会话分派等流程逻辑硬塞进 JSON，也不得把这条边界当成随意硬编码的许可；本应配置化的数据仍应进 JSON。
+- 新增/修改插件 C# 后跑 `python scripts/check-protocol-hardcode.py`；在 `Plugins/Protocol/` 之外新增协议数字常量必须失败，不能靠事后审查补记。
 - 默认继承 `BatteryPluginBase`；Logitech 混合型不是新厂商默认模板。只有基类无法承载的会话型设备且设计确认后才采用；采用时必须明确 `new` 隐藏方法与接口重新实现的调用关系，避免以基类静态类型调用导致分支被跳过。
 - 不为单个品牌新增通用接口；不实现 `codeFamily` 执行器；不统一目录加载器。
 - 不改变现有插件的识别、离线或遥测行为；需要改就单独立项。
@@ -181,7 +182,7 @@ dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedNa
 | 真机查询 + 官方对照 | 电量/充电口径 | 所有型号 |
 | 多日/多状态样本 | 离线阈值、唤醒、插拔 | 未测型号 |
 
-`supported` 的证据要求：真机读数，或被单测钉住的真实录制帧；只有官方规格或理论推算不算。
+`supported` 的证据要求：真机读数、被单测钉住的真实录制帧，或维护者明确认可的官方客户端完整实现（S3，记录来源与版本）；只有官方规格、理论推算或单测合成帧不算。
 
 ### 5.3 真机验收清单
 
@@ -255,7 +256,7 @@ dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedNa
 - 照抄：`MchosePlugin` 的接口分类、按路径记忆协议、`ReportPollFailure` / `ReportPollAnswered` 自己报账、被动监听与主动查询并存。
 - 适用：`keyboard-v1` 的 `0x13` 会话、`mchose-0x4d` 的查询/事件、`cz-block` 分块读；新增型号先加目录/协议，只有流程差异才加代码分支。
 - 不要照抄：`KnownProtocolByPath` 只适合“同路径永远同型号”的有状态设备；纯数据协议不需要这层缓存。
-- `MchoseA5Plugin` 是“同品牌第二个插件类”的范例：共用设置键、用 `ClaimId` 保持认领互斥。
+- 迈从的 A5 / K7 Feature 族都在 `MchosePlugin` 内按协议族分流；同品牌不按型号新增插件类。
 
 ### 7.3 多设备接收器：罗技
 
@@ -287,7 +288,7 @@ dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedNa
 2. **现有四个插件有没有成熟实现？** → 有就复用，不重写。
 3. **是否可以直接复用？** → 同构复用；只差数据用 `extends` / `override`；只差目录加条目。
 4. **是否确实需要修改 Core？** → 只有一个品牌不改；两个以上同构且满足架构标准 §7 才改。
-5. **是否有真机证据？** → 没有就标 `unverified` 或不做，不把理论写成实现。
+5. **是否有真机或官方实现证据？** → 没有就标 `unverified` 或不做，不把理论写成实现。
 
 如果现有能力足够，**不增加新机制**。如果五个问题里有任何一个答不上来，回到协议调研或复用分析，不进入实施。
 
@@ -302,7 +303,7 @@ dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedNa
 | 把 `SupportsPassiveListen` 和 `CountPollFailures` 合成一个布尔 | 关机后永远不离线 | 两个独立声明 |
 | 为单个品牌加 Core 抽象 | Core 被品牌事实污染 | 留在插件；两个以上同构再评估 |
 | 没有出处就写帧 | 可能把 dongle 会话搞死 | 官方抓包/公开文档 + 用户知情 + 开关/熔断 |
-| 没有真机就把能力标 `supported` | 用户看到假能力 | `unverified`；有真机/录制帧再升级 |
+| 没有证据就把能力标 `supported` | 用户看到假能力 | `unverified`；有真机/录制帧/维护者认可的官方完整实现再升级 |
 | 缩短离线阈值求“快” | 误报离线 | 用真机噪音样本校准 |
 | 改身份规则不评估历史 | 旧曲线对不上新 ID | 单独立项、写迁移说明 |
 | 在 `devices[]` 重复登记同一 `VID:PID` | 后写条目覆盖前写条目，前一条静默失效 | 人工检查唯一性；当前加载器不会拒绝重复项 |

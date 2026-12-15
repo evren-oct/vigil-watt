@@ -176,39 +176,6 @@ public sealed class MchoseK7UltraCodecTests
         Assert.Null(result);
     }
 
-    [Theory]
-    [InlineData(0x3837, 0x1001, 0xFF01, 21, true)]
-    [InlineData(0x3837, 0x4150, 0xFF0B, 21, true)]
-    [InlineData(0x5253, 0x1020, 0xFF01, 21, false)]
-    [InlineData(0x5253, 0x1021, 0xFF0B, 21, true)]
-    [InlineData(0x3837, 0x1001, 0xFF01, 20, false)]
-    [InlineData(0x3837, 0x1001, 0xFF02, 21, false)]
-    [InlineData(0x3837, 0x9999, 0xFF01, 21, false)]
-    [InlineData(0x1234, 0x1001, 0xFF01, 21, false)]
-    public void InterfacePredicateIsExact(ushort vid, ushort pid, ushort page,
-        ushort featureLength, bool expected)
-        => Assert.Equal(expected, MchoseK7UltraCodec.IsSupportedInterface(vid, pid, page, featureLength));
-
-    [Theory]
-    [InlineData("MCHOSE K7 Ultra", true)]
-    [InlineData("MCHOSE K7 ULTRA", true)]
-    [InlineData("MCHOSE A7 V2 Pro+", false)]
-    [InlineData("MCHOSE A7 V2 Ultra+", false)]
-    [InlineData("MCHOSE 2.4G Wireless", false)]
-    [InlineData(null, false)]
-    public void SharedIdentityRequiresK7Product(string? product, bool expected)
-        => Assert.Equal(expected, MchoseK7UltraCodec.IsSupportedInterface(
-            0x5253, 0x1020, 0xFF01, 21, product));
-
-    [Theory]
-    [InlineData(0x3837, 0x1020)]
-    [InlineData(0x3837, 0x1021)]
-    [InlineData(0x5253, 0x1001)]
-    [InlineData(0x5253, 0x4150)]
-    public void RejectsCrossVidPidPairs(ushort vid, ushort pid)
-        => Assert.False(MchoseK7UltraCodec.IsSupportedInterface(
-            vid, pid, 0xFF01, 21, "MCHOSE K7 Ultra"));
-
     [Fact]
     public void ParsesZeroBatteryAsDisconnected()
     {
@@ -246,12 +213,12 @@ public sealed class MchoseK7UltraCodecTests
     }
 
     [Fact]
-    public void CatalogContainsAllFourK7UltraIdentities()
+    public void CatalogContainsThreeRuntimeK7UltraIdentities()
     {
         foreach (var (vid, pid) in new[]
                  {
                      (0x3837, 0x1001), (0x3837, 0x4150),
-                     (0x5253, 0x1020), (0x5253, 0x1021),
+                     (0x5253, 0x1021),
                  })
         {
             Assert.True(MchoseDeviceCatalog.TryGet((ushort)vid, (ushort)pid, out var entry));
@@ -259,6 +226,7 @@ public sealed class MchoseK7UltraCodecTests
             Assert.Equal(MchoseK7UltraCodec.ProtocolName, entry.Protocol);
             Assert.Equal(CapabilityState.Supported, entry.Capabilities.Of(DeviceCapability.BatteryRead));
         }
+        Assert.False(MchoseDeviceCatalog.TryGet(0x5253, 0x1020, out _));
     }
 
     private static byte[] Frame(ushort vid, ushort pid, uint firmware, byte flags,

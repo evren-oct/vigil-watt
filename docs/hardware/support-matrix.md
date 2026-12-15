@@ -2,7 +2,7 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-12-03。改状态时同时改这一行。
+> 最后核对：2026-12-14。改状态时同时改这一行。
 
 ## 状态口径
 
@@ -21,14 +21,20 @@
 
 | 品牌 | 型号 / 设备 | VID:PID | 通道 / 协议 | 状态 | 默认 | 文档 |
 |---|---|---|---|---|---|---|
-| 迈从 MCHOSE | G87 键盘 | `41E4:2001` | 0x13 会话 | 本机已验证 | 关 | [mchose.md](brands/mchose.md) |
-| 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | CZ 分块读 `cz-block` | 本机已验证 | 关 | [mchose.md](brands/mchose.md) §2.4 |
-| 迈从 MCHOSE | G87 V2 / A7 V2 Pro | `3837:201B` / `100A` | 0x13 会话 / E2 被动帧 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §1.6 |
-| 迈从 MCHOSE | 0x4D 鼠标通道（K7 V2 Ultra+ 等） | `3837:1018` | `0x0900` 查询 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §3 |
-| 迈从 MCHOSE | K7 Ultra | `3837:1001` / `4150`、`5253:1021`；`5253:1020` 需产品串确认 | 官方 Feature `0x11/0x06` | 官方实现支持（待真机复测） | 关 | [mchose.md](brands/mchose.md) §7 |
-| 迈从 MCHOSE | G3 V2 | `3837:4245` | 65 字节 `AA 30` 查询 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §4 |
-| 迈从 MCHOSE | A5 V2 Ultra | `3837:100C` | 反码 Feature `0x11` | 仅实现待验 | 关 | [mchose.md](brands/mchose.md) §6 |
-| 迈从 MCHOSE | G75 Pro | `3554:FA09` | 0x13 会话 + ACK 型号分流 | 贡献者真机 | 关 | [mchose.md](brands/mchose.md) §5 |
+| 迈从 MCHOSE | G87 | `41E4:2001` | transport / `keyboard-v1` | 本机已验证 | 关 | [mchose.md](brands/mchose.md) §1 |
+| 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | transport / `cz-block` | 本机已验证；接收器通道 | 关 | [mchose.md](brands/mchose.md) §2.4 |
+| 迈从 MCHOSE | G87 V2 | `3837:201B` | transport / `keyboard-v1` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §1.6 |
+| 迈从 MCHOSE | A7 V2 Pro | `3837:100A` | transport / `mouse-v2` | 贡献者真机；唯一性待证 | 关 | [mchose.md](brands/mchose.md) §1.6 |
+| 迈从 MCHOSE | 0x4D 鼠标通道（K7 V2 Ultra+ 等） | `3837:1018` | shared transport + `0x0900` | 贡献者真机；Pending → ReportedModel | 关 | [mchose.md](brands/mchose.md) §3 |
+| 迈从 MCHOSE | 0x4D 通用 dongle | `3837:1014` / `1016` / `101C` / `101D` | shared transport + `0x0900` | 仅官方 PID 列表；Pending、零能力 | 关 | [mchose.md](brands/mchose.md) §3.8 |
+| 迈从 MCHOSE | K7 Ultra | `3837:1001` / `4150`、`5253:1021`；`5253:1020` candidate | 官方 Feature `0x11/0x06` | 官方实现支持（待真机复测） | 关 | [mchose.md](brands/mchose.md) §7 |
+| 迈从 MCHOSE | G3 V2 | `3837:4245` | transport / `gmouse` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §4 |
+| 迈从 MCHOSE | A5 V2 Ultra | `3837:100C` | transport / `mouse-a5` | 仅实现待验 | 关 | [mchose.md](brands/mchose.md) §6 |
+| 迈从 MCHOSE | G75 Pro | `3554:FA09` | shared fingerprint / `keyboard-v1` | 贡献者真机；ACK 前用官方 HID 产品名 | 关 | [mchose.md](brands/mchose.md) §5 |
+| 迈从 MCHOSE | G87 V3 | `3837:1015` + 自报 `2029/202A` | `keyboard-v3`，flags `0x03` | 贡献者真机（PR #138） | 关 | [mchose.md](brands/mchose.md) §8 |
+| 迈从 MCHOSE | G98 V3 | `3837:1015` + 自报 `2025/2026` | `keyboard-v3`，flags `0x01` | 贡献者真机（PR #121） | 关 | [mchose.md](brands/mchose.md) §8 |
+| 迈从 MCHOSE | K87 V3 | `3837:1015` + 自报 `2023/2024` | `keyboard-v3`，flags 待定 | candidate；缺真机 | 关 | [mchose.md](brands/mchose.md) §8 |
+| 迈从 MCHOSE | 0x1017（待确认） | `3837:1017` | 未确认 | candidate；不假定与 0x1015 并存 | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-v9-pro.md](devices/mchose-v9-pro.md) |
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-x9.md](devices/mchose-x9.md) |
 | 罗技 Logitech | Bolt C548 + MX Master 3S | `046D:C548` | HID++ | 本机已验证 | 关 | [logitech.md](brands/logitech.md) |

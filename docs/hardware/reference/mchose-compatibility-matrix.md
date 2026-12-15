@@ -1,6 +1,6 @@
 # 迈从 MCHOSE 协议族兼容矩阵（方案）
 
-> 状态：方案 / 未实现（2026-12-08）。第一步 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与目录完整性测试已落地；不改帧、探测顺序或兜底，待构建与目标测试。
+> 状态：已实施（2026-12-14）。身份账本、resolver、registry 与 keyboard-v3 已落地；按用户要求未构建/未跑测试。
 > 本文只定义兼容边界和落地顺序，不代表全部型号已支持。
 > 适用范围：迈从键鼠、耳机与接收器；目标是先把“型号 → 身份规则 → 协议族 → 读取路径”拆清，再决定代码怎么改。
 > 依据：[mchose.md](../brands/mchose.md)、[mchose-catalog.md](mchose-catalog.md)、[support-matrix.md](../support-matrix.md) 与当前 `Plugins/Mchose/` 实现。
@@ -26,6 +26,7 @@
 | BY / V1 会话 | `keyboard-v1` | `Pat` 18 个会话密码；官方按产品名分 BY | `41E4:2001`、`3837:201B`、`3554:FA09`（与 AULA 共用）；厂商页、20/20 字节 | `0x13` 开会话 → `4A` 查电量；`0A` 被动推送 | G87 本机 S1；G87 V2 / G75 Pro 贡献者 S2；其余 BY candidate | 用会话 ACK 的密码段解析型号；不要把 `3554:FA09` 当迈从专用 |
 | CZ / 分块读 | `cz-block`；`qhw` 只是目录分派名 | `cardList` 31 条（文档表 30 条）；官方 CZ 族 | `3837:3033` 共用 dongle；`3837:1015/1017` 等；`0xFF31/0x74` 65/65 | `55 05` 分块读；`[0x20]` 低 7 位电量、bit7 充电 | `3837:3033` 本机 S1；其它 CZ 本体/固件未验证 | 保持 `cz-block` 为唯一读取器；`qhw` 不再新增独立协议 |
 | 0x4D / Vb 鼠标 | `mchose-0x4d` | `Vb` 23 款鼠标；`newMouseWirelessPids` | `3837:1018` 及 `0x1014/1016/101C/101D` 通用 dongle；`0xFF01/0x01` 64/64 | `0x4D` → `0x0900` 设备信息、`0x0600` 电源事件 | `3837:1018` 贡献者 S2；其它 dongle 未验证 | 一个族承接多型号；型号由 `0x0900` 自报身份决定，不由 dongle PID 推断 |
+| KeyboardV3 | `keyboard-v3` | cardList + PR #121 G98 V3 + PR #138 G87 V3 | `3837:1015` 共享 transport + 自报 `2029/202A`、`2025/2026`、`2023/2024` | `0x0900` 身份/电量/充电/连接 | G87/G98 贡献者真机；K87 candidate；flags 按型号 | 补 K87 兄弟机 capture；`0x1017` 继续待确认 |
 | V2 / E2 被动 | `mouse-v2` | 旧鼠标 V2 世代；`0x11/0x06` 触发 + E2 状态帧 | `3837:100A`（A7 V2 Pro）等；厂商页 ≥60 字节 | 被动 E2；必要时发一次 `0x11/0x06` 触发 | 贡献者 S2；只有已知身份可采信 | 保留为明确身份族；不要把它当所有未登记鼠标的通用兜底 |
 | Gmouse | `gmouse` | G3 V2 的 `AA 30` 查询 | `3837:4245`；`0xFF01/0x10` 65/65 | 65 字节查询 | 贡献者 S2 | 只接同指纹型号；不要按外观或系列扩展 |
 | A5 Feature | `mouse-a5` | 官方反码 Feature `0x11` | `3837:100C`；`0xFF01/0x01`，Feature ≥21 | 写 Feature 查询 → 读 Feature | 代码实现、无真机；冷却 30 秒；能力保持 Unverified | 作为 `MchosePlugin` 内的 A5 族；真机确认接口、回显和电量口径；不要把 A5 V3 直接并入 |
@@ -107,3 +108,12 @@
 4. **WCH 四款保持 candidate**；没有真机不补 `AA 55` 握手特例。
 5. **其它耳机/音箱保持 candidate/unsupported**；没有 HID 证据不实现。
 6. **未登记/未验证身份零写入**；不恢复未知 `0x4D` / `MouseV2` 试探测。
+
+## 9. 2026-12-13 切换结果
+
+1. `MchoseIdentityResolver` + `MchoseProtocolRegistry` 已替换按 kind/型号的 `Classify` 路由；
+   `MouseV2` 宽兜底、`MatchesShape`、per-model `IsSupportedInterface` 已删除。
+2. `Pending` / `ExactTransport` 会认领并产生设备行；`Unknown` / `Ambiguous` 返回 null 且零写入。
+3. `0x1015` 单独出现显示官方 HID 产品名（`Pending`）；`0x1017` 保持 candidate，不假定与 `0x1015` 并存。
+4. `keyboardV3.flags` 按型号：G87=`0x03`、G98=`0x01`、K87=`null`；`0x1015` Pending 依次试 `1/3`。
+5. `5253:1020` 保持 candidate；`41E4:2001` / `3837:100C` / `3837:4245` 只作 transport。

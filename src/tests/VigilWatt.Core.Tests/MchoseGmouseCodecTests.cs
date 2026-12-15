@@ -80,16 +80,4 @@ public sealed class MchoseGmouseCodecTests
     public void RejectsImplausiblePercent(string hex)
         => Assert.False(MchoseGmouseCodec.TryParse(Frame(hex), out _, out _));
 
-    /// <summary>接口指纹：只有完整命中才算 Gmouse，同 VID 的其它 PID / 用法一律不认。</summary>
-    [Theory]
-    [InlineData(0x3837, 0x4245, 0xFF01, 0x0010, 65, 65, true)]   // 真机命令通道
-    [InlineData(0x3837, 0x4245, 0xFF01, 0x0010, 66, 66, true)]   // 长度富余也认
-    [InlineData(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, false)]  // K7 命令通道（usage 不同）
-    [InlineData(0x3837, 0x100A, 0xFF00, 0x0002, 65, 65, false)]  // A7 V2 Pro 接收器
-    [InlineData(0x3837, 0x201B, 0xFF02, 0x0002, 20, 20, false)]  // 键盘 V1 会话通道
-    [InlineData(0x3837, 0x3033, 0xFF00, 0x0002, 64, 64, false)]  // QHW 世代 dongle
-    [InlineData(0x41E4, 0x4245, 0xFF01, 0x0010, 65, 65, false)]  // 老款 VID
-    public void OnlyExactFingerprintIsGmouse(ushort vid, ushort pid, ushort page, ushort usage,
-        ushort input, ushort output, bool expected)
-        => Assert.Equal(expected, MchoseGmouseCodec.IsSupportedInterface(vid, pid, page, usage, input, output));
 }

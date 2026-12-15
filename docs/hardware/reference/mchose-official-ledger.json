@@ -5,14 +5,14 @@
     "historicalCount": 97,
     "files": [
       "docs/hardware/reference/mchose-official-productkeys.json",
+      "docs/hardware/reference/mchose-official-cardList-data.json",
       "docs/hardware/reference/mchose-catalog.md",
+      "src/VigilWatt.Core/Plugins/Mchose/specs/mchose.identities.json",
       "src/VigilWatt.Core/Plugins/Mchose/specs/mchose-k7-ultra.protocols.json",
       "scripts/vendor-coverage.json"
     ],
-    "unmergedSources": [
-      "docs/hardware/reference/mchose-official-cardList-data.json"
-    ],
-    "completeness": "productKeys+docs+runtime"
+    "unmergedSources": [],
+    "completeness": "cardList+productKeys+docs+identities"
   },
   "records": [
     {
@@ -30,12 +30,32 @@
           "vid": "0x19f5",
           "pid": "0xff1b",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2101",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2102",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc30",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff1b",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x19f5:0xff1b",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 60 Pro:2",
@@ -52,12 +72,32 @@
           "vid": "0x19f5",
           "pid": "0xff0f",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2103",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2104",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc31",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff0f",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x19f5:0xff0f",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 60 Pro ISO FR:3",
@@ -69,12 +109,22 @@
           "vid": "0x3837",
           "pid": "0x3041",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3040",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3041",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3041",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 60 Pro Nordic:4",
@@ -86,12 +136,22 @@
           "vid": "0x3837",
           "pid": "0x3022",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3002",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3022",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3022",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 60X I:5",
@@ -103,12 +163,22 @@
           "vid": "0x41e4",
           "pid": "0x2127",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2126",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2127",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2127",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 60X II:6",
@@ -120,12 +190,22 @@
           "vid": "0x41e4",
           "pid": "0x2113",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2112",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2113",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2113",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 I:7",
@@ -137,12 +217,22 @@
           "vid": "0x41e4",
           "pid": "0x2115",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2114",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2115",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2115",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Pro:8",
@@ -154,12 +244,22 @@
           "vid": "0x41e4",
           "pid": "0x2117",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2116",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2117",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2117",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 III:9",
@@ -171,12 +271,22 @@
           "vid": "0x3837",
           "pid": "0x302a",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3003",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302a",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x302a",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Air II:10",
@@ -188,12 +298,22 @@
           "vid": "0x41e4",
           "pid": "0x2121",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2120",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2121",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2121",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Air III:11",
@@ -205,12 +325,22 @@
           "vid": "0x41e4",
           "pid": "0x2133",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2132",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2133",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2133",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Air 2:12",
@@ -222,12 +352,22 @@
           "vid": "0x3837",
           "pid": "0x300b",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300a",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300b",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x300b",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 GT:13",
@@ -239,12 +379,22 @@
           "vid": "0x3837",
           "pid": "0x3009",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3007",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3009",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3009",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Turbo 16K:14",
@@ -256,12 +406,22 @@
           "vid": "0x3837",
           "pid": "0x3027",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3026",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3027",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3027",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 Turbo 8K:15",
@@ -273,12 +433,22 @@
           "vid": "0x3837",
           "pid": "0x3029",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3028",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3029",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3029",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 68 V2 III:16",
@@ -290,12 +460,22 @@
           "vid": "0x3837",
           "pid": "0x3025",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3024",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3025",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x3025",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Ace 75 8K:17",
@@ -307,12 +487,22 @@
           "vid": "0x3837",
           "pid": "0x303d",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x303c",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x303d",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x303d",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:G75 V2:18",
@@ -324,12 +514,34 @@
           "vid": "0x3837",
           "pid": "0x2022",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2021",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2022",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2022",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:CZ:G87 V2:19",
@@ -341,12 +553,34 @@
           "vid": "0x3837",
           "pid": "0x2019",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2019",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2019",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:CZ:G98 V3:20",
@@ -358,12 +592,35 @@
           "vid": "0x3837",
           "pid": "0x2025",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2025",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2026",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
+      "coverage": "runtime-active",
       "runtimeRef": "device:0x3837:0x2025",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "evidence": [
+        "batteryRead: S2: PR #121 G98 V3 0x0900 92%",
+        "connectionRead: S2: PR #121 G98 V3 connect=2"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:CZ:God 60:21",
@@ -375,12 +632,22 @@
           "vid": "0x3837",
           "pid": "0x301a",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3020",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x301a",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x301a",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:GT 75:22",
@@ -392,12 +659,22 @@
           "vid": "0x3837",
           "pid": "0x302f",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302d",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302f",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x302f",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Jet 75 I:23",
@@ -409,12 +686,22 @@
           "vid": "0x41e4",
           "pid": "0x2119",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2118",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2119",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2119",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Jet 75 II:24",
@@ -426,12 +713,22 @@
           "vid": "0x41e4",
           "pid": "0x211b",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211a",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211b",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x211b",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:K87 V3:25",
@@ -443,9 +740,29 @@
           "vid": "0x3837",
           "pid": "0x2023",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2023",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2024",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
+      "coverage": "candidate",
       "runtimeRef": "device:0x3837:0x2023",
       "evidence": [],
       "notes": "运行态缺能力证据"
@@ -460,12 +777,34 @@
           "vid": "0x3837",
           "pid": "0x200f",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x200e",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x200f",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x200f",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:CZ:K99 V3:27",
@@ -477,12 +816,34 @@
           "vid": "0x3837",
           "pid": "0x201f",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2020",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x201f",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x201f",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:CZ:Mix 87 I:28",
@@ -494,12 +855,22 @@
           "vid": "0x41e4",
           "pid": "0x2123",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2122",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2123",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2123",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Mix 87 III:29",
@@ -511,12 +882,22 @@
           "vid": "0x3837",
           "pid": "0x302c",
           "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300d",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302c",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x302c",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:CZ:Zero75X:30",
@@ -528,12 +909,22 @@
           "vid": "0x41e4",
           "pid": "0x211d",
           "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211c",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211d",
+          "role": "device"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x211d",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:BY:G87:31",
@@ -541,10 +932,12 @@
       "kind": "keyboard",
       "officialProtocolFamily": "BY",
       "identities": [],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x41e4:0x2001",
-      "evidence": [],
-      "notes": "运行态缺能力证据",
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x41e4:0x2001",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §1"
+      ],
+      "notes": "",
       "sessionPassword": "03 00 00 00 02 1c"
     },
     {
@@ -735,10 +1128,12 @@
       "kind": "keyboard",
       "officialProtocolFamily": "BY",
       "identities": [],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2022",
-      "evidence": [],
-      "notes": "运行态缺能力证据",
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": "",
       "sessionPassword": "03 00 00 00 03 35"
     },
     {
@@ -747,10 +1142,12 @@
       "kind": "keyboard",
       "officialProtocolFamily": "BY",
       "identities": [],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2019",
-      "evidence": [],
-      "notes": "运行态缺能力证据",
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": "",
       "sessionPassword": "0a 00 00 00 00 34"
     },
     {
@@ -787,10 +1184,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4035",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A5 V3 Ultra:51",
@@ -814,10 +1211,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4042",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A5 V3 Ultra+:52",
@@ -856,10 +1253,14 @@
           "role": "unknown"
         }
       ],
-      "coverage": "runtime-passive",
+      "coverage": "runtime-active",
       "runtimeRef": "device:0x3837:0x4026",
-      "evidence": [],
-      "notes": "运行态缺能力证据"
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §3.3",
+        "chargingRead: S1: docs/hardware/brands/mchose.md §3.3",
+        "connectionRead: S1: docs/hardware/brands/mchose.md §3.3"
+      ],
+      "notes": ""
     },
     {
       "officialKey": "mchose:Vb:A5 V3 Ultra+(3955):53",
@@ -898,10 +1299,10 @@
           "role": "unknown"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4034",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:K7 V2 Pro:54",
@@ -1063,10 +1464,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4030",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3 Pro:59",
@@ -1090,10 +1491,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4031",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3 Pro+:60",
@@ -1132,10 +1533,10 @@
           "role": "unknown"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4032",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3 Ultra:61",
@@ -1159,10 +1560,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x403d",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3 Ultra+:62",
@@ -1201,10 +1602,10 @@
           "role": "unknown"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4033",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3-X:63",
@@ -1243,10 +1644,10 @@
           "role": "unknown"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x403a",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:A7 V3 Magnetic:64",
@@ -1270,10 +1671,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x403f",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:K5 V2:65",
@@ -1292,10 +1693,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4040",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:K5 Pro:66",
@@ -1319,10 +1720,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4037",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:K5 Ultra:67",
@@ -1346,10 +1747,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4038",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:R7 Ultra:68",
@@ -1373,10 +1774,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4036",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:V7:69",
@@ -1395,10 +1796,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x402a",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:V7 Pro:70",
@@ -1417,10 +1818,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x403e",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:G3 V3:71",
@@ -1439,10 +1840,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4029",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:Vb:G3 S:72",
@@ -1461,10 +1862,10 @@
           "role": "dongle"
         }
       ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x4041",
+      "coverage": "candidate",
+      "runtimeRef": null,
       "evidence": [],
-      "notes": "运行态缺能力证据"
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
     },
     {
       "officialKey": "mchose:headset:S9 PRO:73",
@@ -1997,6 +2398,41 @@
       "runtimeRef": null,
       "evidence": [],
       "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:cardList:G87 V3 配置",
+      "model": "G87 V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "cardList",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2029",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x202a",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x2029",
+      "evidence": [
+        "batteryRead: S2: PR #138 G87 V3 0x0900 89%",
+        "connectionRead: S2: PR #138 G87 V3 connect=2"
+      ],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
     }
   ],
   "runtimeExceptions": [
@@ -2020,61 +2456,8 @@
       "notes": "运行目录有、官方账本未收录"
     },
     {
-      "officialKey": "runtime:device:0x3837:0x2024",
-      "model": "K87 V3",
-      "kind": "keyboard",
-      "officialProtocolFamily": "runtime-only",
-      "identities": [
-        {
-          "vid": "0x3837",
-          "pid": "0x2024",
-          "role": "unknown"
-        }
-      ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2024",
-      "evidence": [],
-      "notes": "运行目录有、官方账本未收录"
-    },
-    {
-      "officialKey": "runtime:device:0x3837:0x2026",
-      "model": "G98 V3",
-      "kind": "keyboard",
-      "officialProtocolFamily": "runtime-only",
-      "identities": [
-        {
-          "vid": "0x3837",
-          "pid": "0x2026",
-          "role": "unknown"
-        }
-      ],
-      "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x2026",
-      "evidence": [],
-      "notes": "运行目录有、官方账本未收录"
-    },
-    {
-      "officialKey": "runtime:device:0x3837:0x4245",
-      "model": "G3 V2",
-      "kind": "mouse",
-      "officialProtocolFamily": "runtime-only",
-      "identities": [
-        {
-          "vid": "0x3837",
-          "pid": "0x4245",
-          "role": "unknown"
-        }
-      ],
-      "coverage": "runtime-active",
-      "runtimeRef": "device:0x3837:0x4245",
-      "evidence": [
-        "batteryRead: S2: docs/hardware/brands/mchose.md §4"
-      ],
-      "notes": "运行目录有、官方账本未收录"
-    },
-    {
       "officialKey": "runtime:transport:0x41e4:0x2001",
-      "model": "G87",
+      "model": "0x41e4:0x2001",
       "kind": "keyboard",
       "officialProtocolFamily": "runtime-only",
       "identities": [
@@ -2092,8 +2475,8 @@
       "notes": "运行目录有、官方账本未收录"
     },
     {
-      "officialKey": "runtime:device:0x3837:0x100c",
-      "model": "A5 V2 Ultra",
+      "officialKey": "runtime:transport:0x3837:0x100c",
+      "model": "0x3837:0x100c",
       "kind": "mouse",
       "officialProtocolFamily": "runtime-only",
       "identities": [
@@ -2104,37 +2487,37 @@
         }
       ],
       "coverage": "runtime-passive",
-      "runtimeRef": "device:0x3837:0x100c",
+      "runtimeRef": "transport:0x3837:0x100c",
       "evidence": [],
       "notes": "运行目录有、官方账本未收录"
     },
     {
-      "officialKey": "runtime:transport:0x3837:0x3033",
-      "model": "0x3837:0x3033",
-      "kind": "keyboard",
+      "officialKey": "runtime:transport:0x3837:0x4245",
+      "model": "0x3837:0x4245",
+      "kind": "mouse",
       "officialProtocolFamily": "runtime-only",
       "identities": [
         {
           "vid": "0x3837",
-          "pid": "0x3033",
+          "pid": "0x4245",
           "role": "unknown"
         }
       ],
       "coverage": "runtime-active",
-      "runtimeRef": "transport:0x3837:0x3033",
+      "runtimeRef": "transport:0x3837:0x4245",
       "evidence": [
-        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+        "batteryRead: S2: docs/hardware/brands/mchose.md §4"
       ],
       "notes": "运行目录有、官方账本未收录"
     }
   ],
   "statusCounts": {
-    "candidate": 38,
-    "runtime-active": 5,
-    "runtime-passive": 56
+    "candidate": 85,
+    "runtime-active": 11,
+    "runtime-passive": 4
   },
   "runtimeExceptionCounts": {
-    "runtime-active": 4,
-    "runtime-passive": 3
+    "runtime-active": 3,
+    "runtime-passive": 1
   }
 }

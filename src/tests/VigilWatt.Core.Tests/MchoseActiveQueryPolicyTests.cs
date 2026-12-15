@@ -5,9 +5,9 @@ using Xunit;
 namespace VigilWatt.Core.Tests;
 
 /// <summary>
-/// 功 能： 迈从主动查询白名单——已验证型号保持查询，未登记/未验证接口一律拒绝。
-/// 2026/11/24 22:35:00 20211
-/// 白名单来自 mchose-catalog.json 的 capabilities.batteryRead，见 docs/hardware/safety.md §3。
+/// 功 能： 迈从主动查询白名单——只有能力为 supported 的已解析接口才允许发查询帧。
+/// 2026/12/13 12:00:00 20211
+/// Pending 只放行身份查询，见 docs/hardware/safety.md §3。
 /// </summary>
 public sealed class MchoseActiveQueryPolicyTests
 {
@@ -32,10 +32,8 @@ public sealed class MchoseActiveQueryPolicyTests
     }
 
     [Fact]
-    public void Verified0x4D_GmouseAndHeadsets_RemainAllowed()
+    public void VerifiedGmouseAndHeadsets_RemainAllowed()
     {
-        Assert.True(MchoseActiveQueryPolicy.Allows(
-            Info(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, 0, 0x4D), "mchose-0x4d"));
         Assert.True(MchoseActiveQueryPolicy.Allows(
             Info(0x3837, 0x4245, 0xFF01, 0x0010, 65, 65, 0, 0x00), "gmouse"));
         Assert.True(MchoseActiveQueryPolicy.Allows(
@@ -54,42 +52,43 @@ public sealed class MchoseActiveQueryPolicyTests
     }
 
     [Fact]
-    public void SharedK7UltraPid_RequiresK7Product()
+    public void SharedDongleAllowsIdentityQueryButNotBatteryQuery()
+    {
+        var info = Info(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
+        Assert.False(MchoseActiveQueryPolicy.Allows(info, "mchose-0x4d"));
+        Assert.True(MchoseActiveQueryPolicy.AllowsIdentityQuery(info));
+    }
+
+    [Fact]
+    public void VerifiedKeyboardV3_RemainsAllowed()
     {
         Assert.True(MchoseActiveQueryPolicy.Allows(
-            Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE K7 Ultra"),
-            "mchose-k7-ultra"));
-        Assert.False(MchoseActiveQueryPolicy.Allows(
-            Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11, "MCHOSE A7 V2 Pro+"),
-            "mchose-k7-ultra"));
+            Info(0x3837, 0x2029, 0xFF80, 0x0001, 64, 64, 0, 0x4D), "keyboard-v3"));
+        Assert.True(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x2025, 0xFF80, 0x0001, 64, 64, 0, 0x4D), "keyboard-v3"));
     }
 
     [Fact]
-    public void UnregisteredMouseV2_AllActiveProtocolsDenied()
+    public void UnknownAndCandidateIdentities_AreDenied()
     {
-        var info = Info(0x3837, 0x4099, 0xFF00, 0x0002, 64, 64, 0, 0x4D);
-        Assert.False(MchoseActiveQueryPolicy.Allows(info, "mouse-v2"));
-        Assert.False(MchoseActiveQueryPolicy.Allows(info, "mchose-0x4d"));
-        Assert.False(MchoseActiveQueryPolicy.Allows(info, "qhw"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x4099, 0xFF00, 0x0002, 64, 64, 0, 0x4D), "mouse-v2"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x5253, 0x1020, 0xFF01, 0x0001, 0, 0, 21, 0x11), "mchose-k7-ultra"));
+        Assert.False(MchoseActiveQueryPolicy.Allows(
+            Info(0x3837, 0x2023, 0xFF80, 0x0001, 64, 64, 0, 0x4D), "keyboard-v3"));
     }
 
     [Fact]
-    public void UnverifiedTransportAndCatalogDevices_AreDenied()
+    public void UnverifiedRuntimeEntries_AreDenied()
     {
         Assert.False(MchoseActiveQueryPolicy.Allows(
             Info(0x3837, 0x1014, 0xFF01, 0x0001, 64, 64, 0, 0x4D), "mchose-0x4d"));
-        Assert.False(MchoseActiveQueryPolicy.Allows(
-            Info(0x3837, 0x2019, 0xFF00, 0x0001, 64, 64, 0, 0x4D), "qhw"));
         Assert.False(MchoseActiveQueryPolicy.Allows(
             Info(0x3837, 0x4028, 0xFF01, 0x0001, 64, 64, 0, 0x4D), "mchose-0x4d"));
         Assert.False(MchoseActiveQueryPolicy.Allows(
             Info(0x3837, 0x100C, 0xFF01, 0x0001, 0, 0, 21, 0x00), "mouse-a5"));
     }
-
-    [Fact]
-    public void K7UltraShapeMismatch_IsDeniedEvenIfIdentityMatches()
-        => Assert.False(MchoseActiveQueryPolicy.Allows(
-            Info(0x3837, 0x1001, 0xFF02, 0x0001, 0, 0, 21, 0x11), "mchose-k7-ultra"));
 
     [Fact]
     public void ProtocolMismatch_IsDenied()
@@ -104,7 +103,7 @@ public sealed class MchoseActiveQueryPolicyTests
         ushort input, ushort output, ushort feature, byte reportId, string? product = null)
         => new()
         {
-            DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{input}-{output}-{feature}",
+            DevicePath = $"\\\\?\\hid#vid_{vid:x4}&pid_{pid:x4}&mi_00&col05#test-{page:X4}-{usage:X4}",
             VendorId = vid,
             ProductId = pid,
             UsagePage = page,

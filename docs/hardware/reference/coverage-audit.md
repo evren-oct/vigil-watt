@@ -1,6 +1,6 @@
 # 厂商目录覆盖审计
 
-> 生成：2026-12-05；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
+> 生成：2026-12-14；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
 > 覆盖是目录与证据的核对，不是设备验证状态；逐台状态仍看 `docs/hardware/support-matrix.md`。
 > `PARTIAL` = 未实现/候选已记账；`WARN` = 有未归属身份或缺证据；`BLOCKED` = 缺官方账本。
 
@@ -10,7 +10,7 @@
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | 雷柏 | PARTIAL | 195 | 195 | 195 | 195 | 195 | 0 | 目录本身来自官方 AHUB 2.0；只能证明目录内账目一致，不能独立证明厂商目录无漏项 |
 | 北通 | PARTIAL | 66 | 118 | 110 | 110 | 110 | 8 | 官方账本已存在；按 officialDevices 与 devices 的身份差集报告未接入项 |
-| 迈从 | PARTIAL | 99 | 91 | 77 | 75 | 68 | 23 | 当前 99 条（历史口径 97 条 + 官方新增条目）；5 运行态 / 56 被动 / 38 candidate，另有 7 条运行目录例外；K7 Ultra 按官方实现证据标 supported |
+| 迈从 | PARTIAL | 100 | 129 | 132 | 132 | 128 | 1 | 2026-12-13 身份账本切换：cardList 已并入；运行态按 identities 账本重算，candidate 不进入运行时；K7 Ultra 与 0x1018 0x0900 真机样本保留 supported |
 | VGN | PARTIAL | 155 | 142 | 5 | 5 | 5 | 0 | Issue #125 的 155 条官方设备表已导入；5 条运行态、151 条 candidate |
 
 ## 雷柏
@@ -31,11 +31,11 @@
 - 未匹配列表：`0x0517:0x5350`, `0x20bc:0x2104`, `0x20bc:0x501e`, `0x20bc:0x502c`, `0x20bc:0x5161`, `0x20bc:0x5162`, `0x20dd:0x5161`, `0x20dd:0x5162`。
 
 ## 迈从
-- 官方合并账本：99 条 / 91 个唯一 VID:PID。
-- 覆盖状态：`{'candidate': 38, 'runtime-active': 5, 'runtime-passive': 56}`；未归属：0。
-- 运行目录例外：7 条，状态 `{'runtime-active': 4, 'runtime-passive': 3}`。
+- 官方合并账本：100 条 / 129 个唯一 VID:PID。
+- 覆盖状态：`{'candidate': 85, 'runtime-active': 11, 'runtime-passive': 4}`；未归属：0。
+- 运行目录例外：4 条，状态 `{'runtime-active': 3, 'runtime-passive': 1}`。
 - K7 Ultra：已按官方实现证据标 `supported`（`device:0x3837:0x1001`），处于 `runtime-active`；`0x5253:1020` 与 A7 V2 Pro+/Ultra+ 共用，需产品串确认；真机复测待做。
-- `supported` 能力：15 项；缺证据 0 项。
+- `supported` 能力：14 项；缺证据 0 项。
 
 ## VGN
 - Issue #125 官方设备表：155 条记录 / 142 个唯一 VID:PID。

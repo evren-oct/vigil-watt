@@ -16,21 +16,6 @@ internal static class MchoseK7UltraCodec
     public static int ResponseLength => Spec.ResponseLength;
     internal static MchoseK7UltraSpec Spec => MchoseK7UltraSpec.Instance;
 
-    /// <summary>官方 newMouseFilters 只登记 0xFF01 / 0xFF0B 两页；身份来自运行目录。</summary>
-    public static bool IsSupportedInterface(ushort vendorId, ushort productId,
-        ushort usagePage, ushort featureLength, string? product = null)
-    {
-        if (!MchoseDeviceCatalog.TryGet(vendorId, productId, out var entry)
-            || !string.Equals(entry.Protocol, ProtocolName, StringComparison.Ordinal))
-            return false;
-        if (!string.IsNullOrWhiteSpace(entry.ProductContains)
-            && (string.IsNullOrWhiteSpace(product)
-                || !product.Contains(entry.ProductContains, StringComparison.OrdinalIgnoreCase)))
-            return false;
-        return Spec.InterfacePages.Contains((int)usagePage)
-               && featureLength >= Spec.MinFeatureLength;
-    }
-
     /// <summary>官方 mouseDeviceReadOrder = `11 06 00×19`，数据段逐字节取反。</summary>
     public static byte[] BuildBatteryQueryPayload() => Spec.QueryPayload.ToArray();
 

@@ -12,9 +12,18 @@ internal static class MchoseSpecs
 {
     public const string ProtocolsResource = "VigilWatt.Core.Plugins.Mchose.specs.mchose.protocols.json";
     public const string DevicesResource = "VigilWatt.Core.Plugins.Mchose.mchose-catalog.json";
+    public const string IdentitiesResource = "VigilWatt.Core.Plugins.Mchose.specs.mchose.identities.json";
 
     /// <summary>全插件共用一个实例：去抖状态按设备路径隔离，不需要按插件分家。</summary>
-    public static readonly ProtocolEngine Engine = ProtocolEngine.Load(ProtocolsResource, DevicesResource);
+    public static readonly ProtocolEngine Engine = LoadEngine();
+
+    private static ProtocolEngine LoadEngine()
+    {
+        var engine = ProtocolEngine.Load(ProtocolsResource, DevicesResource);
+        // 迈从已切到 identities 账本；未收录设备必须 Unknown，不能再按接口形态兜底。
+        engine.AllowShapeFallback = false;
+        return engine;
+    }
 
     /// <summary>取一套协议；名字拼错会在第一次用到时炸，而不是静默不认领。</summary>
     public static ProtocolSpec Get(string protocol)

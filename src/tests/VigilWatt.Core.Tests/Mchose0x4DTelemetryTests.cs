@@ -129,6 +129,7 @@ public sealed class Mchose0x4DTelemetryTests
             Usage = usage,
             InputReportLength = input,
             OutputReportLength = output,
+            OutputReportId = 0x4D,
         };
 
     /// <summary>唯一有真机读数的通道：三项都 Supported。</summary>

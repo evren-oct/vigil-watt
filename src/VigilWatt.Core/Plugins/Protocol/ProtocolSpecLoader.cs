@@ -1000,6 +1000,7 @@ internal static class ProtocolSpecLoader
         public string? Protocol { get; set; }
         public string? PairedPid { get; set; }
         public string? ProductContains { get; set; }
+        public string? Status { get; set; }
         public bool Wired { get; set; }
         public string? Role { get; set; }
         public string? Group { get; set; }

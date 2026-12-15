@@ -1,6 +1,6 @@
 # 会话交接（给下一个 AI / 未来的自己）
 
-> 快照时间：2026-12-08。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
+> 快照时间：2026-12-14。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
 > 逐轮原因在 **[changelog.md](changelog.md)**。本文只留当前状态、环境、未完成的待办、注意事项、文件速查。
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
@@ -24,6 +24,7 @@
 - **迈从协议族兼容矩阵（2026-12-08）**：新增 `hardware/reference/mchose-compatibility-matrix.md`，并落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试；后续按 BY/CZ/0x4D/V2/Gmouse/A5/K7/V9/X9/WCH/音频族推进，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。
 - **迈从收尾（2026-12-08）**：A5/K7 `ProbeCooldown` 改 30 秒；K7 `ReadWindowAsync` 覆盖 echo→有效帧/只有 echo/无帧；probe 脚本同步窗口；`DeviceCapability` 证据口径对齐 S1/S2/S3。构建/目标单测未跑。
 - **迈从单插件收口（2026-12-08）**：A5 / K7 都并入 `MchosePlugin`，删除 `MchoseA5Plugin` / `MchoseK7UltraPlugin`；同品牌不再按型号拆分插件类。
+- **迈从身份账本切换（2026-12-13/15）**：新增 `specs/mchose.identities.json`、`MchoseIdentityResolver`、`MchoseProtocolRegistry`、`Mchose0x4DFrame`；`41E4:2001` / `3837:100C` / `3837:4245` 只作 transport，`5253:1020` 降 candidate。PR #138 的 G87 V3（`0x2029`/flags `0x03`）与 PR #121 的 G98 V3（`0x2025`/flags `0x01`）已升 active；K87 V3 仍 candidate。显示名只取官方型号或 HID `Product`，不加前缀或接收器后缀。见 [基线报告](../reviews/2026-12-13-mchose-identity-baseline.md) §5。
 
 ## 2. 设备清单
 
@@ -43,7 +44,7 @@
 8. **本机无设备的真机复核**：墨将 GALE2 应用内验证（开关默认关、须用本仓库源码构建，看列表条目与电量/充电标志是否与官方助手一致，边看边插拔接收器确认有线↔2.4G 切换那 0.5 秒是否闪离线，mojhon.md §7.5、§9）；狼途 T98 看默认开、插线电量爬升，`Silence = 300 秒` 需一份真实休眠样本确认不误判离线（langtu.md §2）；ATK `11FE` 要补本体 PID，否则插数据线会多一条记录（atk.md §10.3）；ilovbee 要一份**插上充电器后静置 3 分钟**的采集，确认 `[7] bit0` 是否保持、`[6]` 是否爬升（ilovbee.md §3）。另：雷柏 VT3 有线 `0x4612` 没声明 `capabilities`（无独立真机记录），要用就插线验一次再补（`hardware/rapoo-catalog.md` §6.2）。 迈从 0x4D 的 DPI / 回报率代码与审计已完成、**零真机样本**，`DpiRead` / `DpiLevelRead` / `RateRead` 仍 `Unverified`；插上 0x4D 鼠标后看日志里 `迈从 0x4D 回报率 / DPI(X) / DPI(Y)` 三行即可取证（`hardware/mchose.md` §3.9）。
 9. **雷柏本轮真机复核**：插线后只留一条且优先有线（同 SN 归一）；VT3 之外至少一台看 DPI/档位/回报率；详情页 Hero 看雷柏产品图与配色切换（96 款 / 296 色）。旧历史/自定义名/黑名单会按新 ID 重记，未做迁移。
 10. **协议引擎治理**：M1 文档收尾完成，M2 主动查询安全治理进行中；写入点盘点、自动门控方案与手动目标探测设计稿已完成，见 `docs/reviews/2026-11-23-active-query-write-audit.md`、`docs/reviews/2026-11-23-active-query-gate-design.md` 与 `docs/reviews/2026-11-24-manual-target-probing-design.md`。北通、迈从已完成设备级先行门控；全面实施先补能力声明，避免误停现有设备。
-11. **迈从协议族重构**：矩阵与 `MchoseProtocolFamily` 映射已落；下一步按 BY/CZ/0x4D/V2 的族级数据与映射收敛，未确认前不要继续按型号补 C#，也不要先删兜底。
+11. **迈从 K87 V3 capture**：G87/G98 已有 PR #138/#121 真机帧；K87 V3（`2023/2024`）仍缺自报 PID 样本，保持 candidate。`0x1017` 只按待确认假设处理，不在 `0x1015` 上发 AA55。见 [基线报告](../reviews/2026-12-13-mchose-identity-baseline.md) §5。
 
 ## 5. 给下一个 AI 的注意事项
 

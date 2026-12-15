@@ -22,6 +22,8 @@
 | `import-vgn-official.py` | **VGN 官方设备表导入**（纯标准库）：解析 Issue #125 的 `_device_table.txt`，生成 `vgn-official.json`；只把当前代码已支持的 F1 V5 / F2 标运行态，其余保持 candidate。 |
 | `import-mchose-official.py` | **MCHOSE 官方源导入**（纯标准库）：解压官方 `cardList.json` 的压缩载荷，并从官方运行时 JS 抽取 productKey；生成 cardList 与 productKey 两份只读源数据。 |
 | `build-mchose-ledger.py` | **MCHOSE 账本合并**（纯标准库）：把官方 cardList/productKey 与文档 BY/鼠标/耳机表合并，生成 `mchose-official-ledger.json`；未验证条目保持 candidate。 |
+| `check-mchose-identities.py` | **迈从身份账本门禁**（纯标准库，只读）：拒绝同 PID 双归属、candidate 进入 runtime、expected/runtime 同源、`Plugins/Mchose/` 下按型号写死的 `Model ==` / `ProductId == 0x` 分支，并检查 0x1015/0x1017 与 keyboard-v3 flags。 |
+| `import-mchose-runtime.py` | **MCHOSE 运行时 JS 事实提取**（纯标准库）：从本地 `main-*.js` 只提取协议名、命令、reportId、usagePage、PID 列表与 productKey，输出带 URL/版本/SHA256 的事实 JSON；不把完整 JS 入库。 |
 | `make-app-icon.py` | **程序图标生成器**（纯标准库，无需 Pillow）：解析式绘制绿色圆角方块 + 白色闪电，超采样抗锯齿，输出 `src/VigilWatt.App/Assets/VigilWatt.ico`（16~256 共 9 档）。`--preview x.png` 出一张放大预览图便于肉眼比对。**改图标配色/字形改这个脚本后重跑即可，不要手改 .ico** |
 | `import-mchose-images.py` | **迈从键盘全量产品图导入**（纯标准库）：下载官方 `cardList.json`，按型号/PID 分组，默认只下载缩略图并写入项目 `src/VigilWatt.App/Assets/device-images/mchose`；`--with-full` 才额外下载整机图到 `%LOCALAPPDATA%\VigilWatt`，`--debug-data-dir` 可同步到 Debug 数据目录 |
 | `import-logitech-images.py` | **罗技办公线产品图导入**（读本机 Options+，不联网）：`devices.json` 按 `displayName` 归一化分组，从 `depots/*/logioptionsplus/thumbnails` 复制主图到 `Assets/device-images/logitech`，`--model "MX Master 3S"` 只导单型号，`--dry-run` 只统计。需要 Pillow 才会缩到 300px 宽（缺则原样复制，体积约 22MB）。Options+ 只管办公线，G 系列不在这个源里，见 `docs/project/device-images.md` §7 |

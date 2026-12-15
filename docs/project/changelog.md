@@ -6,6 +6,19 @@
 
 > 更早的条目见 `docs/project/archive/`：`changelog-2026-10.md`、`changelog-2026-11.md`
 
+## 2026-12-15
+
+- **迈从显示名回归官方名称**：设备名只取官方型号或官方 HID `Product`，不再加「迈从 」前缀或「（接收器）」后缀；接收器体系标签不再复用型号名。
+
+## 2026-12-14
+
+- **迈从 V3 真机证据接入**：PR #138 的 G87 V3（`0x2029`，flags `0x03`，89%）与 PR #121 的 G98 V3（`0x2025`，flags `0x01`，92%）已写入 identities/golden；两型号升 active，K87 V3 继续 candidate。0x4D builder 对 flags `1/3` 都写 XOR 校验；`0x1015` Pending 依次试 `1/3`。见 [基线报告](../reviews/2026-12-13-mchose-identity-baseline.md) §5。
+
+## 2026-12-13
+
+- **迈从身份账本与协议族切换**：新增 `specs/mchose.identities.json`、`MchoseIdentityResolver`、`MchoseProtocolRegistry` 与 `Mchose0x4DFrame`；`Probe` 不再按接口 kind/型号路由，共享 transport 单独出现只 `Pending`，未收录零写入。目录把 `41E4:2001` / `3837:100C` / `3837:4245` 收为 transport，`5253:1020` 降 candidate；见 [mchose-identity-baseline](../reviews/2026-12-13-mchose-identity-baseline.md)。
+- **keyboard-v3 与 A5 数据化**：新增 G87/G98/K87 V3 candidate、`0x1015` 共享 transport 与 `keyboard-v3` 0x0900 解析；`flags` 保持 `null` 待真机，不写 `0x03`。A5 的 VID/PID/reportId/码表迁入 `mchose.protocols.json`。按用户要求未构建、未跑测试。
+
 ## 2026-12-08
 
 - **迈从协议族兼容矩阵**：新增 [mchose-compatibility-matrix.md](../hardware/reference/mchose-compatibility-matrix.md)，把 BY、CZ、0x4D、V2、Gmouse、A5、K7、V9/X9、WCH 和音频设备拆成协议族；同时落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试，后续按族补证据，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。

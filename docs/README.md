@@ -39,6 +39,7 @@
 - [active-query-safety.md](architecture/active-query-safety.md)：主动查询、握手、会话帧的全局/插件/设备/运行时授权层级与测试要求。
 - [device-identity-and-capabilities.md](architecture/device-identity-and-capabilities.md)：设备身份、接口匹配、多接口/接收器、能力声明与证据边界。
 - [vendor-catalog-coverage.md](architecture/vendor-catalog-coverage.md)：厂商目录全量覆盖、运行认领、证据账本与跨品牌接入方案；含迈从 K7 Ultra 复盘。
+- [mchose-vendor-identity-plan.md](architecture/mchose-vendor-identity-plan.md)：迈从设备身份、协议族与严格目录的直接切换方案（A 方案已实施）。
 - [coverage-audit.md](hardware/reference/coverage-audit.md)：Rapoo/Betop/Mchose/VGN 的目录覆盖审计结果；覆盖不是设备验证状态。
 - [protocol-regression-testing.md](architecture/protocol-regression-testing.md)：Golden Frame、测试分层、主动查询授权测试与最小可靠测试集。
 - [protocol-telemetry-integration.md](architecture/protocol-telemetry-integration.md)：厂商协议与统一遥测的职责边界、来源、未知值、过期与重连。

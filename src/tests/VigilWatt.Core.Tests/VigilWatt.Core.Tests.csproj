@@ -19,6 +19,12 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="MchoseIdentityGoldenData.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
   <!--
     直接链接被验证的源文件，测的是真代码，不是复制品。
     这些文件都刻意做成零依赖的纯逻辑，所以能脱离 WinRT 单独编译——
@@ -61,16 +67,24 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseV1Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseMouseCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\Mchose0x4DCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\Mchose0x4DFrame.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseGmouseCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseV9ProCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseX9Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseA5Codec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseA5Spec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseMouseProtocol.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraSpec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseK7UltraProtocol.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseInterfaceClassifier.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceCatalog.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseIdentityLedger.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseIdentityResolver.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseIdentityCache.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseProtocolRegistry.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseKeyboardV3Spec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseKeyboardV3Handler.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseActiveQueryPolicy.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchosePlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseDeviceIdentity.cs" />
@@ -231,6 +245,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\mchose-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.mchose-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\specs\mchose.identities.json">
+      <LogicalName>VigilWatt.Core.Plugins.Mchose.specs.mchose.identities.json</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\specs\mchose-k7-ultra.protocols.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.specs.mchose-k7-ultra.protocols.json</LogicalName>

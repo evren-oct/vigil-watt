@@ -1,6 +1,53 @@
 {
   "version": "2026-12-03",
   "vendors": ["0x3837", "0x41E4", "0x291D", "0x5253"],
+
+  // keyboard-v3 的帧细节与 protocols 分开：ProtocolSpecLoader 只认 protocols 里的固定字段，
+  // 这里给 MchoseKeyboardV3Spec 读取，避免把未验证的 flags 写进通用协议 DTO。
+  "keyboardV3": {
+    "protocol": "keyboard-v3",
+    "reportId": 77,
+    "version": 1,
+    "flags": null, // 全局无默认，按型号从 mchose.identities.json 读取；K87 V3 待真机，不填 0x03
+    "frameLength": 64,
+    "payloadOffset": 8,
+    "identityCommand": "0x0900",
+    "response": {
+      "tryOffsets": [0, 1],
+      "minPayloadLength": 14,
+      "validPercent": { "min": 1, "max": 100 },
+      "fields": {
+        "vid": { "offset": 0, "type": "u16" },
+        "pid": { "offset": 2, "type": "u16" },
+        "connectStatus": { "offset": 10, "type": "u8" },
+        "chargeStatus": { "offset": 11, "type": "u8" },
+        "battery": { "offset": 12, "type": "u8" },
+        "gameMode": { "offset": 13, "type": "u8" }
+      },
+      "connectMap": { "1": "wired", "2": "wireless2g" },
+      "chargeMap": {
+        "0": "discharging",
+        "2": "unknown",
+        "3": "charging",
+        "4": "full"
+      },
+      "chargeMapNote": "PR #138 只给出码集合 3/4/0/2；2 的归属未确认，先按 Unknown，不猜。"
+    }
+  },
+
+  // A5 V2 Ultra 的 Feature 帧常量；MchoseA5Codec 不再写 VID/PID/reportId。
+  "mouseA5": {
+    "vid": "0x3837",
+    "pid": "0x100c",
+    "reportId": 17,
+    "payloadLength": 20,
+    "queryFirstByte": "0xF9",
+    "notificationReportId": 19,
+    "notificationPrefix": "F9",
+    "bodyVids": ["0x41e4"],
+    "bodyPids": ["0x1101", "0x1102"]
+  },
+
   "protocols": {
 
     "headset-v9": {
@@ -130,6 +177,20 @@
         "usage": { "min": 65280 },
         "inputLength": { "eq": 20 },
         "outputLength": { "eq": 20 }
+      }
+    },
+
+    "keyboard-v3": {
+      "kind": "keyboard",
+      "implementation": "code",
+      "codeFamily": "MchosePlugin",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65408,
+        "usage": 1,
+        "inputLength": { "min": 64 },
+        "outputLength": { "min": 64 },
+        "reportId": { "eq": 77 }
       }
     },
 

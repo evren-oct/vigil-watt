@@ -76,47 +76,11 @@ public static class Mchose0x4DCodec
     public const byte DirectionX = 0;
     public const byte DirectionY = 1;
 
-    /// <summary>设备信息应答的最小 payload 长度（要读到 <c>payload[13]</c>）。</summary>
-    private const int DeviceInfoPayloadLength = 14;
-
     /// <summary>DPI 应答的最小 payload 长度：5 个字段 + 6 档 × 2 字节。</summary>
     private const int DpiPayloadLength = 5 + DpiStageCount * 2;
 
     /// <summary>性能应答的最小 payload 长度：要读到 <c>[2]</c> 的高半字节。</summary>
     private const int PerformancePayloadLength = 3;
-
-    /// <summary>身份字段的最小 payload 长度：只要 <c>payload[0..3]</c> 的 VID/PID。</summary>
-    private const int IdentityPayloadLength = 4;
-
-    /// <summary>业务码与序号：官方恒 0，不要自增（自增会让设备的应答匹配错位）。</summary>
-    private const byte BizCode = 0x00;
-    private const byte Sequence = 0x00;
-
-    /// <summary>Windows 的 ReadInput 缓冲可能带/不带 report ID 前缀，两种偏移都试（与 A5/A7 解析器一致）。</summary>
-    private static readonly int[] Offsets = { 0, 1 };
-
-    /// <summary>
-    /// 接口是不是**已验证**的 0x4D 命令通道（`0x1018` 的精确指纹：厂 ID + PID + 厂商用法 + 双向 64 字节）。
-    /// 其余通用 dongle 没有真机指纹，走 <see cref="IsVendorTransportInterface"/> 的宽松判据。
-    /// </summary>
-    public static bool IsSupportedInterface(ushort vendorId, ushort productId,
-        ushort usagePage, ushort usage, ushort inputLength, ushort outputLength)
-        => vendorId == VendorId
-           && productId == PidDongle8K
-           && usagePage == UsagePage
-           && usage == Usage
-           && inputLength >= FrameLength
-           && outputLength >= FrameLength;
-
-    /// <summary>
-    /// 未验证通用 dongle 的形态判据：厂商页 + 双向 64 字节。**刻意比 <see cref="IsSupportedInterface"/> 宽**——
-    /// 那四颗 PID 的接口指纹没有真机证据，收紧会漏认、放宽到「同 VID 就试」会误认，这一档是折中。
-    /// 只看 usagePage（usage 是集合号，同一颗 dongle 上 0x0001/0x0010/0x0074 都有）。
-    /// </summary>
-    public static bool IsVendorTransportInterface(ushort usagePage, ushort usage,
-        ushort inputLength, ushort outputLength)
-        => usagePage >= 0xFF00
-           && inputLength >= FrameLength && outputLength >= FrameLength;
 
     /// <summary>读设备信息（电量 / 充电状态 / 连接状态 / 配对身份）的请求帧。</summary>
     public static byte[] BuildDeviceInfoQuery() => BuildFrame(CmdDeviceInfo);
@@ -134,26 +98,10 @@ public static class Mchose0x4DCodec
 
     /// <summary>
     /// 构造 0x4D 帧：<c>4D 01 01 len cmdLo cmdHi 00 00 payload… chk</c>，补零到 64 字节。
-    /// <b>chk = XOR(frame[2 .. 7+len])</b>，且**只有 <c>flags == 1</c> 才计算**——官方 <c>getCommandBuffer</c> 原样行为。
+    /// <b>chk = XOR(frame[2 .. 7+len])</b>；0x4D 鼠标 flags=1 与 keyboard-v3 flags=3 都计算。
     /// </summary>
     public static byte[] BuildFrame(ushort command, params byte[] payload)
-    {
-        var frame = new byte[FrameLength];
-        frame[0] = ReportId;
-        frame[1] = Version;
-        frame[2] = Flags;
-        frame[3] = (byte)payload.Length;
-        frame[4] = (byte)(command & 0xFF);
-        frame[5] = (byte)(command >> 8);
-        frame[6] = BizCode;
-        frame[7] = Sequence;
-        Array.Copy(payload, 0, frame, 8, payload.Length);
-
-        byte xor = 0;
-        for (int i = 2; i < 8 + payload.Length; i++) xor ^= frame[i];
-        frame[8 + payload.Length] = xor;
-        return frame;
-    }
+        => Mchose0x4DFrame.Build(ReportId, Version, command, Flags, 0, payload);
 
     /// <summary>
     /// 这一帧是不是"设备说话了"（帧头 <c>4D 01</c> 且声明长度装得下就算）。
@@ -161,7 +109,7 @@ public static class Mchose0x4DCodec
     /// 把它当"没应答"记账会让睡着的设备三轮后被判离线并熔断停写。
     /// </summary>
     public static bool LooksLikeReply(byte[] input)
-        => TryLocate(input, null, out _, out _);
+        => Mchose0x4DFrame.LooksLikeReply(input);
 
     /// <summary>
     /// 解析 <c>0x0900</c> 设备信息应答。字段表来自官方 <c>deviceInfoToObj</c>：
@@ -169,39 +117,14 @@ public static class Mchose0x4DCodec
     /// 应答长度不足 14（典型是设备在睡、只回 1 字节）或电量不可信时返回 false。
     /// </summary>
     public static bool TryParseDeviceInfo(byte[] frame, out int percent, out byte chargeStatus, out byte connectStatus)
-    {
-        percent = 0;
-        chargeStatus = 0;
-        connectStatus = 0;
-
-        if (!TryLocate(frame, CmdDeviceInfo, out int p, out int len)) return false;
-        if (len < DeviceInfoPayloadLength) return false;
-
-        int value = frame[p + 12];
-        if (!IsPlausiblePercent(value)) return false;
-
-        connectStatus = frame[p + 10];
-        chargeStatus = frame[p + 11];
-        percent = value;
-        return true;
-    }
+        => Mchose0x4DFrame.TryParseDeviceInfo(frame, out percent, out chargeStatus, out connectStatus);
 
     /// <summary>
     /// 解析 <c>0x0900</c> 里的配对身份：<c>payload[0..1] = VID（LE）</c>、<c>[2..3] = PID（LE）</c>。
     /// 这是**配对本体**的 ID，不是 dongle 的；长度不足 4（设备在睡只回 1 字节 0xFF）一律不采信。
     /// </summary>
     public static bool TryParseDeviceIdentity(byte[] frame, out ushort vendorId, out ushort productId)
-    {
-        vendorId = 0;
-        productId = 0;
-
-        if (!TryLocate(frame, CmdDeviceInfo, out int p, out int len)) return false;
-        if (len < IdentityPayloadLength) return false;
-
-        vendorId = (ushort)(frame[p] | frame[p + 1] << 8);
-        productId = (ushort)(frame[p + 2] | frame[p + 3] << 8);
-        return true;
-    }
+        => Mchose0x4DFrame.TryParseDeviceIdentity(frame, out vendorId, out productId);
 
     /// <summary>
     /// 解析 <c>0x0003</c>：<c>[2]=dpiSum、[3]=usbDpiIndex、[4]=dpiHasY、[5..16]=6 档小端</c>（官方 <c>dpiToObj</c>，审计 §2.2）。
@@ -211,7 +134,7 @@ public static class Mchose0x4DCodec
     {
         reading = default;
 
-        if (!TryLocate(frame, CmdDpi, out int p, out int len)) return false;
+        if (!Mchose0x4DFrame.TryLocate(frame, ReportId, Version, CmdDpi, out int p, out int len)) return false;
         if (len < DpiPayloadLength) return false;
 
         byte direction = frame[p + 1];
@@ -260,7 +183,7 @@ public static class Mchose0x4DCodec
     {
         indices = default;
 
-        if (!TryLocate(frame, CmdPerformance, out int p, out int len)) return false;
+        if (!Mchose0x4DFrame.TryLocate(frame, ReportId, Version, CmdPerformance, out int p, out int len)) return false;
         if (len < PerformancePayloadLength) return false;
 
         indices = new MchoseRateIndices(
@@ -287,7 +210,7 @@ public static class Mchose0x4DCodec
     public static bool TryParseStatusEvent(byte[] frame, out Mchose0x4DStatusEvent evt)
     {
         evt = default;
-        if (!TryLocate(frame, CmdStatusEvent, out int p, out int len)) return false;
+        if (!Mchose0x4DFrame.TryLocate(frame, ReportId, Version, CmdStatusEvent, out int p, out int len)) return false;
         if (len < 2) return false;
 
         byte flagsLo = frame[p];
@@ -295,7 +218,7 @@ public static class Mchose0x4DCodec
 
         // 带了电量位但值不可信（0 = 设备还没算出来）就当没带，别把 0% 报出去
         int? percent = null;
-        if ((flagsLo & 0x02) != 0 && len > 3 && IsPlausiblePercent(frame[p + 3]))
+        if ((flagsLo & 0x02) != 0 && len > 3 && Mchose0x4DFrame.IsPlausiblePercent(frame[p + 3])) // protocol-data-exception: 0x0600 位图 bit1
             percent = frame[p + 3];
 
         // 档位索引越界按"没带"处理：位图说带了、值却不合法时，宁可丢这一项也不猜
@@ -314,12 +237,8 @@ public static class Mchose0x4DCodec
     /// <c>connectStatus</c> → 统一连接方式。官方只给了 `1=有线`、`2=无线`（mchose.md §3.3）；
     /// 0 与其它值官方没语义，一律 Unknown——不猜"未连接"，也不当在线判据。
     /// </summary>
-    public static ConnectionKind ToConnectionKind(byte connectStatus) => connectStatus switch
-    {
-        1 => ConnectionKind.Wired,
-        2 => ConnectionKind.Wireless24G,
-        _ => ConnectionKind.Unknown,
-    };
+    public static ConnectionKind ToConnectionKind(byte connectStatus)
+        => Mchose0x4DFrame.ToConnectionKind(connectStatus);
 
     /// <summary>
     /// <c>chargeStatus</c> → 统一充电状态：`0=未充 / 1=充电中 / 2=充满`（官方枚举，mchose.md §3.3），
@@ -333,38 +252,4 @@ public static class Mchose0x4DCodec
         _ => ChargingState.Unknown,
     };
 
-    /// <summary>
-    /// 校验帧结构（report ID / version / 声明长度 / 命令字）并给出 payload 下标，失败返回 false。
-    /// <paramref name="command"/> 为 null 时只校验帧头（"这是不是一条应答"）。
-    ///
-    /// **不校验校验字节**：设备应答用的不是请求那套 XOR（实测 0xFF 应答的校验位是 0），
-    /// 官方 <c>_K</c> / <c>LA</c> 也从不校验。帧头 + 长度 + 命令字 + 值域几道关已经足够。
-    /// </summary>
-    private static bool TryLocate(byte[] frame, ushort? command, out int payloadOffset, out int payloadLength)
-    {
-        payloadOffset = 0;
-        payloadLength = 0;
-
-        foreach (int off in Offsets)
-        {
-            if (frame.Length < off + 8) continue;
-            if (frame[off] != ReportId || frame[off + 1] != Version) continue;
-
-            int declared = frame[off + 3];
-            if (frame.Length < off + 8 + declared) continue;
-
-            if (command.HasValue && (frame[off + 4] | (frame[off + 5] << 8)) != command.Value) continue;
-
-            payloadOffset = off + 8;
-            payloadLength = declared;
-            return true;
-        }
-        return false;
-    }
-
-    /// <summary>
-    /// 0 是"未就绪/占位"（dongle 没连上设备时的常见值），**不能**当 1% 报出去；
-    /// 1..100 一律接受——鼠标真能到 1%，拒掉它就会漏掉低电量提醒。
-    /// </summary>
-    private static bool IsPlausiblePercent(int percent) => percent is >= 1 and <= 100;
 }

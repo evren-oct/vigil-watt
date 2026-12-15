@@ -16,7 +16,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = ROOT / "src" / "VigilWatt.Core" / "Plugins"
 PROTOCOL_DIR = PLUGIN_ROOT / "Protocol"
-HEX = re.compile(r"0x[0-9A-Fa-f]{2,}")
+HEX = re.compile(r"(?<![A-Za-z0-9_])0x[0-9A-Fa-f]{2,}")
+
+
+def code_only(line: str) -> str:
+    """去掉注释与字符串字面量；日志文案里的 0x4D 不是协议常量。"""
+    line = line.split("//", 1)[0]
+    output: list[str] = []
+    quote = ""
+    escaped = False
+    for char in line:
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+            continue
+        if char in {'"', "'"}:
+            quote = char
+            continue
+        output.append(char)
+    return "".join(output)
 
 
 def git_lines(*args: str) -> list[str]:
@@ -80,7 +102,7 @@ def is_allowed(path: Path) -> bool:
 def scan(path: Path) -> list[str]:
     findings: list[str] = []
     for number, line in added_lines(path):
-        code = line.split("//", 1)[0]
+        code = code_only(line)
         if "protocol-data-exception:" in line:
             continue
         for match in HEX.finditer(code):

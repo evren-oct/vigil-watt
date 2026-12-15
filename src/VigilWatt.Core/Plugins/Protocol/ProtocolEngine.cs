@@ -129,6 +129,13 @@ internal sealed class ProtocolEngine
         HidDeviceHandle handle, bool writesEnabled, bool activeAllowed = true)
     {
         var spec = Resolve(handle.Info);
+        return await ProbeAsync(handle, spec, writesEnabled, activeAllowed).ConfigureAwait(false);
+    }
+
+    /// <summary>按已知 spec 探测；供已由身份账本定协议、但不走目录 devices 的通道使用。</summary>
+    public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
+        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = true)
+    {
         if (spec is null || spec.Implementation != SpecImplementation.Data) return null;
 
         // 每次探测先清掉上一条：这次读不到就该是 Unknown，不能拿上一次的旧值冒充

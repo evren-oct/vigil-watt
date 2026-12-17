@@ -418,6 +418,16 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern int GetSystemMetrics(int nIndex);
 
+    /// <summary>MDT_EFFECTIVE_DPI：按用户当前缩放比例返回（不是出厂的原始 DPI）。</summary>
+    public const int MDT_EFFECTIVE_DPI = 0;
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+
+    /// <summary>shcore 的按屏 DPI。老系统上这个 DLL 可能没有，调用方按失败处理（回落 100%）。</summary>
+    [DllImport("shcore.dll")]
+    public static extern int GetDpiForMonitor(IntPtr hMonitor, int dpiType, out uint dpiX, out uint dpiY);
+
     [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
 

@@ -32,10 +32,13 @@ public sealed partial class SettingsPage : Page
     /// <summary>弹窗闸：同一时刻只允许一个 ContentDialog，否则 ShowAsync 抛异常、async void 里逃出去会崩进程。</summary>
     private bool _dialogOpen;
     private DispatcherQueueTimer? _highlightTimer;
+    private DispatcherQueueTimer? _searchTimer;
     private TextBlock? _highlightedTitle;
     private Brush? _previousTitleBrush;
     private Windows.UI.Text.FontWeight _previousTitleWeight;
     private SolidColorBrush? _titleHighlightBrush;
+    private Grid? _highlightedRow;
+    private Border? _rowHighlight;
 
     public SettingsPage()
     {
@@ -44,11 +47,15 @@ public sealed partial class SettingsPage : Page
         NavigationCacheMode = NavigationCacheMode.Required;
         BuildOptions();
         Loaded += OnPageLoaded;
-        Unloaded += (_, _) => _highlightTimer?.Stop();
+        Unloaded += (_, _) => { ClearHighlight(); _searchTimer?.Stop(); };
     }
 
     /// <summary>每次进页面都重读设置。搜索索引改为按需重建：折叠区展开后视觉树会变，缓存会过期。</summary>
-    private void OnPageLoaded(object sender, RoutedEventArgs e) => SyncFromSettings();
+    private void OnPageLoaded(object sender, RoutedEventArgs e)
+    {
+        SyncFromSettings();
+        if (!string.IsNullOrWhiteSpace(SettingsSearchBox.Text)) ScheduleSearch();
+    }
 
     /// <summary>只建一次：下拉框档位。缓存页复用同一实例，再建一遍会叠加出重复条目。</summary>
     private void BuildOptions()
@@ -832,21 +839,42 @@ public sealed partial class SettingsPage : Page
 
     private void SettingsSearch_TextChanged(object sender, TextChangedEventArgs e)
     {
-        var query = SettingsSearchBox.Text.Trim();
-        // 先摊开折叠区再建索引：收起态的品牌行不在树里，搜「北通」会一条都命中不了
-        if (query.Length > 0)
-        {
-            ExpandForSearch();
-            SettingsScrollViewer.ChangeView(null, 0, null, true);
-        }
-        RebuildSearchIndex();
+        _searchTimer?.Stop();
         SearchResultsPanel.Children.Clear();
+        SearchResultsBorder.Visibility = Visibility.Collapsed;
         SearchEmptyText.Visibility = Visibility.Collapsed;
-        if (query.Length == 0)
+        if (string.IsNullOrWhiteSpace(SettingsSearchBox.Text))
         {
-            SearchResultsBorder.Visibility = Visibility.Collapsed;
+            _searchEntries.Clear();
             return;
         }
+        ScheduleSearch();
+    }
+
+    private void ScheduleSearch()
+    {
+        if (_searchTimer == null)
+        {
+            _searchTimer = DispatcherQueue.CreateTimer();
+            _searchTimer.Interval = TimeSpan.FromMilliseconds(150);
+            _searchTimer.IsRepeating = false;
+            _searchTimer.Tick += (_, _) => RunSettingsSearch();
+        }
+        _searchTimer.Stop();
+        _searchTimer.Start();
+    }
+
+    private void RunSettingsSearch()
+    {
+        var query = SettingsSearchBox.Text.Trim();
+        if (query.Length == 0) return;
+        SearchResultsPanel.Children.Clear();
+        SearchResultsBorder.Visibility = Visibility.Collapsed;
+        SearchEmptyText.Visibility = Visibility.Collapsed;
+        // 折叠区的元素可能不在视觉树中，搜索前须展开并重新建索引。
+        ExpandForSearch();
+        SettingsScrollViewer.ChangeView(null, 0, null, true);
+        RebuildSearchIndex();
 
         var matches = _searchEntries
             .Where(entry => entry.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase))
@@ -906,9 +934,19 @@ public sealed partial class SettingsPage : Page
         _titleHighlightBrush = new SolidColorBrush(accent);
         entry.TitleBlock.Foreground = _titleHighlightBrush;
         entry.TitleBlock.FontWeight = Microsoft.UI.Text.FontWeights.Medium;
+        _highlightedRow = entry.Target;
+        _rowHighlight = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(40, accent.R, accent.G, accent.B)),
+            CornerRadius = new CornerRadius(6),
+            IsHitTestVisible = false,
+        };
+        Grid.SetColumnSpan(_rowHighlight, Math.Max(1, entry.Target.ColumnDefinitions.Count));
+        Grid.SetRowSpan(_rowHighlight, Math.Max(1, entry.Target.RowDefinitions.Count));
+        entry.Target.Children.Insert(0, _rowHighlight);
         _highlightTimer ??= DispatcherQueue.GetForCurrentThread().CreateTimer();
         _highlightTimer.Stop();
-        _highlightTimer.Interval = TimeSpan.FromMilliseconds(950);
+        _highlightTimer.Interval = TimeSpan.FromSeconds(2);
         _highlightTimer.Tick -= HighlightTimer_Tick;
         _highlightTimer.Tick += HighlightTimer_Tick;
         _highlightTimer.Start();
@@ -929,6 +967,13 @@ public sealed partial class SettingsPage : Page
         Storyboard.SetTarget(animation, brush);
         Storyboard.SetTargetProperty(animation, "Color");
         fade.Children.Add(animation);
+        if (_rowHighlight is { } rowHighlight)
+        {
+            var rowFade = new DoubleAnimation { To = 0, Duration = new Duration(TimeSpan.FromMilliseconds(450)) };
+            Storyboard.SetTarget(rowFade, rowHighlight);
+            Storyboard.SetTargetProperty(rowFade, "Opacity");
+            fade.Children.Add(rowFade);
+        }
         fade.Completed += (_, _) =>
         {
             if (ReferenceEquals(_titleHighlightBrush, brush)) ClearHighlight();
@@ -944,6 +989,10 @@ public sealed partial class SettingsPage : Page
             _highlightedTitle.Foreground = _previousTitleBrush;
             _highlightedTitle.FontWeight = _previousTitleWeight;
         }
+        if (_highlightedRow is not null && _rowHighlight is not null)
+            _highlightedRow.Children.Remove(_rowHighlight);
+        _highlightedRow = null;
+        _rowHighlight = null;
         _highlightedTitle = null;
         _previousTitleBrush = null;
         _titleHighlightBrush = null;

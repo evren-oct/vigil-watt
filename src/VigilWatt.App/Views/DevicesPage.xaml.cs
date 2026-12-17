@@ -336,6 +336,97 @@ public sealed partial class DevicesPage : Page
             Margin = new Thickness(0, 4, 0, 10),
         });
         body.Children.Add(iconGrid);
+
+        // ---- 自定义图片图标：优先于上面选的内置图标 ----
+        string? originalImage = current?.IconImage;
+        string? iconImage = originalImage;
+
+        var imagePreview = new Border
+        {
+            Width = 44,
+            Height = 44,
+            CornerRadius = new CornerRadius(6),
+            BorderThickness = new Thickness(1),
+            BorderBrush = transparentBrush,
+            Background = tileFill,
+        };
+        var imageHint = new TextBlock
+        {
+            Text = "建议用简洁的透明底 PNG；贴片里图标只有十几像素，细节多会糊。",
+            FontSize = 12,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush,
+        };
+
+        void RefreshImagePreview()
+        {
+            var source = DeviceIconStore.Bitmap(iconImage);
+            imagePreview.Child = source != null
+                ? new Image { Source = source, Stretch = Stretch.Uniform, Margin = new Thickness(4) }
+                : new TextBlock
+                {
+                    Text = "无",
+                    FontSize = 12,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush,
+                };
+        }
+
+        async Task PickImageAsync()
+        {
+            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".ico" })
+                picker.FileTypeFilter.Add(ext);
+            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.Services.MainWindow);
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+
+            var file = await picker.PickSingleFileAsync();
+            if (file == null) return;
+
+            var imported = DeviceIconStore.Import(id, file.Path);
+            if (imported == null)
+            {
+                imageHint.Text = "这张图片读不出来，换一张试试（支持 PNG / JPG / BMP / ICO）。";
+                return;
+            }
+            if (iconImage != null && iconImage != originalImage) DeviceIconStore.Delete(iconImage);
+            iconImage = imported;
+            RefreshImagePreview();
+            imageHint.Text = "已选用这张图片，保存后生效。";
+        }
+
+        var imageButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var pickImageButton = new Button { Content = "选择图片…" };
+        pickImageButton.Click += async (_, _) => await PickImageAsync();
+        var clearImageButton = new Button { Content = "清除" };
+        clearImageButton.Click += (_, _) =>
+        {
+            if (iconImage != null && iconImage != originalImage) DeviceIconStore.Delete(iconImage);
+            iconImage = null;
+            RefreshImagePreview();
+            imageHint.Text = "已清除，将使用上面选的内置图标。";
+        };
+        imageButtons.Children.Add(pickImageButton);
+        imageButtons.Children.Add(clearImageButton);
+
+        var imageColumn = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        imageColumn.Children.Add(imageButtons);
+        var imageRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        imageRow.Children.Add(imagePreview);
+        imageRow.Children.Add(imageColumn);
+
+        RefreshImagePreview();
+
+        body.Children.Add(new TextBlock
+        {
+            Text = "自定义图片",
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Margin = new Thickness(0, 4, 0, 0),
+        });
+        body.Children.Add(imageRow);
+        body.Children.Add(imageHint);
+
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
@@ -359,25 +450,35 @@ public sealed partial class DevicesPage : Page
             nameBox.Text = normalized;
         };
         var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.None) return;
+        if (result == ContentDialogResult.None)
+        {
+            // 取消：刚导入但没保存的图片直接删掉，别在数据目录里留垃圾
+            if (iconImage != null && iconImage != originalImage) DeviceIconStore.Delete(iconImage);
+            return;
+        }
 
         if (result == ContentDialogResult.Secondary)
         {
+            if (iconImage != null && iconImage != originalImage) DeviceIconStore.Delete(iconImage);
+            DeviceIconStore.Delete(originalImage);
             settings.DeviceCustomizations.Remove(id);
         }
         else
         {
             var name = FilterDeviceNameInput(nameBox.Text, 0, 0).Text.Trim();
-            // 复用现有项：新建会把详情页选过的配色（ImageKey）一起清掉
+            // 复用现有项，保留详情页的产品图配色与离线匹配原名。
             settings.DeviceCustomizations.TryGetValue(id, out var custom);
             custom ??= new DeviceCustomization();
             custom.Name = name;
             custom.IconKind = selectedKind;
-            // 首次改名时记下协议原名：离线墓碑的名字取自历史库（已是改名后的值），没有原名就配不上产品图
+            custom.IconImage = iconImage;
             if (!string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(custom.OriginalName))
                 custom.OriginalName = App.Services.Manager.Find(id)?.Name;
-            if (custom.Name == null && custom.IconKind == null) settings.DeviceCustomizations.Remove(id);
+            if (custom.IsEmpty) settings.DeviceCustomizations.Remove(id);
             else settings.DeviceCustomizations[id] = custom;
+
+            // 换过图才删旧文件；没换（含取消选图）就保留原来那张
+            if (originalImage != null && originalImage != iconImage) DeviceIconStore.Delete(originalImage);
         }
 
         settings.Save();

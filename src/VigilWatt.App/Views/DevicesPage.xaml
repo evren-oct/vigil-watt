@@ -86,7 +86,8 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
                             <controls:DeviceIconPresenter Grid.Column="0" VerticalAlignment="Center"
                                                           Kind="{x:Bind IconKind, Mode=OneWay}"
-                                                          IconColor="{x:Bind IconColor, Mode=OneWay}" />
+                                                          IconColor="{x:Bind IconColor, Mode=OneWay}"
+                                                          IconImage="{x:Bind IconImage, Mode=OneWay}" />
                             <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Text="{x:Bind Name, Mode=OneWay}"

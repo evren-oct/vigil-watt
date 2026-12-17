@@ -193,6 +193,10 @@ public partial class App : Application
 
         Log.Info($"启动 VigilWatt，参数: {args.Arguments}");
         Log.Info("进程身份: " + ProcessIdentity.Describe());
+        // 换图时删旧文件可能因占用失败，攒下的孤儿图标在这里收一次
+        int prunedIcons = DeviceIconStore.PruneOrphans(
+            Services.Settings.DeviceCustomizations.Values.Select(c => c.IconImage));
+        if (prunedIcons > 0) Log.Info($"清理无引用的设备图标 {prunedIcons} 张");
         Services.Manager.Start();
 
         Services.MainWindow = new MainWindow();

@@ -1,5 +1,6 @@
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Devices;
+using VigilWatt.Core.Settings;
 using Gdi = System.Drawing;
 using Gdi2 = System.Drawing.Drawing2D;
 using GdiImaging = System.Drawing.Imaging;
@@ -53,7 +54,8 @@ public static class TaskbarPillRenderer
     public static Gdi.Bitmap Render(
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
-        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits)
+        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits,
+        IReadOnlyDictionary<string, DeviceCustomization>? customizations = null)
     {
         using var percentFont = new Gdi.Font("Microsoft YaHei UI", (float)(PercentFontSize * scale), Gdi.FontStyle.Bold, Gdi.GraphicsUnit.Pixel);
         using var plainFont = new Gdi.Font("Microsoft YaHei UI", (float)(EmptyFontSize * scale), Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
@@ -72,7 +74,7 @@ public static class TaskbarPillRenderer
             g.Clear(Gdi.Color.Transparent);
             using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
                 g.FillRectangle(hit, 0, 0, width, heightPx);
-            DrawPieces(g, pieces, skin, heightPx, scale, percentFont, plainFont, sf);
+            DrawPieces(g, pieces, skin, heightPx, scale, percentFont, plainFont, sf, customizations);
         }
 
         widthPx = Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
@@ -168,7 +170,8 @@ public static class TaskbarPillRenderer
 
     private static void DrawPieces(
         Gdi.Graphics g, List<Piece> pieces, Skin skin, int heightPx, float scale,
-        Gdi.Font percentFont, Gdi.Font plainFont, Gdi.StringFormat sf)
+        Gdi.Font percentFont, Gdi.Font plainFont, Gdi.StringFormat sf,
+        IReadOnlyDictionary<string, DeviceCustomization>? customizations = null)
     {
         float padLeft = (float)(PadH * scale);
 
@@ -191,7 +194,7 @@ public static class TaskbarPillRenderer
                     break;
 
                 case PieceKind.Chip:
-                    DrawChip(g, piece.Device!, skin, x, heightPx, scale, percentFont, sf);
+                    DrawChip(g, piece.Device!, skin, x, heightPx, scale, percentFont, sf, customizations);
                     break;
             }
         }
@@ -199,13 +202,23 @@ public static class TaskbarPillRenderer
 
     private static void DrawChip(
         Gdi.Graphics g, DeviceStatus d, Skin skin, float x, int heightPx, float scale,
-        Gdi.Font percentFont, Gdi.StringFormat sf)
+        Gdi.Font percentFont, Gdi.StringFormat sf,
+        IReadOnlyDictionary<string, DeviceCustomization>? customizations = null)
     {
         var charging = DeviceStatusFormatter.IsCharging(d.Charging);
+        // 状态色（充电蓝 / ≤20 红 / ≤50 琥珀 / 绿）
+        DeviceCustomization? custom = null;
+        customizations?.TryGetValue(d.Id, out custom);
         var state = UiPalette.ToDrawing(UiPalette.BatteryLevel(d.BatteryPercent, charging));
 
         float iconBox = (float)(IconBox * scale);
-        DeviceIconFactory.DrawGlyph(g, d.Kind, skin.IconStroke, new Gdi.RectangleF(x, (heightPx - iconBox) / 2f, iconBox, iconBox));
+        var box = new Gdi.RectangleF(x, (heightPx - iconBox) / 2f, iconBox, iconBox);
+        // 自定义图片优先（等比缩放居中）；缓存实例不 Dispose，见 DeviceIconStore.Drawing
+        var customIcon = DeviceIconStore.Drawing(custom?.IconImage);
+        if (customIcon != null)
+            DrawImageContained(g, customIcon, box);
+        else
+            DeviceIconFactory.DrawGlyph(g, d.Kind, skin.IconStroke, box);
         x += iconBox + (float)(IconTextGap * scale);
 
         if (charging)
@@ -216,6 +229,16 @@ public static class TaskbarPillRenderer
 
         var text = PercentText(d);
         DrawText(g, text, percentFont, state, new Gdi.RectangleF(x, 0, Measure(g, text, percentFont, sf) + 2, heightPx), sf);
+    }
+
+    /// <summary>把图片等比缩放后居中画进图标框（贴片图标只有十几像素，非等比会看着变形）。</summary>
+    private static void DrawImageContained(Gdi.Graphics g, Gdi.Image image, Gdi.RectangleF box)
+    {
+        float scale = Math.Min(box.Width / image.Width, box.Height / image.Height);
+        float w = image.Width * scale, h = image.Height * scale;
+        var target = new Gdi.RectangleF(box.X + (box.Width - w) / 2f, box.Y + (box.Height - h) / 2f, w, h);
+        g.InterpolationMode = Gdi2.InterpolationMode.HighQualityBicubic;
+        g.DrawImage(image, target);
     }
 
     /// <summary>充电闪电：**自绘多边形而不是画 "⚡" 字符**——字体缺字形时会渲染成方块（runtime-pitfalls.md §5.3）。</summary>

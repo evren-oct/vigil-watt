@@ -75,6 +75,16 @@ public class AppSettings
     /// 否则双击后看不到窗口，很容易被误判成"没启动起来"。</summary>
     public bool StartMinimized { get; set; } = false;
 
+    /// <summary>主窗口宽度（DIP）。启动时居中显示，尺寸沿用上次拖动后的值；&lt;=0 按 800。</summary>
+    public double WindowWidth { get; set; } = 800;
+
+    /// <summary>主窗口高度（DIP）；&lt;=0 按 600。</summary>
+    public double WindowHeight { get; set; } = 600;
+
+    /// <summary>主窗口上次所在的显示器（稳定身份，见 docs/dev/monitor-identity.md）。空或 <c>:primary:</c> = 主屏。</summary>
+    public string WindowScreen { get; set; } = "";
+
+
     /// <summary>窗口背景材质。取值见 <c>VigilWatt.App.Services.WindowBackdrop</c>：Auto（跟随系统能力）/ Mica（云母，仅 Win11，不满足自动降级）/ Acrylic（磨砂，Win10 1809+）/ Solid（纯色分层底）；未知取值按 Auto。</summary>
     public string WindowBackdrop { get; set; } = "Auto";
 

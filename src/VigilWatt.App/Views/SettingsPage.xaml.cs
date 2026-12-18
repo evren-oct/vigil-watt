@@ -3,6 +3,7 @@ using System.Linq;
 using VigilWatt.App.Controls;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Media;
+using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
@@ -82,6 +83,8 @@ public sealed partial class SettingsPage : Page
         RetentionBox.Value = s.HistoryRetentionDays;
         StartMinimizedToggle.IsOn = s.StartMinimized;
         AutostartToggle.IsOn = AutostartService.IsEnabled();
+        AutoSwitchAudioToggle.IsOn = s.AutoSwitchAudio;
+        SyncAutoSwitchCombos(s);
         WidgetToggle.IsOn = s.WidgetEnabled;
         SystemBatteryToggle.IsOn = s.MonitorSystemBattery;
         DeviceImagesOnlineToggle.IsOn = s.DeviceImagesOnline;
@@ -332,7 +335,104 @@ public sealed partial class SettingsPage : Page
         App.Services.TaskbarBattery?.SetLockPosition(TaskbarLockToggle.IsOn);
     }
 
-    /// <summary>重建屏幕下拉框并选中配置项。<paramref name="configuredId"/> 是稳定身份，不是 \\.\DISPLAYn。</summary>
+    // ---- 音频自动切换：触发设备 + 两个目标输出 ----
+
+    private readonly Dictionary<string, string> _autoTriggerLabels = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _autoEndpointLabels = new(StringComparer.OrdinalIgnoreCase);
+
+    private void SyncAutoSwitchCombos(AppSettings s)
+    {
+        SyncTriggerCombo(s.AutoSwitchTriggerDeviceId, s.AutoSwitchTriggerDeviceName);
+        SyncEndpointCombo(AutoSwitchOnCombo, s.AutoSwitchOnConnectEndpointId, s.AutoSwitchOnConnectEndpointName, false);
+        SyncEndpointCombo(AutoSwitchOffCombo, s.AutoSwitchOffConnectEndpointId, s.AutoSwitchOffConnectEndpointName, true);
+    }
+
+    /// <summary>触发设备下拉框：列出已识别的全部设备（含离线占位——耳机关机时也能选中它）。</summary>
+    private void SyncTriggerCombo(string configuredId, string configuredName)
+    {
+        AutoSwitchTriggerCombo.Items.Clear();
+        _autoTriggerLabels.Clear();
+        foreach (var d in App.Services.Manager.Devices.OrderBy(x => x.DisplayName))
+        {
+            if (d.Source == DeviceSource.System) continue;
+            _autoTriggerLabels[d.Id] = d.DisplayName;
+            AutoSwitchTriggerCombo.Items.Add(new ComboBoxItem { Content = d.DisplayName, Tag = d.Id });
+        }
+
+        // 配置过的设备当前不在列表里（比如刚清过历史）：补一条，保住回显
+        if (!string.IsNullOrEmpty(configuredId) && !_autoTriggerLabels.ContainsKey(configuredId))
+        {
+            var label = string.IsNullOrEmpty(configuredName) ? configuredId : configuredName;
+            _autoTriggerLabels[configuredId] = label + "（未在列）";
+            AutoSwitchTriggerCombo.Items.Add(new ComboBoxItem { Content = _autoTriggerLabels[configuredId], Tag = configuredId });
+        }
+
+        SelectCombo(AutoSwitchTriggerCombo, configuredId);
+        if (AutoSwitchTriggerCombo.SelectedIndex < 0 && AutoSwitchTriggerCombo.Items.Count > 0)
+            AutoSwitchTriggerCombo.SelectedIndex = 0;
+    }
+
+    /// <summary>输出端点下拉框。includeNone = 头部加一条「不切换」。</summary>
+    private void SyncEndpointCombo(ComboBox combo, string configuredId, string configuredName, bool includeNone)
+    {
+        combo.Items.Clear();
+        _autoEndpointLabels.Clear();
+        if (includeNone)
+            combo.Items.Add(new ComboBoxItem { Content = "不切换", Tag = "" });
+
+        foreach (var e in AudioDefaultSwitcher.ListRenderEndpoints())
+        {
+            _autoEndpointLabels[e.Id] = e.Name;
+            combo.Items.Add(new ComboBoxItem { Content = e.Name, Tag = e.Id });
+        }
+
+        if (!string.IsNullOrEmpty(configuredId) && !_autoEndpointLabels.ContainsKey(configuredId))
+        {
+            var label = string.IsNullOrEmpty(configuredName) ? configuredId : configuredName;
+            _autoEndpointLabels[configuredId] = label + "（未在列）";
+            combo.Items.Add(new ComboBoxItem { Content = _autoEndpointLabels[configuredId], Tag = configuredId });
+        }
+
+        SelectCombo(combo, configuredId);
+    }
+
+    private static void SelectCombo(ComboBox combo, string tag)
+    {
+        foreach (ComboBoxItem item in combo.Items)
+            if (item.Tag is string t && t.Equals(tag, StringComparison.OrdinalIgnoreCase))
+            {
+                combo.SelectedItem = item;
+                return;
+            }
+    }
+
+    private (string Id, string Name) SelectedCombo(ComboBox combo, Dictionary<string, string> labels)
+    {
+        if (combo.SelectedItem is ComboBoxItem item && item.Tag is string id)
+            return (id, labels.TryGetValue(id, out var name) ? name : (item.Content as string) ?? "");
+        return ("", "");
+    }
+
+    private void AutoSwitchRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Services.Settings;
+        SyncTriggerCombo(s.AutoSwitchTriggerDeviceId, s.AutoSwitchTriggerDeviceName);
+    }
+
+    private void AutoSwitchOnRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Services.Settings;
+        SyncEndpointCombo(AutoSwitchOnCombo, s.AutoSwitchOnConnectEndpointId, s.AutoSwitchOnConnectEndpointName, false);
+    }
+
+    private void AutoSwitchOffRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Services.Settings;
+        SyncEndpointCombo(AutoSwitchOffCombo, s.AutoSwitchOffConnectEndpointId, s.AutoSwitchOffConnectEndpointName, true);
+    }
+
+    /// <summary>重建屏幕下拉框并选中配置项。
+    /// <paramref name="configuredId"/> 是稳定身份，不是 \\.\DISPLAYn。</summary>
     private void SyncTaskbarScreenCombo(string? configuredId, string? configuredLabel)
     {
         TaskbarScreenCombo.Items.Clear();
@@ -971,6 +1071,13 @@ public sealed partial class SettingsPage : Page
         s.HistoryRetentionDays = (int)RetentionBox.Value;
         s.StartMinimized = StartMinimizedToggle.IsOn;
         s.Autostart = AutostartToggle.IsOn;
+        s.AutoSwitchAudio = AutoSwitchAudioToggle.IsOn;
+        (s.AutoSwitchTriggerDeviceId, s.AutoSwitchTriggerDeviceName) =
+            SelectedCombo(AutoSwitchTriggerCombo, _autoTriggerLabels);
+        (s.AutoSwitchOnConnectEndpointId, s.AutoSwitchOnConnectEndpointName) =
+            SelectedCombo(AutoSwitchOnCombo, _autoEndpointLabels);
+        (s.AutoSwitchOffConnectEndpointId, s.AutoSwitchOffConnectEndpointName) =
+            SelectedCombo(AutoSwitchOffCombo, _autoEndpointLabels);
         s.WidgetEnabled = WidgetToggle.IsOn;
         s.MonitorSystemBattery = SystemBatteryToggle.IsOn;
         s.DeviceImagesOnline = DeviceImagesOnlineToggle.IsOn;

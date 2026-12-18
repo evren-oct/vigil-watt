@@ -160,6 +160,43 @@ public class PluginReconnectTests : IDisposable
         Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SkippedInterfaceReleasesClaimAndOptionallyReportsOffline(bool reportOffline)
+    {
+        using var plugin = new FakePlugin { ReportSkipped = reportOffline };
+        var claims = new DeviceClaimRegistry();
+        var initial = Assert.Single(await plugin.AttachAsync([Info("one")], claims));
+        plugin.Skip = true;
+        var result = await plugin.AttachAsync([Info("one")], claims);
+        Assert.False(claims.IsClaimedBy("one", plugin.Name));
+        Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+        Assert.True(claims.TryClaim("one", "Other"));
+        if (reportOffline)
+        {
+            var offline = Assert.Single(result);
+            Assert.Equal(initial.Id, offline.Id);
+            Assert.False(offline.IsOnline);
+        }
+        else Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task ExplicitHandoverReleasesOnlyRequestedInterface()
+    {
+        using var plugin = new FakePlugin();
+        var claims = new DeviceClaimRegistry();
+        await plugin.AttachAsync([Info("one", 1), Info("two", 2)], claims);
+        var released = Assert.Single(plugin.ReleaseForTest(["one"]));
+        Assert.False(released.IsOnline);
+        Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+        Assert.False(plugin.Streams[1].SafeFileHandle.IsClosed);
+        Assert.True(claims.TryClaim("one", "Other"));
+        Assert.True(claims.IsClaimedBy("two", plugin.Name));
+        Assert.Empty(plugin.ReleaseForTest(["one"]));
+    }
+
     private sealed class FakePlugin : BatteryPluginBase, IDisposable
     {
         public override string Name => "Test";
@@ -172,6 +209,12 @@ public class PluginReconnectTests : IDisposable
         public bool FailProbe { get; set; }
         public bool FailIdentity { get; set; }
         public bool IdentityChanged { get; set; }
+        public bool Skip { get; set; }
+        public bool ReportSkipped { get; set; }
+        public IReadOnlyList<DeviceStatus> ReleaseForTest(IEnumerable<string> paths) => ReleasePaths(paths);
+        protected override bool ReportSkippedDevicesOffline => ReportSkipped;
+        protected override IReadOnlyCollection<string> SkipPathsForThisPass(IReadOnlyList<HidDeviceInfo> devices) =>
+            Skip ? devices.Select(d => d.DevicePath).ToArray() : Array.Empty<string>();
         // 只认非 other: 的路径：测试用 other:x 模拟"扫描里有别的 HID 设备、目标设备已消失"，
         // 这样既能走"移除"分支，又不会把空扫描（= CM 枚举失败）当成全拔了。
         protected override bool IsCandidate(HidDeviceInfo info)

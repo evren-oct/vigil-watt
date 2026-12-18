@@ -173,7 +173,58 @@
                                 <ToggleSwitch Grid.Column="1" x:Name="AutostartToggle"
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
+                            </Grid><Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="设备接入时自动切换输出" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="指定一台设备：它接上就切到指定输出，断开就切到另一个指定输出" Style="{StaticResource RowDescStyle}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" x:Name="AutoSwitchAudioToggle"
+                                              OnContent="开" OffContent="关"
+                                              MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="要检测的设备" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="AutoSwitchTriggerHint" Text="从当前已识别的设备里选一台" Style="{StaticResource RowDescStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <ComboBox x:Name="AutoSwitchTriggerCombo" Width="220" />
+                                    <Button x:Name="AutoSwitchRefreshButton" Content="刷新" MinWidth="0" Padding="10,4" Click="AutoSwitchRefresh_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="接上时切到" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="AutoSwitchOnHint" Text="触发设备在线时的默认输出" Style="{StaticResource RowDescStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <ComboBox x:Name="AutoSwitchOnCombo" Width="220" />
+                                    <Button x:Name="AutoSwitchOnRefreshButton" Content="刷新" MinWidth="0" Padding="10,4" Click="AutoSwitchOnRefresh_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="断开时切到" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock x:Name="AutoSwitchOffHint" Text="触发设备离线时的默认输出；选「不切换」则保持现状" Style="{StaticResource RowDescStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <ComboBox x:Name="AutoSwitchOffCombo" Width="220" />
+                                    <Button x:Name="AutoSwitchOffRefreshButton" Content="刷新" MinWidth="0" Padding="10,4" Click="AutoSwitchOffRefresh_Click" />
+                                </StackPanel>
+                            </Grid>
+
                         </StackPanel>
                     </Border>
                 </Expander>

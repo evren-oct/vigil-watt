@@ -313,7 +313,23 @@ public sealed class DeviceManager : IDisposable
         lock (_pollSync)
         {
             if (!_currentPoll.IsCompleted) return _currentPoll;
-            _currentPoll = RunExclusiveAsync(PollOnceAsync);
+            _currentPoll = RunExclusiveAsync(() => PollOnceAsync());
+            return _currentPoll;
+        }
+    }
+
+    /// <summary>
+    /// 只轮询一个插件的快速轮询（音频自动切换的看门狗用）。
+    /// 整轮轮询 60 秒一拍，耳机关机要 2~3 次失败才判离线；只碰一个插件才能把节拍压到秒级而不打扰别的设备。
+    /// 与整轮共用互斥锁：整轮在跑就复用它，不排队不堆积。
+    /// </summary>
+    public Task RequestPollAsync(string pluginName)
+    {
+        lock (_pollSync)
+        {
+            if (!_currentPoll.IsCompleted) return _currentPoll;
+            if (!_currentDiscovery.IsCompleted) return _currentDiscovery;
+            _currentPoll = RunExclusiveAsync(() => PollOnceAsync(pluginName));
             return _currentPoll;
         }
     }
@@ -607,7 +623,7 @@ public sealed class DeviceManager : IDisposable
         }
     }
 
-    private async Task PollOnceAsync()
+    private async Task PollOnceAsync(string? onlyPlugin = null)
     {
         try
         {
@@ -616,6 +632,9 @@ public sealed class DeviceManager : IDisposable
             var attachTasks = new List<Task<(IBatteryPlugin Plugin, IReadOnlyList<DeviceStatus> Claimed)>>();
             foreach (var plugin in _plugins)
             {
+                // 单插件快速轮询：只碰指定的那一个，别的设备不被打扰
+                if (onlyPlugin != null && !string.Equals(plugin.Name, onlyPlugin, StringComparison.OrdinalIgnoreCase))
+                    continue;
                 bool enabled = IsPluginEnabled(plugin);
                 try
                 {
@@ -649,6 +668,13 @@ public sealed class DeviceManager : IDisposable
                 {
                     Log.Error($"插件 {plugin.Name} 轮询失败", ex);
                 }
+            }
+
+            // 单插件模式到此为止：BLE / 经典蓝牙 / 系统电池与本次轮询无关
+            if (onlyPlugin != null)
+            {
+                DevicesChanged?.Invoke();
+                return;
             }
 
             // 必须 await：以前 fire-and-forget 会让"刷新"在 BLE 侧还没跑完就返回

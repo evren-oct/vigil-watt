@@ -75,6 +75,35 @@ public class AppSettings
     /// 否则双击后看不到窗口，很容易被误判成"没启动起来"。</summary>
     public bool StartMinimized { get; set; } = false;
 
+    /// <summary>耳机上线时自动把系统默认输出切到匹配的音频端点。改的是系统级音频设置，故用户可关。</summary>
+    public bool AutoSwitchAudio { get; set; } = true;
+
+    /// <summary>
+    /// 触发设备（<see cref="VigilWatt.Core.Models.DeviceStatus.Id"/>）：这台设备上线就切输出、离线就切回。
+    /// 空 = 退回按 <see cref="AutoSwitchAudioPattern"/> 匹配耳机类设备的老口径。
+    /// </summary>
+    public string AutoSwitchTriggerDeviceId { get; set; } = "";
+
+    /// <summary>触发设备的显示名，仅用于设置页回显（设备当前不在位时也能看出选的是哪台）。</summary>
+    public string AutoSwitchTriggerDeviceName { get; set; } = "";
+
+    /// <summary>触发设备离线时，要切回的输出设备（音频端点 Id）。空 = 不切换。</summary>
+    public string AutoSwitchOnConnectEndpointId { get; set; } = "";
+
+    public string AutoSwitchOnConnectEndpointName { get; set; } = "";
+
+    /// <summary>触发设备离线时要切到的输出设备（音频端点 Id）。空 = 不切换。</summary>
+    public string AutoSwitchOffConnectEndpointId { get; set; } = "";
+
+    public string AutoSwitchOffConnectEndpointName { get; set; } = "";
+
+    /// <summary>老口径：没配触发设备时，按名字关键字匹配耳机类设备与音频端点。</summary>
+    public string AutoSwitchAudioPattern { get; set; } = "ROG DELTA";
+
+    /// <summary>触发设备断开后是否切回（老口径下退化到"切回切换前的设备"）。</summary>
+    public bool AutoSwitchBackAudio { get; set; } = true;
+
+
     /// <summary>窗口背景材质。取值见 <c>VigilWatt.App.Services.WindowBackdrop</c>：Auto（跟随系统能力）/ Mica（云母，仅 Win11，不满足自动降级）/ Acrylic（磨砂，Win10 1809+）/ Solid（纯色分层底）；未知取值按 Auto。</summary>
     public string WindowBackdrop { get; set; } = "Auto";
 

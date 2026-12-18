@@ -72,4 +72,41 @@ public class WriteBackoffTests
         Assert.True(WriteBackoff.IsExpired(1, T0, wake));
         Assert.False(WriteBackoff.IsExpired(1, T0, T0 + TimeSpan.FromSeconds(29)));
     }
+
+    // ── 按插件封顶（华硕耳机：开关机要秒级反映到自动切换输出）──
+
+    [Fact]
+    public void B10_封顶低于首退避时全部按封顶算()
+    {
+        var cap = TimeSpan.FromSeconds(5);
+        Assert.Equal(cap, WriteBackoff.For(1, cap));
+        Assert.Equal(cap, WriteBackoff.For(3, cap));
+        Assert.Equal(cap, WriteBackoff.For(50, cap));
+    }
+
+    [Fact]
+    public void B11_封顶介于档位之间时截断增长()
+    {
+        var cap = TimeSpan.FromSeconds(90);
+        Assert.Equal(TimeSpan.FromSeconds(30), WriteBackoff.For(1, cap));
+        Assert.Equal(TimeSpan.FromSeconds(60), WriteBackoff.For(2, cap));
+        Assert.Equal(cap, WriteBackoff.For(3, cap));
+        Assert.Equal(cap, WriteBackoff.For(10, cap));
+    }
+
+    [Fact]
+    public void B12_封顶不小于1秒()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(1), WriteBackoff.For(1, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void B13_封顶到期判断与进度表一致()
+    {
+        var cap = TimeSpan.FromSeconds(5);
+        Assert.False(WriteBackoff.IsExpired(1, T0, T0 + TimeSpan.FromSeconds(4), cap));
+        Assert.True(WriteBackoff.IsExpired(1, T0, T0 + TimeSpan.FromSeconds(5), cap));
+        // 同一时点，全局口径（30 秒）尚未到期 —— 两种口径互不干扰
+        Assert.False(WriteBackoff.IsExpired(1, T0, T0 + TimeSpan.FromSeconds(5)));
+    }
 }

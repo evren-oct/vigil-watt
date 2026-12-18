@@ -141,6 +141,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     protected virtual IReadOnlyCollection<string> SkipPathsForThisPass(
         IReadOnlyList<HidDeviceInfo> availableDevices) => Array.Empty<string>();
 
+    protected virtual bool ReportSkippedDevicesOffline => false;
+
     /// <summary>
     /// 是否允许向设备写探测/查询帧。**唯一授权入口是插件开关**（<c>AppSettings.PluginEnabled[Name]</c>）——
     /// 开插件即授权它工作所需的写入，不再有第二个"写入许可"开关（safety.md §3 规则 2）。
@@ -295,15 +297,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         // 同一物理设备的多接口合并：先释放被跳过的接口，否则它会一直留在列表里当第二行。
         var skipPaths = SkipPathsForThisPass(availableDevices);
         var skipSet = new HashSet<string>(skipPaths, StringComparer.OrdinalIgnoreCase);
-        foreach (var path in skipSet)
-        {
-            if (!_devices.Remove(path, out var dropped)) continue;
-            StopPassiveListen(dropped);
-            dropped.Handle.Dispose();
-            dropped.Status.IsOnline = false;
-            _claims.Release(path, Claim);
-            Log.Info($"{DisplayName} 同一设备的另一条接口已接管，释放: {path}");
-        }
+        var skipped = ReleasePaths(skipSet);
+        if (ReportSkippedDevicesOffline) claimed.AddRange(skipped);
 
         // 第一遍（快）：已有设备直接返回；筛出本轮需要新探测的接口（冷却中/被他人认领的跳过）
         var toProbe = new List<HidDeviceInfo>();
@@ -378,6 +373,23 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         // 已拔出的设备
         claimed.AddRange(ReconcileRemovals(availableDevices));
         return claimed;
+    }
+
+    protected IReadOnlyList<DeviceStatus> ReleasePaths(IEnumerable<string> paths)
+    {
+        var released = new List<DeviceStatus>();
+        foreach (var path in paths)
+        {
+            if (!_devices.Remove(path, out var dropped)) continue;
+            StopPassiveListen(dropped);
+            dropped.Handle.Dispose();
+            dropped.Status.IsOnline = false;
+            dropped.Status.LastUpdated = DateTimeOffset.Now;
+            _claims.Release(path, Claim);
+            released.Add(dropped.Status);
+            Log.Info($"{DisplayName} 同一设备的另一条接口已接管，释放: {path}");
+        }
+        return released;
     }
 
     /// <summary>只拆"扫描结果里已经没有"的设备：关句柄、停监听、释放认领，不探测也不写帧。</summary>
@@ -687,7 +699,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     private void MaybeHalfOpenBreaker(TrackedDevice dev)
     {
         if (!dev.WritesDisabled || dev.ConfirmRequested) return;
-        if (!WriteBackoff.IsExpired(dev.BreakerTrips, dev.WritesDisabledAt, DateTimeOffset.Now)) return;
+        if (!WriteBackoff.IsExpired(dev.BreakerTrips, dev.WritesDisabledAt, DateTimeOffset.Now, Offline.BackoffCap)) return;
         RequestConfirm(dev);
     }
 
@@ -900,10 +912,10 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         // 半开探活同理：它的唯一目的就是发现"设备睡醒了"，被自己的熔断挡住就永远发现不了。
         if (dev.HalfOpenProbe) return true;
         if (!dev.WritesDisabled) return true;
-        if (WriteBackoff.IsExpired(dev.BreakerTrips, dev.WritesDisabledAt, DateTimeOffset.Now))
+        if (WriteBackoff.IsExpired(dev.BreakerTrips, dev.WritesDisabledAt, DateTimeOffset.Now, Offline.BackoffCap))
         {
             dev.WritesDisabled = false;
-            Log.Info($"{DisplayName} {dev.Status.DisplayName} 停写退避期满（{WriteBackoff.For(dev.BreakerTrips).TotalSeconds:0} 秒），恢复查询");
+            Log.Info($"{DisplayName} {dev.Status.DisplayName} 停写退避期满（{WriteBackoff.For(dev.BreakerTrips, Offline.BackoffCap).TotalSeconds:0} 秒），恢复查询");
             return true;
         }
         return false;
@@ -986,7 +998,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         dev.WritesDisabledAt = DateTimeOffset.Now;
         dev.BreakerTrips++;
         Log.Warn($"{DisplayName} {dev.Status.DisplayName} 连续 {Offline.MaxFailures} 次查询失败，熔断停写" +
-                 $"（第 {dev.BreakerTrips} 次，退避 {WriteBackoff.For(dev.BreakerTrips).TotalSeconds:0} 秒）");
+                 $"（第 {dev.BreakerTrips} 次，退避 {WriteBackoff.For(dev.BreakerTrips, Offline.BackoffCap).TotalSeconds:0} 秒）");
     }
 
     /// <summary>主动查询拿到应答 → 清零失败计数与退避档位；熔断中则提前解除（设备已回来，没有理由继续停写）。</summary>

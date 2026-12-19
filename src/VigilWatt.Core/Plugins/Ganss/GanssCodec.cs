@@ -13,12 +13,16 @@ public static class GanssCodec
     public const int PayloadLength = 32;
     public const int HidReportLength = 33;
 
+    /// <summary>全量认领判据。产品名排除 <c>ValkyrieCodec.LooksLikeValkyrie</c>：瓦尔基里 VK99 与本机指纹
+    /// （VID/PID + usage + 33/33B）逐条相同且实测落在 mi_03，不排除的话 GANSS 按字母序先认领它、
+    /// 写查询帧还顶掉 Valkyrie 插件（protocols.md §2 共用号段陷阱）。</summary>
     public static bool IsSupportedInterface(ushort vendorId, ushort productId, string path, string product,
         ushort usagePage, ushort usage, ushort inputLength, ushort outputLength, byte? reportId)
         => vendorId == VendorId && productId == ProductId
            && usagePage == 0xFF60 && usage == 0x0061
            && inputLength == HidReportLength && outputLength == HidReportLength
            && reportId == 0
+           && !Valkyrie.ValkyrieCodec.LooksLikeValkyrie(product)
            && (IsCapturedInterfaceIndex(path) || LooksLikeGanss(product) || LooksLikeAulaF108(product));
 
     /// <summary>贡献者机器上电量集合固定在 mi_03；换固件或批次可能变，所以只当证据之一，不当唯一依据。</summary>

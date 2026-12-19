@@ -76,7 +76,7 @@ public class DeviceImageDownloaderTests
             "mchose/G87/G87_white.png", "1.4.0", DeviceImageSourceMode.Auto);
 
         Assert.False(result.Success);
-        Assert.Contains("不是图片", result.Error ?? "");
+        Assert.Equal(DeviceImageFailureKind.NotImage, result.Failure);
     }
 
     [Fact]
@@ -89,6 +89,7 @@ public class DeviceImageDownloaderTests
             "../../outside.png", "1.4.0", DeviceImageSourceMode.Auto);
 
         Assert.False(result.Success);
+        Assert.Equal(DeviceImageFailureKind.InvalidPath, result.Failure);
         Assert.Empty(handler.Requests);
     }
 
@@ -121,7 +122,26 @@ public class DeviceImageDownloaderTests
             "mchose/G87/G87_white.png", "1.4.0", DeviceImageSourceMode.Auto);
 
         Assert.False(result.Success);
+        Assert.Equal(DeviceImageFailureKind.InsecureSource, result.Failure);
         Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task N9_双源都失败_种类取先试的那个()
+    {
+        // 主源 200 但不是图、备源 404：种类要报"不是图片"，因为那才是主源真被拒绝的原因。
+        var handler = new FakeHandler(request => request.RequestUri!.Host == "pan.test"
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>login</html>") }
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var downloader = NewDownloader(handler);
+
+        var result = await downloader.DownloadAsync(
+            "mchose/G87/G87_white.png", "1.4.0", DeviceImageSourceMode.Auto);
+
+        Assert.False(result.Success);
+        Assert.Equal(DeviceImageFailureKind.NotImage, result.Failure);
+        Assert.Contains("123 返回的不是图片", result.Error ?? "");
+        Assert.Contains("R2 HTTP 404", result.Error ?? "");
     }
 
     [Theory]

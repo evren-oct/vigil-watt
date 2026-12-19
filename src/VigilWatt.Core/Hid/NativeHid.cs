@@ -330,9 +330,18 @@ internal static class NativeHid
     [DllImport("hid.dll", SetLastError = true)]
     public static extern bool HidD_GetFeature(SafeFileHandle handle, byte[] reportBuffer, uint reportBufferLength);
 
+    /// <summary>
+    /// 控制传输读 input report（GET_REPORT）。给"应答不走中断管道"的设备用：
+    /// 乌龟海岸接收器的 RACE 应答、INZONE 的 0xFF04 查询都走这条路径，中断管道保持静默。
+    /// buffer[0] 预填 report ID，成功后整帧写回。
+    /// </summary>
     [DllImport("hid.dll", SetLastError = true)]
     public static extern bool HidD_GetInputReport(SafeFileHandle handle, byte[] reportBuffer, uint reportBufferLength);
 
+    /// <summary>
+    /// 控制传输写 output report（SET_REPORT）。乌龟海岸这类"无中断输出端点"的设备上
+    /// WriteFile 不可用，官方软件与 Neap 都走这条路径；buffer[0] 必须是 report ID。
+    /// </summary>
     [DllImport("hid.dll", SetLastError = true)]
     public static extern bool HidD_SetOutputReport(SafeFileHandle handle, byte[] reportBuffer, uint reportBufferLength);
 

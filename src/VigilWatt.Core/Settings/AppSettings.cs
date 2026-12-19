@@ -101,6 +101,8 @@ public class AppSettings
         ["Cherry"] = false,   // CHERRY PIXIU75：64 字节块通道读块 0x1A，要写帧，默认关闭
         ["Pulsar"] = false,   // 派世 X2 V2：17 字节 STATUS/POWER 查询，要写帧，默认关闭
         ["Eweadn"] = false,   // 前行者 X87 键盘 / S9 鼠标：两套协议都要发查询帧，默认关闭（eweadn.md §1）
+        ["TurtleBeach"] = false,  // 乌龟海岸 Stealth 600 Gen 3/MAX：要发 RACE SGSI 查询帧才拿得到电量，默认关闭（turtlebeach.md §1）
+        ["Valkyrie"] = true,  // 瓦尔基里 VK99：被动收 0x20 推送帧读电量，零写入，默认开启（valkyrie.md §1）
         ["Razer"] = false,      // 雷蛇鼠标 Feature 与耳机 PA 电量查询需要发帧，默认关闭（razer.md）
         ["SonyInzone"] = false, // 索尼 INZONE H9 II：0xFF04 控制传输查询，要写帧，默认关闭（inzone-h9.md）
         ["Atk"] = false,        // ATK 8K 接收器（FF02 口 17B）：发 08 04…49 只读查询，要写帧，默认关闭（atk.md）

@@ -47,6 +47,8 @@
 | 狼蛛 AULA | L9 Ultra | `38A6:28FD` | `0x81` 查询 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §4 |
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | 被动 `0x20` 推送（同指纹按产品名分流） | 本机已验证 | 开 | [valkyrie.md](brands/valkyrie.md) |
+| 乌龟海岸 TURTLE BEACH | Stealth 600X Gen 3（600 MAX） | `10F5:2275` | RACE `SGSI` 查询（控制传输） | 本机已验证 | 关 | [turtlebeach.md](brands/turtlebeach.md) |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | Feature `F7` 状态查询 | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | `0xA0` 设备信息 TLV | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | DELUX | M900 Pro | `1D57:FA65` | 被动 `0x000A` | 贡献者真机 | 关 | [delux.md](brands/delux.md) |

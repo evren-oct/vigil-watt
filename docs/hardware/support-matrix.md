@@ -91,6 +91,8 @@
 | 狼蛛 AULA | L9 Ultra | `38A6:28FD` | `0x81` 查询 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §4 |
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | 被动 `0x20` 推送（同指纹按产品名分流） | 本机已验证 | 开 | [valkyrie.md](brands/valkyrie.md) |
+| 乌龟海岸 TURTLE BEACH | Stealth 600X Gen 3（600 MAX） | `10F5:2275` | RACE `SGSI` 查询（控制传输） | 本机已验证 | 关 | [turtlebeach.md](brands/turtlebeach.md) |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | Feature `F7` 状态查询 | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | 机械师 Machenike | L7 Arctic（产品串 L7 Mix） | `248A:FF4C/FF4E` | Feature 51 | 外部真机帧回放，无线 64%、有线 74% 充电，本项目待实测 | 关 | [协议](brands/machenike.md) |
 | 游狼 G-Wolves | 其余 17 款及共享 8K 接收器 | `33E4` 目录 | Feature / 17 字节 | 仅回放，接收器不代表具体鼠标 | 未启用 | [协议](brands/gwolves.md) |

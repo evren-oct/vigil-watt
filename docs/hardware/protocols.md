@@ -51,6 +51,8 @@
 | 华硕 ASUS ROG | Strix Scope II 96（Omni 接收器） | `0B05:1ACE` | [asus-rog.md](brands/asus-rog.md) | 贡献者真机 95% |
 | 前行者 EWEADN | X87 键盘 / S9 鼠标 | `0C45:FEFE` / `372E:1026` | [eweadn.md](brands/eweadn.md) | 贡献者真机 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | [valkyrie.md](brands/valkyrie.md) | 本机验证（被动嗅探，零写入） |
+| 乌龟海岸 TURTLE BEACH | Stealth 600X Gen 3（600 MAX） | `10F5:2275` | [turtlebeach.md](brands/turtlebeach.md) | 本机验证（RACE 查询型，控制传输） |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
 | 飞智 FLYDIGI | APEX5 2.4G 接收器 | `37D7:2501` | [flydigi.md](brands/flydigi.md) | 贡献者真机，维护者未复测 |
@@ -73,8 +75,9 @@
 - **`3554` 是 Compx 共用号段**：AULA F99 Pro（`FA09`）、派世 X2 V2（`F508`）、VGN 蜻蜓 F2（`FB56`/`FB57`）都在这里。
   按 VID 猜协议族一定错，判据必须带 usage + 报文长度；`3554:FA09` 上还叠了 AULA F99 Pro、凌豹 K98 与迈从 G75，三者指纹完全一致，
   只能靠会话 ACK 里的型号码分流（[aula.md](brands/aula.md) §1.1、[lingbao.md](brands/lingbao.md) §2、[mchose.md](brands/mchose.md) §5）。
-- **`05AC:024F` 是借用苹果号段**：GANSS GS3104T-Pro 与狼蛛 F108 Pro 的五条接口判据逐条一致，HID 层分不出品牌，
-  唯一可用证据是产品名。
+- **`05AC:024F` 是借用苹果号段**：GANSS GS3104T-Pro、狼蛛 F108 Pro 与瓦尔基里 VK99 的五条接口判据逐条一致，HID 层分不出品牌，
+  唯一可用证据是产品名。VK99 实测自报 `VK99Pro Wireless Receiver` 且自发推送电量帧（GANSS 需写查询），
+  两插件按产品名互斥（GANSS 排除 `VK99/VALKYRIE` 名，Valkyrie 要求产品名必备）。
 - **`1D57:FA65` 被两个品牌共用**：英菲克 ZHEN 读被动 `0x03` 帧，DELUX M900 Pro 读 `0x000A`，靠长度与块结构区分。
 - **`248A` 是 Telink 通用号段**：英菲克 IN9（`5B2F`）与不少键鼠共用它，按 VID 猜协议一定错；
   判据必须带 usage（`0xFF00/0x0001`）与 feature 报文长度（33），见 [inphic.md](brands/inphic.md) §2.1。

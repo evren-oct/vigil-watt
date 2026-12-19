@@ -151,6 +151,34 @@ public sealed class HidDeviceHandle : IDisposable
     }
 
     /// <summary>
+    /// 控制传输写 output report（SET_REPORT）。给"无中断输出端点"的设备用——它们 WriteFile 不可达
+    /// （真机：乌龟海岸接收器，官方软件与 Neap 均走此路径）。report[0] 必须是 report ID，不足 OutputReportLength 自动补零。
+    /// </summary>
+    public bool WriteOutputViaControl(byte[] report)
+    {
+        ushort len = Info.OutputReportLength;
+        if (len == 0 || report.Length == 0 || report.Length > len) return false;
+        var buffer = report.Length == len ? report : Enumerable.Concat(report, new byte[len - report.Length]).ToArray();
+        return NativeHid.HidD_SetOutputReport(_stream.SafeFileHandle, buffer, len);
+    }
+
+    /// <summary>
+    /// 控制传输读 input report（GET_REPORT），同步阻塞、自带设备层超时。给"应答不走中断管道"的设备用
+    /// （真机：乌龟海岸接收器的 RACE 应答只出现在这条路径，ReadInput 永远静默）。
+    /// 返回整帧（含 report ID），失败/长度为 0 返回 null。<b>注意</b>：无新数据时设备/驱动可能回显上一份报告，调用方自行去重。
+    /// </summary>
+    public byte[]? ReadInputViaControl(byte reportId)
+    {
+        ushort len = Info.InputReportLength;
+        if (len == 0) return null;
+        var buffer = new byte[len];
+        buffer[0] = reportId;
+        if (!NativeHid.HidD_GetInputReport(_stream.SafeFileHandle, buffer, len))
+            return null;
+        return buffer;
+    }
+
+    /// <summary>
     /// 读该接口**输出报文**的 report ID（由 caps 的 ReportID 字段给出）。0 = 该接口不使用 report ID；读不到返回 null。
     /// **绝不能硬编码**（北通 T9 三个厂商集合 1/4/5、鲲鹏20 是 2）：写一个该接口没有的 report ID，驱动直接报 ERROR_INVALID_FUNCTION。
     /// 用户态拿不到原始报告描述符（hid.dll 不导出 HidP_GetReportDescriptor），故走 caps。详见 docs/hardware/brands/betop.md §1.3。

@@ -66,6 +66,13 @@ public sealed class TaskbarPillWindow : IDisposable
     private bool _locked;       // 位置锁定：锁定时不响应拖动，轮询也停掉
     private bool _taskbarHorizontal = true;
     private PixelRect _taskbarRect, _trayRect;
+    /// <summary>
+    /// 竖向任务栏（左右停靠）时贴片改为**顶级窗口**：竖条只有 40~50px 宽，装不下 150px 的横向胶囊，
+    /// Place() 让胶囊"挂在桌面那侧"，但子窗口会被父窗口（任务栏）裁剪——桌面那侧根本不渲染，
+    /// 用户看到的只是被切剩的一条（2026-12-19 真机复现：任务栏 48px 宽、贴片 153px 宽）。
+    /// 顶级窗口不受父窗口裁剪，代价是它悬在桌面工作区里，必须靠 TOPMOST 才不被普通窗口盖住
+    /// （与悬浮提示窗同款取舍）。
+    /// </summary>
     private int _refreshQueued;
     private int _rebuildQueued;
     private bool _needRender = true;
@@ -433,7 +440,8 @@ public sealed class TaskbarPillWindow : IDisposable
         }
 
         if (!TryGetTaskbar(out var rect, out var tray, out bool hidden)) return;
-        // 任务栏自动隐藏时只剩约 2px 厚的边：子窗口会自己跟着父窗口走，别按 2px 重算尺寸位置
+
+        // 任务栏自动隐藏时只剩约 2px 厚的边：子窗口自己跟着父窗口走，别按 2px 重算尺寸位置
         if (hidden && _pillH > 0) return;
 
         if (rect != _taskbarRect || tray != _trayRect)
@@ -445,12 +453,15 @@ public sealed class TaskbarPillWindow : IDisposable
 
         // 尺寸每拍按当前矩形与当前缩放重算，不能只在"矩形变了"时算：换线（Type-C / 扩展坞）后
         // 缩放会变而任务栏像素尺寸可能不变，那时贴片会一直用旧尺寸。
+        // 横向任务栏：厚度决定高度，宽度渲染后量出；竖向任务栏：厚度决定宽度，高度渲染后量出（竖排小格堆叠）。
         float scale = dpi / 96f;
-        int height = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
-        if (height != _pillH || scale != _renderScale)
+        int thicknessSize = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
+        int otherBefore = _taskbarHorizontal ? _pillW : _pillH;
+        if (thicknessSize != (_taskbarHorizontal ? _pillH : _pillW) || scale != _renderScale || otherBefore == 0)
         {
-            Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{height}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
-            _pillH = height;
+            Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{_pillH}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
+            if (_taskbarHorizontal) _pillH = thicknessSize;
+            else _pillW = thicknessSize;
             _renderScale = scale;
             _needRender = true;
         }
@@ -461,8 +472,7 @@ public sealed class TaskbarPillWindow : IDisposable
 
     /// <summary>读当前任务栏与托盘矩形（物理像素、屏幕坐标）；<paramref name="hidden"/> 表示自动隐藏已收起。</summary>
     private bool TryGetTaskbar(out PixelRect taskbar, out PixelRect tray, out bool hidden)
-    {
-        taskbar = default;
+    {        taskbar = default;
         tray = default;
         hidden = false;
 
@@ -484,19 +494,33 @@ public sealed class TaskbarPillWindow : IDisposable
 
     private void Render()
     {
-        if (_pillH <= 0) return;   // 还没算出任务栏厚度，等下一拍
+        if (_taskbarHorizontal ? _pillH <= 0 : _pillW <= 0)
+            return;   // 还没算出任务栏厚度，等下一拍
 
         var devices = SelectDevices(out var overflowNames);
-        var bmp = TaskbarPillRenderer.Render(
-            devices, overflowNames,
-            devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d)),
-            TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
-            out int width, out var hits);
+        var remaining = devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d));
+        var skin = TaskbarPillRenderer.SkinFor(IsLightTheme());
+
+        Gdi.Bitmap bmp;
+        if (_taskbarHorizontal)
+        {
+            bmp = TaskbarPillRenderer.Render(
+                devices, overflowNames, remaining, skin, _pillH, Scale,
+                out int width, out var hits);
+            _pillW = width;
+            _hits = hits;
+        }
+        else
+        {
+            bmp = TaskbarPillRenderer.RenderVertical(
+                devices, overflowNames, remaining, skin, _pillW, Scale,
+                out int height, out var hits);
+            _pillH = height;
+            _hits = hits;
+        }
 
         _bitmap?.Dispose();
         _bitmap = bmp;
-        _pillW = width;
-        _hits = hits;
         _needRender = false;
 
         // 电量刷新很勤：同一台仍在鼠标下则只重摆位置，不重新计悬停
@@ -845,7 +869,8 @@ public sealed class TaskbarPillWindow : IDisposable
 
         long lp = lParam.ToInt64();
         int x = unchecked((short)(lp & 0xFFFF));
-        string? id = HitIdAt(x);
+        int y = unchecked((short)((lp >> 16) & 0xFFFF));
+        string? id = HitIdAt(x, y);
 
         if (id != _hoverId)
         {
@@ -899,14 +924,23 @@ public sealed class TaskbarPillWindow : IDisposable
         return ms == 0 ? 400u : ms;
     }
 
-    private string? HitIdAt(int clientX)
+    private string? HitIdAt(int clientX, int clientY)
     {
         if (_hits.Count == 0) return null;
-        var regions = new (int X, int Width)[_hits.Count];
+        if (_taskbarHorizontal)
+        {
+            var regions = new (int X, int Width)[_hits.Count];
+            for (int i = 0; i < _hits.Count; i++)
+                regions[i] = (_hits[i].X, _hits[i].Width);
+            int iHit = TaskbarLayout.HitTest(regions, clientX);
+            return iHit >= 0 ? _hits[iHit].Id : null;
+        }
+
+        var vRegions = new (int Y, int Height)[_hits.Count];
         for (int i = 0; i < _hits.Count; i++)
-            regions[i] = (_hits[i].X, _hits[i].Width);
-        int iHit = TaskbarLayout.HitTest(regions, clientX);
-        return iHit >= 0 ? _hits[iHit].Id : null;
+            vRegions[i] = (_hits[i].Y, _hits[i].Height);
+        int iHitV = TaskbarLayout.HitTestV(vRegions, clientY);
+        return iHitV >= 0 ? _hits[iHitV].Id : null;
     }
 
     private void RepositionTipIfStillHovering()
@@ -1033,7 +1067,10 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         rect = default;
         if (_hwnd == IntPtr.Zero || !Native.GetWindowRect(_hwnd, out var wr)) return false;
-        rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        if (_taskbarHorizontal)
+            rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        else
+            rect = new PixelRect(wr.Left, wr.Top + chip.Y, _pillW, chip.Height);
         return true;
     }
 

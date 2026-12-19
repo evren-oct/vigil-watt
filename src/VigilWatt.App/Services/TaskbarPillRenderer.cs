@@ -43,8 +43,9 @@ public static class TaskbarPillRenderer
             IconStroke: Gdi.Color.FromArgb(0xFF, 0xD2, 0xD2, 0xD2),
             Text: Gdi.Color.FromArgb(0xFF, 0xFF, 0xFF));
 
-    /// <summary>悬停命中一格：客户区 X/宽与提示文案同源自绘制，避免另算宽度偏一两个像素。</summary>
-    public readonly record struct HitChip(string Id, string Tip, int X, int Width);
+    /// <summary>悬停命中一格：客户区矩形与提示文案同源自绘制，避免另算宽度偏一两个像素。
+    /// 横向贴片用 X/Width（Y=0、Height=0 表示"整条高"）；竖排贴片用 Y/Height。</summary>
+    public readonly record struct HitChip(string Id, string Tip, int X, int Width, int Y, int Height);
 
     /// <summary>折叠格（+N）的稳定 Id，重绘后仍能对上同一悬停目标。</summary>
     public const string OverflowHitId = ":overflow:";
@@ -81,6 +82,121 @@ public static class TaskbarPillRenderer
     }
 
     private enum PieceKind { Chip, Divider, Overflow, Empty }
+
+    // ---- 竖排（竖向任务栏专用）：图标在上、百分比在下的小格堆叠 ----
+
+    /// <summary>竖排单格高（DIP）= 图标 15 + 图文距 2 + 百分比行高约 17。</summary>
+    public const double VTileHDip = 34;
+    /// <summary>竖排上下留白（DIP）。</summary>
+    public const double VTilePadVDip = 4;
+    /// <summary>竖排图标与文字的间距（DIP）。</summary>
+    private const double VIconTextGap = 2;
+
+    /// <summary>
+    /// 画竖排贴片：每台设备一格（图标居中在上、百分比居中在下），宽度由调用方按任务栏厚度给定，
+    /// 高度按格数在本方法内量出。<paramref name="overflowNames"/> 非空时末尾追加一个 "+N" 格。
+    /// </summary>
+    public static Gdi.Bitmap RenderVertical(
+        IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
+        IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
+        Skin skin, int widthPx, float scale,
+        out int heightPx, out IReadOnlyList<HitChip> hits)
+    {
+        using var percentFont = new Gdi.Font("Microsoft YaHei UI", (float)(PercentFontSize * scale), Gdi.FontStyle.Bold, Gdi.GraphicsUnit.Pixel);
+        using var plainFont = new Gdi.Font("Microsoft YaHei UI", (float)(EmptyFontSize * scale), Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
+        using var sf = (Gdi.StringFormat)Gdi.StringFormat.GenericTypographic.Clone();
+        sf.FormatFlags |= Gdi.StringFormatFlags.NoWrap | Gdi.StringFormatFlags.MeasureTrailingSpaces;
+        sf.LineAlignment = Gdi.StringAlignment.Center;
+        sf.Alignment = Gdi.StringAlignment.Center;
+
+        int tileH = (int)Math.Ceiling(VTileHDip * scale);
+        int padV = (int)Math.Ceiling(VTilePadVDip * scale);
+        int tiles = Math.Max(1, devices.Count + (overflowNames.Count > 0 ? 1 : 0));   // 暂无设备 = 1 格提示
+        int height = (int)Math.Ceiling(Math.Clamp(
+            tiles * tileH + padV * 2, MinVerticalHDip, MaxVerticalHDip));
+        var bmp = new Gdi.Bitmap(widthPx, height, GdiImaging.PixelFormat.Format32bppPArgb);
+
+        var hitsList = new List<HitChip>();
+        using (var g = Gdi.Graphics.FromImage(bmp))
+        {
+            g.SmoothingMode = Gdi2.SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+            g.Clear(Gdi.Color.Transparent);
+            using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
+                g.FillRectangle(hit, 0, 0, widthPx, height);
+
+            int y = padV;
+            if (devices.Count == 0 && overflowNames.Count == 0)
+            {
+                DrawText(g, "暂无", plainFont, Fade(skin.Text, 0.6f),
+                    new Gdi.RectangleF(0, y, widthPx, tileH), sf);
+                y += tileH;
+            }
+            else
+            {
+                foreach (var d in devices)
+                {
+                    DrawChipVertical(g, d, skin, widthPx, y, tileH, scale, percentFont, sf);
+                    hitsList.Add(BuildVerticalHit(d, remainingTimeEstimates, y, tileH));
+                    y += tileH;
+                }
+                if (overflowNames.Count > 0)
+                {
+                    DrawText(g, $"+{overflowNames.Count}", percentFont, Fade(skin.Text, 0.6f),
+                        new Gdi.RectangleF(0, y, widthPx, tileH), sf);
+                    hitsList.Add(new HitChip(
+                        OverflowHitId, string.Join("\n", overflowNames),
+                        0, widthPx, y, tileH));
+                    y += tileH;
+                }
+            }
+        }
+
+        heightPx = height;
+        hits = hitsList;
+        return bmp;
+    }
+
+    /// <summary>竖排单格：图标居中在上（充电时右下角叠闪电），百分比居中在下。</summary>
+    private static void DrawChipVertical(
+        Gdi.Graphics g, DeviceStatus d, Skin skin, int widthPx, int y, int tileH, float scale,
+        Gdi.Font percentFont, Gdi.StringFormat sf)
+    {
+        var charging = DeviceStatusFormatter.IsCharging(d.Charging);
+        var state = UiPalette.ToDrawing(UiPalette.BatteryLevel(d.BatteryPercent, charging));
+
+        float iconBox = (float)(IconBox * scale);
+        float iconX = (widthPx - iconBox) / 2f;
+        DeviceIconFactory.DrawGlyph(g, d.Kind, skin.IconStroke,
+            new Gdi.RectangleF(iconX, y + (float)(VIconTextGap * scale), iconBox, iconBox), scale);
+        if (charging)
+        {
+            // 闪电叠在图标右下角，尺寸略缩避免出格
+            float bw = (float)(BoltW * scale) * 0.9f, bh = (float)(BoltH * scale) * 0.9f;
+            DrawBoltAt(g, state, iconX + iconBox - bw * 0.6f, y + (float)(VIconTextGap * scale) + iconBox - bh * 0.5f, bw, bh);
+        }
+
+        var text = PercentText(d);
+        float textH = tileH - iconBox - (float)(VIconTextGap * 2 * scale);
+        DrawText(g, text, percentFont, state,
+            new Gdi.RectangleF(0, y + iconBox + (float)(VIconTextGap * scale), widthPx, textH), sf);
+    }
+
+    private static HitChip BuildVerticalHit(
+        DeviceStatus d, IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
+        int y, int tileH)
+    {
+        string tip = d.DisplayName;
+        if (remainingTimeEstimates != null && remainingTimeEstimates.TryGetValue(d.Id, out var remaining))
+            tip += remaining.IsAvailable
+                ? $"\n约{RemainingTimeEstimator.Format(remaining.Remaining!.Value)}剩余"
+                : $"\n{remaining.Explain()}";
+        if (PointerTelemetryFormatter.Summary(d, DateTimeOffset.Now) is { } pointer)
+            tip += $"\n{pointer}";
+        return new HitChip(d.Id, tip, 0, 0, y, tileH);
+    }
+
+    private const double MinVerticalHDip = 30, MaxVerticalHDip = 400;
 
     private readonly record struct Piece(PieceKind Kind, DeviceStatus? Device, int Overflow, string? OverflowTip, float X, float Width);
 
@@ -146,13 +262,15 @@ public static class TaskbarPillRenderer
                     tip += $"\n{pointer}";
                 hits.Add(new HitChip(
                     piece.Device.Id, tip,
-                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width)));
+                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width),
+                    0, 0));
             }
             else if (piece.Kind == PieceKind.Overflow && !string.IsNullOrEmpty(piece.OverflowTip))
             {
                 hits.Add(new HitChip(
                     OverflowHitId, piece.OverflowTip,
-                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width)));
+                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width),
+                    0, 0));
             }
         }
         return hits;
@@ -222,7 +340,11 @@ public static class TaskbarPillRenderer
     private static void DrawBolt(Gdi.Graphics g, Gdi.Color color, float x, int heightPx, float scale)
     {
         float w = (float)(BoltW * scale), h = (float)(BoltH * scale);
-        float top = (heightPx - h) / 2f;
+        DrawBoltAt(g, color, x, (heightPx - h) / 2f, w, h);
+    }
+
+    private static void DrawBoltAt(Gdi.Graphics g, Gdi.Color color, float x, float top, float w, float h)
+    {
         using var path = new Gdi2.GraphicsPath();
         path.AddPolygon(
         [

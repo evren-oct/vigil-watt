@@ -76,6 +76,17 @@ public static class TaskbarLayout
         return (int)Math.Round(offsetPx * (double)currentDpi / storedDpi);
     }
 
+    /// <summary>竖排命中：客户区 Y 落在哪一格；分隔缝返回 -1（与横向 <see cref="HitTest"/> 同语义）。</summary>
+    public static int HitTestV(IReadOnlyList<(int Y, int Height)> regions, int clientY)
+    {
+        for (int i = 0; i < regions.Count; i++)
+        {
+            var r = regions[i];
+            if (clientY >= r.Y && clientY < r.Y + r.Height) return i;
+        }
+        return -1;
+    }
+
     /// <summary>客户区 X 落在哪一格；分隔缝返回 -1。</summary>
     public static int HitTest(IReadOnlyList<(int X, int Width)> regions, int clientX)
     {

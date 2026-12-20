@@ -142,7 +142,7 @@ public static class TaskbarPillRenderer
                 string tip = piece.Device.DisplayName;
                 if (remainingTimeEstimates != null && remainingTimeEstimates.TryGetValue(piece.Device.Id, out var remaining))
                     tip += remaining.IsAvailable
-                        ? $"\n约{RemainingTimeEstimator.Format(remaining.Remaining!.Value)}剩余"
+                        ? $"\n约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余"
                         : $"\n{remaining.Explain()}";
                 // 贴片横向放不下 DPI（单格会从 60px 涨到 120px），只挂在悬停提示里，宽度零成本
                 if (PointerTelemetryFormatter.Summary(piece.Device, DateTimeOffset.Now) is { } pointer)

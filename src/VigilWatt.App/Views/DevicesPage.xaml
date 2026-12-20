@@ -120,6 +120,26 @@
                                 </StackPanel>
                                 <ProgressBar Value="{x:Bind Progress, Mode=OneWay}" Maximum="100" Height="4"
                                              CornerRadius="2" Foreground="{x:Bind ProgressBrush, Mode=OneWay}" />
+                                <!-- 设备详情：指针指标行 + 协议/剩余时间/更新时间副行；没有指标的设备指标行折叠 -->
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="11" Visibility="{x:Bind HasPointer, Mode=OneWay}"
+                                               TextTrimming="CharacterEllipsis">
+                                        <Run Text="{x:Bind DpiLabel, Mode=OneWay}" Foreground="{x:Bind DpiLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" " />
+                                        <Run Text="{x:Bind DpiValue, Mode=OneWay}" Foreground="{x:Bind DpiValueBrush, Mode=OneWay}" />
+                                        <Run Text="{x:Bind LevelSeparator, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                        <Run Text="{x:Bind LevelLabel, Mode=OneWay}" Foreground="{x:Bind LevelLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" " />
+                                        <Run Text="{x:Bind LevelValue, Mode=OneWay}" Foreground="{x:Bind LevelValueBrush, Mode=OneWay}" />
+                                        <Run Text="{x:Bind RateSeparator, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                        <Run Text="{x:Bind RateLabel, Mode=OneWay}" Foreground="{x:Bind RateLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" " />
+                                        <Run Text="{x:Bind RateValue, Mode=OneWay}" Foreground="{x:Bind RateValueBrush, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{x:Bind SubText, Mode=OneWay}" FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                </StackPanel>
                             </StackPanel>
                             <TextBlock Grid.Column="2" MinWidth="64" TextAlignment="Right"
                                        VerticalAlignment="Center"

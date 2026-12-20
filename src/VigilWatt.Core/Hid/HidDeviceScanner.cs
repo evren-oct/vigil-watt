@@ -75,9 +75,7 @@ public static class HidDeviceScanner
         }
 
         // 明细只在设备集合变化时打，去重交给 Log.InfoOnChange（见 docs/dev/logging.md）。
-        var signature = string.Join("|", list
-            .Select(d => $"{d.VendorId:X4}:{d.ProductId:X4}:{d.UsagePage:X4}:{d.Usage:X4}:{d.InputReportLength}:{d.OutputReportLength}:{d.FeatureReportLength}")
-            .OrderBy(s => s, StringComparer.Ordinal));
+        var signature = SignatureOf(list);
         if (Log.InfoOnChange("hid-scan-signature", signature,
                 $"HID 扫描完成，共 {list.Count} 个接口（设备集合有变化，明细见 Debug 档）"))
         {
@@ -86,6 +84,12 @@ public static class HidDeviceScanner
         }
         return list;
     }
+
+    /// <summary>当前 HID 接口集合指纹（不含路径）：设备集合变化判定与后台匹配范围升级共用。</summary>
+    public static string SignatureOf(IReadOnlyList<HidDeviceInfo> devices) =>
+        string.Join("|", devices
+            .Select(d => $"{d.VendorId:X4}:{d.ProductId:X4}:{d.UsagePage:X4}:{d.Usage:X4}:{d.InputReportLength}:{d.OutputReportLength}:{d.FeatureReportLength}")
+            .OrderBy(s => s, StringComparer.Ordinal));
 
     private static HidDeviceInfo? Inspect(string path, List<string> meta)
     {

@@ -223,6 +223,19 @@
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
                                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="仅刷新时全量匹配" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="后台稳态扫描只匹配已注册过的设备；插拔新设备、启动首轮或点「刷新」时会全量匹配一次。关闭后每轮扫描全部 HID 接口"
+                                               Style="{StaticResource RowDescStyle}" MaxWidth="460" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" x:Name="OnlyMatchRegisteredToggle"
+                                              OnContent="开" OffContent="关"
+                                              MinWidth="0" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Text="监控本机电量" Style="{StaticResource RowTitleStyle}" />
                                     <TextBlock Text="把笔记本电池也显示在设备列表、小组件与历史统计里。台式机无电池时不显示"
                                                Style="{StaticResource RowDescStyle}" MaxWidth="460" />

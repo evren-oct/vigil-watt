@@ -111,10 +111,11 @@ public sealed partial class DevicesPage : Page
         foreach (var row in _rows) existing[row.Id] = row;
 
         var fresh = new List<DeviceRowModel>(devices.Count);
+        var now = DateTimeOffset.Now;
         foreach (var d in devices)
         {
             if (!existing.Remove(d.Id, out var row)) row = new DeviceRowModel();
-            row.Update(d, settings);
+            row.Update(d, settings, App.Services.Manager.GetRemainingTimeEstimate(d), now);
             fresh.Add(row);
         }
 
@@ -1144,7 +1145,8 @@ public sealed partial class DevicesPage : Page
         try
         {
             // 等整轮跑完（含 BLE 异步补读）。若自动轮询正在进行，这里会复用那一轮，不会白跑也不会被丢弃。
-            await App.Services.Manager.RequestPollAsync();
+            // 手动刷新走全量匹配：未登记的新设备只在这里被发现并登记。
+            await App.Services.Manager.RequestPollAsync(fullMatch: true);
         }
         catch (Exception ex)
         {

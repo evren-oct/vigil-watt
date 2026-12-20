@@ -2,7 +2,7 @@
 
 > 本文件由 `python scripts/gen-doc-index.py` 生成，不要手改。
 > 新增/移动文档后重跑；`--check` 会在过期时退出码 1。日期取 git 最后提交，未入库文件用文件时间。
-> 共 111 份 Markdown；最后生成：2026-12-15。
+> 共 112 份 Markdown；最后生成：2026-12-20。
 
 ## architecture
 
@@ -28,8 +28,8 @@
 | [plugin-standard.md](dev/plugin-standard.md) | 厂商插件架构标准 | — | 2026-12-13 |
 | [protocol-json.md](dev/protocol-json.md) | 协议 JSON 怎么写（数据化的边界） | — | 2026-12-13 |
 | [review-standard.md](dev/review-standard.md) | 代码审查标准与流程 | — | 2026-12-13 |
-| [runtime-pitfalls.md](dev/runtime-pitfalls.md) | 运行时坑 | — | 2026-11-30 |
-| [ui-style.md](dev/ui-style.md) | 界面视觉规则 | — | 2026-11-26 |
+| [runtime-pitfalls.md](dev/runtime-pitfalls.md) | 运行时坑 | — | 2026-12-20 |
+| [ui-style.md](dev/ui-style.md) | 界面视觉规则 | — | 2026-12-20 |
 | [vendor-onboarding-process.md](dev/vendor-onboarding-process.md) | 新厂商接入流程 | — | 2026-12-13 |
 | [vendor-plugin-reference-index.md](dev/vendor-plugin-reference-index.md) | 四大厂商参考实现索引 | — | 2026-12-13 |
 
@@ -38,7 +38,7 @@
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
 | [01-hid-ble.md](dev/runtime-pitfalls/01-hid-ble.md) | 运行时坑 · HID / BLE 读取 | — | 2026-11-26 |
-| [02-shell-ui.md](dev/runtime-pitfalls/02-shell-ui.md) | 运行时坑 · 窗口、页面与列表 | — | 2026-11-26 |
+| [02-shell-ui.md](dev/runtime-pitfalls/02-shell-ui.md) | 运行时坑 · 窗口、页面与列表 | — | 2026-12-20 |
 | [03-tray.md](dev/runtime-pitfalls/03-tray.md) | 运行时坑 · 托盘 | — | 2026-11-26 |
 | [04-widget.md](dev/runtime-pitfalls/04-widget.md) | 运行时坑 · 桌面小组件 | — | 2026-11-26 |
 | [05-taskbar-pill.md](dev/runtime-pitfalls/05-taskbar-pill.md) | 运行时坑 · 任务栏电量贴片 | — | 2026-11-30 |
@@ -54,7 +54,7 @@
 | [README.md](hardware/README.md) | 硬件协议文档 | — | 2026-11-23 |
 | [safety.md](hardware/safety.md) | 硬件安全规则（必读） | — | 2026-12-13 |
 | [sources.md](hardware/sources.md) | 协议与实现来源索引 | — | 2026-11-30 |
-| [support-matrix.md](hardware/support-matrix.md) | 设备支持矩阵 | — | 2026-12-13 |
+| [support-matrix.md](hardware/support-matrix.md) | 设备支持矩阵 | — | 2026-12-15 |
 
 ## hardware/brands
 
@@ -76,7 +76,7 @@
 | [inphic.md](hardware/brands/inphic.md) | 英菲克（ZHEN 1D57:FA65 / IN9 248A:5B2F） | — | 2026-11-11 |
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-11-23 |
 | [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-11-23 |
-| [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-13 |
+| [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-15 |
 | [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-30 |
 | [pulsar.md](hardware/brands/pulsar.md) | 派世 Pulsar X2 V2（dongle 3554:F508） | — | 2026-11-11 |
 | [rapoo.md](hardware/brands/rapoo.md) | 雷柏 Rapoo (VID_24AE) —— V2 世代 status-report7 协议 —— ✅ 插件已落地（纯被动） | — | 2026-12-13 |
@@ -96,8 +96,8 @@
 | [ilovbee.md](hardware/devices/ilovbee.md) | ilovbee b98 键盘（`258A:01BB`） | — | 2026-11-11 |
 | [inzone-h9.md](hardware/devices/inzone-h9.md) | 索尼 INZONE H9 II（WH-G900N2，`054C:0FA8`）—— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-11-11 |
 | [langtu.md](hardware/devices/langtu.md) | 狼途 LANGTU T98（`1A2C:8FFF`） | — | 2026-11-11 |
-| [mchose-v9-pro.md](hardware/devices/mchose-v9-pro.md) | MCHOSE V9 Pro 耳机 2.4G 电量 | — | 2026-11-11 |
-| [mchose-x9.md](hardware/devices/mchose-x9.md) | MCHOSE X9 耳机 2.4G 电量 | — | 2026-11-23 |
+| [mchose-v9-pro.md](hardware/devices/mchose-v9-pro.md) | MCHOSE V9 Pro 耳机 2.4G 电量 | — | 2026-12-15 |
+| [mchose-x9.md](hardware/devices/mchose-x9.md) | MCHOSE X9 耳机 2.4G 电量 | — | 2026-12-15 |
 | [razer-headset.md](hardware/devices/razer-headset.md) | Razer BlackShark V2 Pro (2023) | — | 2026-11-11 |
 | [razer-kraken.md](hardware/devices/razer-kraken.md) | 雷蛇 Kraken V4 耳机（接收器 `1532:056C`） | — | 2026-11-11 |
 | [razer-viper-se.md](hardware/devices/razer-viper-se.md) | 雷蛇 Viper V3 Pro SE | — | 2026-11-11 |
@@ -108,9 +108,9 @@
 |---|---|---|---|
 | [betop-catalog.md](hardware/reference/betop-catalog.md) | 北通设备目录（2026-11-16） | — | 2026-12-13 |
 | [betop-official-client.md](hardware/reference/betop-official-client.md) | 北通（BETOP）智控客户端协议逆向报告 | — | 2026-11-18 |
-| [coverage-audit.md](hardware/reference/coverage-audit.md) | 厂商目录覆盖审计 | — | 2026-12-13 |
+| [coverage-audit.md](hardware/reference/coverage-audit.md) | 厂商目录覆盖审计 | — | 2026-12-15 |
 | [mchose-catalog.md](hardware/reference/mchose-catalog.md) | 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向；2026-12-03 补 K7 Ultra Feature） | — | 2026-12-13 |
-| [mchose-compatibility-matrix.md](hardware/reference/mchose-compatibility-matrix.md) | 迈从 MCHOSE 协议族兼容矩阵（方案） | 已实施（2026-12-14） | 2026-12-13 |
+| [mchose-compatibility-matrix.md](hardware/reference/mchose-compatibility-matrix.md) | 迈从 MCHOSE 协议族兼容矩阵（方案） | 已实施（2026-12-14） | 2026-12-15 |
 | [mchose-dpi-report-rate-audit.md](hardware/reference/mchose-dpi-report-rate-audit.md) | MCHOSE 0x4D：DPI / 回报率只读协议证据审计（M2-4A） | — | 2026-11-11 |
 | [rapoo-catalog.md](hardware/reference/rapoo-catalog.md) | 雷柏设备目录与协议族（2026-11-01 逆向 AHUB 2.0） | — | 2026-12-13 |
 
@@ -118,15 +118,16 @@
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-12-01 |
+| [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-12-20 |
 | [capture.md](project/capture.md) | 设备诊断（USB/HID 采集） | — | 2026-11-23 |
-| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-13 |
+| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-20 |
 | [code-flow.md](project/code-flow.md) | 代码流程 | — | 2026-11-23 |
 | [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-11-30 |
+| [device-icons.md](project/device-icons.md) | 设备图标选择 | — | 2026-12-20 |
 | [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-12-01 |
 | [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-11-30 |
 | [experience.md](project/experience.md) | 项目经验 | 经验附录，不是规则 | 2026-11-23 |
-| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-12-13 |
+| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-12-15 |
 | [pointer-telemetry.md](project/pointer-telemetry.md) | 指针遥测（DPI / 回报率） | — | 2026-11-23 |
 | [release-notes.md](project/release-notes.md) | 更新日志（用户向） | — | 2026-11-30 |
 
@@ -172,10 +173,10 @@
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [user-guide.md](user/user-guide.md) | 使用说明 | — | 2026-11-30 |
+| [user-guide.md](user/user-guide.md) | 使用说明 | — | 2026-12-20 |
 
 ## 根目录
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [README.md](README.md) | 文档导航 | — | 2026-12-13 |
+| [README.md](README.md) | 文档导航 | — | 2026-12-20 |

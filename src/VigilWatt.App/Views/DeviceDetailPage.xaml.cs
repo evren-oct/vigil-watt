@@ -439,7 +439,7 @@ public sealed partial class DeviceDetailPage : Page
         var remaining = App.Services.Manager.GetRemainingTimeEstimate(d);
         if (remaining.IsAvailable)
         {
-            RemainingText.Text = $"可用约 {RemainingTimeEstimator.Format(remaining.Remaining!.Value)}";
+            RemainingText.Text = $"可用约 {RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}";
             RemainingText.Visibility = Visibility.Visible;
         }
         else
@@ -618,7 +618,7 @@ public sealed partial class DeviceDetailPage : Page
         var startedAt = DateTimeOffset.Now;
         try
         {
-            await App.Services.Manager.RequestPollAsync();
+            await App.Services.Manager.RequestPollAsync(fullMatch: true);
         }
         catch (Exception ex)
         {

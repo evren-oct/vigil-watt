@@ -150,6 +150,12 @@ public class AppSettings
     /// <summary>按日日志的保留天数，超期文件在启动/跨天时清理；0 = 不清理。**重启生效**（启动时赋给 Log.RetentionDays）。</summary>
     public int LogRetentionDays { get; set; } = 14;
 
+    /// <summary>默认 true：后台稳态扫描只匹配已登记的 HID 设备；启动首轮、插拔变化与手动刷新时才全量匹配。</summary>
+    public bool OnlyMatchRegisteredDevices { get; set; } = true;
+
+    /// <summary>已登记的 HID 设备（VID:PID → 记录）：设备首次入库时写入，供后台扫描过滤无效匹配。</summary>
+    public ConcurrentDictionary<string, RegisteredHidDevice> RegisteredHidDevices { get; set; } = new();
+
     [JsonIgnore]
     private static readonly string SettingsPath = Path.Combine(AppPaths.RootDir, "settings.json");
 
@@ -190,6 +196,7 @@ public class AppSettings
             _cached.BlockedDevices ??= new ConcurrentDictionary<string, BlockedDevice>();
             _cached.DismissedDevices ??= new ConcurrentDictionary<string, long>();
             _cached.IgnoredDevices ??= new ConcurrentDictionary<string, IgnoredDevice>();
+            _cached.RegisteredHidDevices ??= new ConcurrentDictionary<string, RegisteredHidDevice>();
             _cached.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(_cached.DeviceImageSourceMode);
 
             // 老 settings.json 缺新插件的开关键时补默认值：反序列化会用 JSON 里的字典**整体替换**默认字典，

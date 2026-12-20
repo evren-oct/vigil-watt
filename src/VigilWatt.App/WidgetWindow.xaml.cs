@@ -569,7 +569,35 @@ public sealed partial class WidgetWindow : Window
     {
         e.Handled = true;
         var pos = Native.GetCursorPos();
-        AppPopupMenu.Show(WinRT.Interop.WindowNative.GetWindowHandle(this), pos.X, pos.Y);
+        AppPopupMenu.Show(WinRT.Interop.WindowNative.GetWindowHandle(this), pos.X, pos.Y,
+            onRefresh: RefreshFromMenu, onCloseWidget: CloseFromMenu);
+    }
+
+    private void RefreshFromMenu() => _ = RefreshFromMenuAsync();
+
+    /// <summary>右键「刷新」：与主界面刷新同义（全量匹配），跑完再按最新状态重画。</summary>
+    private async Task RefreshFromMenuAsync()
+    {
+        try
+        {
+            await App.Services.Manager.RequestPollAsync(fullMatch: true);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("小组件手动刷新失败", ex);
+        }
+        RequestRefresh();
+    }
+
+    /// <summary>右键「关闭小组件」：与设置页关掉开关一致，落盘后关闭窗口，重启不会再出现。</summary>
+    private void CloseFromMenu()
+    {
+        var settings = App.Services.Settings;
+        settings.WidgetEnabled = false;
+        if (!settings.Save())
+            Log.Warn("关闭小组件：设置保存失败，本次仍关闭窗口");
+        App.Services.Widget = null;
+        Close();
     }
 
     // ---------- 显示模式 ----------

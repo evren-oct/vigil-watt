@@ -269,7 +269,7 @@ public sealed partial class StatsPage : Page
         try
         {
             // 等整轮跑完（含 BLE 异步补读）。若自动轮询正在进行，这里会复用那一轮，不会白跑也不会被丢弃。
-            await App.Services.Manager.RequestPollAsync();
+            await App.Services.Manager.RequestPollAsync(fullMatch: true);
         }
         catch (Exception ex)
         {

@@ -14,7 +14,7 @@
 - UI 改版（2026-11-26）：7 页统一令牌、侧栏分「监控 / 系统」、设置页折叠分组；侧栏与 10 种设备图标统一取 Tabler Icons 3.31.0（导航字体子集 + 设备 SVG 路径，XAML 与 GDI+ 同源）。本机 Win11 25H2 + 150% DPI 已看，Win10 与深色主题未复核（CR-182）。
 - 罗技 ReceiverIdentity 已全量开放，连接推断覆盖 Bolt / Unifying / LIGHTSPEED / Nano；C548 的 `0xB5/0x03` 真机无回包，容量走目录 6 槽；`0x0005` 设备名改按块读、上限 64，待真机复验（CR-163）。细节见 `hardware/logitech.md` §1。
 - 迈从主动查询已加目录能力白名单：未登记/未验证接口零写入；G87、G87 V2、CZ、0x4D、Gmouse、V9/X9、G75 Pro 保持查询。见 `hardware/safety.md` §3 与 `reviews/beta-1-release-readiness-audit.md`。
-- 设备列表支持右键改名/图标、忽略、删除离线设备与恢复；剩余时间估算至少 3 个时间点且有净下降才显示；贴片可按显示名筛选设备。见 `code-flow.md` §5。
+- 设备列表支持右键改名/图标、忽略、删除离线设备与恢复；剩余时间估算至少 3 个时间点且有净下降才显示；贴片可按显示名筛选设备。见 `code-flow.md` §5。主列表已恢复 DPI / 档位 / 回报率与「协议 · 剩余时间 · 更新时刻」详情行，详情页剩余时间带总小时数；小组件右键可刷新 / 关闭；日志有每秒限流、相同消息去重与 32 MB 单文件上限；后台稳态默认只匹配已登记 `VID:PID` 设备，启动首轮 / 插拔变化 / 刷新时全量匹配（设置可关，见 `code-flow.md` §2.4）。
 - 详情页 Hero 已接产品图（迈从 / 罗技 / 雷柏 / 北通）；manifest 内置、PNG 当前从 R2 按需下载（123 直链空间要求登录，暂不启用），R2 base 已填并抽样 30 张通过。设置页可切来源/关联网/清缓存；列表 / 贴片 / 小组件不显示产品图。规则见 `project/device-images.md`、`project/device-images-remote.md`。
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。

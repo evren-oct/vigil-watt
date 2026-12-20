@@ -83,6 +83,7 @@ public sealed partial class SettingsPage : Page
         StartMinimizedToggle.IsOn = s.StartMinimized;
         AutostartToggle.IsOn = AutostartService.IsEnabled();
         WidgetToggle.IsOn = s.WidgetEnabled;
+        OnlyMatchRegisteredToggle.IsOn = s.OnlyMatchRegisteredDevices;
         SystemBatteryToggle.IsOn = s.MonitorSystemBattery;
         DeviceImagesOnlineToggle.IsOn = s.DeviceImagesOnline;
         SelectByTag(DeviceImageSourceCombo,
@@ -972,6 +973,7 @@ public sealed partial class SettingsPage : Page
         s.StartMinimized = StartMinimizedToggle.IsOn;
         s.Autostart = AutostartToggle.IsOn;
         s.WidgetEnabled = WidgetToggle.IsOn;
+        s.OnlyMatchRegisteredDevices = OnlyMatchRegisteredToggle.IsOn;
         s.MonitorSystemBattery = SystemBatteryToggle.IsOn;
         s.DeviceImagesOnline = DeviceImagesOnlineToggle.IsOn;
         s.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(

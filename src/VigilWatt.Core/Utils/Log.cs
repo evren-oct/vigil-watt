@@ -52,6 +52,26 @@ public static class Log
     private static DateTime _lastFallbackUtc = DateTime.MinValue;
     private static bool _disabled;   // 连兜底都写不进去 → 彻底放弃，不递归
 
+    // ---- 写入保护：限流 / 相同消息去重 / 单文件上限（docs/dev/logging.md §6.6）----
+    private const int DefaultMaxLinesPerSecond = 80;
+    private const int DefaultRateLimitBurst = 160;
+    private const long DefaultMaxFileBytes = 32 * 1024 * 1024;
+    private static readonly TimeSpan DuplicateWindow = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan LimitNoticeInterval = TimeSpan.FromSeconds(5);
+
+    private static int _maxLinesPerSecond = DefaultMaxLinesPerSecond;
+    private static int _rateLimitBurst = DefaultRateLimitBurst;
+    private static long _maxFileBytes = DefaultMaxFileBytes;
+    private static double _tokens = DefaultRateLimitBurst;
+    private static long _tokensAtMs;
+    private static string _lastTag = "";
+    private static string _lastMessage = "";
+    private static long _lastWrittenAtMs = long.MinValue;
+    private static long _suppressedLines;
+    private static long _lastLimitNoticeMs = long.MinValue;
+    private static long _currentFileBytes;
+    private static bool _fileCapReached;
+
     /// <summary>最低输出级别（默认 <see cref="LogLevel.Info"/>）。启动时由 AppSettings.LogLevel 赋值；**重启生效**，不追求热更新（避免跨线程读静态字段）。</summary>
     public static LogLevel MinLevel { get; set; } = LogLevel.Info;
 
@@ -178,7 +198,37 @@ public static class Log
             _logDir = logDir;
             InfoStateByKey.Clear();
             ThrottleTicksByKey.Clear();
+            ResetWriteProtection();
         }
+    }
+
+    /// <summary>测试接缝：临时收紧限流与单文件上限；<see cref="RedirectTo"/> 会恢复默认值。</summary>
+    internal static void ConfigureLimitsForTest(int maxLinesPerSecond, int burst, long maxFileBytes)
+    {
+        lock (Gate)
+        {
+            _maxLinesPerSecond = Math.Max(1, maxLinesPerSecond);
+            _rateLimitBurst = Math.Max(1, burst);
+            _maxFileBytes = Math.Max(128, maxFileBytes);
+            _tokens = _rateLimitBurst;
+            _tokensAtMs = 0;
+        }
+    }
+
+    private static void ResetWriteProtection()
+    {
+        _maxLinesPerSecond = DefaultMaxLinesPerSecond;
+        _rateLimitBurst = DefaultRateLimitBurst;
+        _maxFileBytes = DefaultMaxFileBytes;
+        _tokens = DefaultRateLimitBurst;
+        _tokensAtMs = 0;
+        _lastTag = "";
+        _lastMessage = "";
+        _lastWrittenAtMs = long.MinValue;
+        _suppressedLines = 0;
+        _lastLimitNoticeMs = long.MinValue;
+        _currentFileBytes = 0;
+        _fileCapReached = false;
     }
 
     /// <summary>退出前收尾：刷盘并释放句柄。挂在**真实退出路径**上（见 TrayService.Exit）。</summary>
@@ -269,22 +319,128 @@ public static class Log
         if (_disabled) return;
 
         var now = DateTime.Now;
-        var line = $"{now:yyyy-MM-dd HH:mm:ss.fff} [{tag}] {message}{Environment.NewLine}";
+        var line = FormatLine(now, tag, message);
         lock (Gate)
         {
             if (!EnsureWriter(now.Date)) { OnFailure(); return; }
 
-            try
+            long nowMs = Environment.TickCount64;
+            int lines = CountLogicalLines(message);
+
+            // 同一消息在短窗口内只记一次：异常循环每拍都抛同一份堆栈时，日志量从"每拍 N 行"降到每窗口 1 行
+            if (tag == _lastTag && message == _lastMessage &&
+                _lastWrittenAtMs != long.MinValue &&
+                nowMs - _lastWrittenAtMs < DuplicateWindow.TotalMilliseconds)
             {
-                _writer!.Write(line);
-                _consecutiveFailures = 0;
+                Suppress(lines, nowMs, now);
+                return;
             }
-            catch
+
+            RefillTokens(nowMs);
+            // 单条超长堆栈也允许在桶满时通过：按突发上限封顶扣费，避免一次合法大异常被直接丢掉
+            int cost = Math.Min(lines, _rateLimitBurst);
+            if (_tokens < cost)
             {
-                CloseWriterQuietly();
-                _nextRetryUtc = DateTime.UtcNow + RetryBackoff;
-                OnFailure();
+                Suppress(lines, nowMs, now);
+                return;
             }
+
+            if (_suppressedLines > 0)
+                WriteLimitNotice(nowMs, now);
+
+            int bytes = Utf8NoBom.GetByteCount(line);
+            if (!HasRoomFor(bytes, now))
+            {
+                _suppressedLines += lines;
+                return;
+            }
+
+            _tokens -= cost;
+            if (!WriteLineDirect(line)) return;
+            _lastTag = tag;
+            _lastMessage = message;
+            _lastWrittenAtMs = nowMs;
+        }
+    }
+
+    private static string FormatLine(DateTime now, string tag, string message)
+        => $"{now:yyyy-MM-dd HH:mm:ss.fff} [{tag}] {message}{Environment.NewLine}";
+
+    private static int CountLogicalLines(string message)
+    {
+        int lines = 1;
+        foreach (var c in message)
+            if (c == '\n') lines++;
+        return lines;
+    }
+
+    private static void RefillTokens(long nowMs)
+    {
+        if (_tokensAtMs == 0)
+        {
+            _tokensAtMs = nowMs;
+            _tokens = _rateLimitBurst;
+            return;
+        }
+        long elapsed = nowMs - _tokensAtMs;
+        if (elapsed <= 0) return;
+        _tokens = Math.Min(_rateLimitBurst, _tokens + elapsed * (double)_maxLinesPerSecond / 1000.0);
+        _tokensAtMs = nowMs;
+    }
+
+    private static void Suppress(int lines, long nowMs, DateTime now)
+    {
+        _suppressedLines += lines;
+        // 单条重复不值得单独写摘要；至少压了 2 条或距上次摘要超过间隔才写
+        if (_lastLimitNoticeMs == long.MinValue && _suppressedLines < 2) return;
+        if (_lastLimitNoticeMs != long.MinValue &&
+            nowMs - _lastLimitNoticeMs < LimitNoticeInterval.TotalMilliseconds) return;
+        WriteLimitNotice(nowMs, now);
+    }
+
+    private static void WriteLimitNotice(long nowMs, DateTime now)
+    {
+        if (_suppressedLines <= 0) return;
+        long dropped = _suppressedLines;
+        _suppressedLines = 0;
+        _lastLimitNoticeMs = nowMs;
+        if (_fileCapReached) return;
+        var notice = FormatLine(now, "WARN",
+            $"日志输出过快或重复，已限流：丢弃 {dropped} 条（上限 {_maxLinesPerSecond} 条/秒；相同消息 1 秒内只记一次）");
+        if (_currentFileBytes + Utf8NoBom.GetByteCount(notice) > _maxFileBytes) return;
+        WriteLineDirect(notice);
+    }
+
+    private static bool HasRoomFor(int bytes, DateTime now)
+    {
+        if (_fileCapReached) return false;
+        if (_currentFileBytes + bytes <= _maxFileBytes) return true;
+        _fileCapReached = true;
+        var limit = _maxFileBytes >= 1024 * 1024
+            ? $"{_maxFileBytes / (1024 * 1024)} MB"
+            : $"{_maxFileBytes} 字节";
+        var notice = FormatLine(now, "WARN",
+            $"当日日志已达上限 {limit}，后续日志停止写入（可清空日志或调低日志级别）");
+        // 收尾提示允许略微超出上限：用户必须看得到"为什么后面没日志了"
+        WriteLineDirect(notice);
+        return false;
+    }
+
+    private static bool WriteLineDirect(string line)
+    {
+        try
+        {
+            _writer!.Write(line);
+            _currentFileBytes += Utf8NoBom.GetByteCount(line);
+            _consecutiveFailures = 0;
+            return true;
+        }
+        catch
+        {
+            CloseWriterQuietly();
+            _nextRetryUtc = DateTime.UtcNow + RetryBackoff;
+            OnFailure();
+            return false;
         }
     }
 
@@ -303,7 +459,9 @@ public static class Log
             CleanupOldFiles(today);
 
             var path = Path.Combine(_logDir, FileNameFor(today));
-            bool isNew = !File.Exists(path) || new FileInfo(path).Length == 0;
+            var info = new FileInfo(path);
+            bool isNew = !info.Exists || info.Length == 0;
+            long existingBytes = info.Exists ? info.Length : 0;
             _writer = new StreamWriter(
                 new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite),
                 Utf8NoBom)
@@ -311,6 +469,8 @@ public static class Log
                 AutoFlush = true,
             };
             _currentDate = today;
+            _currentFileBytes = existingBytes;
+            _fileCapReached = false;
             if (isNew) WriteTimeBasis();
             _consecutiveFailures = 0;
             _nextRetryUtc = DateTime.MinValue;
@@ -370,6 +530,7 @@ public static class Log
         var text = $"本地时间 {TimeZoneInfo.Local.Id} (UTC{sign}{offset.Duration():hh\\:mm})；history.db 的 ts 为 UTC 毫秒";
         var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [INFO] 时间基准: {text}{Environment.NewLine}";
         _writer!.Write(line);
+        _currentFileBytes += Utf8NoBom.GetByteCount(line);
     }
 
     /// <summary>写失败时记一笔；连续失败达阈值就写兜底文件（带节流 + 上限）。兜底自身失败则彻底放弃。</summary>

@@ -105,7 +105,7 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 ## 4. 线程模型
 
 - **定时器线程**（`System.Threading.Timer` ×3）：主轮询 1 分钟（首扫 300ms 起跑）、快速发现 15 秒（`FastDiscoveryInterval`）、采样 `SampleIntervalMinutes`（首拍 1 分钟）。全部硬件 I/O 都在这几个线程上。
-- **设备拔出**：托盘窗口的 `WM_DEVICECHANGE` 立刻跑一次 `RequestReconcileAsync`（只做消失检测，不认领不写帧），15 秒节拍兜底。插入不做即时检测，靠原节拍或主界面「刷新」（`code-flow.md` §2.3）。
+- **设备拔出**：托盘窗口的 `WM_DEVICECHANGE` 立刻跑一次 `RequestReconcileAsync`（只做消失检测，不认领不写帧），15 秒节拍兜底。插入不做即时检测，靠原节拍或主界面「刷新」（`code-flow.md` §2.3）；后台定时扫描默认只匹配已登记的 `VID:PID`，全量匹配见 `code-flow.md` §2.4。
 - **轮次不并发、也不静默丢弃**：`RequestPollAsync()` / `RequestDiscoveryAsync()` 在 `_pollSync` 下复用进行中的 Task（`_currentPoll` / `_currentDiscovery`）；所有 pass 由 `SemaphoreSlim _passGate` 串行执行（插件内部字典不是线程安全的）。
 - **UI 线程**：只收事件（DispatcherQueue.TryEnqueue）和发起手动刷新（`await RequestPollAsync()`，返回的 Task 在整轮结束后完成，含 BLE 异步补读）。
 - **BLE**：DeviceWatcher 回调线程 + GATT 异步（SemaphoreSlim 限流，8 秒超时）。
@@ -115,7 +115,7 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 
 | 位置 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\VigilWatt\settings.json` | AppSettings（阈值/采样/保留天数/自启/小组件（开关/位置/显示方式/最多显示数）/插件开关（**即写入授权**）/MonitorSystemBattery/**LogLevel**/**LogRetentionDays**/**DeviceImagesOnline**/**DeviceImageSourceMode**/按设备 ID 保存的名称、图标与产品图配色覆盖） |
+| `%LOCALAPPDATA%\VigilWatt\settings.json` | AppSettings（阈值/采样/保留天数/自启/小组件（开关/位置/显示方式/最多显示数）/插件开关（**即写入授权**）/MonitorSystemBattery/**OnlyMatchRegisteredDevices**/**RegisteredHidDevices**/**LogLevel**/**LogRetentionDays**/**DeviceImagesOnline**/**DeviceImageSourceMode**/按设备 ID 保存的名称、图标与产品图配色覆盖） |
 | `%LOCALAPPDATA%\VigilWatt\history.db` | SQLite `samples(device_id, name, percent, charging, ts)`，索引 (device_id, ts)。**ts = UTC 毫秒**（`DateTimeOffset.ToUnixTimeMilliseconds`） |
 | `%LOCALAPPDATA%\VigilWatt\logs\app-yyyy-MM-dd.log` | **按本地日期每天一个文件**的运行日志（协议原始报文也在）。行首为**本地时间**；文件首行是"时间基准"声明，用于与 history.db 的 UTC 时间对齐 |
 | `%LOCALAPPDATA%\VigilWatt\logs\log-error.txt` | 兜底文件：连续写日志失败时记录（带节流与上限），正常运行时不产生 |

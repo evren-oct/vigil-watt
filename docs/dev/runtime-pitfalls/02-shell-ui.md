@@ -203,7 +203,7 @@ XAML 用 `Content="{x:Bind Icon}"` 塞进 `ContentPresenter`。而 `Refresh()` �
 旧行连同 Icon 一直活着。`DevicesChanged` 在设置页期间发出时页面已 Unloaded、收不到，
 回主界面 `Loaded` 才补刷新——删行与刷新之间的空档正好落在这一步。
 
-**修法**：模型不再持有视觉元素。`DeviceRowModel` 只存 `IconKind` + `IconColor`，模板里换成
+**修法**：模型不再持有视觉元素。`DeviceRowModel` 只存 `IconKey` + `IconColor`，模板里换成
 `Controls/DeviceIconPresenter`（`ContentControl` 子类，两个 DP，值变了才重画），每个行容器各持一个
 自己的元素。另外给 `Refresh()` 包了 `try/catch` + `Log.Error`：UI 更新失败该留痕、不该带走进程（R5）。
 

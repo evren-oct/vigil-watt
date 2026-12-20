@@ -26,6 +26,7 @@
 - [code-flow.md](project/code-flow.md)：启动、设备发现、轮询和 UI 更新流程。
 - [device-images.md](project/device-images.md)：产品图接入的完整手册（官方源、manifest、匹配、压缩、验证、已知坑）。
 - [device-images-remote.md](project/device-images-remote.md)：产品图远端化与按需下载（已实施）。123/R2 双源、缓存、Phase 0 门槛、同步脚本与验收。
+- [device-icons.md](project/device-icons.md)：设备图标选择、固定版本目录、自定义上传、规范化、着色、缓存和资源清理。
 - [pointer-telemetry.md](project/pointer-telemetry.md)：DPI / 回报率遥测模型、来源口径与过期规则（雷柏 VT3 已接入，其余厂商后续）。
 - [experience.md](project/experience.md)：项目经验与后续规划；不维护待办。
 - [changelog.md](project/changelog.md)：按日期记录重要改动及原因。

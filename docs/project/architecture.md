@@ -122,6 +122,7 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 | `src/VigilWatt.App/Assets/device-images/` | 产品图 manifest（随包分发）；PNG 需 `-p:DeviceImagesLocal=true` 才复制，默认与 Release 都走远端 |
 | `%LOCALAPPDATA%\VigilWatt\device-images\` | 用户产品图覆盖包（可选整机图；Debug 在 exe 旁 `data\device-images\`） |
 | `%LOCALAPPDATA%\VigilWatt\device-images-cache\<版本>\` | 远端产品图按需下载缓存（可清空；Debug 在 exe 旁 `data\device-images-cache\`） |
+| `%LOCALAPPDATA%\VigilWatt\device-icons\<SHA-256>.png\` | 用户上传并规范化的设备图标；按设置中的实际引用清理，Debug 同样落在 `data\` |
 
 > 日志按日分文件，跨天自动切换；默认保留最近 **14 天**（`LogRetentionDays`，`0` = 不清理），超期文件在启动/跨天时清理。
 > 日志分级：`Debug < Info < Warn < Error`，外加 `Off`（全关）；默认 `Info`，在设置页选，**改后需重启应用生效**。

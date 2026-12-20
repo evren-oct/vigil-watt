@@ -1,7 +1,10 @@
 using VigilWatt.App.ViewModels;
+using VigilWatt.App.Controls;
+using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -11,6 +14,8 @@ using Microsoft.UI.Xaml.Navigation;
 using VigilWatt.App.Services;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using System.Collections.ObjectModel;
 using System.Text;
 
@@ -212,25 +217,50 @@ public sealed partial class DevicesPage : Page
             }
         };
 
-        var automaticKind = device.Kind == DeviceKind.Unknown
-            ? DeviceKindGuesser.Guess(device.DisplayName)
-            : device.Kind;
-        DeviceKind? selectedKind = current?.IconKind;
+        const string autoTag = ":auto:";
+        var automaticKey = BuiltInDeviceIconCatalog.DefaultKey(
+            device.Kind,
+            DevicePresentation.DisplayName(id, device.DisplayName, settings));
+        var selectedTag = SelectedIconTag(current);
+        DeviceIconSelection? selectedIcon = null;
+        StagedDeviceIcon? uploadedIcon = null;
+        DeviceIconColorMode uploadMode = DeviceIconColorMode.Original;
+        bool hasCustomCurrent = false;
+        if (current?.Icon != null &&
+            DeviceIconNames.TryParseSource(current.Icon.Source, out var currentSource) &&
+            currentSource == DeviceIconSource.Custom &&
+            DeviceIconNames.TryParseColorMode(current.Icon.ColorMode, out var currentMode))
+        {
+            uploadedIcon = App.Services.DeviceIcons.TryGetStaged(current.Icon.AssetId);
+            if (uploadedIcon != null)
+            {
+                uploadMode = currentMode;
+                selectedIcon = current.Icon;
+                hasCustomCurrent = true;
+            }
+        }
+        bool iconDirty = false;
+        bool uploadSelected = hasCustomCurrent;
+        string? savedAssetId = hasCustomCurrent ? uploadedIcon?.AssetId : null;
+        LoadedDeviceIcon? loadedSource = null;
+        string? loadedFileName = null;
+        string? lastStagedId = null;
+        var generatedAssetIds = new HashSet<string>(StringComparer.Ordinal);
         const int iconColumns = 4;
         var iconGrid = new Grid { ColumnSpacing = 10, RowSpacing = 10 };
         for (int i = 0; i < iconColumns; i++)
             iconGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var options = new (DeviceKind? Value, DeviceKind Preview, string Label)[]
+        var options = new List<(string Tag, DeviceIconSelection Selection, string PreviewKey, string Label)>
         {
-            (null, automaticKind, "自动"), (DeviceKind.Unknown, DeviceKind.Unknown, "通用"),
-            (DeviceKind.Mouse, DeviceKind.Mouse, "鼠标"), (DeviceKind.Keyboard, DeviceKind.Keyboard, "键盘"),
-            (DeviceKind.Headset, DeviceKind.Headset, "耳机"), (DeviceKind.Speaker, DeviceKind.Speaker, "音箱"),
-            (DeviceKind.Gamepad, DeviceKind.Gamepad, "手柄"), (DeviceKind.Computer, DeviceKind.Computer, "电脑"),
-            (DeviceKind.Phone, DeviceKind.Phone, "手机"), (DeviceKind.Tablet, DeviceKind.Tablet, "平板"),
-            (DeviceKind.Watch, DeviceKind.Watch, "手表"),
+            (autoTag, DeviceIconSelection.Auto(), automaticKey, "自动"),
         };
+        options.AddRange(BuiltInDeviceIconCatalog.Entries.Select(icon => (
+            Tag: icon.Key,
+            Selection: DeviceIconSelection.BuiltIn(icon.Key),
+            PreviewKey: icon.Key,
+            Label: icon.DisplayName)));
         // 行数由选项数推出来：以后再加图标只要往 options 里追加，不用动布局
-        for (int i = 0; i < (options.Length + iconColumns - 1) / iconColumns; i++)
+        for (int i = 0; i < (options.Count + iconColumns - 1) / iconColumns; i++)
             iconGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         Brush GetBrush(string key, Brush fallback) =>
@@ -247,7 +277,7 @@ public sealed partial class DevicesPage : Page
         var iconChoiceStyle = (Style)Resources["IconChoiceStyle"];
         var repainters = new List<Action>();
 
-        for (int i = 0; i < options.Length; i++)
+        for (int i = 0; i < options.Count; i++)
         {
             var option = options[i];
             var card = new Border
@@ -269,7 +299,7 @@ public sealed partial class DevicesPage : Page
                         {
                             Width = 28,
                             Height = 28,
-                            Children = { DeviceIconFactory.Scaled(option.Preview, iconColor, 28) },
+                            Children = { DeviceIconFactory.Scaled(option.PreviewKey, iconColor, 28) },
                         },
                         new TextBlock
                         {
@@ -283,8 +313,8 @@ public sealed partial class DevicesPage : Page
             var radio = new RadioButton
             {
                 GroupName = "DeviceIconChoice",
-                Tag = option.Value,
-                IsChecked = selectedKind == option.Value,
+                Tag = option.Selection,
+                IsChecked = selectedTag == option.Tag,
                 Content = card,
                 Style = iconChoiceStyle,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -302,7 +332,9 @@ public sealed partial class DevicesPage : Page
             card.PointerExited += (_, _) => { pointerOver = false; Paint(); };
             radio.Checked += (_, _) =>
             {
-                selectedKind = option.Value;
+                selectedIcon = option.Selection;
+                uploadSelected = false;
+                iconDirty = true;
                 foreach (var repaint in repainters) repaint();
             };
             repainters.Add(Paint);
@@ -313,6 +345,280 @@ public sealed partial class DevicesPage : Page
             iconGrid.Children.Add(radio);
         }
 
+        var customStatus = new TextBlock
+        {
+            Text = hasCustomCurrent
+                ? "当前使用上传图标"
+                : "支持透明背景的 PNG 或 ICO，最大 5 MB；选择图片后先裁剪再保存。",
+            FontSize = 11,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
+        };
+        var customPreview = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+        var originalRadio = new RadioButton
+        {
+            Content = "保留原色",
+            GroupName = "DeviceCustomUploadMode",
+            IsChecked = uploadMode == DeviceIconColorMode.Original,
+        };
+        var batteryRadio = new RadioButton
+        {
+            Content = "按电量着色",
+            GroupName = "DeviceCustomUploadMode",
+            IsChecked = uploadMode == DeviceIconColorMode.Battery,
+        };
+        var cropEditor = new IconCropEditor();
+        var cropPreview = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+        var cropStatus = new TextBlock
+        {
+            FontSize = 11,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
+        };
+        var cropStage = new StackPanel
+        {
+            Spacing = 14,
+            MinWidth = 500,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "拖动图片调整位置，滚轮或滑块缩放；方框内就是最终图标。",
+                    FontSize = 12,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = GetBrush("TextFillColorSecondaryBrush", primaryBrush),
+                },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 24,
+                    Children =
+                    {
+                        cropEditor,
+                        new StackPanel
+                        {
+                            Spacing = 12,
+                            VerticalAlignment = VerticalAlignment.Center,
+                            Children =
+                            {
+                                new TextBlock
+                                {
+                                    Text = "预览",
+                                    FontSize = 11,
+                                    Foreground = GetBrush("TextFillColorTertiaryBrush", primaryBrush),
+                                },
+                                cropPreview,
+                                new TextBlock
+                                {
+                                    Text = "预览按设备当前电量状态显示。",
+                                    FontSize = 11,
+                                    TextWrapping = TextWrapping.Wrap,
+                                    Width = 140,
+                                    Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
+                                },
+                            },
+                        },
+                    },
+                },
+                cropStatus,
+            },
+        };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "设备外观",
+            PrimaryButtonText = "保存",
+            SecondaryButtonText = "恢复默认",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        var body = new StackPanel { MinWidth = 500 };
+
+        bool cropping = false;
+        bool restoringRadios = false;
+        StagedDeviceIcon? beforeCropIcon = null;
+        DeviceIconSelection? beforeCropSelection = null;
+        DeviceIconColorMode beforeCropMode = DeviceIconColorMode.Original;
+        bool beforeCropUploadSelected = false;
+        bool beforeCropIconDirty = false;
+        string beforeCropStatus = "";
+        var cropSessionIds = new HashSet<string>(StringComparer.Ordinal);
+
+        void FillPreview(StackPanel target)
+        {
+            target.Children.Clear();
+            if (uploadedIcon == null) return;
+            bool charging = DeviceStatusFormatter.IsCharging(device.Charging);
+            var state = device.IsOnline
+                ? UiPalette.BatteryLevel(device.BatteryPercent, charging)
+                : UiPalette.Offline;
+            var resolved = new ResolvedDeviceIcon(automaticKey, uploadedIcon.AssetId, uploadMode);
+            target.Children.Add(App.Services.DeviceIcons.Scaled(resolved, state, 28));
+            target.Children.Add(App.Services.DeviceIcons.Scaled(resolved, state, 56));
+        }
+        void UpdateCustomPreview()
+        {
+            FillPreview(customPreview);
+            FillPreview(cropPreview);
+        }
+        void SelectUploaded()
+        {
+            if (uploadedIcon == null) return;
+            uploadSelected = true;
+            selectedIcon = DeviceIconSelection.Custom(uploadedIcon.AssetId, uploadMode);
+            iconDirty = true;
+            UpdateCustomPreview();
+        }
+        originalRadio.Checked += (_, _) =>
+        {
+            if (restoringRadios) return;
+            uploadMode = DeviceIconColorMode.Original;
+            SelectUploaded();
+        };
+        batteryRadio.Checked += (_, _) =>
+        {
+            if (restoringRadios) return;
+            uploadMode = DeviceIconColorMode.Battery;
+            SelectUploaded();
+        };
+
+        DispatcherQueueTimer? cropTimer = null;
+        bool ApplyCrop()
+        {
+            if (loadedSource == null) return false;
+            try
+            {
+                var staged = App.Services.DeviceIcons.Stage(loadedSource, cropEditor.Crop, lastStagedId);
+                lastStagedId = staged.AssetId;
+                generatedAssetIds.Add(staged.AssetId);
+                cropSessionIds.Add(staged.AssetId);
+                uploadedIcon = staged;
+                if (uploadSelected) SelectUploaded();
+                else UpdateCustomPreview();
+                cropStatus.Text = $"{loadedFileName}（{loadedSource.Source.Width}×{loadedSource.Source.Height}）";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                cropStatus.Text = $"裁剪结果无法生成：{ex.Message}";
+                Log.Warn($"自定义设备图标裁剪失败: {ex.Message}");
+                return false;
+            }
+        }
+        void ScheduleCrop()
+        {
+            if (loadedSource == null || !cropping) return;
+            if (cropTimer == null)
+            {
+                cropTimer = DispatcherQueue.CreateTimer();
+                cropTimer.Interval = TimeSpan.FromMilliseconds(80);
+                cropTimer.IsRepeating = false;
+                cropTimer.Tick += (_, _) => ApplyCrop();
+            }
+            // 不重启计时器：连续拖动时每 80ms 刷新一次预览，停手后再由 FlushCrop 补最终结果
+            if (!cropTimer.IsRunning) cropTimer.Start();
+        }
+        bool FlushCrop()
+        {
+            if (cropTimer is { IsRunning: true }) cropTimer.Stop();
+            return loadedSource == null || ApplyCrop();
+        }
+        void EnterCropStep(LoadedDeviceIcon loaded, string fileName)
+        {
+            beforeCropIcon = uploadedIcon;
+            beforeCropSelection = selectedIcon;
+            beforeCropMode = uploadMode;
+            beforeCropUploadSelected = uploadSelected;
+            beforeCropIconDirty = iconDirty;
+            beforeCropStatus = customStatus.Text;
+            cropSessionIds.Clear();
+            loadedSource = loaded;
+            loadedFileName = fileName;
+            lastStagedId = null;
+            cropping = true;
+            uploadSelected = true;
+            uploadMode = DeviceIconColorMode.Original;
+            originalRadio.IsChecked = true;
+            batteryRadio.IsChecked = false;
+            var preview = App.Services.DeviceIcons.PreviewBitmap(loaded.PreviewPng);
+            cropEditor.SetSource(preview, loaded.Source.Width, loaded.Source.Height);
+            dialog.Title = "裁剪图标";
+            dialog.PrimaryButtonText = "应用裁剪";
+            dialog.SecondaryButtonText = "";
+            dialog.CloseButtonText = "取消裁剪";
+            dialog.Content = cropStage;
+            ApplyCrop();
+        }
+        void ExitCropStep()
+        {
+            if (cropTimer is { IsRunning: true }) cropTimer.Stop();
+            cropping = false;
+            loadedSource = null;
+            loadedFileName = null;
+            lastStagedId = null;
+            dialog.Title = "设备外观";
+            dialog.PrimaryButtonText = "保存";
+            dialog.SecondaryButtonText = "恢复默认";
+            dialog.CloseButtonText = "取消";
+            dialog.Content = body;
+        }
+        void CancelCropStep()
+        {
+            if (cropTimer is { IsRunning: true }) cropTimer.Stop();
+            loadedSource = null;
+            loadedFileName = null;
+            lastStagedId = null;
+            uploadedIcon = beforeCropIcon;
+            selectedIcon = beforeCropSelection;
+            uploadMode = beforeCropMode;
+            uploadSelected = beforeCropUploadSelected;
+            iconDirty = beforeCropIconDirty;
+            restoringRadios = true;
+            try
+            {
+                originalRadio.IsChecked = uploadMode == DeviceIconColorMode.Original;
+                batteryRadio.IsChecked = uploadMode == DeviceIconColorMode.Battery;
+            }
+            finally
+            {
+                restoringRadios = false;
+            }
+            customStatus.Text = beforeCropStatus;
+            UpdateCustomPreview();
+            ExitCropStep();
+            App.Services.DeviceIcons.DiscardPending(cropSessionIds, beforeCropIcon?.AssetId, savedAssetId);
+        }
+        cropEditor.CropChanged += (_, _) => ScheduleCrop();
+
+        var uploadButton = new Button { Content = "上传图标…" };
+        uploadButton.Click += async (_, _) =>
+        {
+            try
+            {
+                var picker = new FileOpenPicker
+                {
+                    SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+                };
+                picker.FileTypeFilter.Add(".png");
+                picker.FileTypeFilter.Add(".ico");
+                if (App.Services.MainWindow is { } window)
+                {
+                    var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+                    WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+                }
+                var file = await picker.PickSingleFileAsync();
+                if (file == null) return;
+                var loaded = await App.Services.DeviceIcons.LoadAsync(file);
+                EnterCropStep(loaded, file.Name);
+            }
+            catch (Exception ex)
+            {
+                customStatus.Text = $"无法使用该图片：{ex.Message}";
+                Log.Warn($"自定义设备图标导入失败: {ex.Message}");
+            }
+        };
+        UpdateCustomPreview();
+
         TextBlock SectionLabel(string text, double topMargin) => new()
         {
             Text = text,
@@ -322,7 +628,6 @@ public sealed partial class DevicesPage : Page
             Margin = new Thickness(0, topMargin, 0, 0),
         };
 
-        var body = new StackPanel { MinWidth = 500 };
         body.Children.Add(SectionLabel("名称", 0));
         body.Children.Add(nameBox);
         body.Children.Add(nameHint);
@@ -335,19 +640,67 @@ public sealed partial class DevicesPage : Page
             Foreground = GetBrush("TextFillColorTertiaryBrush", primaryBrush),
             Margin = new Thickness(0, 4, 0, 10),
         });
-        body.Children.Add(iconGrid);
-        var dialog = new ContentDialog
+        var builtInPanel = new StackPanel { Spacing = 8 };
+        if (selectedTag == null && !hasCustomCurrent)
         {
-            XamlRoot = XamlRoot,
-            Title = "设备外观",
-            Content = body,
-            PrimaryButtonText = "保存",
-            SecondaryButtonText = "恢复默认",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Primary,
+            builtInPanel.Children.Add(new TextBlock
+            {
+                Text = "当前图标配置无法识别，暂时按自动图标显示；选择新图标前不会改写原配置。",
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 12,
+                Foreground = Application.Current.Resources["AppDangerBrush"] as Brush,
+                Margin = new Thickness(0, 0, 0, 10),
+            });
+        }
+        builtInPanel.Children.Add(new ScrollViewer
+        {
+            MaxHeight = 300,
+            VerticalScrollMode = ScrollMode.Enabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollMode = ScrollMode.Disabled,
+            Content = iconGrid,
+        });
+        var uploadPanel = new StackPanel { Spacing = 10 };
+        uploadPanel.Children.Add(uploadButton);
+        uploadPanel.Children.Add(customStatus);
+        uploadPanel.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 18,
+            Children = { originalRadio, batteryRadio },
+        });
+        uploadPanel.Children.Add(customPreview);
+        uploadPanel.Children.Add(new TextBlock
+        {
+            Text = "预览按设备当前电量状态显示。",
+            FontSize = 11,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
+        });
+        var appearanceTabs = new Pivot
+        {
+            Height = 320,
+            Items =
+            {
+                new PivotItem { Header = "内置图标", Content = builtInPanel },
+                new PivotItem { Header = "上传图标", Content = uploadPanel },
+            },
         };
+        if (hasCustomCurrent) appearanceTabs.SelectedIndex = 1;
+        body.Children.Add(appearanceTabs);
+        dialog.Content = body;
         dialog.PrimaryButtonClick += (_, args) =>
         {
+            if (cropping)
+            {
+                args.Cancel = true;
+                if (!FlushCrop()) return;
+                string appliedStatus = $"已裁剪：{loadedFileName}（{loadedSource!.Source.Width}×{loadedSource.Source.Height}）";
+                ExitCropStep();
+                customStatus.Text = appliedStatus;
+                appearanceTabs.SelectedIndex = 1;
+                return;
+            }
             var filtered = FilterDeviceNameInput(nameBox.Text, nameBox.SelectionStart, nameBox.SelectionLength);
             var normalized = filtered.Text.Trim();
             if (string.IsNullOrWhiteSpace(normalized))
@@ -358,30 +711,70 @@ public sealed partial class DevicesPage : Page
             }
             nameBox.Text = normalized;
         };
+        dialog.Closing += (_, args) =>
+        {
+            // 裁剪步骤里的「取消裁剪」和 Esc 都只退回设备外观，不关整个对话框
+            if (!cropping) return;
+            args.Cancel = true;
+            CancelCropStep();
+        };
         var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.None) return;
+        if (cropTimer is { IsRunning: true }) cropTimer.Stop();
+        if (result != ContentDialogResult.None) FlushCrop();
+        if (result == ContentDialogResult.None)
+        {
+            App.Services.DeviceIcons.DiscardPending(generatedAssetIds, savedAssetId);
+            return;
+        }
 
+        bool saved;
+        string saveError;
         if (result == ContentDialogResult.Secondary)
         {
-            settings.DeviceCustomizations.Remove(id);
+            saved = settings.TryUpdateDeviceCustomization(id, _ => false, out saveError);
         }
         else
         {
             var name = FilterDeviceNameInput(nameBox.Text, 0, 0).Text.Trim();
-            // 复用现有项：新建会把详情页选过的配色（ImageKey）一起清掉
-            settings.DeviceCustomizations.TryGetValue(id, out var custom);
-            custom ??= new DeviceCustomization();
-            custom.Name = name;
-            custom.IconKind = selectedKind;
-            // 首次改名时记下协议原名：离线墓碑的名字取自历史库（已是改名后的值），没有原名就配不上产品图
-            if (!string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(custom.OriginalName))
-                custom.OriginalName = App.Services.Manager.Find(id)?.Name;
-            if (custom.Name == null && custom.IconKind == null) settings.DeviceCustomizations.Remove(id);
-            else settings.DeviceCustomizations[id] = custom;
+            if (iconDirty && selectedIcon != null &&
+                DeviceIconNames.TryParseSource(selectedIcon.Source, out var selectedSource) &&
+                selectedSource == DeviceIconSource.Custom &&
+                uploadedIcon != null &&
+                string.Equals(uploadedIcon.AssetId, selectedIcon.AssetId, StringComparison.Ordinal) &&
+                !App.Services.DeviceIcons.TryPublish(uploadedIcon, out var publishError))
+            {
+                App.Services.DeviceIcons.DiscardPending(generatedAssetIds, savedAssetId);
+                await ShowMessageAsync("图标未保存", $"图标资源写入失败。\n{publishError}");
+                return;
+            }
+            var originalName = App.Services.Manager.Find(id)?.Name;
+            saved = settings.TryUpdateDeviceCustomization(id, custom =>
+            {
+                custom.Name = name;
+                if (iconDirty && selectedIcon != null)
+                    custom.SetIconSelection(selectedIcon);
+                // 首次改名时记下协议原名：离线墓碑的名字取自历史库（已是改名后的值），没有原名就配不上产品图
+                if (!string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(custom.OriginalName))
+                    custom.OriginalName = originalName;
+                return custom.HasValues();
+            }, out saveError);
         }
 
-        settings.Save();
+        if (!saved)
+        {
+            App.Services.DeviceIcons.DiscardPending(generatedAssetIds, savedAssetId);
+            await ShowMessageAsync("设备外观未保存", $"配置写入失败，现有外观保持不变。\n{saveError}");
+            return;
+        }
+        string? finalAssetId = result != ContentDialogResult.Secondary &&
+            selectedIcon != null &&
+            DeviceIconNames.TryParseSource(selectedIcon.Source, out var finalSource) &&
+            finalSource == DeviceIconSource.Custom
+                ? selectedIcon.AssetId
+                : null;
+        App.Services.DeviceIcons.DiscardPending(generatedAssetIds, finalAssetId);
         App.Services.Manager.RefreshPresentation();
+        App.Services.DeviceIcons.Sweep(settings);
         Refresh();
     }
 
@@ -722,6 +1115,23 @@ public sealed partial class DevicesPage : Page
             inputOffset += rune.Utf16SequenceLength;
         }
         return (output.ToString(), filteredStart, Math.Max(0, filteredEnd - filteredStart));
+    }
+
+    private static string? SelectedIconTag(DeviceCustomization? custom)
+    {
+        const string autoTag = ":auto:";
+        if (custom?.Icon != null)
+        {
+            if (!DeviceIconNames.TryParseSource(custom.Icon.Source, out var source)) return null;
+            if (source == DeviceIconSource.Auto) return autoTag;
+            return source == DeviceIconSource.BuiltIn &&
+                   BuiltInDeviceIconCatalog.TryGet(custom.Icon.Key, out var icon)
+                ? icon.Key
+                : null;
+        }
+        if (custom?.HasUnparsedIcon == true) return null;
+        if (custom?.IconKind is not { } legacy) return autoTag;
+        return BuiltInDeviceIconCatalog.LegacyKey(legacy);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e)

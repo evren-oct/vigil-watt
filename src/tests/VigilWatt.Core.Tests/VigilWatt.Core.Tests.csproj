@@ -23,6 +23,8 @@
     <Content Include="MchoseIdentityGoldenData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\DeviceIcons\device-icons.json"
+                      Link="DeviceIcons\device-icons.json" />
   </ItemGroup>
 
   <!--
@@ -56,6 +58,11 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Ajazz\AjazzCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\BatteryPluginBase.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\AppSettings.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Settings\DeviceIconSelection.cs" />
+    <Compile Include="..\..\VigilWatt.Core\DeviceIcons\BuiltInDeviceIconCatalog.cs" />
+    <Compile Include="..\..\VigilWatt.Core\DeviceIcons\DeviceIconResolver.cs" />
+    <Compile Include="..\..\VigilWatt.Core\DeviceIcons\DeviceIconImageCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\DeviceIcons\DeviceIconResourceStore.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\IgnoredDevice.cs" />
     <Compile Include="..\..\VigilWatt.Core\Devices\DeviceBlocklist.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\IBatteryPlugin.cs" />

@@ -585,8 +585,11 @@ public sealed class TaskbarPillWindow : IDisposable
         if (_pillH <= 0) return;   // 还没算出任务栏厚度，等下一拍
 
         var devices = SelectDevices(out var overflowNames);
+        var iconKeys = devices.ToDictionary(
+            device => device.Id,
+            device => DevicePresentation.ResolveIcon(device, App.Services.Settings));
         var bmp = TaskbarPillRenderer.Render(
-            devices, overflowNames,
+            devices, overflowNames, iconKeys,
             devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d)),
             TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
             out int width, out var hits);
@@ -612,9 +615,7 @@ public sealed class TaskbarPillWindow : IDisposable
         overflowNames = Array.Empty<string>();
         var all = App.Services.Manager.Devices
             .Where(d => d.IsOnline && d.Source != DeviceSource.System)
-            // Kind 要在这里补好：贴片按 Kind 直绘图标，插件声明 Unknown 的（雷柏/迈从）否则会画成「未识别」
-            .Select(d => DevicePresentation.WithIconKind(
-                DevicePresentation.Apply(d, App.Services.Settings), App.Services.Settings))
+            .Select(d => DevicePresentation.Apply(d, App.Services.Settings))
             .OrderBy(d => DeviceStatusFormatter.IsChargingOrFull(d.Charging))
             .ThenBy(d => d.BatteryPercent ?? 999)
             .ThenBy(d => d.DisplayName)

@@ -12,7 +12,7 @@ namespace VigilWatt.Core.Tests;
 public sealed class DeviceCustomizationTests
 {
     [Fact]
-    public void Apply_OverridesPresentationWithoutMutatingSource()
+    public void Apply_OverridesNameWithoutChangingDeviceKind()
     {
         var source = new DeviceStatus
         {
@@ -27,7 +27,7 @@ public sealed class DeviceCustomizationTests
 
         Assert.NotSame(source, result);
         Assert.Equal("书房耳机", result.DisplayName);
-        Assert.Equal(DeviceKind.Unknown, result.Kind);
+        Assert.Equal(DeviceKind.Headset, result.Kind);
         Assert.Equal("原始名称", source.DisplayName);
         Assert.Equal(DeviceKind.Headset, source.Kind);
     }
@@ -87,12 +87,14 @@ public sealed class DeviceCustomizationTests
                 OriginalName = "MX Master 3S",
             },
         };
+        value["device-1"].SetIconSelection(DeviceIconSelection.BuiltIn("device.mouse"));
 
         var json = JsonSerializer.Serialize(value);
         var restored = JsonSerializer.Deserialize<Dictionary<string, DeviceCustomization>>(json)!;
 
         Assert.Equal("Desk", restored["device-1"].Name);
         Assert.Equal(DeviceKind.Mouse, restored["device-1"].IconKind);
+        Assert.Equal("device.mouse", restored["device-1"].Icon?.Key);
         Assert.Equal("color-pink-side", restored["device-1"].ImageKey);
         Assert.Equal("MX Master 3S", restored["device-1"].OriginalName);
     }

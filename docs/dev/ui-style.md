@@ -59,7 +59,8 @@
 
 ## 5. 图标：形状承载身份，颜色承载电量
 
-- **设备类型图标**取自 **Tabler Icons 3.31.0**（MIT）的官方 outline 路径，统一 `24×24` 网格、`1.6` 描边；列表显示 28px，详情 Hero 显示 80px / `0.9` 描边（`DeviceIconFactory.Scaled` / `Hero`）。路径原文在 `Services/TablerDeviceIcons.cs`，解析一次后同时供 XAML 与 GDI+ 使用，不要手画近似形。
+- **设备图标**取自 **Tabler Icons 3.31.0**（MIT）的官方 outline 路径，统一 `24×24` 网格、`1.6` 描边；列表显示 28px，详情 Hero 显示 80px / `0.9` 描边（`DeviceIconFactory.Scaled` / `Hero`）。稳定键和路径原文固定在 Core 的 `DeviceIcons/device-icons.json`，解析一次后同时供 XAML 与 GDI+ 使用；用户选择独立于 `DeviceKind`，规则见 [../project/device-icons.md](../project/device-icons.md)。
+- 用户上传图标可选保留原色，或只取 Alpha 并整体跟随电量状态色。原色图片属于用户内容，图片自身的颜色不表示电量；百分比、进度条和充电标记仍严格使用状态色。
 - **图标颜色跟随电量状态色**（`IconColor = UiPalette.BatteryLevel(...)`），不是中性色——所以"形状 = 这台是什么，颜色 = 它还有多少电"。
 - **接收器体系标签**（Bolt / Unifying 等）用中性灰小尺寸，跟在链路徽标之后；目录没登记就整块不占位。
 - **侧栏导航图标**同属 Tabler：`Assets/tabler-icons.ttf` 是只含 6 个字形（电池 / 柱状图 / 数据库 / 脉冲 / 滑块 / 信息圈）的子集，`FontIcon` 直接跟随导航项前景色与选中态；换图标时重新子集化，不要退回 `PathIcon` 手画。

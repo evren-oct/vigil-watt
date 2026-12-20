@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.UI.Xaml.Media;
-using VigilWatt.Core.Models;
+using VigilWatt.Core.DeviceIcons;
 using Windows.Foundation;
 using Gdi = System.Drawing;
 using Gdi2 = System.Drawing.Drawing2D;
@@ -15,13 +15,14 @@ namespace VigilWatt.App.Services;
 /// </summary>
 internal static class TablerDeviceIcons
 {
-    private static readonly ConcurrentDictionary<DeviceKind, IReadOnlyList<IconFigure>> Cache = new();
+    private static readonly ConcurrentDictionary<string, IReadOnlyList<IconFigure>> Cache =
+        new(StringComparer.Ordinal);
 
     /// <summary>24×24 网格的 XAML 几何（设备列表、详情 Hero、桌面小组件）。</summary>
-    public static Geometry Geometry(DeviceKind kind)
+    public static Geometry Geometry(string iconKey)
     {
         var geometry = new PathGeometry();
-        foreach (var figure in Figures(kind))
+        foreach (var figure in Figures(iconKey))
         {
             if (figure.Segments.Count == 0) continue;
 
@@ -53,12 +54,12 @@ internal static class TablerDeviceIcons
     }
 
     /// <summary>任务栏贴片用：同一份几何按 <paramref name="scale"/> 画进 GDI+。</summary>
-    public static void Draw(Gdi.Graphics g, Gdi.Pen pen, DeviceKind kind, Gdi.PointF origin, float scale)
+    public static void Draw(Gdi.Graphics g, Gdi.Pen pen, string iconKey, Gdi.PointF origin, float scale)
     {
         Gdi.PointF Map(Point p) => new(origin.X + (float)p.X * scale, origin.Y + (float)p.Y * scale);
 
         using var path = new Gdi2.GraphicsPath();
-        foreach (var figure in Figures(kind))
+        foreach (var figure in Figures(iconKey))
         {
             if (figure.Segments.Count == 0) continue;
 
@@ -82,84 +83,17 @@ internal static class TablerDeviceIcons
         g.DrawPath(pen, path);
     }
 
-    private static IReadOnlyList<IconFigure> Figures(DeviceKind kind) =>
-        Cache.GetOrAdd(kind, k =>
+    private static IReadOnlyList<IconFigure> Figures(string iconKey)
+    {
+        var key = BuiltInDeviceIconCatalog.NormalizeOrGeneric(iconKey);
+        return Cache.GetOrAdd(key, k =>
         {
+            BuiltInDeviceIconCatalog.TryGet(k, out var icon);
             var figures = new List<IconFigure>();
-            foreach (var path in Paths(k)) figures.AddRange(Parse(path));
+            foreach (var path in icon.Paths) figures.AddRange(Parse(path));
             return figures;
         });
-
-    // 数据来源：tabler/tabler-icons 3.31.0，icons/outline/<名称>.svg 的 d 属性
-    private static string[] Paths(DeviceKind kind) => kind switch
-    {
-        DeviceKind.Keyboard =>
-        [
-            "M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z",
-            "M6 10l0 .01",
-            "M10 10l0 .01",
-            "M14 10l0 .01",
-            "M18 10l0 .01",
-            "M6 14l0 .01",
-            "M18 14l0 .01",
-            "M10 14l4 .01",
-        ],
-        DeviceKind.Mouse =>
-        [
-            "M6 3m0 4a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4z",
-            "M12 7l0 4",
-        ],
-        DeviceKind.Headset =>
-        [
-            "M4 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z",
-            "M15 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z",
-            "M4 15v-3a8 8 0 0 1 16 0v3",
-        ],
-        DeviceKind.Speaker =>
-        [
-            "M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z",
-            "M12 14m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
-            "M12 7l0 .01",
-        ],
-        DeviceKind.Gamepad =>
-        [
-            "M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4z",
-            "M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232",
-            "M8 9v2",
-            "M7 10h2",
-            "M14 10h2",
-        ],
-        DeviceKind.Computer =>
-        [
-            "M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z",
-            "M7 20h10",
-            "M9 16v4",
-            "M15 16v4",
-        ],
-        DeviceKind.Phone =>
-        [
-            "M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14z",
-            "M11 4h2",
-            "M12 17v.01",
-        ],
-        DeviceKind.Tablet =>
-        [
-            "M5 4a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1v-16z",
-            "M11 17a1 1 0 1 0 2 0a1 1 0 0 0 -2 0",
-        ],
-        DeviceKind.Watch =>
-        [
-            "M6 9a3 3 0 0 1 3 -3h6a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-6a3 3 0 0 1 -3 -3v-6z",
-            "M9 18v3h6v-3",
-            "M9 6v-3h6v3",
-        ],
-        _ =>
-        [
-            "M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z",
-            "M12 16v.01",
-            "M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483",
-        ],
-    };
+    }
 
     // 只覆盖 Tabler 设备图标用到的命令；遇到新命令直接抛，避免默默画错
     private static IReadOnlyList<IconFigure> Parse(string data)
@@ -169,6 +103,7 @@ internal static class TablerDeviceIcons
         var current = new Point();
         var subpathStart = new Point();
         char command = '\0';
+        Point? lastCubicControl = null;
         int i = 0;
 
         while (true)
@@ -184,6 +119,7 @@ internal static class TablerDeviceIcons
                 {
                     figure.Closed = true;
                     current = subpathStart;
+                    lastCubicControl = null;
                     continue;
                 }
             }
@@ -203,21 +139,25 @@ internal static class TablerDeviceIcons
                     figure = new IconFigure { Start = point };
                     figures.Add(figure);
                     command = relative ? 'l' : 'L';
+                    lastCubicControl = null;
                     break;
                 }
                 case 'L':
                     current = AddLine(figure, ReadPoint(data, ref i, relative, current));
+                    lastCubicControl = null;
                     break;
                 case 'H':
                 {
                     double x = ReadNumber(data, ref i) + (relative ? current.X : 0);
                     current = AddLine(figure, new Point(x, current.Y));
+                    lastCubicControl = null;
                     break;
                 }
                 case 'V':
                 {
                     double y = ReadNumber(data, ref i) + (relative ? current.Y : 0);
                     current = AddLine(figure, new Point(current.X, y));
+                    lastCubicControl = null;
                     break;
                 }
                 case 'C':
@@ -227,6 +167,19 @@ internal static class TablerDeviceIcons
                     var end = ReadPoint(data, ref i, relative, current);
                     figure.Segments.Add(IconSegment.Cubic(c1, c2, end));
                     current = end;
+                    lastCubicControl = c2;
+                    break;
+                }
+                case 'S':
+                {
+                    var c1 = lastCubicControl is { } previous
+                        ? new Point(current.X * 2 - previous.X, current.Y * 2 - previous.Y)
+                        : current;
+                    var c2 = ReadPoint(data, ref i, relative, current);
+                    var end = ReadPoint(data, ref i, relative, current);
+                    figure.Segments.Add(IconSegment.Cubic(c1, c2, end));
+                    current = end;
+                    lastCubicControl = c2;
                     break;
                 }
                 case 'Q':
@@ -242,6 +195,7 @@ internal static class TablerDeviceIcons
                             end.Y + (control.Y - end.Y) * 2 / 3),
                         end));
                     current = end;
+                    lastCubicControl = null;
                     break;
                 }
                 case 'A':
@@ -254,6 +208,7 @@ internal static class TablerDeviceIcons
                     var end = ReadPoint(data, ref i, relative, current);
                     AddArc(figure, current, rx, ry, rotation, largeArc, sweep, end);
                     current = end;
+                    lastCubicControl = null;
                     break;
                 }
                 default:

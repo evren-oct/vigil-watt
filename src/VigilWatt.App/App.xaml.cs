@@ -17,6 +17,7 @@ public sealed class AppServices : IDisposable
     public HistoryStore History { get; }
     public DeviceManager Manager { get; }
     public DeviceImageService DeviceImages { get; }
+    public DeviceIconService DeviceIcons { get; }
     public TrayService Tray { get; private set; } = null!;
     public WidgetWindow? Widget { get; set; }
     public TaskbarPillManager? TaskbarBattery { get; set; }
@@ -26,6 +27,8 @@ public sealed class AppServices : IDisposable
     {
         Settings = AppSettings.Load();
         DeviceImages = new DeviceImageService();
+        DeviceIcons = new DeviceIconService(Path.Combine(AppPaths.RootDir, "device-icons"));
+        DeviceIcons.Sweep(Settings);
         History = new HistoryStore();
         Manager = new DeviceManager(Settings, History);
     }

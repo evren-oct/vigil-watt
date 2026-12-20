@@ -210,7 +210,7 @@ Win10 19045 上实测：第一轮修错了层；白框来自内容岛默认背�
 
 ## 22. 设备列表行把图标元素存进模型：行一移位就 `0xc000027b`（2026-10-25 实修）
 
-行复用把同一个 `UIElement` 交给第二个 `ContentPresenter`；模型只存 `IconKind` / `IconColor`，由 presenter 现画。→ [02-shell-ui.md](runtime-pitfalls/02-shell-ui.md)
+行复用把同一个 `UIElement` 交给第二个 `ContentPresenter`；模型只存 `IconKey` / `IconColor`，由 presenter 现画。→ [02-shell-ui.md](runtime-pitfalls/02-shell-ui.md)
 
 ## 23. 设备睡醒后电量不刷新：退避档位只升不降 + 没有被动监听的插件享受不到 CR-53（2026-10-27 实修）
 

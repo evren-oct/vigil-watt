@@ -109,8 +109,7 @@ public sealed partial class DeviceDetailPage : Page
         }
 
         var settings = App.Services.Settings;
-        // 图标覆盖与自定义名都要生效；WithIconKind 只改 clone，不会污染数据源
-        var d = DevicePresentation.WithIconKind(DevicePresentation.Apply(raw, settings), settings);
+        var d = DevicePresentation.Apply(raw, settings);
         var percent = d.BatteryPercent;
         bool charging = DeviceStatusFormatter.IsCharging(d.Charging);
         bool online = d.IsOnline;
@@ -255,7 +254,10 @@ public sealed partial class DeviceDetailPage : Page
         HeroImage.Source = null;
         HeroImage.Visibility = Visibility.Collapsed;
         HeroIconHost.Visibility = Visibility.Visible;
-        HeroIconHost.Content = DeviceIconFactory.Hero(d.Kind, color, 80);
+        var icon = DevicePresentation.ResolveIcon(d, App.Services.Settings);
+        HeroIconHost.Content = icon.IsCustom
+            ? App.Services.DeviceIcons.Hero(icon, color, 80)
+            : DeviceIconFactory.Hero(icon.BuiltInKey, color, 80);
     }
 
     private void ShowHeroIcon(DeviceStatus d, Color color)
@@ -361,15 +363,15 @@ public sealed partial class DeviceDetailPage : Page
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
         var imageKey = combo.SelectedItem is ComboBoxItem { Tag: string key } ? key : null;
-        if (current is null) current = new DeviceCustomization();
-        current.ImageKey = imageKey;
-        if (string.IsNullOrWhiteSpace(current.Name) && current.IconKind is null &&
-            string.IsNullOrWhiteSpace(current.ImageKey))
-            settings.DeviceCustomizations.Remove(_deviceId);
-        else
-            settings.DeviceCustomizations[_deviceId] = current;
-
-        settings.Save();
+        if (!settings.TryUpdateDeviceCustomization(_deviceId, custom =>
+            {
+                custom.ImageKey = imageKey;
+                return custom.HasValues();
+            }, out var saveError))
+        {
+            Log.Warn($"产品图配色未保存: {saveError}");
+            return;
+        }
         Apply();
     }
 

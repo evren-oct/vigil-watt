@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using VigilWatt.App.Services;
+using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Settings;
@@ -27,7 +28,8 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     private string _sourceText = "";
     private string _receiverText = "";
     private string? _receiverIconKey;
-    private DeviceKind _iconKind;
+    private ResolvedDeviceIcon _icon = new(
+        BuiltInDeviceIconCatalog.GenericKey, null, DeviceIconColorMode.Original);
     private Color _iconColor;
     private Color _sourceColor = Unset;
     private Color _receiverIconColor = Unset;
@@ -52,7 +54,7 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
 
     /// <summary>行首图标只存值，由模板里的 <see cref="Controls.DeviceIconPresenter"/> 现画：
     /// 存画好的元素会让复用行把它带进第二个容器（docs/dev/runtime-pitfalls.md §22）。</summary>
-    public DeviceKind IconKind { get => _iconKind; private set => Set(ref _iconKind, value); }
+    public ResolvedDeviceIcon Icon { get => _icon; private set => Set(ref _icon, value); }
 
     public Color IconColor { get => _iconColor; private set => Set(ref _iconColor, value); }
 
@@ -111,15 +113,14 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     /// </summary>
     public void Update(DeviceStatus source, AppSettings settings)
     {
-        // 插件没声明类型的按名字猜图标；贴片走同一个方法，两处图标不会再分叉
-        var d = DevicePresentation.WithIconKind(DevicePresentation.Apply(source, settings), settings);
+        var d = DevicePresentation.Apply(source, settings);
         var percent = d.BatteryPercent;
         bool charging = DeviceStatusFormatter.IsCharging(d.Charging);
         bool online = d.IsOnline;
 
         Id = d.Id;
         Name = d.DisplayName;
-        IconKind = d.Kind;
+        Icon = DevicePresentation.ResolveIcon(d, settings);
         IconColor = online ? UiPalette.BatteryLevel(percent, charging) : UiPalette.Offline;
         // 无读数用 "----"：与 "100%" 同宽，右对齐时不会和相邻行差半个字
         PercentText = DeviceStatusFormatter.PercentText(percent, "----");

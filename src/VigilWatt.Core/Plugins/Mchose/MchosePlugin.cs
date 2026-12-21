@@ -77,6 +77,9 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     internal ReceiverIdentity? ReceiverIdentityForTest(HidDeviceInfo info) => ReceiverIdentityOf(info);
 
+    internal bool ApplyIdentityForTest(DeviceStatus status, HidDeviceInfo info)
+        => ApplyIdentity(status, info);
+
     /// <summary>自报身份从缓存补进来；SharedFingerprint 在 ACK 后才升级成 ReportedModel。</summary>
     private MchoseResolution Resolve(HidDeviceInfo info)
     {
@@ -128,6 +131,26 @@ public sealed class MchosePlugin : BatteryPluginBase
     private bool ApplyIdentity(DeviceStatus status, HidDeviceInfo info)
     {
         bool changed = false;
+        var resolution = Resolve(info);
+        if (resolution.Claimable)
+        {
+            if (!string.IsNullOrEmpty(resolution.Protocol)
+                && !string.Equals(status.Protocol, resolution.Protocol, StringComparison.Ordinal))
+            {
+                status.Protocol = resolution.Protocol;
+                changed = true;
+            }
+            if (!SameCapabilities(status.Capabilities, resolution.Capabilities))
+            {
+                status.Capabilities = resolution.Capabilities;
+                changed = true;
+            }
+        }
+        else if (status.Capabilities != CapabilitySet.Empty)
+        {
+            status.Capabilities = CapabilitySet.Empty;
+            changed = true;
+        }
 
         if (TryGetIdentity(info, out var identity))
         {
@@ -151,6 +174,11 @@ public sealed class MchosePlugin : BatteryPluginBase
 
         return changed;
     }
+
+    private static bool SameCapabilities(CapabilitySet left, CapabilitySet right)
+        => left.Declared.Count == right.Declared.Count
+           && left.Declared.All(pair =>
+               right.Declared.TryGetValue(pair.Key, out var state) && state == pair.Value);
 
     private bool TryGetIdentity(HidDeviceInfo info, out MchoseDeviceIdentity identity)
     {
@@ -414,6 +442,11 @@ public sealed class MchosePlugin : BatteryPluginBase
         var path = info.DevicePath;
         var reported = new MchoseReportedIdentity(vendorId, productId);
         bool changed = !_cache.TryGetReported(path, out var previous) || previous != reported;
+        if (changed)
+        {
+            _cache.ForgetProtocol(path);
+            _cache.ForgetModel(path);
+        }
         _cache.SetReported(path, reported);
 
         if (MchoseIdentityLedger.TryGetModelByDevicePid(vendorId, productId, out var model)

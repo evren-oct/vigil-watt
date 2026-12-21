@@ -15,6 +15,7 @@
 - **主动操作许可与能力分离**：`ProtocolEngine` 默认不再允许主动查询；迈从逐型号/传输登记 `activeOperations`，DPI/Rate 无独立许可时零发送，Pending 身份查询先过 `CanWrite`，北通 `5159` 静默零发送。
 - **HID 写终态与旧会话保护**：`HidDeviceHandle` 新增提交前失败/成功/在途未知/隔离终态，超时后禁止二次写；ATK 仅在确认提交前失败时回落控制传输，VGN 不再盲切 report ID，释放后的旧句柄探测结果不得提交。
 - **17 字节查询公共构帧**：Pulsar、VGN y2、ATK 的固定电量请求共用 `Vendor17Frame` 构帧/校验，保持字节与各自响应规则不变；Pulsar 与 HECATE Wireless 复用受限 `Pulsar17Query` 收发序列。
+- **自报身份变化清理能力缓存**：迈从 0x4D 传输通道切换自报型号时清除旧协议/型号缓存并重算状态能力；未收录身份回到 Unverified，不继承旧型号能力或许可。
 
 ## 2026-12-20
 

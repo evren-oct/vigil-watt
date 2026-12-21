@@ -35,6 +35,7 @@ internal sealed class MchoseIdentityCache
         => _models[path] = model;
 
     public void ForgetProtocol(string path) => _protocols.TryRemove(path, out _);
+    public void ForgetModel(string path) => _models.TryRemove(path, out _);
 
     public void Prune(IReadOnlyCollection<string> alive)
     {

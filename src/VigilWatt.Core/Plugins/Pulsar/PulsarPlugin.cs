@@ -1,5 +1,6 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.Vgn;
 using VigilWatt.Core.Utils;
 
 namespace VigilWatt.Core.Plugins.Pulsar;
@@ -40,9 +41,14 @@ public sealed class PulsarPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId != PulsarVid) return false;
+        if (VgnY2Codec.IsMatch(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
+                info.InputReportLength, info.OutputReportLength))
+            return false;
         if (info.UsagePage != VendorUsagePage && info.Usage != VendorUsagePage) return false;
         return info.InputReportLength == VendorReportLength && info.OutputReportLength == VendorReportLength;
     }
+
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
 
     /// <summary>先 STATUS 确认设备在线，再 POWER 取电量；设备没连上（dongle 在位）时不进设备列表。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)

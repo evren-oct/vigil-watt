@@ -101,6 +101,7 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Lingbao\LingbaoCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Compx\CompxSessionAck.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnY2Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnDevicePairing.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnV98ProCodec.cs" />
@@ -117,6 +118,7 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDeviceIdentity.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Cherry\CherryCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Pulsar\PulsarCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Pulsar\PulsarPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Hecate\HecateCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Delux\DeluxCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Delux\DockChargeFilter.cs" />

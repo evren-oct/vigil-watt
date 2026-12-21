@@ -69,6 +69,8 @@ public sealed class VgnPlugin : BatteryPluginBase
                info.InputReportLength, info.OutputReportLength)
            || IsV98ProInterface(info);
 
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
+
     /// <summary>V98 Pro：`320F:5088` 的 0xFF1C/0x0092 集合，输出 ≥17 字节。</summary>
     private static bool IsV98ProInterface(HidDeviceInfo info)
         => info.VendorId == V98Vid && info.ProductId == V98DonglePid

@@ -167,10 +167,13 @@ public sealed class VgnPlugin : BatteryPluginBase
     {
         foreach (byte reportId in ReportIdCandidates(handle))
         {
-            if (!handle.WriteOutput(VgnCodec.BuildConfigRequest(reportId),
-                    TimeSpan.FromMilliseconds(300), quiet: true))
+            var write = handle.WriteOutputDetailed(VgnCodec.BuildConfigRequest(reportId),
+                TimeSpan.FromMilliseconds(300), quiet: true);
+            if (!write.Completed)
             {
-                // 写失败多半是句柄废了（设备拔插后路径没变）；本轮换下一个 report ID 试，失败计数交给基类。
+                if (write.Outcome is HidWriteOutcome.InFlightUnknown or HidWriteOutcome.Quarantined)
+                    return null;
+                // 只有提交前失败才允许按既有协议切换下一个 report ID。
                 continue;
             }
 

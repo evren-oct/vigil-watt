@@ -417,6 +417,11 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         {
             handle = FeatureOnly(info) ? info.OpenFeature() : OpenDevice(info);
             var probe = await ProbeAsync(handle).ConfigureAwait(false);
+            if (handle.IsDisposed)
+            {
+                handle.Dispose();
+                return new ProbeOutcome(info, null, null);
+            }
             if (probe == null)
             {
                 handle.Dispose();
@@ -464,6 +469,12 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     {
         foreach (var o in outcomes)
         {
+            if (o.Handle is { IsDisposed: true })
+            {
+                o.Handle.Dispose();
+                _claims.Release(o.Info.DevicePath, Claim);
+                continue;
+            }
             if (o.Result is not { } probe)
             {
                 _claims.Release(o.Info.DevicePath, Claim);
@@ -545,12 +556,14 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             Log.Info($"{DisplayName} 被动监听已启动: {dev.Status.DisplayName}");
             while (!cts.IsCancellationRequested)
             {
+                if (dev.Handle.IsDisposed) break;
                 try
                 {
                     byte[]? input;
                     var started = Environment.TickCount64;
                     lock (dev.IoGate)
                         input = dev.Handle.ReadInput(TimeSpan.FromMilliseconds(500));
+                    if (cts.IsCancellationRequested || dev.Handle.IsDisposed) break;
                     if (input == null)
                     {
                         // 正常静音要等满 500ms；连续几次几十毫秒就返回说明句柄已失效（ReadInput 立即 null）。

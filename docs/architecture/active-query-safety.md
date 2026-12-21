@@ -118,6 +118,9 @@
 ## 7. 失败处理
 
 - 写失败：视为当前通道不可用，不换命令、不扩大重试范围；必要时标记句柄失效。
+- `WriteOutputDetailed` 区分 `NotAttempted` / `FailedBeforeSend` / `Completed` / `InFlightUnknown` / `Quarantined`；
+  超时或提交后失败会隔离该句柄，后续写直接拒绝，禁止盲重发、切 report ID 或切备用控制传输。
+- `HidDeviceHandle.SessionId` 标识一次打开；释放后的旧会话不能继续写，基类也会拒绝提交已释放句柄的探测结果。
 - 读超时：设备可能在睡，不立即判离线；按插件离线策略处理。
 - 查询回显：接收器可能把主机写入回显到输入队列；整帧等于查询帧时丢弃。
 - 无应答：区分“没发帧”（`NotAttempted`）和“发了没应答”（`Failed`）；零写入协议不得被误记成失败。

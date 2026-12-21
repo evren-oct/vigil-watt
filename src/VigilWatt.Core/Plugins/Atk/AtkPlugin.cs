@@ -291,9 +291,12 @@ public sealed class AtkPlugin : BatteryPluginBase
     /// <summary>写查询帧；WriteOutput 不可用时回落 HidD_SetOutputReport（该设备独占 WriteFile 不可用）。</summary>
     private static bool WriteQuery(HidDeviceHandle handle, byte[] frame)
     {
-        if (handle.WriteOutput(frame, TimeSpan.FromSeconds(1), quiet: true))
-            return true;
-        return NativeSetOutputReport(handle.Info.DevicePath, frame);
+        var result = handle.WriteOutputDetailed(frame, TimeSpan.FromSeconds(1), quiet: true);
+        if (result.Completed) return true;
+        // 只有提交前失败才能证明前一条没有发出；超时/隔离不得再开备用通道。
+        if (result.Outcome == HidWriteOutcome.FailedBeforeSend)
+            return NativeSetOutputReport(handle.Info.DevicePath, frame);
+        return false;
     }
 
     /// <summary>读电量响应：最多约 1.5 秒，过滤掉队列里的普通鼠标报文。</summary>

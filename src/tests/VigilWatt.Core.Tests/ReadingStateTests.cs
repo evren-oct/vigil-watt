@@ -393,7 +393,8 @@ public class ReadingStateTests : IDisposable
 
         using var handle = FakeHandle(info, Concat(spec.Active!.QueryBytes, reply));
         var outcome = MchoseSpecs.Engine.Poll(
-            handle, new DeviceRef("x", "gmouse", 0x3837, 0x4245), "gmouse", writesEnabled: true);
+            handle, new DeviceRef("x", "gmouse", 0x3837, 0x4245), "gmouse",
+            writesEnabled: true, activeAllowed: true);
 
         Assert.Equal(PollAttempt.Answered, outcome.Attempt);
         Assert.Null(outcome.Percent);

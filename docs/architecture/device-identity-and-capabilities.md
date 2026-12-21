@@ -140,4 +140,14 @@
 - [协议 JSON 怎么写](../dev/protocol-json.md)
 - [设备支持矩阵](../hardware/support-matrix.md)
 - [统一遥测衔接规范](protocol-telemetry-integration.md)
+
+## 11. 重叠身份裁决
+
+`DeviceOwnershipSnapshot` 对已知重叠接口做纯裁决，输入是枚举元数据、启用插件集合和已确认的共享身份，
+输出 `Unknown` / `Unique` / `Ambiguous` / `Disabled` 与路由插件；它不开句柄、不发帧、不抢认领。
+VGN y2 精确接口只路由给 VGN；VGN 关闭时不回退给 Pulsar。
+
+`3554:FA09` 三家共用指纹未确认时进入 `Ambiguous`，只选一个已启用持有者执行既有 `13 05 01` 受限会话帧；
+ACK 型号码由 `CompxSharedIdentity` 记录。确认前不发布或接受跨品牌电量，确认后只路由正确品牌；
+正确品牌关闭、ACK 缺失或未知时停止该路径，不轮流试品牌。连接方式仍不参与在线、去重或认领。
 - [手动目标探测设计](../reviews/2026-11-24-manual-target-probing-design.md)

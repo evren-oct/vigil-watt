@@ -19,9 +19,9 @@
 | `0x0212` | 凌豹 K98（`LingbaoPlugin`，见 [lingbao.md](lingbao.md) §2） |
 | 命中迈从型号密码表 | 迈从 G75（`MchosePlugin`，见 [mchose.md](mchose.md) §5） |
 
-- 迈从插件不再整段排除 `3554`，只放行这条精确指纹，并在探测阶段要求 ACK 密码命中迈从型号表；
-- 本插件在 `TryRead` 里看到型号不是 `0x0158` / `0x00A4` 就返回 null，把接口留给另外两家——**与对方开关是否打开无关**，因为设备本身不是狼蛛的；
-- 凌豹插件排在 AULA 之后，共用路径上会等 AULA 先探完再认领（`LingbaoPlugin.AttachAsync` 里的 2 秒等待）。
+- 纯归属裁决在 `DeviceOwnershipSnapshot` 里只给这条精确指纹选一个持有者（顺序固定为 AULA → 凌豹 → 迈从，取首个已启用者），不再靠插件顺序、2 秒等待或谁先响应；
+- 持有者只发既有 `13 05 01` 会话帧，ACK 型号码写入 `CompxSharedIdentity`；确认归属后后续只路由给正确品牌，正确品牌关闭时保持无人认领；
+- 三个插件都要求 ACK 后才接受电量，ACK 前到达的电量帧丢弃；ACK 缺失、未知或错误时不得发布读数。
 
 AULA 自己的真机 ACK 密码是 `03 00 00 00 01 58`（型号码 `0x0158`），不会被误判（`AulaProtocolTests` 有回归）。
 

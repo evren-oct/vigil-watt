@@ -26,10 +26,10 @@ public sealed class AulaPlugin : BatteryPluginBase
     private const string ProtocolL9 = "aula-l9-status85";
 
     /// <summary>F99 Pro 会话 ACK 的型号码；凌豹 K98 是 0x0212，靠它避免抢错同 VID/PID 的接口。</summary>
-    public const ushort F99ProModelCode = 0x0158;
+    public static ushort F99ProModelCode => CompxSharedIdentity.AulaF99ProModelCode;
 
     /// <summary>F99（非 Pro）的型号码，见 docs/hardware/brands/aula.md §1.2。</summary>
-    public const ushort F99ModelCode = 0x00A4;
+    public static ushort F99ModelCode => CompxSharedIdentity.AulaF99ModelCode;
 
     private const string SettingsKey = "Aula";
     private readonly ConditionalWeakTable<HidDeviceHandle, AulaHero68Transport> _heroTransports = new();
@@ -115,6 +115,9 @@ public sealed class AulaPlugin : BatteryPluginBase
         return read;
     }
 
+    internal (string Protocol, int? Percent, ChargingState Charging)? ProbeForTest(HidDeviceHandle handle)
+        => Probe(handle);
+
     /// <summary>发开会话帧，等 0A 推送或 4A 响应；拿不到返回 null。ACK 型号不是 F99 系列就让位。</summary>
     private static (int? Percent, ChargingState Charging)? TryRead(HidDeviceHandle handle)
     {
@@ -123,6 +126,7 @@ public sealed class AulaPlugin : BatteryPluginBase
                 TimeSpan.FromMilliseconds(500)))
             return null;
 
+        bool modelVerified = false;
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(4);
         while (DateTime.UtcNow < deadline)
         {
@@ -132,14 +136,19 @@ public sealed class AulaPlugin : BatteryPluginBase
             // 3554:FA09 上还叠着迈从 G75 与凌豹 K98：型号不是 F99 系列就让位（mchose.md §5、lingbao.md §2）
             if (CompxSessionAck.TryGetModelCode(input, out ushort model))
             {
+                var brand = CompxSharedIdentity.Classify(model);
+                CompxSharedIdentity.Record(handle.Info, brand);
                 if (!IsF99Model(model))
                 {
                     Log.Once(LogLevel.Info, $"{handle.Info.DevicePath}|not-f99",
                         $"AULA 跳过：会话 ACK 型号=0x{model:X4}，不是 F99/F99 Pro 原始={Log.Hex(input)}");
                     return null;
                 }
+                modelVerified = true;
                 continue;
             }
+
+            if (!modelVerified) continue;
 
             var push = MchoseV1Codec.ParsePush(input);
             if (push.Kind == V1PushKind.Battery)

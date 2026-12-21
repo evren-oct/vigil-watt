@@ -100,6 +100,7 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Mchose\MchoseSpecs.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Lingbao\LingbaoCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Compx\CompxSessionAck.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Compx\CompxSharedIdentity.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Vgn\VgnY2Codec.cs" />
@@ -113,6 +114,7 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\FrameReader.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\QueryRunner.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\ProtocolEngine.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\DeviceOwnershipResolver.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDisplayName.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDeviceIdentity.cs" />
@@ -254,6 +256,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Betop\specs\betop.protocols.json">
       <LogicalName>VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Compx\specs\compx-shared.identities.json">
+      <LogicalName>VigilWatt.Core.Plugins.Compx.specs.compx-shared.identities.json</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\mchose-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.mchose-catalog.json</LogicalName>

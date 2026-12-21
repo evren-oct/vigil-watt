@@ -3,6 +3,7 @@ using VigilWatt.Core.Ble;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins;
+using VigilWatt.Core.Plugins.Compx;
 using VigilWatt.Core.Power;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Storage;
@@ -494,6 +495,25 @@ public sealed class DeviceManager : IDisposable
     private bool IsPluginEnabled(IBatteryPlugin plugin)
         => IsPluginEnabledByName(plugin.Name, defaultOn: false);
 
+    private DeviceOwnershipSnapshot ResolveOwnership(IReadOnlyList<HidDeviceInfo> devices)
+    {
+        var enabled = _plugins
+            .Where(IsPluginEnabled)
+            .Select(plugin => plugin.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var snapshot = DeviceOwnershipSnapshot.Resolve(devices, enabled, CompxSharedIdentity.Snapshot());
+        foreach (var decision in snapshot.Decisions)
+        {
+            if (decision.Outcome is DeviceOwnershipOutcome.Unknown or DeviceOwnershipOutcome.Unique) continue;
+            Log.InfoThrottled($"ownership:{decision.DevicePath}:{decision.Outcome}:{decision.RoutedPlugin}",
+                $"设备归属裁决: {decision.DevicePath} 结果={decision.Outcome} " +
+                $"归属={decision.OwnerPlugin ?? "(未确认)"} 路由={decision.RoutedPlugin ?? "(无)"} " +
+                $"原因={decision.Reason}",
+                TimeSpan.FromMinutes(10));
+        }
+        return snapshot;
+    }
+
     /// <summary>按插件名查开关（大小写不敏感）。<paramref name="defaultOn"/> = 没有该开关时的兜底：插件缺 = 关；蓝牙监视器（ble:/btc:）无开关必须放行，否则墓碑恢复会把蓝牙设备全挡掉。</summary>
     private bool IsPluginEnabledByName(string pluginName, bool defaultOn)
     {
@@ -654,6 +674,7 @@ public sealed class DeviceManager : IDisposable
 
             // 启动首轮的全量匹配留给主轮询消费：发现节拍只认领快发现插件，不能把主轮询的补登记吃掉
             var matchDevices = FilterForMatching(hidDevices, fullMatch || hidSetChanged);
+            var ownership = ResolveOwnership(matchDevices);
             // 接口集合变了（新插设备）：立刻让主轮询补一轮全量，非快发现插件才能认领到新设备
             if (hidSetChanged) _ = RequestPollAsync(fullMatch: true);
 
@@ -664,7 +685,8 @@ public sealed class DeviceManager : IDisposable
                 // 其余会写帧的插件仍只吃 60 秒主轮询，避免成倍抬高写入频率。
                 if (!plugin.SupportsFastDiscovery && !plugin.SupportsDiscoveryProbe) continue;
                 if (!IsPluginEnabled(plugin)) continue;
-                tasks.Add(AttachSafeAsync(plugin, matchDevices, "快速发现"));
+                tasks.Add(AttachSafeAsync(
+                    plugin, ownership.ForPlugin(matchDevices, plugin.Name), "快速发现"));
             }
 
             var results = await Task.WhenAll(tasks).ConfigureAwait(false);
@@ -708,6 +730,7 @@ public sealed class DeviceManager : IDisposable
             ReconcileAllEnabled(hidDevices);
             bool matchAll = ConsumeFullMatch(fullMatch) || hidSetChanged;
             var matchDevices = FilterForMatching(hidDevices, matchAll);
+            var ownership = ResolveOwnership(matchDevices);
 
             var attachTasks = new List<Task<(IBatteryPlugin Plugin, IReadOnlyList<DeviceStatus> Claimed)>>();
             foreach (var plugin in _plugins)
@@ -722,7 +745,8 @@ public sealed class DeviceManager : IDisposable
                         DropDevicesOf(plugin.Name);
                         continue;
                     }
-                    attachTasks.Add(AttachLabeledAsync(plugin, matchDevices));
+                    attachTasks.Add(AttachLabeledAsync(
+                        plugin, ownership.ForPlugin(matchDevices, plugin.Name)));
                 }
                 catch (Exception ex)
                 {

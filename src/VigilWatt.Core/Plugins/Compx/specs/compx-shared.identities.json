@@ -1,0 +1,16 @@
+{
+  "fingerprint": {
+    "vid": "0x3554",
+    "pid": "0xfa09",
+    "usagePage": "0xff02",
+    "usage": "0x0002",
+    "inputLength": 20,
+    "outputLength": 20
+  },
+  "models": {
+    "0x0158": "Aula",
+    "0x00a4": "Aula",
+    "0x0212": "Lingbao",
+    "0x0115": "Mchose"
+  }
+}

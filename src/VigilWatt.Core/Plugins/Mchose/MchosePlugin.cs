@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.Compx;
 using VigilWatt.Core.Plugins.Protocol;
 using VigilWatt.Core.Utils;
 
@@ -794,7 +795,22 @@ public sealed class MchosePlugin : BatteryPluginBase
             if (input == null) continue;
 
             var read = InterpretV1Input(input, out bool stop);
-            if (stop) sessionRead ??= read;
+            if (stop && (!requireKnownModel || modelKnown)) sessionRead ??= read;
+
+            if (requireKnownModel && CompxSessionAck.TryGetModelCode(input, out ushort modelCode))
+            {
+                var sharedBrand = CompxSharedIdentity.Classify(modelCode);
+                if (sharedBrand == CompxSharedBrand.Unknown && MchoseMouseCodec.ModelFromSessionAck(input) != null)
+                    sharedBrand = CompxSharedBrand.Mchose;
+                CompxSharedIdentity.Record(handle.Info, sharedBrand);
+                if (sharedBrand is CompxSharedBrand.Aula or CompxSharedBrand.Lingbao)
+                    return null;
+                if (sharedBrand == CompxSharedBrand.Mchose)
+                {
+                    modelKnown = true;
+                    _cache.SetModel(handle.Info.DevicePath, "G75 Pro");
+                }
+            }
 
             var model = MchoseMouseCodec.ModelFromSessionAck(input);
             if (model != null)

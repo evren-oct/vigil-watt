@@ -97,8 +97,8 @@ public sealed class HidDeviceInfo
 /// <summary>已打开的 HID 设备句柄，封装 feature/input/output 报文读写。</summary>
 public sealed class HidDeviceHandle : IDisposable
 {
-    private readonly FileStream? _stream;
-    private readonly SafeFileHandle _handle;
+    private readonly Stream? _stream;
+    private readonly SafeFileHandle? _handle;
     private readonly byte? _outputReportIdOverride;
     private readonly bool _hasOutputReportIdOverride;
 
@@ -109,6 +109,12 @@ public sealed class HidDeviceHandle : IDisposable
         Info = info;
         _stream = stream;
         _handle = stream.SafeFileHandle;
+    }
+
+    internal HidDeviceHandle(HidDeviceInfo info, Stream stream)
+    {
+        Info = info;
+        _stream = stream;
     }
 
     internal HidDeviceHandle(HidDeviceInfo info, FileStream stream, byte? outputReportIdOverride)
@@ -135,6 +141,7 @@ public sealed class HidDeviceHandle : IDisposable
     public byte[]? GetFeature(byte reportId, out int error, int? reportLength = null)
     {
         error = 0;
+        if (_handle is null) return null;
         ushort len = (ushort)(reportLength ?? Info.FeatureReportLength);
         if (len == 0) return null;
         if (len > Info.FeatureReportLength) throw new ArgumentOutOfRangeException(nameof(reportLength));
@@ -153,7 +160,7 @@ public sealed class HidDeviceHandle : IDisposable
     public byte[]? GetInputReport(byte reportId)
     {
         ushort length = Info.InputReportLength;
-        if (_stream == null || length == 0) return null;
+        if (_stream == null || _handle is null || length == 0) return null;
         var buffer = new byte[length];
         buffer[0] = reportId;
         return NativeHid.HidD_GetInputReport(_handle, buffer, length) ? buffer : null;
@@ -167,6 +174,7 @@ public sealed class HidDeviceHandle : IDisposable
     public byte? GetOutputReportId()
     {
         if (_hasOutputReportIdOverride) return _outputReportIdOverride;
+        if (_handle is null) return null;
         if (!NativeHid.HidD_GetPreparsedData(_handle, out var preparsed)) return null;
         try
         {
@@ -195,7 +203,7 @@ public sealed class HidDeviceHandle : IDisposable
     /// </summary>
     public bool SendOutputReport(byte[] report)
     {
-        if (_stream == null || Info.OutputReportLength == 0) return false;
+        if (_stream == null || _handle is null || Info.OutputReportLength == 0) return false;
         var buffer = new byte[Info.OutputReportLength];
         Array.Copy(report, 0, buffer, 0, Math.Min(report.Length, buffer.Length));
         return NativeHid.HidD_SetOutputReport(_handle, buffer, (uint)buffer.Length);
@@ -204,6 +212,7 @@ public sealed class HidDeviceHandle : IDisposable
     /// <summary>发 feature report；<paramref name="reportLength"/> 含 report ID，默认接口最大长度。</summary>
     public bool SetFeature(byte reportId, byte[] payload, int? reportLength = null)
     {
+        if (_handle is null) return false;
         ushort len = (ushort)(reportLength ?? Info.FeatureReportLength);
         if (len == 0) return false;
         if (len > Info.FeatureReportLength) throw new ArgumentOutOfRangeException(nameof(reportLength));
@@ -285,6 +294,6 @@ public sealed class HidDeviceHandle : IDisposable
     public void Dispose()
     {
         if (_stream != null) _stream.Dispose();
-        else _handle.Dispose();
+        else _handle?.Dispose();
     }
 }

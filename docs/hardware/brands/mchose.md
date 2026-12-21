@@ -497,11 +497,11 @@ AA 30 xx xx xx xx xx xx [电量] [充电] …
 接口与 G87 完全同型：`0xFF02/0x0002`、report `0x13`、进出各 20 字节、`0xFF04` feat8 那个"邮箱"也在。
 同一个 VID/PID 还被 AULA F99 Pro 占用，**HID 层分不出品牌**，只能靠会话 ACK 里的型号码（§1.6 的密码表）分流：
 
-- 会话 ACK 的密码落在迈从型号表 → 迈从插件认领，显示「G75 Pro」；
-- 落不到（如 AULA 的 `030000000158`）→ 迈从放弃，接口留给 AULA 插件。
+- 会话 ACK 的密码落在迈从型号表 → 记录唯一归属并显示「G75 Pro」；
+- 落到 AULA/凌豹型号码 → 只记录归属，迈从不发布电量；正确品牌关闭时该接口保持无人认领。
 
-两端都实现了这条判据：`MchosePlugin.IsSharedWithAula` + `TryKeyboardV1(requireKnownModel: true)`，
-AULA 侧 `Probe` 见到迈从型号直接返回 null。判据只放宽到这条精确指纹，不按 VID 泛化（protocols.md 的共用号段一节）。
+三家共用 `DeviceOwnershipSnapshot` 的单一持有者路由与 `CompxSharedIdentity` ACK 记录；
+`TryKeyboardV1(requireKnownModel: true)` 在 ACK 前不接受电量。判据只放宽到这条精确指纹，不按 VID 泛化。
 
 ### 5.2 会话 ACK 的字节偏移
 

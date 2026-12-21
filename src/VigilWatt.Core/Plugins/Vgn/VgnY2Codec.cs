@@ -1,4 +1,5 @@
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.Protocol;
 
 namespace VigilWatt.Core.Plugins.Vgn;
 
@@ -25,22 +26,19 @@ internal static class VgnY2Codec
     public const ushort VendorUsage = 0x0002;
 
     /// <summary>官方驱动的 report ID。</summary>
-    public const byte ReportId = 0x08;
+    public const byte ReportId = Vendor17Frame.DefaultReportId;
 
     /// <summary>payload 长度（不含 report ID）。</summary>
-    public const int PayloadLength = 16;
+    public const int PayloadLength = Vendor17Frame.Length - 1;
 
     /// <summary>Windows 侧收发缓冲长度（该接口 in=17 / out=17）。</summary>
-    public const int FrameLength = PayloadLength + 1;
+    public const int FrameLength = Vendor17Frame.Length;
 
     /// <summary>命令：设备是否在线（应答 [5]=1 在线）。</summary>
     public const byte CmdDeviceOnline = 0x03;
 
     /// <summary>命令：读电量（应答 [5]=电量、[6]=充电、[7..8]=电压）。</summary>
     public const byte CmdBatteryLevel = 0x04;
-
-    /// <summary>校验基数：官方实现里 crc = 85 - sum，再减 report ID 落到报文末字节。</summary>
-    private const int ChecksumBase = 85;
 
     /// <summary>
     /// 设备匹配（纯数据，方便单测）：VID + 两个 PID + 厂商 usage + **恰好** 17/17。
@@ -58,21 +56,11 @@ internal static class VgnY2Codec
 
     /// <summary>构造一条 17 字节命令帧（带 report ID 前缀，可直接 WriteOutput）。</summary>
     public static byte[] BuildCommand(byte command, byte reportId = ReportId)
-    {
-        var frame = new byte[FrameLength];
-        frame[0] = reportId;
-        frame[1] = command;
-        frame[^1] = Checksum(frame.AsSpan(1), reportId);
-        return frame;
-    }
+        => Vendor17Frame.Build(command, reportId);
 
     /// <summary>校验和：先 (85 - 前 15 字节之和) &amp; 0xFF，再减 report ID &amp; 0xFF。</summary>
     public static byte Checksum(ReadOnlySpan<byte> payload, byte reportId = ReportId)
-    {
-        int sum = 0;
-        for (int i = 0; i < PayloadLength - 1 && i < payload.Length; i++) sum += payload[i];
-        return (byte)((ChecksumBase - (sum & 0xFF) - reportId) & 0xFF);
-    }
+        => Vendor17Frame.ChecksumPayload(payload, reportId);
 
     /// <summary>
     /// 解析电量应答。允许"带 report ID"（17 字节）与"纯 payload"（16 字节）两种形态，

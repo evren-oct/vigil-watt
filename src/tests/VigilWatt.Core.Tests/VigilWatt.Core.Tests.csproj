@@ -115,12 +115,14 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\FrameReader.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\QueryRunner.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\ProtocolEngine.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Protocol\Vendor17Frame.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\DeviceOwnershipResolver.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDisplayName.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Rapoo\RapooDeviceIdentity.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Cherry\CherryCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Pulsar\PulsarCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Pulsar\Pulsar17Query.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Pulsar\PulsarPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Hecate\HecateCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Delux\DeluxCodec.cs" />

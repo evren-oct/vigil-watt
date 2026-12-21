@@ -126,6 +126,10 @@ M2 已完成阶段 0 和阶段 1：写入点静态盘点见 [主动查询写入�
 - 北通按目录 `batteryRead=supported` 门控主动查询；
 - `BetopActiveGateTests` 覆盖未授权零写入、已授权查询、被动帧、未登记接口和写入关闭。
 
+2026-12-21 的 B+ 执行又完成了公共构帧提取：`Vendor17Frame` 只复用 Pulsar / VGN y2 / ATK
+逐字节等价的 17 字节电量请求与校验和；各品牌仍独立解析响应、维护开关和身份。Pulsar 与
+HECATE Wireless 的相同查询收发序列复用 `Pulsar17Query`，G5M Pro 与 G3M/Wireless 不混同。
+
 但 M2 还不能标完成：能力声明只覆盖北通、雷柏和迈从的少量通道，绝大多数主动查询插件没有设备级能力数据；全面开门控会误停现有设备。下一步先补能力覆盖，再按插件逐批实施。
 
 手动目标探测已单独形成设计稿：[手动目标探测设计](../reviews/2026-11-24-manual-target-probing-design.md)。它不改变自动发现“未验证设备零主动查询”，不新增通用 `ActiveQueryPolicy`，只允许用户明确选择目标后执行插件预登记的只读 `ProbePlan`；`ProbeVerified` 是证据来源，不是能力状态。工作区另有未提交的 [能力覆盖与证据盘点](../reviews/2026-11-24-active-query-capability-coverage.md)，其结论待审查后再回写本路线图。

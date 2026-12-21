@@ -1,6 +1,7 @@
 namespace VigilWatt.Core.Plugins.Atk;
 
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.Protocol;
 
 /// <summary>
 /// 功 能： ATK/VXE 鼠标电量查询帧的纯编解码——不碰句柄、不写日志，便于单测。
@@ -10,19 +11,19 @@ using VigilWatt.Core.Models;
 internal static class AtkCodec
 {
     /// <summary>电量查询与响应的 report ID。</summary>
-    public const byte ReportId = 0x08;
+    public const byte ReportId = Vendor17Frame.DefaultReportId;
 
     /// <summary>电量命令字（请求与响应都以此回显）。</summary>
     public const byte BatteryCmd = 0x04;
 
     /// <summary>op 帧长度（不含 report ID）：cmd + 14 数据 + 1 校验。</summary>
-    public const int PayloadLength = 16;
+    public const int PayloadLength = Vendor17Frame.Length - 1;
 
     /// <summary>线上帧长度（含 report ID）。</summary>
-    public const int ReportLength = 17;
+    public const int ReportLength = Vendor17Frame.Length;
 
     /// <summary>校验基数：chk = (0x4D − sum(op[0..14])) & 0xFF。</summary>
-    public const byte ChecksumSeed = 0x4D;
+    public const byte ChecksumSeed = Vendor17Frame.ChecksumSeed - ReportId;
 
     /// <summary>电量百分比所在字节下标（相对 op 帧起点）。</summary>
     public const int LevelOffset = 5;
@@ -37,16 +38,7 @@ internal static class AtkCodec
     public const int InvalidFloor = 1;
 
     /// <summary>构造 17 字节电量查询帧（report ID + op 帧）。</summary>
-    public static byte[] BuildQuery()
-    {
-        var frame = new byte[ReportLength];
-        frame[0] = ReportId;
-        frame[1] = BatteryCmd;
-        int sum = 0;
-        for (int i = 0; i < PayloadLength - 1; i++) sum += frame[1 + i];
-        frame[PayloadLength] = (byte)((ChecksumSeed - (sum & 0xFF)) & 0xFF);
-        return frame;
-    }
+    public static byte[] BuildQuery() => Vendor17Frame.Build(BatteryCmd);
 
     /// <summary>
     /// 运行时校验和。**必须校验通过才采信**——固件会在同一设备上混发普通鼠标报文与
@@ -54,10 +46,7 @@ internal static class AtkCodec
     /// </summary>
     public static bool ChecksumValid(ReadOnlySpan<byte> op)
     {
-        if (op.Length < PayloadLength) return false;
-        int sum = 0;
-        for (int i = 0; i < PayloadLength - 1; i++) sum += op[i];
-        return op[PayloadLength - 1] == (byte)((ChecksumSeed - (sum & 0xFF)) & 0xFF);
+        return Vendor17Frame.ChecksumPayloadValid(op, ReportId);
     }
 
     /// <summary>解析电量响应；null = 不是本协议报文，或校验不过，或休眠占位帧（≤1）。</summary>

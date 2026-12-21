@@ -86,13 +86,18 @@
 
 `unsupported` 与 `unverified` 都按“不授权”处理；只有 `supported` 才能进入主动查询分支。能力声明不跨型号、不跨接口、不通过 `extends` / `override` 继承。
 
+能力与具体主动操作分开：设备条目还可声明 `activeOperations`，只有其中列出的操作才允许发送对应命令。
+`BatteryRead=supported` 不会自动授权 DPI、档位、回报率或身份握手；`ProtocolEngine` 的
+`activeAllowed` 默认值为 `false`，调用方必须显式传入设备/操作许可。
+
 ## 6. 公共引擎与厂商直接 HID 的覆盖
 
 | 路径 | 当前授权方式 | 现状 | M2 要求 |
 |---|---|---|---|
 | `ProtocolEngine.ProbeAsync` | `writesEnabled` + `activeAllowed` | 已有接缝；默认 `activeAllowed=true` | 调用方必须传设备级能力结果，未知设备传 `false` |
 | `ProtocolEngine.Poll` | `writesEnabled` + `activeAllowed` | 已有接缝；默认 `activeAllowed=true` | 同上；未授权返回 `NotAttempted`，不记失败 |
-| 北通 | `BatteryReadVerified` + `WritesEnabled` + `CanWrite` | 已落地；`BetopActiveGateTests` 覆盖 | 保持并作为参考实现 |
+| 北通 | `activeOperations: ["batteryRead"]` + `WritesEnabled` + `CanWrite` | 已落地；`5159` 静默零发送，`BetopActiveGateTests` 覆盖 | 保持并作为参考实现 |
+| 迈从 | `MchoseActiveQueryPolicy` + `mchose.identities.json` 的逐型号/传输 `activeOperations` | Battery 查询按显式许可；DPI/Rate 无独立许可时零发送；Pending/Shared 只保留受限身份路径 | 继续按操作维度迁移其它直接 HID 路径 |
 | 其它数据协议插件 | 多数只检查 `WritesEnabled` / `CanWrite` | 设备级能力门控未统一 | 逐插件补能力授权与测试 |
 | 厂商直接 HID | `WritesEnabled`、`CanWrite` 或等价闸门 | 罗技用 `HidppIO.WritesAllowed`；其它插件各自实现 | 必须有等价设备级授权，不能只靠插件开关 |
 | BLE / 经典蓝牙 / 本机电源 | 无主动写入 | 不属于主动查询 | 不引入插件写入抽象 |
@@ -148,12 +153,17 @@
 - 北通按目录能力门控主动查询；
 - 北通门控测试覆盖未授权、已授权、被动帧、未登记接口、写入关闭。
 
-未完成：
+已继续完成（2026-12-21）：
 
-- 其它引擎调用点没有统一传设备级能力；
-- 直接 HID 插件没有统一的设备级能力授权；
-- 握手、会话、发现探测、半开探活的覆盖矩阵未完成；
-- 完整写入点清单未审计。
+- `ProtocolEngine` 的 `activeAllowed` 改为默认 `false`，北通/迈从调用方显式传许可；
+- 迈从把 Battery / DPI / Rate 操作许可从能力声明中拆开，Pending 轮询先过 `CanWrite`，共享指纹只允许受限身份探测；
+- 北通 `5159` 保持广播解析但静默零发送，`5191` 无主动许可；
+- `BetopActiveGateTests`、`MchoseActiveQueryPolicyTests` 覆盖未授权、能力与操作分离、零发送和旧读数边界。
+
+仍未完成：
+
+- 其它直接 HID 插件的逐操作许可与等价零发送测试；
+- 完整写入点迁移到共享契约后的最终覆盖矩阵。
 
 本任务只写规范，不实施门控。M2 的实现工作应另立任务，并按本文的授权层级和测试要求验收。
 

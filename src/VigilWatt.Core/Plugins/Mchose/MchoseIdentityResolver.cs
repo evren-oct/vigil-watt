@@ -50,7 +50,8 @@ public sealed record MchoseResolution(
     bool IsCandidate,
     bool AllowsIdentityQuery,
     bool AllowsCapabilityQuery,
-    ushort? IdentityCommand)
+    ushort? IdentityCommand,
+    IReadOnlySet<ActiveOperation> ActiveOperations)
 {
     public string DisplayName => State switch
     {
@@ -112,7 +113,8 @@ public sealed class MchoseIdentityResolver
             model?.IsCandidate == true,
             false,
             false,
-            null);
+            null,
+            new HashSet<ActiveOperation>());
     }
 
     private static MchoseResolution ExactModel(MchoseIdentitySpec identity)
@@ -135,7 +137,8 @@ public sealed class MchoseIdentityResolver
             model.IsCandidate,
             false,
             active,
-            null);
+            null,
+            model.ActiveOperations);
     }
 
     private static MchoseResolution Transport(MchoseIdentitySpec identity, MchoseReportedIdentity? reported)
@@ -164,7 +167,8 @@ public sealed class MchoseIdentityResolver
                 model.IsCandidate,
                 false,
                 active,
-                transport.IdentityCommand);
+                transport.IdentityCommand,
+                model.ActiveOperations);
         }
 
         if (reported is not null)
@@ -184,7 +188,8 @@ public sealed class MchoseIdentityResolver
                 false,
                 false,
                 false,
-                transport.IdentityCommand);
+                transport.IdentityCommand,
+                new HashSet<ActiveOperation>());
         }
 
         var protocol = FirstProtocol(transport);
@@ -204,7 +209,8 @@ public sealed class MchoseIdentityResolver
             transport.IsCandidate,
             pending && transport.IdentityCommand.HasValue,
             !pending && transport.IsActive,
-            transport.IdentityCommand);
+            transport.IdentityCommand,
+            transport.ActiveOperations);
     }
 
     private static string? FirstProtocol(MchoseTransportSpec transport)
@@ -212,9 +218,11 @@ public sealed class MchoseIdentityResolver
 
     private static MchoseResolution Unknown()
         => new(MchoseResolutionState.Unknown, MchoseConfidence.Unknown, null, "", null, null, "",
-            MchoseProtocolFamily.None, DeviceKind.Unknown, CapabilitySet.Empty, false, false, false, false, null);
+            MchoseProtocolFamily.None, DeviceKind.Unknown, CapabilitySet.Empty, false, false, false, false, null,
+            new HashSet<ActiveOperation>());
 
     private static MchoseResolution Ambiguous()
         => new(MchoseResolutionState.Ambiguous, MchoseConfidence.Ambiguous, null, "", null, null, "",
-            MchoseProtocolFamily.None, DeviceKind.Unknown, CapabilitySet.Empty, false, false, false, false, null);
+            MchoseProtocolFamily.None, DeviceKind.Unknown, CapabilitySet.Empty, false, false, false, false, null,
+            new HashSet<ActiveOperation>());
 }

@@ -121,6 +121,21 @@ public sealed class BetopActiveGateTests
     }
 
     [Fact]
+    public async Task DefaultEngineCalls_DenyActiveQueryWithoutExplicitPermission()
+    {
+        var info = Info(0x5158);
+        using var probeFake = new TrackingHandle(info, [], outputReportId: 2);
+        Assert.Null(await GateEngine.ProbeAsync(probeFake.Handle, writesEnabled: true));
+        Assert.Equal(0, probeFake.Length);
+
+        using var pollFake = new TrackingHandle(info, [], outputReportId: 2);
+        var outcome = GateEngine.Poll(
+            pollFake.Handle, RefOf(info), "gate-active-only", writesEnabled: true);
+        Assert.Equal(PollAttempt.NotAttempted, outcome.Attempt);
+        Assert.Equal(0, pollFake.Length);
+    }
+
+    [Fact]
     public void UnverifiedPoll_ReturnsNotAttemptedWithoutWrite()
     {
         var info = Info(0x516F);

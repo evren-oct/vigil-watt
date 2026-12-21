@@ -17,6 +17,7 @@ internal sealed record MchoseModelSpec(
     string Status,
     byte? KeyboardV3Flags,
     CapabilitySet Capabilities,
+    IReadOnlySet<ActiveOperation> ActiveOperations,
     string Source)
 {
     public bool IsActive => string.Equals(Status, "active", StringComparison.Ordinal);
@@ -71,6 +72,7 @@ internal sealed record MchoseTransportSpec(
     string DisplayName,
     string Status,
     CapabilitySet Capabilities,
+    IReadOnlySet<ActiveOperation> ActiveOperations,
     string Source,
     string Note,
     string Uniqueness)
@@ -234,7 +236,8 @@ internal static class MchoseIdentityLedger
             throw new InvalidOperationException($"{ResourceName}: {id}.identificationPath 非法");
         return new MchoseModelSpec(id, Required(dto.Model, $"{id}.model"), kind, protocol, path, status,
             ParseHexByteOptional(dto.KeyboardV3Flags),
-            ReadCapabilities(dto.Capabilities, id), Required(dto.Source, $"{id}.source"));
+            ReadCapabilities(dto.Capabilities, id), ReadActiveOperations(dto.ActiveOperations, id),
+            Required(dto.Source, $"{id}.source"));
     }
 
     private static MchoseIdentitySpec ToIdentity(IdentityDto dto)
@@ -279,6 +282,7 @@ internal static class MchoseIdentityLedger
             dto.DisplayName?.Trim() ?? "",
             status,
             ReadCapabilities(dto.Capabilities, dto.Id ?? "transport"),
+            ReadActiveOperations(dto.ActiveOperations, dto.Id ?? "transport"),
             Required(dto.Source, "transports[].source"),
             dto.Note?.Trim() ?? "",
             dto.Uniqueness?.Trim() ?? "");
@@ -318,6 +322,19 @@ internal static class MchoseIdentityLedger
             pairs.Add(new(capability, parsed));
         }
         return CapabilitySet.Create(pairs);
+    }
+
+    private static IReadOnlySet<ActiveOperation> ReadActiveOperations(string[]? declared, string owner)
+    {
+        var result = new HashSet<ActiveOperation>();
+        foreach (var name in declared ?? [])
+        {
+            if (!ActiveOperationNames.ByName.TryGetValue(name, out var operation))
+                throw new InvalidOperationException(
+                    $"{ResourceName}: {owner} 的 activeOperations 含未知操作 \"{name}\"");
+            result.Add(operation);
+        }
+        return result;
     }
 
     private static string Required(string? text, string field)
@@ -385,6 +402,7 @@ internal static class MchoseIdentityLedger
         public string? Status { get; set; }
         public string? KeyboardV3Flags { get; set; }
         public Dictionary<string, string>? Capabilities { get; set; }
+        public string[]? ActiveOperations { get; set; }
         public string? Source { get; set; }
     }
 
@@ -422,6 +440,7 @@ internal static class MchoseIdentityLedger
         public string? DisplayName { get; set; }
         public string? Status { get; set; }
         public Dictionary<string, string>? Capabilities { get; set; }
+        public string[]? ActiveOperations { get; set; }
         public string? Source { get; set; }
         public string? Note { get; set; }
         public string? Uniqueness { get; set; }

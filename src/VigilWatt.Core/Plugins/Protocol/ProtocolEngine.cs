@@ -131,7 +131,7 @@ internal sealed class ProtocolEngine
     /// <summary>首次探测：先被动听一个窗口，听不到再按 active 规格主动问（零写入协议只有前半段）。</summary>
     /// <param name="activeAllowed">false 时只监听、不主动查询；被动结果仍照常返回。</param>
     public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
-        HidDeviceHandle handle, bool writesEnabled, bool activeAllowed = true)
+        HidDeviceHandle handle, bool writesEnabled, bool activeAllowed = false)
     {
         var spec = Resolve(handle.Info);
         return await ProbeAsync(handle, spec, writesEnabled, activeAllowed).ConfigureAwait(false);
@@ -139,7 +139,7 @@ internal sealed class ProtocolEngine
 
     /// <summary>按已知 spec 探测；供已由身份账本定协议、但不走目录 devices 的通道使用。</summary>
     public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
-        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = true)
+        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = false)
     {
         if (spec is null || spec.Implementation != SpecImplementation.Data) return null;
 
@@ -180,7 +180,7 @@ internal sealed class ProtocolEngine
     /// <param name="activeAllowed">false 时禁止主动查询；没发帧返回 NotAttempted，不返回 Failed。</param>
     public PollOutcome Poll(
         HidDeviceHandle handle, DeviceRef dev, string protocol, bool writesEnabled, int? windowMs = null,
-        bool activeAllowed = true)
+        bool activeAllowed = false)
     {
         var spec = SpecFor(dev, protocol);
         if (spec is null || spec.Implementation != SpecImplementation.Data || !spec.Pollable)

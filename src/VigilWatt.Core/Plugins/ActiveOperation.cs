@@ -4,7 +4,7 @@ namespace VigilWatt.Core.Plugins;
 /// 功 能： 可单独授权的主机主动操作，与设备能力状态分开记录。
 /// 2026/12/21 20:49:28 20211
 /// </summary>
-internal enum ActiveOperation
+public enum ActiveOperation
 {
     BatteryRead,
     ChargingRead,

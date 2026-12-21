@@ -17,6 +17,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 41E4:2001 / docs/hardware/brands/mchose.md §1"
     },
     {
@@ -27,6 +28,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:201B / docs/hardware/brands/mchose.md §1.6"
     },
     {
@@ -64,6 +66,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:100A / docs/hardware/brands/mchose.md §1.6"
     },
     {
@@ -74,6 +77,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:4245 / docs/hardware/brands/mchose.md §4"
     },
     {
@@ -93,6 +97,7 @@
       "identificationPath": "shared-fingerprint",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3554:FA09 / docs/hardware/brands/mchose.md §5"
     },
     {
@@ -103,6 +108,7 @@
       "identificationPath": "unique-device-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 291D:385D / docs/hardware/devices/mchose-v9-pro.md"
     },
     {
@@ -113,6 +119,7 @@
       "identificationPath": "unique-device-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:6045 / docs/hardware/devices/mchose-x9.md"
     },
     {
@@ -123,6 +130,7 @@
       "identificationPath": "unique-device-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:official mouseDeviceReadOrder / docs/hardware/brands/mchose.md §7"
     },
     {
@@ -146,6 +154,7 @@
         "chargingRead": "supported",
         "connectionRead": "supported"
       },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:0x0900 sample 3837:4026 / docs/hardware/brands/mchose.md §3.3"
     },
     {
@@ -196,6 +205,7 @@
         "batteryRead": "supported",
         "connectionRead": "supported"
       },
+      "activeOperations": ["batteryRead"],
       "source": "capture:PR #138 G87 V3 0x0900 (89%, connect=2)"
     },
     {
@@ -210,6 +220,7 @@
         "batteryRead": "supported",
         "connectionRead": "supported"
       },
+      "activeOperations": ["batteryRead"],
       "source": "capture:PR #121 G98 V3 0x0900 (92%, connect=2)"
     },
     {
@@ -663,6 +674,7 @@
       "displayName": "G87",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 41E4:2001"
     },
     {
@@ -677,6 +689,7 @@
       "displayName": "",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:3033"
     },
     {
@@ -690,6 +703,7 @@
       "displayName": "G87 V2",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:201B"
     },
     {
@@ -704,6 +718,7 @@
       "displayName": "A7 V2 Pro",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:100A"
     },
     {
@@ -727,6 +742,7 @@
         "chargingRead": "supported",
         "connectionRead": "supported"
       },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:1018"
     },
     {
@@ -800,6 +816,7 @@
       "displayName": "G3 V2",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
+      "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:4245"
     },
     {

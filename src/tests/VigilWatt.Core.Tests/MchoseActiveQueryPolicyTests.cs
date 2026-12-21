@@ -1,4 +1,5 @@
 using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Mchose;
 using Xunit;
 
@@ -18,8 +19,10 @@ public sealed class MchoseActiveQueryPolicyTests
             Info(0x41E4, 0x2001, 0xFF02, 0x0002, 20, 20, 0, 0x13), "keyboard-v1"));
         Assert.True(MchoseActiveQueryPolicy.Allows(
             Info(0x3837, 0x201B, 0xFF02, 0x0002, 20, 20, 0, 0x13), "keyboard-v1"));
-        Assert.True(MchoseActiveQueryPolicy.Allows(
-            Info(0x3554, 0xFA09, 0xFF02, 0x0002, 20, 20, 0, 0x13), "keyboard-v1"));
+        var shared = Info(0x3554, 0xFA09, 0xFF02, 0x0002, 20, 20, 0, 0x13);
+        Assert.False(MchoseActiveQueryPolicy.Allows(shared, "keyboard-v1"));
+        Assert.True(MchoseActiveQueryPolicy.AllowsSharedIdentityProbe(
+            MchoseIdentityResolver.Default.Resolve(shared)));
     }
 
     [Fact]
@@ -96,6 +99,35 @@ public sealed class MchoseActiveQueryPolicyTests
         var cz = Info(0x3837, 0x3033, 0xFF31, 0x0074, 65, 65, 0, 0x00);
         Assert.False(MchoseActiveQueryPolicy.Allows(cz, "mchose-0x4d"));
         Assert.False(MchoseActiveQueryPolicy.Allows(cz, "mouse-v2"));
+    }
+
+    [Fact]
+    public void DpiAndRate_RequireIndependentOperations()
+    {
+        var baseline = MchoseIdentityResolver.Default.Resolve(
+            Info(0x3837, 0x4026, 0xFF01, 0x0001, 64, 64, 0, 0x4D));
+        var dpiOnly = baseline with
+        {
+            State = MchoseResolutionState.ExactModel,
+            Protocol = "mchose-0x4d",
+            ActiveOperations = new HashSet<ActiveOperation> { ActiveOperation.DpiRead },
+        };
+
+        Assert.True(MchoseActiveQueryPolicy.Allows(dpiOnly, "mchose-0x4d", ActiveOperation.DpiRead));
+        Assert.False(MchoseActiveQueryPolicy.Allows(dpiOnly, "mchose-0x4d", ActiveOperation.RateRead));
+        Assert.False(MchoseActiveQueryPolicy.Allows(dpiOnly, "mchose-0x4d", ActiveOperation.BatteryRead));
+    }
+
+    [Fact]
+    public void Verified0x4DBatteryOnly_DoesNotSendPointerQueries()
+    {
+        var info = Info(0x3837, 0x4026, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
+        using var stream = new MemoryStream();
+        using var handle = new HidDeviceHandle(info, stream);
+
+        new MchosePlugin().ReadPointerForTest(handle);
+
+        Assert.Equal(0, stream.Length);
     }
 
     private static HidDeviceInfo Info(

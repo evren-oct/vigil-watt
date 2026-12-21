@@ -95,6 +95,7 @@ public sealed class MchosePlugin : BatteryPluginBase
                 State = MchoseResolutionState.ReportedModel,
                 Confidence = MchoseConfidence.Reported,
                 Capabilities = model?.Capabilities ?? CapabilitySet.Empty,
+                ActiveOperations = model?.ActiveOperations ?? new HashSet<ActiveOperation>(),
                 AllowsCapabilityQuery = true,
             };
         }
@@ -329,13 +330,12 @@ public sealed class MchosePlugin : BatteryPluginBase
     {
         var resolution = Resolve(dev.Info);
         if (!resolution.Claimable) return null;
+        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Info.DevicePath)) return null;
 
         if (resolution.State == MchoseResolutionState.Pending)
             return PollIdentityOnly(dev, resolution);
         if (resolution.State == MchoseResolutionState.ReportedUnresolved)
             return null;
-
-        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Info.DevicePath)) return null;
 
         return MchoseProtocolRegistry.Of(resolution.Protocol)?.Handler switch
         {
@@ -783,7 +783,8 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (!IsWritesEnabled(SettingsKey)) return null;
         var resolution = Resolve(handle.Info);
         if (!resolution.Claimable
-            || !MchoseActiveQueryPolicy.Allows(resolution, ProtocolKeyboardV1)) return null;
+            || (!MchoseActiveQueryPolicy.Allows(resolution, ProtocolKeyboardV1)
+                && !MchoseActiveQueryPolicy.AllowsSharedIdentityProbe(resolution))) return null;
 
         SendKeyboardV1Frame(handle, MchoseV1Codec.SessionCmd, 0x01); // protocol-data-exception: V1 会话参数
         (int? Percent, ChargingState Charging)? sessionRead = null;
@@ -945,36 +946,73 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (attempts < 0 || attempts >= PointerProbeMaxAttempts) return;
         PointerProbeAttempts[path] = attempts + 1;
         bool lastChance = attempts + 1 >= PointerProbeMaxAttempts;
-        bool allowed = MchoseActiveQueryPolicy.Allows(Resolve(dev.Info), Protocol0x4D);
-
-        bool rateOk = TryReadPerformance(handle, allowed, out var rate, out var rateRaw);
-        if (rateOk) ReportRate(dev, rate, rateRaw);
-        else LogProbeFailure(lastChance,
-            $"迈从 0x4D 性能配置读取无应答（命令 0x0002，设备 {handle.Info.VidPid}）: {path}");
-
-        bool dpiOk = TryReadDpi(handle, allowed, 0, Mchose0x4DCodec.DirectionX, out var xAxis, out var xRaw);
-        if (!dpiOk)
+        var resolution = Resolve(dev.Info);
+        bool rateAllowed = MchoseActiveQueryPolicy.Allows(
+            resolution, Protocol0x4D, ActiveOperation.RateRead);
+        bool dpiAllowed = MchoseActiveQueryPolicy.Allows(
+            resolution, Protocol0x4D, ActiveOperation.DpiRead);
+        if (!rateAllowed && !dpiAllowed)
         {
-            LogProbeFailure(lastChance,
-                $"迈从 0x4D DPI 读取无应答（命令 0x0003 档 0 方向 X，设备 {handle.Info.VidPid}）: {path}");
+            PointerProbeAttempts[path] = PointerProbeDone;
+            return;
         }
-        else
-        {
-            Log.Info($"迈从 0x4D DPI(X): 设备={handle.Info.VidPid} 档={xAxis.ProfileIndex} " +
-                     $"档数={xAxis.DpiSum} 当前档={xAxis.ActiveIndex} 有Y={xAxis.HasY} " +
-                     $"值=[{string.Join(",", xAxis.Values)}] 原始={Log.Hex(xRaw)}");
 
-            if (Mchose0x4DCodec.ShouldReadYAxis(xParsed: true, xAxis.HasY))
+        bool rateOk = false;
+        if (rateAllowed)
+        {
+            rateOk = TryReadPerformance(handle, true, out var rate, out var rateRaw);
+            if (rateOk) ReportRate(dev, rate, rateRaw);
+            else LogProbeFailure(lastChance,
+                $"迈从 0x4D 性能配置读取无应答（命令 0x0002，设备 {handle.Info.VidPid}）: {path}");
+        }
+
+        bool dpiOk = false;
+        if (dpiAllowed)
+        {
+            dpiOk = TryReadDpi(handle, true, 0, Mchose0x4DCodec.DirectionX, out var xAxis, out var xRaw);
+            if (!dpiOk)
             {
-                if (TryReadDpi(handle, allowed, xAxis.ProfileIndex, Mchose0x4DCodec.DirectionY, out var yAxis, out var yRaw))
-                    Log.Info($"迈从 0x4D DPI(Y): 设备={handle.Info.VidPid} 档={yAxis.ProfileIndex} " +
-                             $"值=[{string.Join(",", yAxis.Values)}] 原始={Log.Hex(yRaw)}");
-                else
-                    Log.Debug($"迈从 0x4D DPI(Y) 读取无应答，X 结果保留: {path}");
+                LogProbeFailure(lastChance,
+                    $"迈从 0x4D DPI 读取无应答（命令 0x0003 档 0 方向 X，设备 {handle.Info.VidPid}）: {path}");
+            }
+            else
+            {
+                Log.Info($"迈从 0x4D DPI(X): 设备={handle.Info.VidPid} 档={xAxis.ProfileIndex} " +
+                         $"档数={xAxis.DpiSum} 当前档={xAxis.ActiveIndex} 有Y={xAxis.HasY} " +
+                         $"值=[{string.Join(",", xAxis.Values)}] 原始={Log.Hex(xRaw)}");
+
+                if (Mchose0x4DCodec.ShouldReadYAxis(xParsed: true, xAxis.HasY))
+                {
+                    if (TryReadDpi(handle, true, xAxis.ProfileIndex, Mchose0x4DCodec.DirectionY,
+                            out var yAxis, out var yRaw))
+                        Log.Info($"迈从 0x4D DPI(Y): 设备={handle.Info.VidPid} 档={yAxis.ProfileIndex} " +
+                                 $"值=[{string.Join(",", yAxis.Values)}] 原始={Log.Hex(yRaw)}");
+                    else
+                        Log.Debug($"迈从 0x4D DPI(Y) 读取无应答，X 结果保留: {path}");
+                }
             }
         }
 
-        if (rateOk && dpiOk) PointerProbeAttempts[path] = PointerProbeDone;
+        if ((!rateAllowed || rateOk) && (!dpiAllowed || dpiOk))
+            PointerProbeAttempts[path] = PointerProbeDone;
+    }
+
+    internal void ReadPointerForTest(HidDeviceHandle handle)
+    {
+        var dev = new TrackedDevice
+        {
+            Info = handle.Info,
+            Handle = handle,
+            Status = new DeviceStatus
+            {
+                Id = "mchose:pointer-test",
+                Name = "pointer-test",
+                Source = DeviceSource.Hid24G,
+            },
+            Protocol = Protocol0x4D,
+            Filter = new BatteryReadingFilter(100, TimeSpan.Zero, 0),
+        };
+        ReadPointerOnce(dev);
     }
 
     private static void LogProbeFailure(bool lastChance, string message)

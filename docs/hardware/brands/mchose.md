@@ -508,6 +508,10 @@ AA 30 xx xx xx xx xx xx [电量] [充电] …
 与 G87 同一套：密码是 ACK 的 `[5..10]`（布局见 §1.3、密码表见 §1.6）。
 `MchoseMouseCodec.ModelFromSessionAck` 依次试 `[5]`、`[6]`——`[6]` 只为兼容多一个填充字节的早期样本，命中即返回。
 
+操作授权与能力分离：`mchose.identities.json` 的 `activeOperations` 逐型号/传输列出已批准操作。
+当前已验证的电量查询保留 `batteryRead`；0x4D 的 DPI（`dpiRead`）与回报率（`rateRead`）没有独立证据许可，
+因此即使电量查询已授权，也不会自动发出这两条查询。Pending 身份查询先过插件开关、熔断和 `CanWrite`。
+
 本机真机 ACK（G75 Pro，2026-10-24）：
 
 ```

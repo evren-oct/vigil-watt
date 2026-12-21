@@ -20,7 +20,14 @@ internal sealed class MchoseIdentityCache
         => _reported.TryGetValue(path, out identity);
 
     public void SetReported(string path, MchoseReportedIdentity identity)
-        => _reported[path] = identity;
+    {
+        if (_reported.TryGetValue(path, out var previous) && previous != identity)
+        {
+            ForgetProtocol(path);
+            ForgetModel(path);
+        }
+        _reported[path] = identity;
+    }
 
     public bool TryGetProtocol(string path, out string protocol)
         => _protocols.TryGetValue(path, out protocol!);

@@ -22,7 +22,12 @@ internal static class QueryRunner
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            if (!handle.WriteOutput(frame, WriteTimeout, quiet: true)) return null;
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, quiet: true);
+            if (!write.Completed)
+            {
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend) continue;
+                return null;
+            }
 
             var deadline = DateTime.UtcNow.AddMilliseconds(window);
             while (DateTime.UtcNow < deadline)
@@ -47,7 +52,12 @@ internal static class QueryRunner
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            if (!handle.WriteOutput(frame, WriteTimeout, quiet: true)) return null;
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, quiet: true);
+            if (!write.Completed)
+            {
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend) continue;
+                return null;
+            }
 
             var deadline = DateTime.UtcNow.AddMilliseconds(window);
             while (DateTime.UtcNow < deadline)

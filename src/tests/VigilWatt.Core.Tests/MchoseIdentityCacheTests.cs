@@ -30,7 +30,7 @@ public sealed class MchoseIdentityCacheTests
         var cache = new MchoseIdentityCache();
         cache.SetReported("path", new MchoseReportedIdentity(0x3837, 0x2029));
         cache.SetProtocol("path", "keyboard-v3");
-        cache.Prune(["path"]);
+        cache.Prune(["other"]);
 
         Assert.False(cache.TryGetProtocol("path", out _));
         cache.SetReported("path", new MchoseReportedIdentity(0x3837, 0x4026));

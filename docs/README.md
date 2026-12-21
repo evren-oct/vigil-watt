@@ -35,6 +35,7 @@
 
 ## 架构治理
 
+- [Vigil-Watt-Protocol-Governance-Execution-Plan.md](Vigil-Watt-Protocol-Governance-Execution-Plan.md)：本轮厂商协议治理的授权总纲、S0–S6 范围与冻结边界。
 - [protocol-engine-roadmap.md](architecture/protocol-engine-roadmap.md)：通用协议引擎的定位、当前问题、M1–M6 治理阶段、完成标准与下一步；改协议引擎先读。
 - [protocol-definition-standard.md](architecture/protocol-definition-standard.md)：JSON 与 C# 的高层边界、定义结构、`extends` / `override`、`schemaVersion` 与加载失败原则。
 - [active-query-safety.md](architecture/active-query-safety.md)：主动查询、握手、会话帧的全局/插件/设备/运行时授权层级与测试要求。
@@ -91,6 +92,7 @@
 - [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md)：测试工程去 150 条 Core `Compile Include`、抽取 `VigilWatt.Core.Logic` 的待审查方案。
 - [2026-11-24-active-query-capability-coverage.md](reviews/2026-11-24-active-query-capability-coverage.md)：主动查询能力覆盖与证据盘点（未提交，待审查）。
 - [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md)：手动目标探测的身份、授权、ProbePlan、实例证据与实施阶段。
+- [2026-12-21-protocol-governance-trace.md](reviews/2026-12-21-protocol-governance-trace.md)：本轮 S0–S6 的提交、迁移边界、离线验收与真机待验清单。
 - [archive/BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md)：已关闭审查项及结论。
 - [archive/README.md](reviews/archive/README.md)：审查报告归档索引（历史代码审查、复核、注释审计和内存调查）。
 

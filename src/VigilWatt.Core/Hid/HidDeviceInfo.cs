@@ -99,6 +99,8 @@ public sealed class HidDeviceHandle : IDisposable
 {
     private readonly FileStream? _stream;
     private readonly SafeFileHandle _handle;
+    private readonly byte? _outputReportIdOverride;
+    private readonly bool _hasOutputReportIdOverride;
 
     public HidDeviceInfo Info { get; }
 
@@ -107,6 +109,13 @@ public sealed class HidDeviceHandle : IDisposable
         Info = info;
         _stream = stream;
         _handle = stream.SafeFileHandle;
+    }
+
+    internal HidDeviceHandle(HidDeviceInfo info, FileStream stream, byte? outputReportIdOverride)
+        : this(info, stream)
+    {
+        _outputReportIdOverride = outputReportIdOverride;
+        _hasOutputReportIdOverride = true;
     }
 
     internal HidDeviceHandle(HidDeviceInfo info, SafeFileHandle handle)
@@ -157,6 +166,7 @@ public sealed class HidDeviceHandle : IDisposable
     /// </summary>
     public byte? GetOutputReportId()
     {
+        if (_hasOutputReportIdOverride) return _outputReportIdOverride;
         if (!NativeHid.HidD_GetPreparsedData(_handle, out var preparsed)) return null;
         try
         {

@@ -107,6 +107,11 @@ internal sealed class ProtocolEngine
     /// <summary>整块能力：认领时落到 <see cref="DeviceStatus"/>，UI 靠它区分"能读但还没读到"与"不支持"。</summary>
     public CapabilitySet CapabilitiesOf(HidDeviceInfo info) => DeclaredCapabilities(info);
 
+    /// <summary>该接口是否获得某项主动操作的显式许可；能力状态不参与授权。</summary>
+    public bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => Resolve(info) is not null
+           && DeviceOf(info)?.ActiveOperations.Contains(operation) == true;
+
     /// <summary>目录按 VID/PID 索引，但同一台设备的鼠标集合、底座集合不参与认领，不能借用目录里的声明。</summary>
     private CapabilitySet DeclaredCapabilities(HidDeviceInfo info)
         => Resolve(info) is null

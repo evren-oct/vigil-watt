@@ -104,7 +104,7 @@ public sealed class BetopPlugin : BatteryPluginBase
         HidDeviceHandle handle)
     {
         var probe = await _engine.ProbeAsync(
-            handle, WritesEnabled, BatteryReadVerified(handle.Info)).ConfigureAwait(false);
+            handle, WritesEnabled, AllowsBatteryQuery(handle.Info)).ConfigureAwait(false);
         if (probe is null) return null;
         if (_engine.ProbeLinkOf(handle.Info) == LinkState.Down)
             return (probe.Value.Protocol, null, ChargingState.Unknown);
@@ -130,7 +130,7 @@ public sealed class BetopPlugin : BatteryPluginBase
 
         if (!CanWrite(dev)) return null;
         var outcome = _engine.Poll(dev.Handle, RefOf(dev), dev.Protocol, WritesEnabled, PollQueryWindowMs,
-            BatteryReadVerified(dev.Info));
+            AllowsBatteryQuery(dev.Info));
         if (outcome.Attempt != PollAttempt.Answered || outcome.Percent is not { } queriedPercent) return null;
         return (queriedPercent, FinalizeCharging(outcome.Charging, queriedPercent));
     }
@@ -183,6 +183,30 @@ public sealed class BetopPlugin : BatteryPluginBase
         if (percent is not { } p) return ChargingState.Unknown;
         if (p >= 100 && state != ChargingState.Charging) return ChargingState.Full;
         return state;
+    }
+
+    private bool AllowsBatteryQuery(HidDeviceInfo info)
+        => _engine.AllowsActiveOperation(info, ActiveOperation.BatteryRead);
+
+    internal Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeForTestAsync(
+        HidDeviceHandle handle) => ProbeAsync(handle);
+
+    internal (int? Percent, ChargingState Charging)? PollForTest(HidDeviceHandle handle, string protocol)
+    {
+        var dev = new TrackedDevice
+        {
+            Info = handle.Info,
+            Handle = handle,
+            Status = new DeviceStatus
+            {
+                Id = "betop:test",
+                Name = "test",
+                Source = DeviceSource.Hid24G,
+            },
+            Protocol = protocol,
+            Filter = new BatteryReadingFilter(100, TimeSpan.Zero, 0),
+        };
+        return PollDevice(dev);
     }
 
     private sealed class SettleState

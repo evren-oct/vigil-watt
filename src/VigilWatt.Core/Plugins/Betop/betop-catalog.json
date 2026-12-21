@@ -252,6 +252,7 @@
     {
       "vid": "0x20bc", "pid": "0x5158", "model": "鲲鹏20 绝尘白", "kind": "gamepad", "role": "controller",
       "protocol": "betop-status15", "group": "kunpeng20", "pairedPid": "0x5159", "wired": true,
+      "activeOperations": ["batteryRead"],
       "capabilities": { "batteryRead": "supported", "chargingRead": "supported" }
     },
     {

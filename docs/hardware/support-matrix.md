@@ -44,7 +44,7 @@
 | 北通 BETOP | T9 | `20BC:5073` | Col04 被动流 | 本机已验证 | 开 | [betop.md](brands/betop.md) §1.4 |
 | 北通 BETOP | 鲲鹏20 2.4G | `20BC:5159` | 杂项页广播 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 鲲鹏20 有线 | `20BC:5158` | `02 15` 查询 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
-| 北通 BETOP | 鲲鹏20（`5191`） | `20BC:5191` | 主动查询 | 仅实现待验 | 开 | [betop.md](brands/betop.md) §1.8 |
+| 北通 BETOP | 鲲鹏20（`5191`） | `20BC:5191` | 被动；主动查询未授权 | 仅实现待验 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 新批次 `20DD`（5128 / 5130） | `20DD:5128` / `5130` | 只回 `02 CD` | 未实现（电量格式未知） | 开 | [betop-catalog.md](reference/betop-catalog.md) §10 |
 | 英菲克 Inphic | ZHEN | `1D57:FA65` | 被动 report `0x03` | 本机已验证 | 关 | [inphic.md](brands/inphic.md) §1 |
 | 英菲克 Inphic | IN9 | `248A:5B2F` | Feature `0x0C` + 刷新帧 | 本机已验证 | 关 | [inphic.md](brands/inphic.md) §2 |

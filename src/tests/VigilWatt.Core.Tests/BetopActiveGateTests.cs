@@ -1,6 +1,7 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins;
+using VigilWatt.Core.Plugins.Betop;
 using VigilWatt.Core.Plugins.Protocol;
 using Xunit;
 
@@ -243,6 +244,97 @@ public sealed class BetopActiveGateTests
         Assert.Equal(expected, Engine.CapabilityOf(info, DeviceCapability.BatteryRead));
     }
 
+    [Fact]
+    public void ExplicitActiveOperation_IsSeparateFromCapability()
+    {
+        Assert.True(Engine.AllowsActiveOperation(Info(0x5158), ActiveOperation.BatteryRead));
+        Assert.False(Engine.AllowsActiveOperation(Info(0x5159), ActiveOperation.BatteryRead));
+        Assert.False(Engine.AllowsActiveOperation(Info(0x5191), ActiveOperation.BatteryRead));
+
+        Assert.Equal(CapabilityState.Supported,
+            Engine.CapabilityOf(Info(0x5159), DeviceCapability.BatteryRead));
+        Assert.Equal(CapabilityState.Supported,
+            Engine.CapabilityOf(Info(0x5159), DeviceCapability.ChargingRead));
+    }
+
+    [Fact]
+    public void UnknownActiveOperation_IsRejectedAtLoad()
+    {
+        var devices = GateDevices.Replace(
+            "\"protocol\": \"gate-active-only\",",
+            "\"protocol\": \"gate-active-only\", \"activeOperations\": [\"unknownOperation\"],");
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => ProtocolEngine.FromJson(GateProtocols, devices));
+        Assert.Contains("activeOperations", error.Message);
+    }
+
+    [Fact]
+    public async Task Plugin5159Silent_ProbeAndPoll_DoNotWrite()
+    {
+        var plugin = new BetopPlugin();
+        var info = Info(0x5159);
+
+        using var probeFake = new TrackingHandle(info, [], outputReportId: 2);
+        Assert.Null(await plugin.ProbeForTestAsync(probeFake.Handle));
+        Assert.Equal(0, probeFake.Length);
+
+        using var pollFake = new TrackingHandle(info, [], outputReportId: 2);
+        Assert.Null(plugin.PollForTest(pollFake.Handle, "betop-status15"));
+        Assert.Equal(0, pollFake.Length);
+    }
+
+    [Fact]
+    public async Task Plugin5159Broadcast_ProbeAndPoll_ParseWithoutWriting()
+    {
+        var plugin = new BetopPlugin();
+        var info = Info(0x5159);
+
+        using var probeFake = new TrackingHandle(info, Status15(93), outputReportId: 2);
+        var probe = await plugin.ProbeForTestAsync(probeFake.Handle);
+        Assert.Equal(93, probe?.Percent);
+        Assert.Equal(ChargingState.Discharging, probe?.Charging);
+        Assert.Equal(0, probeFake.Written);
+
+        using var pollFake = new TrackingHandle(info, Status15(93), outputReportId: 2);
+        var poll = plugin.PollForTest(pollFake.Handle, "betop-status15");
+        Assert.Equal(93, poll?.Percent);
+        Assert.Equal(ChargingState.Discharging, poll?.Charging);
+        Assert.Equal(0, pollFake.Written);
+    }
+
+    [Fact]
+    public void Plugin5158_ExplicitPermission_SendsKnownDynamicQuery()
+    {
+        var info = Info(0x5158);
+        using var fake = new TrackingHandle(info, [], outputReportId: 2);
+
+        Assert.Null(new BetopPlugin().PollForTest(fake.Handle, "betop-status15"));
+
+        Assert.Equal(64, fake.Length);
+        Assert.Equal(0x02, fake.Bytes[0]);
+        Assert.Equal(0x15, fake.Bytes[1]);
+    }
+
+    [Fact]
+    public void Plugin5158_MissingReportId_DoesNotWrite()
+    {
+        var info = Info(0x5158);
+        using var fake = new TrackingHandle(info, [], outputReportId: null);
+
+        Assert.Null(new BetopPlugin().PollForTest(fake.Handle, "betop-status15"));
+        Assert.Equal(0, fake.Length);
+    }
+
+    [Fact]
+    public async Task Plugin5191_HistoricalUnapprovedModel_DoesNotWrite()
+    {
+        var info = Info(0x5191);
+        using var probeFake = new TrackingHandle(info, [], outputReportId: 2);
+        Assert.Null(await new BetopPlugin().ProbeForTestAsync(probeFake.Handle));
+        Assert.Equal(0, probeFake.Length);
+    }
+
     [Theory]
     [InlineData(CapabilityState.Supported, true)]
     [InlineData(CapabilityState.Unverified, false)]
@@ -257,20 +349,35 @@ public sealed class BetopActiveGateTests
     private sealed class TrackingHandle : IDisposable
     {
         private readonly FileStream _stream;
+        private readonly long _initialLength;
 
-        public TrackingHandle(HidDeviceInfo info, byte[] initial)
+        public TrackingHandle(HidDeviceInfo info, byte[] initial, byte? outputReportId = null)
         {
             var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
             _stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite,
                 FileShare.Read, 0, FileOptions.DeleteOnClose);
             _stream.Write(initial);
             _stream.Flush();
+            _initialLength = _stream.Length;
             _stream.Position = 0;
-            Handle = new HidDeviceHandle(info, _stream);
+            Handle = new HidDeviceHandle(info, _stream, outputReportId);
         }
 
         public HidDeviceHandle Handle { get; }
         public long Length => _stream.Length;
+        public long Written => _stream.Length - _initialLength;
+        public byte[] Bytes
+        {
+            get
+            {
+                var position = _stream.Position;
+                _stream.Position = 0;
+                var bytes = new byte[_stream.Length];
+                _stream.ReadExactly(bytes);
+                _stream.Position = position;
+                return bytes;
+            }
+        }
 
         public void Dispose() => Handle.Dispose();
     }

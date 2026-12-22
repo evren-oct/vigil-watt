@@ -38,8 +38,20 @@ public sealed class PulsarVgnCandidateConflictTests
         var pulsar = new PulsarPlugin();
         var vgn = new VgnPlugin();
 
-        Assert.False(pulsarEnabled && pulsar.IsCandidateForTest(info));
-        Assert.Equal(vgnEnabled, vgnEnabled && vgn.IsCandidateForTest(info));
+        var enabled = new HashSet<string>();
+        if (pulsarEnabled) enabled.Add(pulsar.Name);
+        if (vgnEnabled) enabled.Add(vgn.Name);
+        var candidates = new Dictionary<string, IReadOnlyList<DeviceOwnershipCandidate>>
+        {
+            [info.DevicePath] = pulsar.GetOwnershipCandidates(info)
+                .Concat(vgn.GetOwnershipCandidates(info)).ToArray(),
+        };
+        var routes = DeviceOwnershipSnapshot.Resolve([info], enabled,
+            new Dictionary<string, string>(), candidates);
+        Assert.Empty(routes.ForPlugin([info], pulsar.Name));
+        Assert.Equal(vgnEnabled ? 1 : 0, routes.ForPlugin([info], vgn.Name).Count);
+        Assert.Equal(vgnEnabled ? DeviceOwnershipOutcome.Unique : DeviceOwnershipOutcome.Disabled,
+            routes.Decisions.Single().Outcome);
     }
 
     [Theory]

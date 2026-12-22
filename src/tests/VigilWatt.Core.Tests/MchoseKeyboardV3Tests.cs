@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Mchose;
 using Xunit;
 
@@ -76,7 +77,7 @@ public sealed class MchoseKeyboardV3Tests
             FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read, 0, FileOptions.DeleteOnClose);
         using var handle = new HidDeviceHandle(info, stream);
 
-        Assert.Null(new MchoseKeyboardV3Handler().TryQuery(handle));
+        Assert.Null(new MchoseKeyboardV3Handler().TryQuery(handle, ActiveOperation.IdentityQuery));
         Assert.Equal(0, stream.Length);
     }
 

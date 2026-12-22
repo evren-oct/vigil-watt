@@ -56,7 +56,7 @@ public sealed class InzoneH9Plugin : BatteryPluginBase
     /// </summary>
     private static (string Protocol, int? Percent, ChargingState Charging)? Query(HidDeviceHandle handle)
     {
-        if (!handle.SendOutputReport(InzoneCodec.BuildBatteryRequest()))
+        if (!handle.SendOutputReport(InzoneCodec.BuildBatteryRequest(), ActiveOperation.BatteryRead))
             return null;
 
         for (int i = 0; i < 3; i++)

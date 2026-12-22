@@ -144,11 +144,11 @@ public sealed class DeviceIconImageCodecTests : IDisposable
 
         for (int i = 0; i < leftCrop.Length; i += 4)
         {
-            Assert.Equal(255, leftCrop[i + 2]);
-            Assert.Equal(0, leftCrop[i]);
+            Assert.Equal(255, leftCrop[i]);
+            Assert.Equal(0, leftCrop[i + 2]);
             Assert.Equal(255, leftCrop[i + 3]);
-            Assert.Equal(0, rightCrop[i + 2]);
-            Assert.Equal(255, rightCrop[i]);
+            Assert.Equal(0, rightCrop[i]);
+            Assert.Equal(255, rightCrop[i + 2]);
             Assert.Equal(255, rightCrop[i + 3]);
         }
         Assert.NotEqual(

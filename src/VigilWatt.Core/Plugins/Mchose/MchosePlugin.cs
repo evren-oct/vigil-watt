@@ -42,12 +42,9 @@ public sealed class MchosePlugin : BatteryPluginBase
     private readonly MchoseIdentityCache _cache = new();
     private readonly MchoseKeyboardV3Handler _keyboardV3 = new();
 
-    private readonly ConcurrentDictionary<string, ConnectionKind> KnownProbeConnection =
-        new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, bool> _pushOnly =
-        new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, int> PointerProbeAttempts =
-        new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<long, ConnectionKind> KnownProbeConnection = new();
+    private readonly ConcurrentDictionary<long, bool> _pushOnly = new();
+    private readonly ConcurrentDictionary<long, int> PointerProbeAttempts = new();
 
     protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
         => Resolve(info).Family is MchoseProtocolFamily.MouseA5 or MchoseProtocolFamily.K7Ultra
@@ -65,11 +62,16 @@ public sealed class MchosePlugin : BatteryPluginBase
         };
 
     internal (string Protocol, int? Percent, ChargingState Charging)? ProbeForTest(HidDeviceHandle handle)
-        => Probe(handle);
+    {
+        AuthorizeHandle(handle, handle.Info, null);
+        return Probe(handle);
+    }
 
     internal string DeviceIdForTest(HidDeviceInfo info) => BuildDeviceId(info);
 
     internal string DisplayNameForTest(HidDeviceInfo info) => BuildDisplayName(info);
+
+    internal string DisplayNameForTest(HidDeviceHandle handle) => BuildDisplayName(handle);
 
     internal MchoseResolution ResolveForTest(HidDeviceInfo info) => Resolve(info);
 
@@ -80,16 +82,24 @@ public sealed class MchosePlugin : BatteryPluginBase
     internal bool ApplyIdentityForTest(DeviceStatus status, HidDeviceInfo info)
         => ApplyIdentity(status, info);
 
-    /// <summary>自报身份从缓存补进来；SharedFingerprint 在 ACK 后才升级成 ReportedModel。</summary>
+    internal bool ApplyIdentityForTest(DeviceStatus status, HidDeviceHandle handle)
+        => ApplyIdentity(status, handle);
+
+    /// <summary>纯静态身份解析；会话内自报身份必须走句柄重载。</summary>
     private MchoseResolution Resolve(HidDeviceInfo info)
+        => _resolver.Resolve(info);
+
+    /// <summary>自报身份从当前会话缓存补进来；同路径新会话看不到旧值。</summary>
+    private MchoseResolution Resolve(HidDeviceHandle handle)
     {
-        MchoseReportedIdentity? reported = _cache.TryGetReported(info.DevicePath, out var cached)
+        var info = handle.Info;
+        MchoseReportedIdentity? reported = _cache.TryGetReported(handle, out var cached)
             ? cached
             : null;
         var resolution = _resolver.Resolve(info, reported);
 
         if (resolution.State == MchoseResolutionState.SharedFingerprint
-            && _cache.TryGetProtocol(info.DevicePath, out var protocol)
+            && _cache.TryGetProtocol(handle, out var protocol)
             && string.Equals(protocol, resolution.Protocol, StringComparison.Ordinal))
         {
             var model = MchoseIdentityLedger.Model(resolution.ModelId);
@@ -108,11 +118,31 @@ public sealed class MchosePlugin : BatteryPluginBase
     protected override DeviceKind ResolveKind(string protocol)
         => MchoseProtocolRegistry.KindOf(protocol);
 
-    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
+    protected override bool AllowsActiveOperation(
+        HidDeviceHandle handle, ActiveOperation operation)
     {
-        if (KnownProbeConnection.TryGetValue(info.DevicePath, out var probed))
+        var resolution = Resolve(handle);
+        if (operation == ActiveOperation.IdentityQuery)
+            return MchoseActiveQueryPolicy.AllowsIdentityQuery(resolution)
+                   || MchoseActiveQueryPolicy.AllowsSharedIdentityProbe(resolution)
+                   || MchoseActiveQueryPolicy.Allows(resolution, ProtocolKeyboardV1, operation);
+        return resolution.Protocol is { } protocol
+               && MchoseActiveQueryPolicy.Allows(resolution, protocol, operation);
+    }
+
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
+        HidDeviceInfo info)
+        => CompxSharedIdentity.IsSharedFingerprint(info) && IsCandidate(info)
+            ? [new DeviceOwnershipCandidate(
+                Name, CompxSharedIdentity.KeyOf(info), OwnershipMatchKind.SharedSession,
+                "compx-shared", 2)]
+            : base.CreateOwnershipCandidates(info);
+
+    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceHandle handle)
+    {
+        if (KnownProbeConnection.TryGetValue(handle.SessionId, out var probed))
             return ProbeReported(probed);
-        var resolution = Resolve(info);
+        var resolution = Resolve(handle.Info);
         return resolution.State == MchoseResolutionState.ExactTransport
                && resolution.TransportId is not null
             ? TelemetryValue<ConnectionKind>.Inferred(ConnectionKind.Wireless24G, DateTimeOffset.Now)
@@ -125,19 +155,37 @@ public sealed class MchosePlugin : BatteryPluginBase
         return resolution.Claimable ? resolution.Capabilities : CapabilitySet.Empty;
     }
 
+    protected override CapabilitySet CapabilitiesOf(HidDeviceHandle handle)
+    {
+        var resolution = Resolve(handle);
+        return resolution.Claimable ? resolution.Capabilities : CapabilitySet.Empty;
+    }
+
     protected override void FillIdentitySnapshot(DeviceStatus status, HidDeviceInfo info)
         => ApplyIdentity(status, info);
 
+    protected override void FillIdentitySnapshot(DeviceStatus status, HidDeviceHandle handle)
+        => ApplyIdentity(status, handle);
+
     private bool ApplyIdentity(DeviceStatus status, HidDeviceInfo info)
+        => ApplyIdentity(status, Resolve(info), null, info);
+
+    private bool ApplyIdentity(DeviceStatus status, HidDeviceHandle handle)
+        => ApplyIdentity(status, Resolve(handle), handle, handle.Info);
+
+    private bool ApplyIdentity(
+        DeviceStatus status, MchoseResolution resolution, HidDeviceHandle? handle, HidDeviceInfo info)
     {
         bool changed = false;
-        var resolution = Resolve(info);
-        if (resolution.Claimable)
+        bool resolved = resolution.Claimable && resolution.State != MchoseResolutionState.ReportedUnresolved;
+        bool protocolChanged = resolved
+            && !string.IsNullOrEmpty(resolution.Protocol)
+            && !string.Equals(status.Protocol, resolution.Protocol, StringComparison.Ordinal);
+        if (resolved)
         {
-            if (!string.IsNullOrEmpty(resolution.Protocol)
-                && !string.Equals(status.Protocol, resolution.Protocol, StringComparison.Ordinal))
+            if (protocolChanged)
             {
-                status.Protocol = resolution.Protocol;
+                status.Protocol = resolution.Protocol!;
                 changed = true;
             }
             if (!SameCapabilities(status.Capabilities, resolution.Capabilities))
@@ -151,10 +199,28 @@ public sealed class MchosePlugin : BatteryPluginBase
             status.Capabilities = CapabilitySet.Empty;
             changed = true;
         }
-
-        if (TryGetIdentity(info, out var identity))
+        if (!resolved && !string.IsNullOrEmpty(status.Protocol))
         {
-            var merged = ReportedIdentity.Merge(status.Reported, identity.ToReportedIdentity());
+            status.Protocol = "";
+            protocolChanged = true;
+            changed = true;
+        }
+        if (protocolChanged && status.Pointer.HasAny)
+        {
+            status.Pointer = PointerTelemetry.Empty;
+            changed = true;
+        }
+
+        if (handle is not null && TryGetIdentity(handle, out var identity))
+        {
+            var reported = identity.ToReportedIdentity();
+            if (status.Reported is { IsValid: true } old && reported is { IsValid: true } next
+                && !old.SameDevice(next))
+            {
+                status.Pointer = PointerTelemetry.Empty;
+                status.Name = BuildDisplayName(handle);
+            }
+            var merged = ReportedIdentity.Merge(status.Reported, reported);
             if (merged != status.Reported)
             {
                 status.Reported = merged;
@@ -180,15 +246,15 @@ public sealed class MchosePlugin : BatteryPluginBase
            && left.Declared.All(pair =>
                right.Declared.TryGetValue(pair.Key, out var state) && state == pair.Value);
 
-    private bool TryGetIdentity(HidDeviceInfo info, out MchoseDeviceIdentity identity)
+    private bool TryGetIdentity(HidDeviceHandle handle, out MchoseDeviceIdentity identity)
     {
         identity = default;
-        if (!_cache.TryGetReported(info.DevicePath, out var reported)) return false;
+        if (!_cache.TryGetReported(handle, out var reported)) return false;
         var model = MchoseIdentityLedger.TryGetModelByDevicePid(reported.VendorId, reported.ProductId,
             out var found)
             ? found.Model
             : "";
-        identity = MchoseDeviceIdentity.FromUsb(info).WithReported(
+        identity = MchoseDeviceIdentity.FromUsb(handle.Info).WithReported(
             reported.VendorId, reported.ProductId, model);
         return true;
     }
@@ -203,10 +269,6 @@ public sealed class MchosePlugin : BatteryPluginBase
     protected override string BuildDisplayName(HidDeviceInfo info)
     {
         var resolution = Resolve(info);
-        if (resolution.State == MchoseResolutionState.SharedFingerprint)
-            return _cache.TryGetModel(info.DevicePath, out var ackModel)
-                ? ackModel
-                : OfficialProductName(info);
         if (resolution.State == MchoseResolutionState.ReportedUnresolved)
             return OfficialProductName(info);
         if (resolution.Model.Length > 0) return resolution.Model;
@@ -214,6 +276,15 @@ public sealed class MchosePlugin : BatteryPluginBase
             && resolution.TransportDisplayName.Length > 0)
             return resolution.TransportDisplayName;
         return OfficialProductName(info);
+    }
+
+    protected override string BuildDisplayName(HidDeviceHandle handle)
+    {
+        var resolution = Resolve(handle);
+        if (resolution.State == MchoseResolutionState.SharedFingerprint
+            && _cache.TryGetModel(handle, out var ackModel))
+            return ackModel;
+        return resolution.Model.Length > 0 ? resolution.Model : OfficialProductName(handle.Info);
     }
 
     private static string OfficialProductName(HidDeviceInfo info)
@@ -232,20 +303,17 @@ public sealed class MchosePlugin : BatteryPluginBase
     public override async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
         IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
     {
-        if (availableDevices.Count > 0)
-        {
-            var alive = availableDevices.Select(device => device.DevicePath)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            _cache.Prune(alive);
-            PruneFlags(KnownProbeConnection, alive);
-            PruneFlags(_pushOnly, alive);
-            PruneFlags(PointerProbeAttempts, alive);
-            Engine.Prune(availableDevices);
-        }
-        return await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        if (availableDevices.Count > 0) Engine.Prune(availableDevices);
+        var attached = await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        var alive = ActiveSessionIds.ToHashSet();
+        PruneFlags(KnownProbeConnection, alive);
+        PruneFlags(_pushOnly, alive);
+        PruneFlags(PointerProbeAttempts, alive);
+        _cache.Prune(alive);
+        return attached;
     }
 
-    private static void PruneFlags<T>(ConcurrentDictionary<string, T> map, HashSet<string> alive)
+    private static void PruneFlags<T>(ConcurrentDictionary<long, T> map, HashSet<long> alive)
     {
         foreach (var key in map.Keys.Where(key => !alive.Contains(key)).ToList())
             map.TryRemove(key, out _);
@@ -274,14 +342,14 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
-        var resolution = Resolve(handle.Info);
+        var resolution = Resolve(handle);
         if (!resolution.Claimable || resolution.Protocol is null) return null;
 
         if (resolution.State == MchoseResolutionState.SharedFingerprint)
         {
             var shared = TryKeyboardV1(handle, requireKnownModel: true);
             if (shared == null) return null;
-            _cache.SetProtocol(handle.Info.DevicePath, ProtocolKeyboardV1);
+            _cache.SetProtocol(handle, ProtocolKeyboardV1);
             return (ProtocolKeyboardV1, shared.Value.Percent, shared.Value.Charging);
         }
 
@@ -347,8 +415,8 @@ public sealed class MchosePlugin : BatteryPluginBase
 
         var read = QueryKeyboardV3(handle, resolution);
         if (read is not { } value) return null;
-        KnownProbeConnection[handle.Info.DevicePath] = value.Connection;
-        var updated = RememberReported(handle.Info, value.VendorId, value.ProductId);
+        KnownProbeConnection[handle.SessionId] = value.Connection;
+        var updated = RememberReported(handle, value.VendorId, value.ProductId);
         if (!string.Equals(updated.Protocol, ProtocolKeyboardV3, StringComparison.Ordinal)) return null;
         if (identityOnly && updated.State != MchoseResolutionState.ReportedModel) return null;
         return (ProtocolKeyboardV3, value.Percent, value.Charging);
@@ -356,9 +424,9 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
-        var resolution = Resolve(dev.Info);
+        var resolution = Resolve(dev.Handle);
         if (!resolution.Claimable) return null;
-        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Info.DevicePath)) return null;
+        if (!CanWrite(dev) || _pushOnly.ContainsKey(dev.Handle.SessionId)) return null;
 
         if (resolution.State == MchoseResolutionState.Pending)
             return PollIdentityOnly(dev, resolution);
@@ -403,23 +471,29 @@ public sealed class MchosePlugin : BatteryPluginBase
             return null;
         }
         ReportPollAnswered(dev);
-        KnownProbeConnection[dev.Info.DevicePath] = value.Connection;
-        var updated = RememberReported(dev.Info, value.VendorId, value.ProductId);
+        KnownProbeConnection[dev.Handle.SessionId] = value.Connection;
+        var updated = RememberReported(dev.Handle, value.VendorId, value.ProductId);
+        if (ApplyIdentity(dev.Status, dev.Handle)) RaiseStatusPushed(dev.Status);
+        if (updated.State == MchoseResolutionState.ReportedUnresolved) return null;
         if (!string.Equals(updated.Protocol, ProtocolKeyboardV3, StringComparison.Ordinal)) return null;
         if (identityOnly && updated.State != MchoseResolutionState.ReportedModel) return null;
         SetConnection(dev, value.Connection);
-        if (ApplyIdentity(dev.Status, dev.Info)) RaiseStatusPushed(dev.Status);
         return (value.Percent, value.Charging);
     }
 
     private MchoseKeyboardV3Reading? QueryKeyboardV3(HidDeviceHandle handle, MchoseResolution resolution)
     {
+        var operation = resolution.State == MchoseResolutionState.Pending
+            ? ActiveOperation.IdentityQuery : ActiveOperation.BatteryRead;
         if (KeyboardV3FlagsOf(resolution) is { } flags)
-            return _keyboardV3.TryQuery(handle, flags);
+            return _keyboardV3.TryQuery(handle, flags, operation);
 
         foreach (var candidate in KeyboardV3FlagsCandidatesOf(resolution))
-            if (_keyboardV3.TryQuery(handle, candidate) is { } read)
-                return read;
+        {
+            var read = _keyboardV3.TryQuery(handle, candidate, operation, out bool canContinue);
+            if (read is not null) return read;
+            if (!canContinue) return null;
+        }
         return null;
     }
 
@@ -437,23 +511,25 @@ public sealed class MchosePlugin : BatteryPluginBase
         return read;
     }
 
-    private MchoseResolution RememberReported(HidDeviceInfo info, ushort vendorId, ushort productId)
+    private MchoseResolution RememberReported(HidDeviceHandle handle, ushort vendorId, ushort productId)
     {
-        var path = info.DevicePath;
+        var info = handle.Info;
         var reported = new MchoseReportedIdentity(vendorId, productId);
-        bool changed = !_cache.TryGetReported(path, out var previous) || previous != reported;
+        bool changed = !_cache.TryGetReported(handle, out var previous) || previous != reported;
         if (changed)
         {
-            _cache.ForgetProtocol(path);
-            _cache.ForgetModel(path);
+            _cache.ForgetProtocol(handle);
+            _cache.ForgetModel(handle);
+            PointerProbeAttempts.TryRemove(handle.SessionId, out _);
+            _pushOnly.TryRemove(handle.SessionId, out _);
         }
-        _cache.SetReported(path, reported);
+        _cache.SetReported(handle, reported);
 
         if (MchoseIdentityLedger.TryGetModelByDevicePid(vendorId, productId, out var model)
             && model.IsActive)
-            _cache.SetProtocol(path, model.Protocol);
+            _cache.SetProtocol(handle, model.Protocol);
 
-        var resolution = Resolve(info);
+        var resolution = Resolve(handle);
         if (changed)
         {
             Log.Info($"迈从身份: 自报={vendorId:X4}:{productId:X4} " +
@@ -526,7 +602,7 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (!MchoseActiveQueryPolicy.Allows(resolution, "mchose-k7-ultra")) return null;
         var read = MchoseK7UltraProtocol.QueryAsync(handle, WritesEnabled).GetAwaiter().GetResult();
         if (read is not { } value || !value.Connected) return null;
-        KnownProbeConnection[handle.Info.DevicePath] = value.Connection;
+        KnownProbeConnection[handle.SessionId] = value.Connection;
         return ("mchose-k7-ultra", value.Percent, value.Charging);
     }
 
@@ -585,7 +661,7 @@ public sealed class MchosePlugin : BatteryPluginBase
 
         if (dev.Protocol == Protocol0x4D)
         {
-            var resolution = Resolve(dev.Info);
+            var resolution = Resolve(dev.Handle);
             if (resolution.State is MchoseResolutionState.Pending
                 or MchoseResolutionState.SharedFingerprint
                 or MchoseResolutionState.ReportedUnresolved
@@ -638,12 +714,13 @@ public sealed class MchosePlugin : BatteryPluginBase
         }
 
         var query = Mchose0x4DCodec.BuildDeviceInfoQuery();
+        var operation = identityOnly ? ActiveOperation.IdentityQuery : ActiveOperation.BatteryRead;
         byte[]? lastAnswer = null;
         bool wrote = false;
 
         for (int attempt = 1; attempt <= (requireReading ? 3 : 2); attempt++)
         {
-            if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), quiet: true))
+            if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), operation, quiet: true))
             {
                 Log.Debug($"迈从 0x4D 第{attempt}次写失败: {handle.Info.DevicePath}");
                 return null;
@@ -660,7 +737,7 @@ public sealed class MchosePlugin : BatteryPluginBase
 
                 bool identityKnown = Mchose0x4DFrame.TryParseDeviceIdentity(input,
                     out ushort vid, out ushort pid);
-                var updated = identityKnown ? RememberReported(handle.Info, vid, pid) : resolution;
+                var updated = identityKnown ? RememberReported(handle, vid, pid) : resolution;
                 if (identityKnown
                     && !string.Equals(updated.Protocol, Protocol0x4D, StringComparison.Ordinal))
                     continue;
@@ -668,7 +745,7 @@ public sealed class MchosePlugin : BatteryPluginBase
                 if (Mchose0x4DCodec.TryParseDeviceInfo(input, out int percent, out byte charge,
                         out byte connect))
                 {
-                    KnownProbeConnection[handle.Info.DevicePath] =
+                    KnownProbeConnection[handle.SessionId] =
                         Mchose0x4DFrame.ToConnectionKind(connect);
                     Log.ResetOnce(LogKey(handle, LogKey0x4DAsleep));
                     Log.Info($"迈从 0x4D 设备信息: 电量={percent} 充电状态={charge} 连接状态={connect} " +
@@ -684,7 +761,7 @@ public sealed class MchosePlugin : BatteryPluginBase
                 var push = ParseCzPush(input);
                 if (push.HasValue)
                 {
-                    _pushOnly[handle.Info.DevicePath] = true;
+                    _pushOnly[handle.SessionId] = true;
                     Log.Info($"迈从 0x4D 收到 CZ 电量推送: 电量={push.Value.Percent} " +
                              $"充电={push.Value.Charging} 原始={Log.Hex(input)}");
                     return (Protocol0x4D, push.Value.Percent,
@@ -716,12 +793,12 @@ public sealed class MchosePlugin : BatteryPluginBase
     {
         if (!pending && !MchoseActiveQueryPolicy.Allows(resolution, Protocol0x4D)) return null;
         var read = Try0x4D(dev.Handle, requireReading: false, resolution);
+        if (ApplyIdentity(dev.Status, dev.Handle)) RaiseStatusPushed(dev.Status);
         if (read is { } value && value.Percent is int percent)
         {
             ReportPollAnswered(dev);
-            if (KnownProbeConnection.TryGetValue(dev.Info.DevicePath, out var connection))
+            if (KnownProbeConnection.TryGetValue(dev.Handle.SessionId, out var connection))
                 SetConnection(dev, connection);
-            if (ApplyIdentity(dev.Status, dev.Info)) RaiseStatusPushed(dev.Status);
             ReadPointerOnce(dev);
             return (percent, value.Charging);
         }
@@ -759,7 +836,8 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (!push.HasValue)
         {
             var poke = MchoseMouseCodec.BuildPokeFrame(handle.Info.OutputReportLength);
-            if (!handle.WriteOutput(poke, TimeSpan.FromMilliseconds(500), quiet: true))
+            if (!handle.WriteOutput(
+                    poke, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
             {
                 Log.Once(LogLevel.Debug, LogKey(handle, LogKeyMousePokeFail),
                     $"迈从 鼠标触发帧写失败（此接口可能无输出通道）: {handle.Info.DevicePath}");
@@ -796,9 +874,10 @@ public sealed class MchosePlugin : BatteryPluginBase
     private (int? Percent, ChargingState Charging)? PollKeyboardV1(TrackedDevice dev)
     {
         if (!IsWritesEnabled(SettingsKey)) return null;
-        if (!MchoseActiveQueryPolicy.Allows(dev.Info, ProtocolKeyboardV1)) return null;
+        if (!MchoseActiveQueryPolicy.Allows(Resolve(dev.Handle), ProtocolKeyboardV1)) return null;
 
-        if (!SendKeyboardV1Frame(dev.Handle, MchoseV1Codec.BatteryQueryCmd, 0x01)) return null; // protocol-data-exception: V1 参数
+        if (SendKeyboardV1Frame(dev.Handle, MchoseV1Codec.BatteryQueryCmd, 0x01, // protocol-data-exception: V1 参数
+                ActiveOperation.BatteryRead) != HidWriteOutcome.Completed) return null;
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(1.2);
         while (DateTime.UtcNow < deadline)
         {
@@ -814,12 +893,14 @@ public sealed class MchosePlugin : BatteryPluginBase
         HidDeviceHandle handle, bool requireKnownModel)
     {
         if (!IsWritesEnabled(SettingsKey)) return null;
-        var resolution = Resolve(handle.Info);
+        var resolution = Resolve(handle);
         if (!resolution.Claimable
             || (!MchoseActiveQueryPolicy.Allows(resolution, ProtocolKeyboardV1)
                 && !MchoseActiveQueryPolicy.AllowsSharedIdentityProbe(resolution))) return null;
 
-        SendKeyboardV1Frame(handle, MchoseV1Codec.SessionCmd, 0x01); // protocol-data-exception: V1 会话参数
+        if (SendKeyboardV1Frame(handle, MchoseV1Codec.SessionCmd, 0x01, // protocol-data-exception: V1 会话参数
+                ActiveOperation.IdentityQuery) != HidWriteOutcome.Completed)
+            return null;
         (int? Percent, ChargingState Charging)? sessionRead = null;
         bool modelKnown = false;
         var deadline0 = DateTime.UtcNow + TimeSpan.FromSeconds(1.2);
@@ -836,20 +917,20 @@ public sealed class MchosePlugin : BatteryPluginBase
                 var sharedBrand = CompxSharedIdentity.Classify(modelCode);
                 if (sharedBrand == CompxSharedBrand.Unknown && MchoseMouseCodec.ModelFromSessionAck(input) != null)
                     sharedBrand = CompxSharedBrand.Mchose;
-                CompxSharedIdentity.Record(handle.Info, sharedBrand);
+                CompxSharedIdentity.Record(handle, sharedBrand);
                 if (sharedBrand is CompxSharedBrand.Aula or CompxSharedBrand.Lingbao)
                     return null;
                 if (sharedBrand == CompxSharedBrand.Mchose)
                 {
                     modelKnown = true;
-                    _cache.SetModel(handle.Info.DevicePath, "G75 Pro");
+                    _cache.SetModel(handle, "G75 Pro");
                 }
             }
 
             var model = MchoseMouseCodec.ModelFromSessionAck(input);
             if (model != null)
             {
-                _cache.SetModel(handle.Info.DevicePath, model);
+                _cache.SetModel(handle, model);
                 modelKnown = true;
                 Log.Info($"迈从 会话 ACK 识别型号: {model} 原始={Log.Hex(input)}");
             }
@@ -858,7 +939,7 @@ public sealed class MchosePlugin : BatteryPluginBase
             if (sessionRead != null && (!requireKnownModel || modelKnown))
             {
                 if (resolution.State == MchoseResolutionState.SharedFingerprint)
-                    _cache.SetProtocol(handle.Info.DevicePath, ProtocolKeyboardV1);
+                    _cache.SetProtocol(handle, ProtocolKeyboardV1);
                 Log.Info("迈从 会话期间即收到电量推送，直接采用");
                 Log.ResetOnce(LogKey(handle, LogKeyKbV1Silent));
                 return sessionRead;
@@ -874,16 +955,22 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (sessionRead != null)
         {
             if (resolution.State == MchoseResolutionState.SharedFingerprint)
-                _cache.SetProtocol(handle.Info.DevicePath, ProtocolKeyboardV1);
+                _cache.SetProtocol(handle, ProtocolKeyboardV1);
             return sessionRead;
         }
 
+        if (requireKnownModel && modelKnown)
+            _cache.SetProtocol(handle, ProtocolKeyboardV1);
+
         for (int attempt = 1; attempt <= 2; attempt++)
         {
-            if (!SendKeyboardV1Frame(handle, MchoseV1Codec.BatteryQueryCmd, 0x01)) // protocol-data-exception: V1 参数
+            var write = SendKeyboardV1Frame(handle, MchoseV1Codec.BatteryQueryCmd, 0x01, // protocol-data-exception: V1 参数
+                ActiveOperation.BatteryRead);
+            if (write != HidWriteOutcome.Completed)
             {
                 Log.Debug($"迈从 keyboard-v1 第{attempt}次写失败: {handle.Info.DevicePath}");
-                continue;
+                if (write == HidWriteOutcome.FailedBeforeSend) continue;
+                return null;
             }
 
             var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(1.2);
@@ -895,7 +982,7 @@ public sealed class MchosePlugin : BatteryPluginBase
                 if (stop)
                 {
                     if (resolution.State == MchoseResolutionState.SharedFingerprint)
-                        _cache.SetProtocol(handle.Info.DevicePath, ProtocolKeyboardV1);
+                        _cache.SetProtocol(handle, ProtocolKeyboardV1);
                     Log.ResetOnce(LogKey(handle, LogKeyKbV1Silent));
                     return read;
                 }
@@ -907,10 +994,13 @@ public sealed class MchosePlugin : BatteryPluginBase
         return null;
     }
 
-    private static bool SendKeyboardV1Frame(HidDeviceHandle handle, byte cmd, byte param)
+    private static HidWriteOutcome SendKeyboardV1Frame(
+        HidDeviceHandle handle, byte cmd, byte param, ActiveOperation operation)
     {
-        if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength) return false;
-        return handle.WriteOutput(MchoseV1Codec.BuildFrame(cmd, param), TimeSpan.FromMilliseconds(500));
+        if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength)
+            return HidWriteOutcome.NotAttempted;
+        return handle.WriteOutputDetailed(
+            MchoseV1Codec.BuildFrame(cmd, param), TimeSpan.FromMilliseconds(500), operation).Outcome;
     }
 
     private static (int? Percent, ChargingState Charging)? InterpretV1Input(byte[] input, out bool stop)
@@ -971,22 +1061,24 @@ public sealed class MchosePlugin : BatteryPluginBase
     private const int PointerProbeMaxAttempts = 3;
 
     private void ReadPointerOnce(TrackedDevice dev)
+        => ReadPointerOnce(dev, Resolve(dev.Handle));
+
+    private void ReadPointerOnce(TrackedDevice dev, MchoseResolution resolution)
     {
         var handle = dev.Handle;
         var path = handle.Info.DevicePath;
 
-        int attempts = PointerProbeAttempts.GetOrAdd(path, 0);
+        int attempts = PointerProbeAttempts.GetOrAdd(handle.SessionId, 0);
         if (attempts < 0 || attempts >= PointerProbeMaxAttempts) return;
-        PointerProbeAttempts[path] = attempts + 1;
+        PointerProbeAttempts[handle.SessionId] = attempts + 1;
         bool lastChance = attempts + 1 >= PointerProbeMaxAttempts;
-        var resolution = Resolve(dev.Info);
         bool rateAllowed = MchoseActiveQueryPolicy.Allows(
             resolution, Protocol0x4D, ActiveOperation.RateRead);
         bool dpiAllowed = MchoseActiveQueryPolicy.Allows(
             resolution, Protocol0x4D, ActiveOperation.DpiRead);
         if (!rateAllowed && !dpiAllowed)
         {
-            PointerProbeAttempts[path] = PointerProbeDone;
+            PointerProbeAttempts[handle.SessionId] = PointerProbeDone;
             return;
         }
 
@@ -1027,10 +1119,13 @@ public sealed class MchosePlugin : BatteryPluginBase
         }
 
         if ((!rateAllowed || rateOk) && (!dpiAllowed || dpiOk))
-            PointerProbeAttempts[path] = PointerProbeDone;
+            PointerProbeAttempts[handle.SessionId] = PointerProbeDone;
     }
 
     internal void ReadPointerForTest(HidDeviceHandle handle)
+        => ReadPointerForTest(handle, Resolve(handle));
+
+    internal void ReadPointerForTest(HidDeviceHandle handle, MchoseResolution resolution)
     {
         var dev = new TrackedDevice
         {
@@ -1043,9 +1138,10 @@ public sealed class MchosePlugin : BatteryPluginBase
                 Source = DeviceSource.Hid24G,
             },
             Protocol = Protocol0x4D,
+            Claim = new ClaimOwner("Mchose", "Mchose", "test"),
             Filter = new BatteryReadingFilter(100, TimeSpan.Zero, 0),
         };
-        ReadPointerOnce(dev);
+        ReadPointerOnce(dev, resolution);
     }
 
     private static void LogProbeFailure(bool lastChance, string message)
@@ -1056,7 +1152,7 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     private void ReportRate(TrackedDevice dev, MchoseRateIndices indices, byte[] raw)
     {
-        if (!_cache.TryGetReported(dev.Info.DevicePath, out var identity))
+        if (!_cache.TryGetReported(dev.Handle, out var identity))
         {
             Log.Info($"迈从 0x4D 回报率: 设备={dev.Info.VidPid} 自报=(未知) 命令=0x0002 " +
                      $"profile={indices.ProfileIndex} usb={indices.UsbRateIndex} g={indices.GRateIndex} " +
@@ -1096,7 +1192,8 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (!allowed) return false;
 
         var query = Mchose0x4DCodec.BuildPerformanceQuery();
-        if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), quiet: true)) return false;
+        if (!handle.WriteOutput(
+                query, TimeSpan.FromMilliseconds(500), ActiveOperation.RateRead, quiet: true)) return false;
 
         var deadline = DateTime.UtcNow + ReplyWindow;
         while (DateTime.UtcNow < deadline)
@@ -1122,7 +1219,8 @@ public sealed class MchosePlugin : BatteryPluginBase
         if (!allowed) return false;
 
         var query = Mchose0x4DCodec.BuildDpiQuery(profile, direction);
-        if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), quiet: true)) return false;
+        if (!handle.WriteOutput(
+                query, TimeSpan.FromMilliseconds(500), ActiveOperation.DpiRead, quiet: true)) return false;
 
         var deadline = DateTime.UtcNow + ReplyWindow;
         while (DateTime.UtcNow < deadline)

@@ -15,14 +15,14 @@ internal static class MchoseMouseProtocol
     {
         int length = MchoseA5Codec.PayloadLength + 1;
         if (!writesEnabled || !handle.SetFeature(MchoseA5Codec.ReportId,
-                MchoseA5Codec.BuildBatteryQueryPayload(), length))
+                MchoseA5Codec.BuildBatteryQueryPayload(), ActiveOperation.BatteryRead, length))
             return null;
         var deadline = DateTime.UtcNow.AddMilliseconds(600);
         while (DateTime.UtcNow < deadline)
         {
             var notification = await handle.ReadInputAsync(TimeSpan.FromMilliseconds(100)).ConfigureAwait(false);
             if (notification == null || !MchoseA5Codec.IsBatteryNotification(notification)) continue;
-            var input = handle.GetFeature(MchoseA5Codec.ReportId, length);
+            var input = handle.GetFeature(MchoseA5Codec.ReportId, ActiveOperation.BatteryRead, length);
             if (input != null && MchoseA5Codec.TryParse(input, out int percent, out var charging))
                 return (percent, charging);
         }

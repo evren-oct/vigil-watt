@@ -1,3 +1,5 @@
+using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Asus;
 using Xunit;
 
@@ -95,6 +97,28 @@ public class AsusKeyboardCodecTests
         int output, int id, string path, bool expected) =>
         Assert.Equal(expected, AsusKeyboardCodec.IsKeyboardInterface((ushort)vid, (ushort)pid,
             (ushort)page, (ushort)usage, (ushort)input, (ushort)output, (byte)id, path));
+    [Fact]
+    public void OmniControlIsBoundToSameReceiverAndLiveIdentityPermission()
+    {
+        static HidDeviceHandle Collection(string instance, byte reportId) => new(new HidDeviceInfo
+        {
+            DevicePath = $"hid#vid_0b05&pid_1ace&mi_02&col0{reportId}#{instance}&000{reportId}#hid",
+            OutputReportId = reportId, OutputReportLength = 64,
+        }, new MemoryStream());
+        using var keyboard = Collection("receiverA", 2);
+        using var control = Collection("receiverA", 1);
+        using var other = Collection("receiverB", 1);
+        keyboard.Authorize(operation => operation == ActiveOperation.IdentityQuery);
+        AsusPlugin.BindPairingControl(keyboard, control);
+        AsusPlugin.BindPairingControl(keyboard, other);
+        var request = AsusKeyboardCodec.CreatePairedQuery();
+        Assert.True(control.WriteOutput(request, TimeSpan.FromSeconds(1), ActiveOperation.IdentityQuery));
+        Assert.False(control.IsOperationAllowed(ActiveOperation.BatteryRead));
+        Assert.False(other.IsOperationAllowed(ActiveOperation.IdentityQuery));
+        keyboard.RevokeAuthorization();
+        Assert.False(control.IsOperationAllowed(ActiveOperation.IdentityQuery));
+    }
+
     [Fact]
     public void RejectsDuplicateKeyboardChannelEvenWithKnownModels()
     {

@@ -165,7 +165,7 @@ public sealed class DarkrimPlugin : BatteryPluginBase
         frame[0] = reportId.Value;
         request.CopyTo(frame, 1);
 
-        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
             Log.Info($"寸渊影弑 查询写失败（report_id=0x{reportId:X2} len={length}）: {handle.Info.DevicePath}");
             return null;

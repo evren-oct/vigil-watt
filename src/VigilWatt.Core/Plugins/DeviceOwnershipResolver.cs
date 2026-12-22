@@ -1,6 +1,4 @@
 using VigilWatt.Core.Hid;
-using VigilWatt.Core.Plugins.Compx;
-using VigilWatt.Core.Plugins.Vgn;
 
 namespace VigilWatt.Core.Plugins;
 
@@ -15,10 +13,24 @@ internal enum DeviceOwnershipOutcome
 internal enum DeviceOwnershipReason
 {
     None,
-    VgnY2Exact,
-    CompxSharedConfirmed,
-    CompxSharedUnconfirmed,
+    InterfaceMatch,
+    ConfirmedShared,
+    SharedUnconfirmed,
+    Conflict,
 }
+
+internal enum OwnershipMatchKind
+{
+    InterfaceFingerprint,
+    SharedSession,
+}
+
+internal sealed record DeviceOwnershipCandidate(
+    string PluginName,
+    string DeviceKey,
+    OwnershipMatchKind MatchKind,
+    string? SharedSessionGroup = null,
+    int SharedPriority = 0);
 
 internal sealed record DeviceOwnershipDecision(
     string DevicePath,
@@ -28,13 +40,12 @@ internal sealed record DeviceOwnershipDecision(
     DeviceOwnershipReason Reason);
 
 /// <summary>
-/// 功 能： 对已知重叠身份做纯归属裁决，输出唯一、冲突、未知或关闭路由。
+/// 功 能： 按插件提供的纯候选裁决唯一、冲突、未知或关闭路由。
 /// 2026/12/21 21:20:00 20211
-/// 裁决不开句柄、不发请求、不抢认领；共享握手由唯一路由持有者执行。
+/// 裁决不开句柄、不发请求、不抢认领，也不依赖插件注册顺序。
 /// </summary>
 internal sealed class DeviceOwnershipSnapshot
 {
-    private static readonly string[] SharedHolders = ["Aula", "Lingbao", "Mchose"];
     private readonly Dictionary<string, DeviceOwnershipDecision> _byPath;
 
     private DeviceOwnershipSnapshot(Dictionary<string, DeviceOwnershipDecision> byPath)
@@ -45,13 +56,17 @@ internal sealed class DeviceOwnershipSnapshot
     public static DeviceOwnershipSnapshot Resolve(
         IReadOnlyList<HidDeviceInfo> devices,
         IReadOnlySet<string> enabledPlugins,
-        IReadOnlyDictionary<string, string> confirmedSharedOwners)
+        IReadOnlyDictionary<string, string> confirmedSharedOwners,
+        IReadOnlyDictionary<string, IReadOnlyList<DeviceOwnershipCandidate>> candidates)
     {
         var result = new Dictionary<string, DeviceOwnershipDecision>(StringComparer.OrdinalIgnoreCase);
         foreach (var info in devices)
         {
             if (result.ContainsKey(info.DevicePath)) continue;
-            result[info.DevicePath] = Decide(info, enabledPlugins, confirmedSharedOwners);
+            candidates.TryGetValue(info.DevicePath, out var found);
+            result[info.DevicePath] = Decide(
+                info, found ?? Array.Empty<DeviceOwnershipCandidate>(),
+                enabledPlugins, confirmedSharedOwners);
         }
         return new DeviceOwnershipSnapshot(result);
     }
@@ -71,35 +86,72 @@ internal sealed class DeviceOwnershipSnapshot
     }
 
     private static DeviceOwnershipDecision Decide(
-        HidDeviceInfo info, IReadOnlySet<string> enabled,
+        HidDeviceInfo info,
+        IReadOnlyList<DeviceOwnershipCandidate> found,
+        IReadOnlySet<string> enabled,
         IReadOnlyDictionary<string, string> confirmedSharedOwners)
     {
-        if (VgnY2Codec.IsMatch(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
-                info.InputReportLength, info.OutputReportLength))
+        if (found.Count == 0)
+            return new(info.DevicePath, DeviceOwnershipOutcome.Unknown, null, null,
+                DeviceOwnershipReason.None);
+
+        var byPlugin = found
+            .GroupBy(candidate => candidate.PluginName, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group
+                .OrderBy(candidate => candidate.MatchKind)
+                .ThenBy(candidate => candidate.SharedPriority)
+                .ThenBy(candidate => candidate.DeviceKey, StringComparer.Ordinal)
+                .First())
+            .OrderBy(candidate => candidate.PluginName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        string sharedKey = $"{info.DevicePath}\0{info.Product}\0{info.SerialNumber}\0" +
+                          $"{info.VendorId:X4}:{info.ProductId:X4}";
+        if (confirmedSharedOwners.TryGetValue(sharedKey, out var confirmed))
         {
-            bool on = Contains(enabled, "Vgn");
-            return new(info.DevicePath, on ? DeviceOwnershipOutcome.Unique : DeviceOwnershipOutcome.Disabled,
-                "Vgn", on ? "Vgn" : null, DeviceOwnershipReason.VgnY2Exact);
+            var owner = byPlugin.FirstOrDefault(candidate =>
+                string.Equals(candidate.PluginName, confirmed, StringComparison.OrdinalIgnoreCase));
+            if (owner is null)
+                return new(info.DevicePath, DeviceOwnershipOutcome.Unknown, null, null,
+                    DeviceOwnershipReason.None);
+            bool on = Contains(enabled, owner.PluginName);
+            return new(info.DevicePath,
+                on ? DeviceOwnershipOutcome.Unique : DeviceOwnershipOutcome.Disabled,
+                owner.PluginName, on ? owner.PluginName : null,
+                DeviceOwnershipReason.ConfirmedShared);
         }
 
-        if (!CompxSharedIdentity.IsSharedFingerprint(info))
-            return new(info.DevicePath, DeviceOwnershipOutcome.Unknown, null, null, DeviceOwnershipReason.None);
-
-        if (confirmedSharedOwners.TryGetValue(CompxSharedIdentity.KeyOf(info), out var owner))
+        if (byPlugin.Count == 1)
         {
-            bool on = Contains(enabled, owner);
-            return new(info.DevicePath, on ? DeviceOwnershipOutcome.Unique : DeviceOwnershipOutcome.Disabled,
-                owner, on ? owner : null, DeviceOwnershipReason.CompxSharedConfirmed);
+            var only = byPlugin[0];
+            bool on = Contains(enabled, only.PluginName);
+            return new(info.DevicePath,
+                on ? DeviceOwnershipOutcome.Unique : DeviceOwnershipOutcome.Disabled,
+                only.PluginName, on ? only.PluginName : null,
+                DeviceOwnershipReason.InterfaceMatch);
         }
 
-        var holder = SharedHolders.FirstOrDefault(name => Contains(enabled, name));
+        string? sharedGroup = byPlugin[0].SharedSessionGroup;
+        bool shared = sharedGroup is not null
+            && byPlugin.All(candidate =>
+                candidate.MatchKind == OwnershipMatchKind.SharedSession
+                && string.Equals(candidate.SharedSessionGroup, sharedGroup, StringComparison.Ordinal));
+        if (!shared)
+            return new(info.DevicePath, DeviceOwnershipOutcome.Ambiguous, null, null,
+                DeviceOwnershipReason.Conflict);
+
+        var holder = byPlugin
+            .OrderBy(candidate => candidate.SharedPriority)
+            .ThenBy(candidate => candidate.PluginName, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(candidate => Contains(enabled, candidate.PluginName));
         return holder is null
             ? new(info.DevicePath, DeviceOwnershipOutcome.Disabled, null, null,
-                DeviceOwnershipReason.CompxSharedUnconfirmed)
-            : new(info.DevicePath, DeviceOwnershipOutcome.Ambiguous, null, holder,
-                DeviceOwnershipReason.CompxSharedUnconfirmed);
+                DeviceOwnershipReason.SharedUnconfirmed)
+            : new(info.DevicePath, DeviceOwnershipOutcome.Ambiguous, null, holder.PluginName,
+                DeviceOwnershipReason.SharedUnconfirmed);
     }
 
     private static bool Contains(IReadOnlySet<string> names, string name)
-        => names.Contains(name) || names.Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+        => names.Contains(name)
+           || names.Any(value => string.Equals(value, name, StringComparison.OrdinalIgnoreCase));
 }

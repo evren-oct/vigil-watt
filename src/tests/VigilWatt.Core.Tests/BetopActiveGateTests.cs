@@ -376,6 +376,7 @@ public sealed class BetopActiveGateTests
             _initialLength = _stream.Length;
             _stream.Position = 0;
             Handle = new HidDeviceHandle(info, _stream, outputReportId);
+            Handle.Authorize(operation => operation == ActiveOperation.BatteryRead);
         }
 
         public HidDeviceHandle Handle { get; }

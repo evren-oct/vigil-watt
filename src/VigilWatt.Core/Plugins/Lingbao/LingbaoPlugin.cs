@@ -13,6 +13,17 @@ namespace VigilWatt.Core.Plugins.Lingbao;
 /// </summary>
 public sealed class LingbaoPlugin : BatteryPluginBase
 {
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
+        HidDeviceInfo info)
+        => CompxSharedIdentity.IsSharedFingerprint(info) && IsCandidate(info)
+            ? [new DeviceOwnershipCandidate(
+                Name, CompxSharedIdentity.KeyOf(info), OwnershipMatchKind.SharedSession,
+                "compx-shared", 1)]
+            : base.CreateOwnershipCandidates(info);
+
     /// <summary>2.4G 接收器（本机实测 VID_3151&amp;PID_402D）。有线形态 4026 只回显命令、不返回状态，故不认领。</summary>
     public const ushort LingbaoVid = 0x3151;
 
@@ -105,14 +116,15 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     private static (int? Percent, ChargingState Charging)? Query(HidDeviceHandle handle)
     {
         if (handle.Info.FeatureReportLength < LingbaoCodec.ReportLength) return null;
-        if (!handle.SetFeature(LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery()))
+        if (!handle.SetFeature(
+                LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery(), ActiveOperation.BatteryRead))
         {
             Log.Once(LogLevel.Debug, LogKey(handle, "fea"), $"凌豹 状态查询写入失败: {handle.Info.DevicePath}");
             return null;
         }
 
         Thread.Sleep(20);
-        var report = handle.GetFeature(LingbaoCodec.ReportId);
+        var report = handle.GetFeature(LingbaoCodec.ReportId, ActiveOperation.BatteryRead);
         if (report == null || !LingbaoCodec.TryParseStatus(report, out int percent, out bool charging))
         {
             // 只记一次：发现节拍每 15 秒重探，鼠标睡着时逐次记会把日志刷满
@@ -130,7 +142,7 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     {
         if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength) return null;
         if (!handle.WriteOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 0x01),
-                TimeSpan.FromMilliseconds(500)))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.IdentityQuery))
             return null;
 
         bool modelVerified = false;
@@ -142,7 +154,7 @@ public sealed class LingbaoPlugin : BatteryPluginBase
 
             if (CompxSessionAck.TryGetModelCode(input, out ushort model))
             {
-                CompxSharedIdentity.Record(handle.Info, CompxSharedIdentity.Classify(model));
+                CompxSharedIdentity.Record(handle, CompxSharedIdentity.Classify(model));
                 if (model != K98ModelCode)
                 {
                     Log.Debug($"凌豹 会话ACK型号=0x{model:X4}，不是 K98，放弃认领");

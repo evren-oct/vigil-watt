@@ -18,7 +18,8 @@ internal static class MchoseK7UltraProtocol
         if (handle.Info.FeatureReportLength < spec.ResponseLength) return null;
 
         var query = MchoseK7UltraCodec.BuildBatteryQueryPayload();
-        if (!handle.SetFeature(spec.ReportId, query, spec.ResponseLength))
+        if (!handle.SetFeature(
+                spec.ReportId, query, ActiveOperation.BatteryRead, spec.ResponseLength))
         {
             Log.Debug($"迈从 K7 Ultra Feature 查询写入失败: {handle.Info.DevicePath}");
             return null;
@@ -40,7 +41,7 @@ internal static class MchoseK7UltraProtocol
                     Log.Debug($"迈从 K7 Ultra 收到非电量通知，继续轮询 Feature: {handle.Info.DevicePath}");
                 return notification;
             },
-            () => handle.GetFeature(spec.ReportId, spec.ResponseLength),
+            () => handle.GetFeature(spec.ReportId, ActiveOperation.BatteryRead, spec.ResponseLength),
             spec.WindowMs, spec.Attempts).ConfigureAwait(false);
     }
 

@@ -45,6 +45,7 @@ public sealed class DeviceManager : IDisposable
     /// <summary>每台设备"是否已就低电量提醒过"。电量回到阈值之上（或充电）就复位，下次跌破再提醒一次；
     /// 设备条目被移除时也一并清掉（见 <see cref="ExpireTombstones"/> / <see cref="DropDevicesOf"/>，CR-23）。</summary>
     private readonly ConcurrentDictionary<string, bool> _lowBatteryNotified = new();
+    private readonly DeviceSessionRegistry _sessions = new();
     /// <summary>由历史记录补出的离线占位条目（见 <see cref="RestoreOfflineTombstones"/>）；过期剔除时只能删这些，不能误删"在位但读不到"的真实设备。
     /// 用并发字典是因为删除设备在 UI 线程也会摘它，与轮询线程的增删并发。</summary>
     private readonly ConcurrentDictionary<string, byte> _tombstoneIds = new();
@@ -287,6 +288,8 @@ public sealed class DeviceManager : IDisposable
     public void ApplySettings()
     {
         ApplySystemBatterySetting();
+        foreach (var plugin in _plugins)
+            if (!IsPluginEnabled(plugin)) plugin.RevokeWrites();
         StartTimers();
         RefreshPresentation();
         // 立刻跑一轮：否则"关掉插件"要等最多 60 秒的下一个轮询才撤掉设备，
@@ -450,6 +453,7 @@ public sealed class DeviceManager : IDisposable
     /// <summary>对所有启用的插件跑一遍"消失检测"（零写入），返回是否有设备被拆。</summary>
     private bool ReconcileAllEnabled(IReadOnlyList<HidDeviceInfo> hidDevices)
     {
+        CompxSharedIdentity.PruneHandoffs(hidDevices);
         bool changed = false;
         foreach (var plugin in _plugins)
         {
@@ -501,7 +505,18 @@ public sealed class DeviceManager : IDisposable
             .Where(IsPluginEnabled)
             .Select(plugin => plugin.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var snapshot = DeviceOwnershipSnapshot.Resolve(devices, enabled, CompxSharedIdentity.Snapshot());
+        var candidates = devices
+            .GroupBy(device => device.DevicePath, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<DeviceOwnershipCandidate>)group
+                    .SelectMany(device => _plugins
+                        .OfType<BatteryPluginBase>()
+                        .SelectMany(plugin => plugin.GetOwnershipCandidates(device)))
+                    .ToList(),
+                StringComparer.OrdinalIgnoreCase);
+        var snapshot = DeviceOwnershipSnapshot.Resolve(
+            devices, enabled, CompxSharedIdentity.RoutingSnapshot(), candidates);
         foreach (var decision in snapshot.Decisions)
         {
             if (decision.Outcome is DeviceOwnershipOutcome.Unknown or DeviceOwnershipOutcome.Unique) continue;
@@ -839,6 +854,10 @@ public sealed class DeviceManager : IDisposable
 
     private void Upsert(DeviceStatus incoming)
     {
+        string owner = OwnerOf(incoming.Id);
+        if (owner.Length > 0 && !IsPluginEnabledByName(owner, defaultOn: true)) return;
+        if (incoming.SessionId != 0 && !_sessions.Accept(incoming.Id, incoming.SessionId)) return;
+
         // 同一台设备的经典/LE 端点会各报一次（手机最明显），先收敛成一条再走后面的流程
         if (AbsorbDualChannel(ref incoming)) return;
 
@@ -860,22 +879,21 @@ public sealed class DeviceManager : IDisposable
         var status = _devices.GetOrAdd(incoming.Id, snapshot);
         bool isNew = ReferenceEquals(status, snapshot);
 
-        // 新设备先通知列表；DeviceUpdated 由下面的 changed 分支统一发，避免重复。
-        if (isNew)
-            DevicesChanged?.Invoke();
-
-        int? previousPercent = isNew ? null : status.BatteryPercent;
-        var previousKind = status.Kind;
-
-        // isNew 必须算变化：首轮 status 与 snapshot 是同一个对象，HasChanged 恒假，
-        // 否则新设备的第一条采样永远不写，24 小时统计/剩余时间都看不到它。
-        bool changed = isNew || DeviceChangeDetector.HasChanged(status, snapshot);
-        // 指针遥测只影响 UI 刷新，**不参与** changed：否则 DPI 一变就写出一条电量采样
-        bool pointerChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot);
-        // 连接方式同理：插拔线只该刷新徽标，不该写采样
-        bool connectionChanged = DeviceChangeDetector.HasConnectionChanged(status, snapshot);
-        // 原地同步（Kind/Protocol 的"声明覆盖猜测"规则见 DeviceStatusMerger）
-        DeviceStatusMerger.Apply(status, snapshot);
+        int? previousPercent;
+        bool changed, presentationChanged;
+        // 旧任务可能在入口检查后被挂起，必须与同一设备的状态合并一起复核。
+        lock (status)
+        {
+            if (!_sessions.Accept(snapshot.Id, snapshot.SessionId)) return;
+            previousPercent = isNew ? null : status.BatteryPercent;
+            changed = isNew || DeviceChangeDetector.HasChanged(status, snapshot);
+            presentationChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot)
+                || DeviceChangeDetector.HasConnectionChanged(status, snapshot)
+                || DeviceStatusMerger.IdentityChanged(status, snapshot)
+                || (snapshot.Kind != DeviceKind.Unknown && status.Kind != snapshot.Kind);
+            DeviceStatusMerger.Apply(status, snapshot);
+        }
+        if (isNew) DevicesChanged?.Invoke();
 
         // 占位条目一旦被真实来源接管（重新上线），就不再按占位规则过期剔除
         if (status.IsOnline) _tombstoneIds.TryRemove(status.Id, out _);
@@ -890,7 +908,7 @@ public sealed class DeviceManager : IDisposable
                 _history.Insert(DeviceCustomizationResolver.ApplyName(status, _settings.DeviceCustomizations));
             DeviceUpdated?.Invoke(status);
         }
-        else if (pointerChanged || connectionChanged || status.Kind != previousKind)
+        else if (presentationChanged)
         {
             // 类型后解析出来（Unknown → Mouse）、或只有指针遥测/连接方式变了：换图标/刷新读数，但不写历史
             DeviceUpdated?.Invoke(status);

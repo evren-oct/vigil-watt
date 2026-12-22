@@ -69,7 +69,7 @@ public sealed class FlydigiPlugin : BatteryPluginBase
 
         var frame = FlydigiCodec.CreateHeartbeat(reportId, length);
         // 这台 dongle 的 WriteFile 路径可用（贡献者实测），不像 ATK 那台必须走 HidD_SetOutputReport
-        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), quiet: true))
+        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
         {
             Log.Debug($"飞智 心跳写失败（report_id=0x{reportId:X2} len={length}）: {handle.Info.DevicePath}");
             return null;

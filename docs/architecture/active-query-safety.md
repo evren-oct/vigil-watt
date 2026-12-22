@@ -118,9 +118,12 @@
 ## 7. 失败处理
 
 - 写失败：视为当前通道不可用，不换命令、不扩大重试范围；必要时标记句柄失效。
-- `WriteOutputDetailed` 区分 `NotAttempted` / `FailedBeforeSend` / `Completed` / `InFlightUnknown` / `Quarantined`；
-  超时或提交后失败会隔离该句柄，后续写直接拒绝，禁止盲重发、切 report ID 或切备用控制传输。
-- `HidDeviceHandle.SessionId` 标识一次打开；释放后的旧会话不能继续写，基类也会拒绝提交已释放句柄的探测结果。
+- 所有生产 Output、Feature、控制传输和主机 GET 都携带显式 `ActiveOperation`；许可检查与实际提交在
+  `HidDeviceHandle` 同一会话锁内完成。插件关闭先 `RevokeWrites` 撤销全部活句柄，清理句柄可随后在轮询闸门内完成。
+- `WriteOutputDetailed` / `SetFeatureDetailed` / `SendOutputReportDetailed` 区分未尝试、完成、未知和隔离；
+  Win32 false、提交异常和超时不再直接归为未发送。未知终态会阻止同会话的 Output、Feature、控制传输与主动 GET，
+  旧在途任务未结束前不重建会话；可检测替换后的新 `SessionId` 才可恢复。
+- `HidDeviceHandle.SessionId` 同时约束身份缓存、认领租约、FA09 确认、异步任务和状态发布；旧任务不能写入或释放新会话。
 - 读超时：设备可能在睡，不立即判离线；按插件离线策略处理。
 - 查询回显：接收器可能把主机写入回显到输入队列；整帧等于查询帧时丢弃。
 - 无应答：区分“没发帧”（`NotAttempted`）和“发了没应答”（`Failed`）；零写入协议不得被误记成失败。
@@ -163,12 +166,13 @@
 - 北通 `5159` 保持广播解析但静默零发送，`5191` 无主动许可；
 - `BetopActiveGateTests`、`MchoseActiveQueryPolicyTests` 覆盖未授权、能力与操作分离、零发送和旧读数边界。
 
-仍未完成：
+验收缺陷收敛（2026-12-21 第二轮）：
 
-- 其它直接 HID 插件的逐操作许可与等价零发送测试；
-- 完整写入点迁移到共享契约后的最终覆盖矩阵。
-
-本任务只写规范，不实施门控。M2 的实现工作应另立任务，并按本文的授权层级和测试要求验收。
+- 生产写点与主机 GET 已全部迁到句柄级操作许可；ATK 不再通过重新打开原生句柄绕过隔离；
+- 罗技 HID++ 按 Battery / Identity / DPI / Rate / Discovery 分项授权，保留专用会话与多槽位行为；
+- 迈从 0x4D、V1、V3、雷蛇事务候选只在明确未发送时继续重试，未知终态立即停止；
+- 插件关闭即时撤销授权，不等待串行轮询；空枚举容错、被动监听与离线策略保持不变；
+- 最终构建、全量测试与真机待验项以 [执行追踪](../reviews/2026-12-21-protocol-governance-trace.md) 为准。
 
 ## 10. 相关文档
 

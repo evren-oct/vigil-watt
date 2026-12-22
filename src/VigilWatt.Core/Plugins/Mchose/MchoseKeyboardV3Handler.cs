@@ -18,19 +18,32 @@ internal sealed class MchoseKeyboardV3Handler
 
     public bool CanQuery => Spec.Flags.HasValue;
 
-    public MchoseKeyboardV3Reading? TryQuery(HidDeviceHandle handle)
+    public MchoseKeyboardV3Reading? TryQuery(HidDeviceHandle handle, ActiveOperation operation)
     {
         if (Spec.Flags is not { } flags) return null;
-        return TryQuery(handle, flags);
+        return TryQuery(handle, flags, operation);
     }
 
-    public MchoseKeyboardV3Reading? TryQuery(HidDeviceHandle handle, byte flags)
+    public MchoseKeyboardV3Reading? TryQuery(
+        HidDeviceHandle handle, byte flags, ActiveOperation operation)
+        => TryQuery(handle, flags, operation, out _);
+
+    internal MchoseKeyboardV3Reading? TryQuery(
+        HidDeviceHandle handle, byte flags, ActiveOperation operation, out bool canTryNextCandidate)
     {
+        canTryNextCandidate = false;
         if (handle.Info.OutputReportLength < Spec.FrameLength) return null;
 
         var query = Mchose0x4DFrame.Build(Spec.ReportId, Spec.Version, Spec.IdentityCommand, flags,
             NextSequence(), []);
-        if (!handle.WriteOutput(query, TimeSpan.FromMilliseconds(500), quiet: true)) return null;
+        var write = handle.WriteOutputDetailed(
+            query, TimeSpan.FromMilliseconds(500), operation, quiet: true);
+        if (!write.Completed)
+        {
+            canTryNextCandidate = write.Outcome == HidWriteOutcome.FailedBeforeSend;
+            return null;
+        }
+        canTryNextCandidate = true;
 
         var deadline = DateTime.UtcNow + ReplyWindow;
         while (DateTime.UtcNow < deadline)
@@ -38,7 +51,8 @@ internal sealed class MchoseKeyboardV3Handler
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(250));
             if (input is null) continue;
             if (input.AsSpan().SequenceEqual(query)) continue;
-            if (TryParse(input, out var reading)) return reading;
+            if (TryParse(input, out var reading))
+                return handle.IsOperationAllowed(operation) ? reading : null;
         }
         return null;
     }

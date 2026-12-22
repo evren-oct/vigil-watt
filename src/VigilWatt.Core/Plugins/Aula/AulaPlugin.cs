@@ -14,6 +14,17 @@ namespace VigilWatt.Core.Plugins.Aula;
 /// </summary>
 public sealed class AulaPlugin : BatteryPluginBase
 {
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
+        HidDeviceInfo info)
+        => CompxSharedIdentity.IsSharedFingerprint(info) && IsCandidate(info)
+            ? [new DeviceOwnershipCandidate(
+                Name, CompxSharedIdentity.KeyOf(info), OwnershipMatchKind.SharedSession,
+                "compx-shared", 0)]
+            : base.CreateOwnershipCandidates(info);
+
     public const ushort AulaVid = 0x3554;
     public const ushort F99ProPid = 0xFA09;
 
@@ -123,7 +134,7 @@ public sealed class AulaPlugin : BatteryPluginBase
     {
         if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength) return null;
         if (!handle.WriteOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 0x01),
-                TimeSpan.FromMilliseconds(500)))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.IdentityQuery))
             return null;
 
         bool modelVerified = false;
@@ -137,7 +148,7 @@ public sealed class AulaPlugin : BatteryPluginBase
             if (CompxSessionAck.TryGetModelCode(input, out ushort model))
             {
                 var brand = CompxSharedIdentity.Classify(model);
-                CompxSharedIdentity.Record(handle.Info, brand);
+                CompxSharedIdentity.Record(handle, brand);
                 if (!IsF99Model(model))
                 {
                     Log.Once(LogLevel.Info, $"{handle.Info.DevicePath}|not-f99",
@@ -181,7 +192,7 @@ public sealed class AulaPlugin : BatteryPluginBase
         HidDeviceHandle handle, TimeSpan window)
     {
         if (!handle.WriteOutput(AulaL9Codec.BuildStatusQuery(handle.Info.OutputReportLength),
-                TimeSpan.FromMilliseconds(200)))
+                TimeSpan.FromMilliseconds(200), ActiveOperation.BatteryRead))
             return null;
 
         var deadline = DateTime.UtcNow + window;

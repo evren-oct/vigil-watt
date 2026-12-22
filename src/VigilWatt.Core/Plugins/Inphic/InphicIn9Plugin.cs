@@ -204,7 +204,8 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
         var payload = InphicIn9Codec.BuildRefreshPayload(NextCommand());
         try
         {
-            if (handle.SetFeature(InphicIn9Codec.ReportId, payload, InphicIn9Codec.ReportLength))
+            if (handle.SetFeature(InphicIn9Codec.ReportId, payload, ActiveOperation.BatteryRead,
+                    InphicIn9Codec.ReportLength))
             {
                 if (Log.IsEnabled(LogLevel.Debug))
                     Log.Debug($"英菲克 IN9 刷新请求已发出: id=0x0C 载荷={Log.Hex(payload)}");
@@ -227,7 +228,8 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
     {
         try
         {
-            var frame = handle.GetFeature(InphicIn9Codec.ReportId, out int error, InphicIn9Codec.ReportLength);
+            var frame = handle.GetFeature(InphicIn9Codec.ReportId, ActiveOperation.BatteryRead,
+                out int error, InphicIn9Codec.ReportLength);
             if (frame == null)
                 Log.InfoOnChange("inphic-in9-read-failed", $"e{error}",
                     $"英菲克 IN9 电量帧读取失败: Win32={error}");

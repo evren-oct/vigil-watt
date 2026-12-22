@@ -159,7 +159,8 @@ internal sealed class ProtocolEngine
         }
 
         if (spec.Active is { } active && writesEnabled && activeAllowed
-            && await QueryRunner.RunAsync(handle, active).ConfigureAwait(false) is { } answered)
+            && await QueryRunner.RunAsync(handle, active, ActiveOperation.BatteryRead)
+                .ConfigureAwait(false) is { } answered)
         {
             _probeLink[handle.Info.DevicePath] = answered.Link;
             return (spec.Name, answered.Percent, answered.Charging);
@@ -188,7 +189,7 @@ internal sealed class ProtocolEngine
         if (spec.Active is not { } active || !writesEnabled || !activeAllowed)
             return new PollOutcome(PollAttempt.NotAttempted, null, ChargingState.Unknown);
 
-        return QueryRunner.Run(handle, active, windowMs) is { } reading
+        return QueryRunner.Run(handle, active, ActiveOperation.BatteryRead, windowMs) is { } reading
             ? new PollOutcome(PollAttempt.Answered, reading.Percent, ApplyDebounce(spec, dev, reading))
             : new PollOutcome(PollAttempt.Failed, null, ChargingState.Unknown);
     }

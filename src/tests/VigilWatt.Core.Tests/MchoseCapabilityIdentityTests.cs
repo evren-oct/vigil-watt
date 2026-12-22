@@ -1,3 +1,4 @@
+using VigilWatt.Core.Devices;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Mchose;
@@ -26,6 +27,7 @@ public sealed class MchoseCapabilityIdentityTests
             OutputReportId = 0x4D,
         };
         var plugin = new MchosePlugin();
+        using var handle = new HidDeviceHandle(info, new MemoryStream());
         var status = new DeviceStatus
         {
             Id = "mchose:test",
@@ -33,22 +35,35 @@ public sealed class MchoseCapabilityIdentityTests
             Source = DeviceSource.Hid24G,
             Protocol = "mchose-0x4d",
             Capabilities = CapabilitySet.Empty,
+            Pointer = new PointerTelemetry
+            {
+                DpiX = TelemetryValue<int>.Reported(1600, DateTimeOffset.Now),
+            },
         };
 
-        plugin.CacheForTest.SetReported(info.DevicePath,
+        plugin.CacheForTest.SetReported(handle,
             new MchoseReportedIdentity(0x3837, 0x4026));
-        plugin.ApplyIdentityForTest(status, info);
+        plugin.ApplyIdentityForTest(status, handle);
         Assert.Equal(CapabilityState.Supported,
             status.Capabilities.Of(DeviceCapability.BatteryRead));
         Assert.Equal("mchose-0x4d", status.Protocol);
+        var published = status.Clone();
+        Assert.True(published.Pointer.HasAny);
 
-        plugin.CacheForTest.SetReported(info.DevicePath,
+        plugin.CacheForTest.SetReported(handle,
             new MchoseReportedIdentity(0x3837, 0x9999));
-        plugin.ApplyIdentityForTest(status, info);
+        plugin.ApplyIdentityForTest(status, handle);
 
         Assert.Equal(CapabilityState.Unverified,
             status.Capabilities.Of(DeviceCapability.BatteryRead));
         Assert.Equal(CapabilityState.Unverified,
             status.Capabilities.Of(DeviceCapability.DpiRead));
+        Assert.Equal("", status.Protocol);
+        Assert.False(status.Pointer.HasAny);
+        DeviceStatusMerger.Apply(published, status);
+        Assert.Empty(published.Protocol);
+        Assert.True(published.Capabilities.IsEmpty);
+        Assert.False(published.Pointer.HasAny);
+        Assert.Equal(status.Reported, published.Reported);
     }
 }

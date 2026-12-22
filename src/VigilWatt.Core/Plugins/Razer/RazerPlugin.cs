@@ -13,6 +13,9 @@ namespace VigilWatt.Core.Plugins.Razer;
 /// </summary>
 public sealed class RazerPlugin : BatteryPluginBase
 {
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.ChargingRead;
+
     public const ushort RazerVid = RazerCodec.RazerVid;
     private static readonly ConcurrentDictionary<ushort, byte> LearnedTransaction = new();
     private readonly ConditionalWeakTable<HidDeviceHandle, RazerReadingState> _readings = new();
@@ -73,9 +76,10 @@ public sealed class RazerPlugin : BatteryPluginBase
 
     private bool QueryMouse(HidDeviceHandle handle, RazerReadingState state)
     {
-        if (!WritesEnabled || !handle.SetFeature(0, RazerViperSeCodec.CreateQuery(state.NextCommand))) return false;
+        if (!WritesEnabled || !handle.SetFeature(
+                0, RazerViperSeCodec.CreateQuery(state.NextCommand), ActiveOperation.BatteryRead)) return false;
         Thread.Sleep(60);
-        var report = handle.GetFeature(0);
+        var report = handle.GetFeature(0, ActiveOperation.BatteryRead);
         return report != null && state.TryApply(report);
     }
 
@@ -87,7 +91,10 @@ public sealed class RazerPlugin : BatteryPluginBase
             if (handle.ReadInput(TimeSpan.FromMilliseconds(1)) == null) break;
 
         // 一笔有界会话取得授权后须在 finally 归还远程模式；见 docs/hardware/devices/razer-headset.md。
-        bool Write(byte[] frame) => authorized && handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500));
+        var operation = state.NextCommand == RazerHeadsetCodec.BatteryCommand
+            ? ActiveOperation.BatteryRead : ActiveOperation.ChargingRead;
+        bool Write(byte[] frame) => authorized
+            && handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), operation);
         bool opened = false;
         try
         {
@@ -142,10 +149,17 @@ public sealed class RazerPlugin : BatteryPluginBase
         {
             foreach (byte txn in candidates)
             {
-                if (!WritesEnabled || !handle.SetFeature(RazerCodec.ReportId, RazerCodec.BuildRequest(RazerCodec.CommandGetBattery, txn)))
-                    continue;
+                if (!WritesEnabled) continue;
+                var batteryWrite = handle.SetFeatureDetailed(RazerCodec.ReportId,
+                    RazerCodec.BuildRequest(RazerCodec.CommandGetBattery, txn),
+                    ActiveOperation.BatteryRead);
+                if (batteryWrite != HidWriteOutcome.Completed)
+                {
+                    if (batteryWrite == HidWriteOutcome.FailedBeforeSend) continue;
+                    return null;
+                }
 
-                var response = handle.GetFeature(RazerCodec.ReportId);
+                var response = handle.GetFeature(RazerCodec.ReportId, ActiveOperation.BatteryRead);
                 if (!RazerCodec.TryParseBattery(response, out int raw))
                     continue;
 
@@ -153,9 +167,12 @@ public sealed class RazerPlugin : BatteryPluginBase
                 int percent = RazerCodec.ToPercent(pid, raw);
 
                 var charging = ChargingState.Unknown;
-                if (WritesEnabled && handle.SetFeature(RazerCodec.ReportId, RazerCodec.BuildRequest(RazerCodec.CommandGetCharging, txn)))
+                if (WritesEnabled && handle.SetFeature(RazerCodec.ReportId,
+                        RazerCodec.BuildRequest(RazerCodec.CommandGetCharging, txn),
+                        ActiveOperation.ChargingRead))
                 {
-                    var chargeResponse = handle.GetFeature(RazerCodec.ReportId);
+                    var chargeResponse = handle.GetFeature(
+                        RazerCodec.ReportId, ActiveOperation.ChargingRead);
                     if (RazerCodec.TryParseCharging(chargeResponse, out var state))
                         charging = state;
                 }

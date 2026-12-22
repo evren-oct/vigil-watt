@@ -12,11 +12,12 @@ internal static class Pulsar17Query
 {
     private static readonly TimeSpan ReplyWindow = TimeSpan.FromMilliseconds(1200);
 
-    public static byte[]? Run(HidDeviceHandle handle, byte command, string label)
+    public static byte[]? Run(
+        HidDeviceHandle handle, byte command, string label, ActiveOperation operation)
     {
         Drain(handle);
         var write = handle.WriteOutputDetailed(
-            PulsarCodec.BuildFrame(command), TimeSpan.FromMilliseconds(500));
+            PulsarCodec.BuildFrame(command), TimeSpan.FromMilliseconds(500), operation);
         if (!write.Completed) return null;
 
         var deadline = DateTime.UtcNow + ReplyWindow;
@@ -24,7 +25,8 @@ internal static class Pulsar17Query
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
             if (input == null) continue;
-            if (PulsarCodec.TryParse(input, command, out var payload)) return payload;
+            if (PulsarCodec.TryParse(input, command, out var payload))
+                return handle.IsOperationAllowed(operation) ? payload : null;
             if (Log.IsEnabled(LogLevel.Debug)) Log.Debug($"{label} 无关帧: {Log.Hex(input)}");
         }
         return null;

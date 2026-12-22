@@ -1,5 +1,6 @@
 using Microsoft.Win32.SafeHandles;
 using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 using Xunit;
 
 namespace VigilWatt.Core.Tests;
@@ -17,9 +18,10 @@ public class HidDeviceHandleTests
         using var safe = new SafeFileHandle(IntPtr.Zero, ownsHandle: true);
         using var handle = new HidDeviceHandle(info, safe);
         Assert.Null(await handle.ReadInputAsync(TimeSpan.FromMilliseconds(1)));
-        Assert.False(handle.WriteOutput([0], TimeSpan.FromMilliseconds(1)));
-        Assert.Null(handle.GetInputReport(0));
-        Assert.False(handle.SendOutputReport([0]));
+        Assert.False(handle.WriteOutput(
+            [0], TimeSpan.FromMilliseconds(1), ActiveOperation.BatteryRead));
+        Assert.Null(handle.GetInputReport(0, ActiveOperation.BatteryRead));
+        Assert.False(handle.SendOutputReport([0], ActiveOperation.BatteryRead));
     }
 
     [Fact]

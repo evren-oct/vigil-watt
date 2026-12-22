@@ -1,5 +1,6 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Protocol;
 using Xunit;
 
@@ -192,6 +193,7 @@ public sealed class ProtocolSchemaTests
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
             FileShare.ReadWrite, 0, FileOptions.DeleteOnClose);
         using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(operation => operation == ActiveOperation.BatteryRead);
         var active = new ActiveSpec
         {
             Query = new QuerySpec { Fixed = [0x01] },
@@ -199,7 +201,7 @@ public sealed class ProtocolSchemaTests
             Response = new FrameSpec { ReportId = [1], Length = new IntMatch(1, null, null, null, null) },
         };
 
-        Assert.Null(QueryRunner.Run(handle, active));
+        Assert.Null(QueryRunner.Run(handle, active, ActiveOperation.BatteryRead));
     }
 
     [Fact]

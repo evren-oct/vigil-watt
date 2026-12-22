@@ -76,7 +76,8 @@ public class DeviceImageDownloaderTests
             "mchose/G87/G87_white.png", "1.4.0", DeviceImageSourceMode.Auto);
 
         Assert.False(result.Success);
-        Assert.Contains("不是图片", result.Error ?? "");
+        Assert.Null(result.Data);
+        Assert.Equal("两个源都不可用", result.Error);
     }
 
     [Fact]

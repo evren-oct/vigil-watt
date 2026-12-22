@@ -55,7 +55,8 @@ public sealed class HecatePlugin : BatteryPluginBase
         // 主动查询先写一帧：Connect 关闭时被动流是静默的，查询让状态帧立刻回来，认领从
         // "6 秒等不到→休眠态" 变成 "亚秒级拿到真实电量"。
         if (WritesEnabled && ProbeWrites)
-            handle.WriteOutput(HecateCodec.CreateQuery(), TimeSpan.FromMilliseconds(500));
+            handle.WriteOutput(HecateCodec.CreateQuery(), TimeSpan.FromMilliseconds(500),
+                ActiveOperation.BatteryRead);
 
         var heard = await ListenAsync(handle, TimeSpan.FromSeconds(6)).ConfigureAwait(false);
         if (heard.Percent.HasValue) return ("2.4G", heard.Percent, heard.Charging);
@@ -87,7 +88,8 @@ public sealed class HecatePlugin : BatteryPluginBase
     private async Task<(int? Percent, ChargingState Charging)?> QueryAsync(HidDeviceHandle handle)
     {
         if (!WritesEnabled || !IsCandidate(handle.Info)) return null;
-        if (!handle.WriteOutput(HecateCodec.CreateQuery(), TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(HecateCodec.CreateQuery(), TimeSpan.FromMilliseconds(500),
+                ActiveOperation.BatteryRead))
             return null;
         var heard = await ListenAsync(handle, TimeSpan.FromMilliseconds(750)).ConfigureAwait(false);
         if (heard.Percent.HasValue) return (heard.Percent, heard.Charging);

@@ -4,7 +4,7 @@ using VigilWatt.Core.Models;
 namespace VigilWatt.Core.Plugins.Mchose;
 
 /// <summary>
-/// 功 能： 迈从主动查询门控——只有能力为 supported 的已解析接口才允许发查询帧。
+/// 功 能： 按接口身份、协议和独立操作许可限制迈从主动查询。
 /// 2026/12/13 12:00:00 20211
 /// Pending 只允许身份查询；SharedFingerprint 只允许 ACK 探测。见 docs/hardware/safety.md §3。
 /// </summary>

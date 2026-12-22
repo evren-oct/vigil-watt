@@ -34,7 +34,8 @@ public sealed class ThunderobotPlugin : BatteryPluginBase
 
     private int? Query(HidDeviceHandle handle)
     {
-        if (!WritesEnabled || !handle.WriteOutput(ThunderobotCodec.CreateQuery(), TimeSpan.FromSeconds(1))) return null;
+        if (!WritesEnabled || !handle.WriteOutput(ThunderobotCodec.CreateQuery(), TimeSpan.FromSeconds(1),
+                ActiveOperation.BatteryRead)) return null;
         var deadline = DateTime.UtcNow.AddMilliseconds(1500);
         while (DateTime.UtcNow < deadline)
         {

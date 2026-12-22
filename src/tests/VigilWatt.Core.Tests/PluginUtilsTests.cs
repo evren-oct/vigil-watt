@@ -177,4 +177,22 @@ public class DeviceClaimRegistryTests
         Assert.False(reg.IsClaimedBy(PathA, "Rapoo"));
         Assert.True(reg.IsClaimedBy(PathB, "Mchose"));
     }
+
+    [Fact]
+    public void OldLeaseCannotReleaseReopenedClaim()
+    {
+        var reg = new DeviceClaimRegistry();
+        var oldLease = new ClaimOwner("Mchose", "Mchose", "old");
+        var newLease = new ClaimOwner("Mchose", "Mchose", "new");
+
+        Assert.True(reg.TryClaim(PathA, oldLease));
+        reg.Release(PathA, oldLease);
+        Assert.True(reg.TryClaim(PathA, newLease));
+
+        reg.Release(PathA, oldLease);
+        reg.Release(PathA, oldLease.Id);
+        reg.ReleaseAll(oldLease.Id);
+        Assert.False(reg.IsClaimedBy(PathA, oldLease));
+        Assert.True(reg.IsClaimedBy(PathA, newLease));
+    }
 }

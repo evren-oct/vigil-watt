@@ -17,7 +17,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
-      "activeOperations": ["batteryRead"],
+      "activeOperations": ["batteryRead", "identityQuery"],
       "source": "runtime-ledger:support-matrix 41E4:2001 / docs/hardware/brands/mchose.md §1"
     },
     {
@@ -28,7 +28,7 @@
       "identificationPath": "unique-transport-pid",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
-      "activeOperations": ["batteryRead"],
+      "activeOperations": ["batteryRead", "identityQuery"],
       "source": "runtime-ledger:support-matrix 3837:201B / docs/hardware/brands/mchose.md §1.6"
     },
     {
@@ -674,7 +674,7 @@
       "displayName": "G87",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
-      "activeOperations": ["batteryRead"],
+      "activeOperations": ["batteryRead", "identityQuery"],
       "source": "runtime-ledger:support-matrix 41E4:2001"
     },
     {
@@ -703,7 +703,7 @@
       "displayName": "G87 V2",
       "status": "active",
       "capabilities": { "batteryRead": "supported" },
-      "activeOperations": ["batteryRead"],
+      "activeOperations": ["batteryRead", "identityQuery"],
       "source": "runtime-ledger:support-matrix 3837:201B"
     },
     {

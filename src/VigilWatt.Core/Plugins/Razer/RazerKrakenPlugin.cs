@@ -64,7 +64,8 @@ public sealed class RazerKrakenPlugin : BatteryPluginBase
     /// <summary>写一条查询并等它的应答；返回应答里的单字节载荷，失败返回 null。</summary>
     private async Task<int?> QueryAsync(HidDeviceHandle handle, byte command)
     {
-        if (!WritesEnabled || !handle.WriteOutput(RazerKrakenCodec.BuildQuery(command), TimeSpan.FromMilliseconds(500)))
+        if (!WritesEnabled || !handle.WriteOutput(RazerKrakenCodec.BuildQuery(command),
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
             return null;
 
         var deadline = DateTime.UtcNow.AddSeconds(1.2);

@@ -28,7 +28,13 @@ internal static class CompxSharedIdentity
     public static ushort AulaF99ModelCode { get; }
     public static ushort LingbaoK98ModelCode { get; }
 
-    private static readonly ConcurrentDictionary<string, string> Confirmed =
+    private readonly record struct ConfirmedOwner(string Owner, long SessionId);
+
+    private static readonly ConcurrentDictionary<string, ConfirmedOwner> Confirmed =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    // 失败探测只交接下次握手的路由，不交接旧会话许可或电量。
+    private static readonly ConcurrentDictionary<string, ConfirmedOwner> Handoffs =
         new(StringComparer.OrdinalIgnoreCase);
 
     static CompxSharedIdentity()
@@ -73,18 +79,72 @@ internal static class CompxSharedIdentity
         _ => "",
     };
 
-    public static void Record(HidDeviceInfo info, CompxSharedBrand brand)
+    public static void Record(HidDeviceHandle handle, CompxSharedBrand brand)
     {
+        if (handle.IsDisposed || !handle.IsOperationAllowed(ActiveOperation.IdentityQuery)) return;
         var owner = PluginName(brand);
-        if (owner.Length > 0) Confirmed[KeyOf(info)] = owner;
+        if (owner.Length == 0 || !IsSharedFingerprint(handle.Info)) return;
+        var next = new ConfirmedOwner(owner, handle.SessionId);
+        Confirmed.AddOrUpdate(KeyOf(handle.Info), next,
+            (_, prior) => prior.SessionId > next.SessionId ? prior : next);
     }
 
     public static IReadOnlyDictionary<string, string> Snapshot()
-        => new Dictionary<string, string>(Confirmed, StringComparer.OrdinalIgnoreCase);
+        => Confirmed.ToDictionary(
+            pair => pair.Key, pair => pair.Value.Owner, StringComparer.OrdinalIgnoreCase);
 
-    public static void Forget(HidDeviceInfo info) => Confirmed.TryRemove(KeyOf(info), out _);
+    internal static void HandOffFailedProbe(HidDeviceHandle handle, string holder)
+    {
+        if (!IsSharedFingerprint(handle.Info)) return;
+        var key = KeyOf(handle.Info);
+        if (Confirmed.TryGetValue(key, out var current) && current.SessionId == handle.SessionId
+            && !string.Equals(holder, current.Owner, StringComparison.OrdinalIgnoreCase)
+            && Confirmed.TryRemove(new KeyValuePair<string, ConfirmedOwner>(key, current)))
+            Handoffs.AddOrUpdate(key, current, (_, prior) =>
+                prior.SessionId > current.SessionId ? prior : current);
+    }
 
-    public static void ResetForTests() => Confirmed.Clear();
+    internal static IReadOnlyDictionary<string, string> RoutingSnapshot()
+    {
+        var routes = Handoffs.ToDictionary(p => p.Key, p => p.Value.Owner, StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in Confirmed) routes[key] = value.Owner;
+        return routes;
+    }
+
+    internal static void BeginProbe(HidDeviceInfo info, string holder)
+    {
+        if (!IsSharedFingerprint(info)) return;
+        var key = KeyOf(info);
+        if (Handoffs.TryGetValue(key, out var route) && route.Owner == holder)
+            Handoffs.TryRemove(new KeyValuePair<string, ConfirmedOwner>(key, route));
+    }
+
+    internal static void PruneHandoffs(IReadOnlyList<HidDeviceInfo> devices)
+    {
+        if (devices.Count == 0 || Handoffs.IsEmpty) return;
+        var seen = devices.Where(IsSharedFingerprint).Select(KeyOf).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var route in Handoffs)
+            if (!seen.Contains(route.Key)) Handoffs.TryRemove(route);
+    }
+
+    public static void Forget(HidDeviceHandle handle)
+    {
+        var key = KeyOf(handle.Info);
+        if (Confirmed.TryGetValue(key, out var current) && current.SessionId == handle.SessionId)
+            Confirmed.TryRemove(new KeyValuePair<string, ConfirmedOwner>(key, current));
+    }
+
+    internal static void RecordForTests(HidDeviceInfo info, CompxSharedBrand brand)
+    {
+        var owner = PluginName(brand);
+        if (owner.Length > 0) Confirmed[KeyOf(info)] = new(owner, 0);
+    }
+
+    public static void ResetForTests()
+    {
+        Confirmed.Clear();
+        Handoffs.Clear();
+    }
 
     public static string KeyOf(HidDeviceInfo info)
         => $"{info.DevicePath}\0{info.Product}\0{info.SerialNumber}\0{info.VendorId:X4}:{info.ProductId:X4}";

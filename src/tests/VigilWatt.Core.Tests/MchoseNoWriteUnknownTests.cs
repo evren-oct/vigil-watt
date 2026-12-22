@@ -31,7 +31,7 @@ public sealed class MchoseNoWriteUnknownTests
         WithMchoseEnabled(() =>
         {
             var plugin = new MchosePlugin();
-            plugin.CacheForTest.SetReported(info.DevicePath, new MchoseReportedIdentity(0x3837, 0x9999));
+            plugin.CacheForTest.SetReported(fake.Handle, new MchoseReportedIdentity(0x3837, 0x9999));
             Assert.NotNull(plugin.ProbeForTest(fake.Handle));
             Assert.Equal(0, fake.Length);
         });

@@ -18,8 +18,14 @@ public class PluginReconnectTests : IDisposable
     public PluginReconnectTests() => Log.MinLevel = LogLevel.Off;
     public void Dispose() => Log.MinLevel = _priorLevel;
 
-    private static HidDeviceInfo Info(string path, ushort unit = 1)
-        => new() { DevicePath = path, Product = "Same controller model", Version = unit };
+    private static HidDeviceInfo Info(string path, ushort unit = 1, string serial = "")
+        => new()
+        {
+            DevicePath = path,
+            Product = "Same controller model",
+            Version = unit,
+            SerialNumber = serial,
+        };
 
     [Fact]
     public async Task RemovedInterfacePublishesOfflineSnapshotAndReleasesResources()
@@ -158,6 +164,20 @@ public class PluginReconnectTests : IDisposable
         Assert.Single(result, d => d.Id != original.Id && d.IsOnline);
         Assert.Equal(2, plugin.Streams.Count);
         Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+    }
+
+    [Fact]
+    public async Task DetectableDeviceReplacementOnSamePathStartsNewSession()
+    {
+        using var plugin = new FakePlugin();
+        var claims = new DeviceClaimRegistry();
+        var original = Assert.Single(await plugin.AttachAsync([Info("same", serial: "A")], claims));
+        var replacement = Assert.Single(await plugin.AttachAsync([Info("same", serial: "B")], claims));
+
+        Assert.Equal(original.Id, replacement.Id);
+        Assert.True(replacement.IsOnline);
+        Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+        Assert.Equal(2, plugin.Streams.Count);
     }
 
     private sealed class FakePlugin : BatteryPluginBase, IDisposable

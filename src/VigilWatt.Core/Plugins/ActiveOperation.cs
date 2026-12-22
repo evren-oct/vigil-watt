@@ -14,6 +14,7 @@ public enum ActiveOperation
     ConnectionRead,
     IdentityQuery,
     DiscoveryProbe,
+    ManualDiagnostic,
 }
 
 internal static class ActiveOperationNames
@@ -29,5 +30,6 @@ internal static class ActiveOperationNames
             ["connectionRead"] = ActiveOperation.ConnectionRead,
             ["identityQuery"] = ActiveOperation.IdentityQuery,
             ["discoveryProbe"] = ActiveOperation.DiscoveryProbe,
+            ["manualDiagnostic"] = ActiveOperation.ManualDiagnostic,
         };
 }

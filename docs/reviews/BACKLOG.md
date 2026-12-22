@@ -106,6 +106,7 @@
 | **CR-193** | P2 | **设置页品牌级行仍有例外**：`HecateWireless` 使用独立 `Name` 和「漫步者电竞（查询型）」标题，HECATE 会出现两行且标题带协议类型；Sony 的 `DualSense`/`SonyInzone` 也是两行；`GanssPlugin` 一行覆盖「高斯 / 狼蛛」两个品牌；`Haute42Gaming`/`HyperX` 主标题没有中文。按 `AGENTS.md` §9 要么合并为品牌级一行，要么在文档中明确这些是例外；当前没有统一规则 | `SettingsPage.xaml.cs:70`、`Hecate/HecateWirelessPlugin.cs:19`、`Sony/InzoneH9Plugin.cs:16`、`Ganss/GanssPlugin.cs:15`、`Haute/HautePlugin.cs:14`、`HyperX/HyperXPlugin.cs:13` | `open` |
 | **CR-194** | P2 | **仍有型号级插件类**：`AulaG9Plugin`、`RazerKrakenPlugin`、`InphicIn9Plugin`、`InzoneH9Plugin`、`LangtuT98Plugin` 的类名仍绑定单一型号/产品线。部分有真实理由（G9 纯被动、IN9 要写帧、INZONE 是 USB 而 DualSense 是蓝牙），但不能继续默认“一个型号一个类”；应逐类决定合并进品牌插件或写明架构例外，至少先补 `ClaimId` | `Aula/AulaG9Plugin.cs:12`、`Razer/RazerKrakenPlugin.cs:11`、`Inphic/InphicIn9Plugin.cs:12`、`Sony/InzoneH9Plugin.cs:14`、`Langtu/LangtuT98Plugin.cs:12` | `open` |
 | **CR-195** | P3 | **HyperX 快速发现被 30 秒冷却抵消**：`SupportsFastDiscovery => true`，但未覆写 `ProbeCooldown`，继承默认 30 秒；15 秒发现节拍有一半会被冷却挡住，实际重试仍是 30 秒。零写入插件应把冷却压到 5～10 秒，或明确不参与快速发现 | `HyperX/HyperXPlugin.cs:19`、`BatteryPluginBase.cs:124` | `open` |
+| **CR-196** | P0 | **B+ 独立验收缺陷收敛**：P0-1/P0-2 操作授权与写隔离、P1-1～P1-4 通用归属/会话/重试、P2-1/P2-2 能力与测试、P3-1 提交边界；逐项证据与关闭状态见 `docs/reviews/2026-12-21-protocol-governance-trace.md`，待最终构建与测试结果确认 | `Plugins/BatteryPluginBase.cs`、`Hid/HidDeviceInfo.cs`、`Plugins/DeviceOwnershipResolver.cs`、`Devices/DeviceManager.cs` | `doing` |
 
 ## 重构候选（未做）
 

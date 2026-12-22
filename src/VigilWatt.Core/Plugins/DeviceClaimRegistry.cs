@@ -7,7 +7,7 @@ namespace VigilWatt.Core.Plugins;
 /// 2026/11/01 23:30:00 xliu
 /// 两者必须分开：同一个品牌可以有两个插件类（迈从键鼠 + A5），共用一个开关但各有各的接口。
 /// </summary>
-public readonly record struct ClaimOwner(string Id, string PluginName)
+public readonly record struct ClaimOwner(string Id, string PluginName, string LeaseId = "")
 {
     /// <summary>只有一个插件用这个名字时的默认身份。</summary>
     public static ClaimOwner Of(string pluginName) => new(pluginName, pluginName);
@@ -29,7 +29,7 @@ public sealed class DeviceClaimRegistry
     public bool TryClaim(string devicePath, ClaimOwner owner)
     {
         var current = _ownerByPath.GetOrAdd(devicePath, owner);
-        return current.Id.Equals(owner.Id, StringComparison.Ordinal);
+        return current == owner;
     }
 
     /// <summary>只有插件名时的简化入口（身份 = 名字）。</summary>
@@ -37,7 +37,7 @@ public sealed class DeviceClaimRegistry
         => TryClaim(devicePath, ClaimOwner.Of(pluginName));
 
     public bool IsClaimedBy(string devicePath, ClaimOwner owner)
-        => _ownerByPath.TryGetValue(devicePath, out var current) && current.Id == owner.Id;
+        => _ownerByPath.TryGetValue(devicePath, out var current) && current == owner;
 
     public bool IsClaimedBy(string devicePath, string claimId)
         => _ownerByPath.TryGetValue(devicePath, out var current) && current.Id == claimId;
@@ -49,19 +49,18 @@ public sealed class DeviceClaimRegistry
     /// <summary>释放接口（仅当持有者是该认领者时生效）。</summary>
     public void Release(string devicePath, ClaimOwner owner)
     {
-        if (_ownerByPath.TryGetValue(devicePath, out var current) && current.Id == owner.Id)
-            _ownerByPath.TryRemove(devicePath, out _);
+        _ownerByPath.TryRemove(new KeyValuePair<string, ClaimOwner>(devicePath, owner));
     }
 
     public void Release(string devicePath, string claimId)
         => Release(devicePath, new ClaimOwner(claimId, claimId));
 
-    /// <summary>插件卸载时释放其全部认领。</summary>
+    /// <summary>兼容无租约认领，带租约的句柄只能按原租约释放。</summary>
     public void ReleaseAll(string claimId)
     {
         foreach (var (path, owner) in _ownerByPath)
         {
-            if (owner.Id == claimId) _ownerByPath.TryRemove(path, out _);
+            if (owner.Id == claimId && owner.LeaseId.Length == 0) Release(path, owner);
         }
     }
 }

@@ -168,7 +168,7 @@ public sealed class VgnPlugin : BatteryPluginBase
         foreach (byte reportId in ReportIdCandidates(handle))
         {
             var write = handle.WriteOutputDetailed(VgnCodec.BuildConfigRequest(reportId),
-                TimeSpan.FromMilliseconds(300), quiet: true);
+                TimeSpan.FromMilliseconds(300), ActiveOperation.BatteryRead, quiet: true);
             if (!write.Completed)
             {
                 if (write.Outcome is HidWriteOutcome.InFlightUnknown or HidWriteOutcome.Quarantined)
@@ -190,7 +190,7 @@ public sealed class VgnPlugin : BatteryPluginBase
     private static (int Percent, ChargingState Charging)? QueryY2(HidDeviceHandle handle)
     {
         if (!handle.WriteOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel),
-                TimeSpan.FromMilliseconds(500), quiet: true))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
         {
             Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {handle.Info.DevicePath}");
             return null;
@@ -249,7 +249,7 @@ public sealed class VgnPlugin : BatteryPluginBase
     private static (int Percent, ChargingState Charging)? QueryV98Pro(HidDeviceHandle handle)
     {
         if (!handle.WriteOutput(VgnV98ProCodec.BuildQueryReport(handle.Info.OutputReportLength),
-                TimeSpan.FromMilliseconds(500), quiet: true))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
             return null;
 
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(1);

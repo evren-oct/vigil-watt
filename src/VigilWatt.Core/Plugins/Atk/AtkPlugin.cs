@@ -288,14 +288,16 @@ public sealed class AtkPlugin : BatteryPluginBase
 
     // ------------------------------------------------------------------ 写读
 
-    /// <summary>写查询帧；WriteOutput 不可用时回落 HidD_SetOutputReport（该设备独占 WriteFile 不可用）。</summary>
+    /// <summary>写查询帧；确认未提交时才可改用同一句柄的控制传输。</summary>
     private static bool WriteQuery(HidDeviceHandle handle, byte[] frame)
     {
-        var result = handle.WriteOutputDetailed(frame, TimeSpan.FromSeconds(1), quiet: true);
+        var result = handle.WriteOutputDetailed(
+            frame, TimeSpan.FromSeconds(1), ActiveOperation.BatteryRead, quiet: true);
         if (result.Completed) return true;
         // 只有提交前失败才能证明前一条没有发出；超时/隔离不得再开备用通道。
         if (result.Outcome == HidWriteOutcome.FailedBeforeSend)
-            return NativeSetOutputReport(handle.Info.DevicePath, frame);
+            return handle.SendOutputReportDetailed(frame, ActiveOperation.BatteryRead)
+                == HidWriteOutcome.Completed;
         return false;
     }
 
@@ -381,44 +383,13 @@ public sealed class AtkPlugin : BatteryPluginBase
         return parsed;
     }
 
-    // ------------------------------------------------------------------ P/Invoke 后备：HidD_SetOutputReport
-
-    [System.Runtime.InteropServices.DllImport("hid.dll", SetLastError = true)]
-    private static extern bool HidD_SetOutputReport(IntPtr fileHandle, byte[] reportBuffer, uint reportBufferLength);
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-    private static extern IntPtr CreateFileW(string path, uint desiredAccess, int shareMode,
-        IntPtr securityAttributes, int creationDisposition, int flags, IntPtr templateFile);
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool CloseHandle(IntPtr handle);
-
-    /// <summary>独占 WriteFile 不可用时的写入后备：重新以 GENERIC_WRITE 打开并走 HidD_SetOutputReport。</summary>
-    private static bool NativeSetOutputReport(string devicePath, byte[] report)
-    {
-        const uint GENERIC_WRITE = 0x40000000;
-        const int FILE_SHARE_RW = 3, OPEN_EXISTING = 3;
-        IntPtr handle = CreateFileW(devicePath, GENERIC_WRITE, FILE_SHARE_RW,
-            IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
-        if (handle == IntPtr.Zero || handle == new IntPtr(-1)) return false;
-        try
-        {
-            return HidD_SetOutputReport(handle, report, (uint)report.Length);
-        }
-        finally
-        {
-            CloseHandle(handle);
-        }
-    }
-
     /// <summary>新固件链路：发一条 FF05 寄存器读，在 1 秒内等电量响应。</summary>
     private static (int Percent, ChargingState Charging)? QueryFf05(HidDeviceHandle handle, out bool frameSent)
     {
         frameSent = false;
         if (!IsWritesEnabled("Atk")) return null;
 
-        // 复用 WriteQuery：WriteOutput 不通时它回落到 HidD_SetOutputReport（重开 R/W 句柄），
-        // 设备被独占打开时只有这条路写得进。
+        // 复用同一句柄的受控后备，未知终态绝不改开新句柄。
         if (!WriteQuery(handle, AtkFf05Codec.BuildQuery())) return null;
         frameSent = true;
 
@@ -445,7 +416,7 @@ public sealed class AtkPlugin : BatteryPluginBase
     {
         if (!IsWritesEnabled("Atk")) return null;
         if (!handle.WriteOutput(AtkViaCodec.CreateQuery(handle.Info.OutputReportLength),
-                TimeSpan.FromMilliseconds(500)))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
             return null;
 
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(1);

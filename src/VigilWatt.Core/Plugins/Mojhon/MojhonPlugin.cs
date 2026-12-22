@@ -225,6 +225,6 @@ public sealed class MojhonPlugin : BatteryPluginBase
 
         var buffer = new byte[reportLength];
         Array.Copy(frame, 0, buffer, offset, frame.Length);
-        return handle.WriteOutput(buffer, TimeSpan.FromMilliseconds(500));
+        return handle.WriteOutput(buffer, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead);
     }
 }

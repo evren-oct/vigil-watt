@@ -74,10 +74,11 @@ public sealed class MchoseDisplayNameTests
         var plugin = new MchosePlugin();
         var info = Info(0x3554, 0xFA09, 0xFF02, 0x0002, 20, 20, 0, 0x13,
             "MCHOSE 2.4G Wireless");
+        using var handle = new HidDeviceHandle(info, new MemoryStream());
 
         Assert.Equal("MCHOSE 2.4G Wireless", plugin.DisplayNameForTest(info));
-        plugin.CacheForTest.SetModel(info.DevicePath, "G75 Pro");
-        Assert.Equal("G75 Pro", plugin.DisplayNameForTest(info));
+        plugin.CacheForTest.SetModel(handle, "G75 Pro");
+        Assert.Equal("G75 Pro", plugin.DisplayNameForTest(handle));
     }
 
     [Fact]
@@ -86,8 +87,9 @@ public sealed class MchoseDisplayNameTests
         var plugin = new MchosePlugin();
         var info = Info(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, 0, 0x4D,
             "MCHOSE 8K Wireless");
-        plugin.CacheForTest.SetReported(info.DevicePath, new MchoseReportedIdentity(0x3837, 0x9999));
-        Assert.Equal("MCHOSE 8K Wireless", plugin.DisplayNameForTest(info));
+        using var handle = new HidDeviceHandle(info, new MemoryStream());
+        plugin.CacheForTest.SetReported(handle, new MchoseReportedIdentity(0x3837, 0x9999));
+        Assert.Equal("MCHOSE 8K Wireless", plugin.DisplayNameForTest(handle));
     }
 
     [Fact]

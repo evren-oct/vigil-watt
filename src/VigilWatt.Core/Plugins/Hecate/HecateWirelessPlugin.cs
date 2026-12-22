@@ -84,5 +84,5 @@ public sealed class HecateWirelessPlugin : BatteryPluginBase
 
     /// <summary>发一条命令并等对应应答。先排空迟到的旧帧，避免拿上一条应答当本轮结果。</summary>
     private static byte[]? Query(HidDeviceHandle handle, byte command)
-        => Pulsar17Query.Run(handle, command, "HECATE");
+        => Pulsar17Query.Run(handle, command, "HECATE", ActiveOperation.BatteryRead);
 }

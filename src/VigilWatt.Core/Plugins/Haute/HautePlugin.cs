@@ -11,6 +11,9 @@ namespace VigilWatt.Core.Plugins.Haute;
 /// </summary>
 public sealed class HautePlugin : BatteryPluginBase
 {
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+
     public override string Name => "Haute42Gaming";
     public override string DisplayName => "Haute42Gaming";
     public override string DisplayNameEn => "HAUTE42GAMING";
@@ -25,7 +28,8 @@ public sealed class HautePlugin : BatteryPluginBase
 
     private static string ReadDeviceId(HidDeviceHandle handle)
     {
-        var report = handle.GetFeature(HauteCodec.DeviceInfoReportId, out int error);
+        var report = handle.GetFeature(
+            HauteCodec.DeviceInfoReportId, ActiveOperation.IdentityQuery, out int error);
         if (report != null && HauteCodec.TryParseDeviceId(report, out var id)) return id;
         throw new InvalidDataException($"Haute 芯片标识读取失败: Win32={error}");
     }
@@ -42,7 +46,7 @@ public sealed class HautePlugin : BatteryPluginBase
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
-        var firmware = handle.GetFeature(HauteCodec.FirmwareReportId);
+        var firmware = handle.GetFeature(HauteCodec.FirmwareReportId, ActiveOperation.IdentityQuery);
         if (firmware == null || !HauteCodec.IsHauteFirmware(firmware)) return null;
         return ReadStatus(handle) is { } read ? ("haute4ds-feature-f9", read.Percent, read.Charging) : null;
     }
@@ -64,7 +68,8 @@ public sealed class HautePlugin : BatteryPluginBase
     {
         try
         {
-            var input = handle.GetFeature(HauteCodec.StatusReportId, out int error);
+            var input = handle.GetFeature(
+                HauteCodec.StatusReportId, ActiveOperation.BatteryRead, out int error);
             if (input != null && HauteCodec.TryParse(input, out var percent, out var charging))
                 return (percent, charging);
             Log.Warn($"Haute 状态读取失败: Win32={error}，报文长度={input?.Length ?? 0}");
@@ -76,14 +81,15 @@ public sealed class HautePlugin : BatteryPluginBase
         return null;
     }
 
-    private static (int? Percent, ChargingState Charging)? RecoverStatus(TrackedDevice dev)
+    private (int? Percent, ChargingState Charging)? RecoverStatus(TrackedDevice dev)
     {
         HidDeviceHandle? replacement = null;
         try
         {
             // 相同设备路径可能保留失效句柄；只重开已认领接口，不把一次通信失败当作手柄断开。
             replacement = dev.Info.Open();
-            var firmware = replacement.GetFeature(HauteCodec.FirmwareReportId);
+            AuthorizeHandle(replacement, dev.Info, dev);
+            var firmware = replacement.GetFeature(HauteCodec.FirmwareReportId, ActiveOperation.IdentityQuery);
             if (firmware == null || !HauteCodec.IsHauteFirmware(firmware)) return null;
             if (ReadDeviceId(replacement) != dev.Status.Id)
             {
@@ -93,10 +99,8 @@ public sealed class HautePlugin : BatteryPluginBase
             }
             var read = ReadStatus(replacement);
             if (!read.HasValue) return null;
-            var previous = dev.Handle;
-            dev.Handle = replacement;
+            ReplaceDeviceHandle(dev, replacement);
             replacement = null;
-            previous.Dispose();
             Log.Info("Haute 已重开状态接口，恢复电量读取");
             return read;
         }

@@ -185,6 +185,9 @@ public sealed class BetopPlugin : BatteryPluginBase
         return state;
     }
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && AllowsBatteryQuery(info);
+
     private bool AllowsBatteryQuery(HidDeviceInfo info)
         => _engine.AllowsActiveOperation(info, ActiveOperation.BatteryRead);
 
@@ -204,6 +207,7 @@ public sealed class BetopPlugin : BatteryPluginBase
                 Source = DeviceSource.Hid24G,
             },
             Protocol = protocol,
+            Claim = new ClaimOwner("Betop", "Betop", "test"),
             Filter = new BatteryReadingFilter(100, TimeSpan.Zero, 0),
         };
         return PollDevice(dev);

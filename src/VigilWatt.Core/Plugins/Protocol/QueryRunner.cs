@@ -14,7 +14,8 @@ internal static class QueryRunner
     private static readonly TimeSpan Slice = TimeSpan.FromMilliseconds(300);
 
     /// <summary>同步版：给 <c>PollDevice</c> 这类不能 await 的入口用。</summary>
-    public static FrameReading? Run(HidDeviceHandle handle, ActiveSpec spec, int? windowMs = null)
+    public static FrameReading? Run(
+        HidDeviceHandle handle, ActiveSpec spec, ActiveOperation operation, int? windowMs = null)
     {
         var frame = BuildFrame(spec.Query, handle.GetOutputReportId(), handle.Info.OutputReportLength);
         if (frame is null) return null;
@@ -22,10 +23,11 @@ internal static class QueryRunner
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            var write = handle.WriteOutputDetailed(frame, WriteTimeout, quiet: true);
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
             if (!write.Completed)
             {
-                if (write.Outcome == HidWriteOutcome.FailedBeforeSend) continue;
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend
+                    && handle.IsOperationAllowed(operation)) continue;
                 return null;
             }
 
@@ -37,14 +39,16 @@ internal static class QueryRunner
 
                 var input = handle.ReadInput(slice);
                 if (input is null) continue;
-                if (TryParse(spec, frame, input) is { } reading) return reading;
+                if (TryParse(spec, frame, input) is { } reading)
+                    return handle.IsOperationAllowed(operation) ? reading : null;
             }
         }
         return null;
     }
 
     /// <summary>异步版：给探测用，避免阻塞其它插件的扫描。</summary>
-    public static async Task<FrameReading?> RunAsync(HidDeviceHandle handle, ActiveSpec spec, int? windowMs = null)
+    public static async Task<FrameReading?> RunAsync(
+        HidDeviceHandle handle, ActiveSpec spec, ActiveOperation operation, int? windowMs = null)
     {
         var frame = BuildFrame(spec.Query, handle.GetOutputReportId(), handle.Info.OutputReportLength);
         if (frame is null) return null;
@@ -52,10 +56,11 @@ internal static class QueryRunner
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            var write = handle.WriteOutputDetailed(frame, WriteTimeout, quiet: true);
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
             if (!write.Completed)
             {
-                if (write.Outcome == HidWriteOutcome.FailedBeforeSend) continue;
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend
+                    && handle.IsOperationAllowed(operation)) continue;
                 return null;
             }
 
@@ -67,7 +72,8 @@ internal static class QueryRunner
 
                 var input = await handle.ReadInputAsync(slice).ConfigureAwait(false);
                 if (input is null) continue;
-                if (TryParse(spec, frame, input) is { } reading) return reading;
+                if (TryParse(spec, frame, input) is { } reading)
+                    return handle.IsOperationAllowed(operation) ? reading : null;
             }
         }
         return null;

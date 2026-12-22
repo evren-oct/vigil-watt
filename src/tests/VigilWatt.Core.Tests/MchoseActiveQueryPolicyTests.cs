@@ -124,10 +124,70 @@ public sealed class MchoseActiveQueryPolicyTests
         var info = Info(0x3837, 0x4026, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
         using var stream = new MemoryStream();
         using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => true);
 
         new MchosePlugin().ReadPointerForTest(handle);
 
         Assert.Equal(0, stream.Length);
+    }
+
+    [Fact]
+    public void AuthorizedDpiAndRate_UseProductionQueryChain()
+    {
+        var info = Info(0x3837, 0x4026, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
+        var baseline = MchoseIdentityResolver.Default.Resolve(info);
+        var authorized = baseline with
+        {
+            State = MchoseResolutionState.ExactModel,
+            Protocol = "mchose-0x4d",
+            ActiveOperations = new HashSet<ActiveOperation>
+            {
+                ActiveOperation.RateRead,
+                ActiveOperation.DpiRead,
+            },
+        };
+        using var stream = new ReplyStream(
+            Reply(Mchose0x4DCodec.CmdPerformance, 0x00, 0x20, 0x40),
+            Reply(Mchose0x4DCodec.CmdDpi,
+                DpiPayload(0, Mchose0x4DCodec.DirectionX, 6, 0, 0)));
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(operation =>
+            operation is ActiveOperation.RateRead or ActiveOperation.DpiRead);
+
+        new MchosePlugin().ReadPointerForTest(handle, authorized);
+
+        Assert.Equal(2, stream.WriteCount);
+    }
+
+    private static byte[] Reply(ushort cmd, params byte[] payload)
+    {
+        var frame = new byte[Mchose0x4DCodec.FrameLength];
+        frame[0] = Mchose0x4DCodec.ReportId;
+        frame[1] = Mchose0x4DCodec.Version;
+        frame[2] = Mchose0x4DCodec.Flags;
+        frame[3] = (byte)payload.Length;
+        frame[4] = (byte)(cmd & 0xFF);
+        frame[5] = (byte)(cmd >> 8);
+        payload.CopyTo(frame, 8);
+        return frame;
+    }
+
+    private static byte[] DpiPayload(
+        byte profile, byte direction, byte sum, byte active, byte hasY)
+    {
+        var payload = new byte[5 + Mchose0x4DCodec.DpiStageCount * 2];
+        payload[0] = profile;
+        payload[1] = direction;
+        payload[2] = sum;
+        payload[3] = active;
+        payload[4] = hasY;
+        for (int index = 0; index < Mchose0x4DCodec.DpiStageCount; index++)
+        {
+            int value = 800 * (index + 1);
+            payload[5 + index * 2] = (byte)(value & 0xFF);
+            payload[6 + index * 2] = (byte)(value >> 8);
+        }
+        return payload;
     }
 
     private static HidDeviceInfo Info(
@@ -146,4 +206,35 @@ public sealed class MchoseActiveQueryPolicyTests
             OutputReportId = reportId,
             Product = product ?? "",
         };
+
+    private sealed class ReplyStream(params byte[][] replies) : Stream
+    {
+        private readonly Queue<byte[]> _replies = new(replies);
+        public int WriteCount { get; private set; }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => 0;
+        public override long Position { get => 0; set { } }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => 0;
+        public override long Seek(long offset, SeekOrigin origin) => 0;
+        public override void SetLength(long value) { }
+        public override void Write(byte[] buffer, int offset, int count) { }
+        public override Task WriteAsync(
+            byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            WriteCount++;
+            return Task.CompletedTask;
+        }
+        public override Task<int> ReadAsync(
+            byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            if (_replies.Count == 0) return Task.FromResult(0);
+            var reply = _replies.Dequeue();
+            int length = Math.Min(count, reply.Length);
+            Array.Copy(reply, 0, buffer, offset, length);
+            return Task.FromResult(length);
+        }
+    }
 }

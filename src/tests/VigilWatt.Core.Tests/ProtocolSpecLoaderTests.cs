@@ -934,12 +934,14 @@ public sealed class ProtocolSpecLoaderTests
     }
 
     [Fact]
-    public void Load_MchoseResources_Loads9ProtocolsAnd63Devices()
+    public void Load_MchoseResources_LoadsCurrentProtocolsAndCatalogDevices()
     {
         var bundle = ProtocolSpecLoader.Load(MchoseProtocols, MchoseDevices);
 
-        Assert.Equal(9, bundle.Protocols.Count);
-        Assert.Equal(63, bundle.Devices.Count);
+        Assert.Equal(11, bundle.Protocols.Count);
+        Assert.Equal(119, bundle.Devices.Count);
+        Assert.Contains("keyboard-v3", bundle.Protocols.Keys);
+        Assert.Contains("mchose-k7-ultra", bundle.Protocols.Keys);
 
         // Gmouse 的 response 没有 length，outputLength 只有 Min：加载必须成功，不能补造帧长
         var gmouse = bundle.Protocols["gmouse"];

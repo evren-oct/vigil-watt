@@ -69,7 +69,7 @@
 | 华硕 | `PluginEnabled["Asus"]` | **false** | Omni 只读配对身份核实与 Scope II 96 的 12/01 查询；耳机 `0x1AFA` 每轮 2 帧（`12 07` 电量 + `12 08` 充电位，2026-10-27 用户批准），见 [asus-rog.md](brands/asus-rog.md) |
 | 迈从（含 X9 耳机） | `PluginEnabled["Mchose"]` | **false** | dongle 协议未破解，探测写入可能干扰设备，故默认关；开插件即授权写帧。**一个开关管键盘、鼠标、V9 Pro / X9 耳机、K7 V2 / K7 Ultra、G3 V2（gmouse）、A5 V2 Ultra（反码 Feature）八类设备**（品牌级，`AGENTS.md` §9） |
 | 北通 | `PluginEnabled["Betop"]` | **true** | 鲲鹏20 的 2.4G 广播通道**纯听零写入**，只有有线静默接口才发 `02 15` 查询； 查询是官方客户端同款只读命令（cmd=0x5），风险低，故默认开 |
-| 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 历史路径保留 `HidppIO.WritesAllowed` 与专用会话处理 |
+| 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 保留专用会话，并把 Battery / Identity / DPI / Rate / Discovery 分项送入句柄级操作许可 |
 | 雷柏 | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`，零写入 |
 | 黑爵 | `PluginEnabled["Ajazz"]` | **false** | 3151:4011 已验证 F7 状态查询；见 `ak870-ml903.md` |
 | 雷神 | `PluginEnabled["Thunderobot"]` | **false** | 369B:0234 官方 02 设备信息查询；见 `ak870-ml903.md` |
@@ -93,11 +93,14 @@
 | 狼途 | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读 `1A2C:8FFF` 的 `0xFF02` 状态推送帧，`0xFF` 哨兵必丢，见 [langtu.md](devices/langtu.md) §1 |
 | ilovbee | 无（纯被动） | **true** | `WritesEnabled => false` + `ProbeWrites => false`；只读 `258A:01BB` 的 `0xFF02` 20 字节 `0x13` 推送帧，校验和不过即丢，见 [ilovbee.md](devices/ilovbee.md) §1 |
 
-三条硬约束：
+六条硬约束：
 
 1. **判定入口唯一**：`BatteryPluginBase.WritesEnabled => IsWritesEnabled(Name)`，直读 `AppSettings.PluginEnabled[Name]`——**插件关着就写不了**。写点各自保留这道检查作为纵深防御（R1：写入必须能被一个开关挡住）。
 2. **会写帧的新插件必须默认关闭**（`PluginEnabled` 里默认 `false`），否则装上去就自动写帧。
 3. **熔断降级仍在**：连续 3 次失败 → 停写（`WritesDisabled`）→ 只被动监听 + **递增退避**（30 秒起、封顶 5 分钟，见 §3 规则 3）。这是**自动**降级，与用户开关无关——用户那侧只有"插件开/关"两档。
+4. **提交前重新授权**：每次 Output、Feature、控制传输或主机 GET 都在会话锁内重新核对当前设备、操作类别、插件开关、运行时退避与会话有效性；关闭插件立即撤销全部活句柄，不等待串行轮询结束。
+5. **未知终态不重试**：Win32 false、异常、超时或取消不能直接证明未发送。未知终态隔离整个会话，禁止切 Feature、Output、report ID、控制传输或新句柄盲重发；旧在途任务未结束前不得重建同路径会话。
+6. **旧会话不发布新状态**：身份缓存、FA09 确认、认领租约和状态发布都绑定 `SessionId`；旧任务不得覆盖新状态、授权、缓存或错误释放新认领。
 
 ## 4. 应急恢复（给用户的手册）
 

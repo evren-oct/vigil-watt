@@ -43,6 +43,7 @@
     <Compile Include="..\..\VigilWatt.Core\Hid\HidDeviceInfo.cs" />
     <Compile Include="..\..\VigilWatt.Core\Hid\HidWriteResult.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusKeyboardCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusHeadsetCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerHeadsetCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerViperSeCodec.cs" />
@@ -66,6 +67,7 @@
     <Compile Include="..\..\VigilWatt.Core\DeviceIcons\DeviceIconResourceStore.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\IgnoredDevice.cs" />
     <Compile Include="..\..\VigilWatt.Core\Devices\DeviceBlocklist.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Devices\DeviceSessionRegistry.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\IBatteryPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\BatteryReadingFilter.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\PluginUtils.cs" />

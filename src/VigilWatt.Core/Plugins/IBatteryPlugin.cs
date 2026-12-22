@@ -60,6 +60,9 @@ public interface IBatteryPlugin
     /// <summary>插件在轮询之外主动推送的状态更新（如罗技 HID++ 电量/充电自发通知）；不推送可永不触发，DeviceManager 订阅后走与 Poll 相同的 Upsert。</summary>
     event Action<DeviceStatus>? StatusPushed;
 
+    /// <summary>立即撤销当前会话后续主机操作；清理句柄可随后在串行轮询中完成。</summary>
+    void RevokeWrites();
+
     /// <summary>释放打开的句柄并释放全部认领（插件被禁用或退出时调用）。</summary>
     void Detach();
 }

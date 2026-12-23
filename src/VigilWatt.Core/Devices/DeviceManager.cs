@@ -92,7 +92,7 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>反射发现 Core 程序集里的全部插件。新增品牌 = 加一个 IBatteryPlugin 实现类文件，无需改这里。</summary>
-    private static List<IBatteryPlugin> DiscoverPlugins()
+    internal static List<IBatteryPlugin> DiscoverPlugins()
     {
         var list = new List<IBatteryPlugin>();
         foreach (var type in typeof(IBatteryPlugin).Assembly.GetTypes())

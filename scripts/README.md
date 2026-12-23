@@ -19,6 +19,7 @@
 | `check-doc-health.py` | **文档健康检查**（纯标准库）：孤儿文档、顶层章节编号乱序/重复、日期小节重复、文档体积预算、支持矩阵是否覆盖全部品牌/型号文档，以及 **changelog 预算**（超 250 行、残留旧月份、归档没人引用算硬错误；单日超 15 行只警告）。硬错误退出码 1；体积偏大只警告 |
 | `check-vendor-coverage.py` | **厂商目录覆盖审计**（纯标准库，只读）：按 `vendor-coverage.json` 读取 Rapoo/Betop 目录与 Mchose/VGN 官方账本，统计官方记录/身份、运行条目、未匹配身份、未实现协议、`supported` 能力及其证据指针。默认只报告，`--strict` 对未归属身份、缺证据、重复键和 BLOCKED 返回非零；当前 `--all --strict` 已通过。不会启动应用、打开 HID 或发帧 |
 | `check-protocol-hardcode.py` | **协议硬编码门禁**（纯标准库，只读）：扫描本次改动/新增的插件 `.cs`，在 `Plugins/Protocol/` 之外发现 VID/PID、report ID、帧偏移、码表等数字常量即失败；例外必须写 `// protocol-data-exception: 理由`。新增/修改插件后必须跑 |
+| `check-test-architecture.py` | **测试工程架构门禁**（纯标准库，只读）：验证 `VigilWatt.Core.Tests` 通过 ProjectReference 消费正式 Core、Windows/x64 目标一致、Core Compile Include 与重复资源均为 0、保留 App 6 条与 ProtocolCapture 3 条链接、solution 的 Debug/Release x64 映射完整，并拒绝 `VigilWatt.Core.Logic` |
 | `import-vgn-official.py` | **VGN 官方设备表导入**（纯标准库）：解析 Issue #125 的 `_device_table.txt`，生成 `vgn-official.json`；只把当前代码已支持的 F1 V5 / F2 标运行态，其余保持 candidate。 |
 | `import-mchose-official.py` | **MCHOSE 官方源导入**（纯标准库）：解压官方 `cardList.json` 的压缩载荷，并从官方运行时 JS 抽取 productKey；生成 cardList 与 productKey 两份只读源数据。 |
 | `build-mchose-ledger.py` | **MCHOSE 账本合并**（纯标准库）：把官方 cardList/productKey 与文档 BY/鼠标/耳机表合并，生成 `mchose-official-ledger.json`；未验证条目保持 candidate。 |

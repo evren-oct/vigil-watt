@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
@@ -34,7 +33,7 @@ public class RazerR3Tests
     [Fact]
     public void R3IdentityLedgerAndActualRuntimeAgree()
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(
+        using var stream = typeof(RazerCatalog).Assembly.GetManifestResourceStream(
             "VigilWatt.Core.Plugins.Razer.razer-catalog.json")!;
         using var document = JsonDocument.Parse(stream);
         var ledger = document.RootElement.GetProperty("identityLedger").EnumerateArray().ToArray();

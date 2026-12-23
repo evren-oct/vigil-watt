@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
@@ -142,7 +141,7 @@ public class RazerCatalogSessionTests
     [Fact]
     public void EveryBatchRuntimeIdentityResolvesItsSourceInterfaceAndOnlyDeclaredOperations()
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(
+        using var stream = typeof(RazerCatalog).Assembly.GetManifestResourceStream(
             "VigilWatt.Core.Plugins.Razer.razer-catalog.json")!;
         using var json = JsonDocument.Parse(stream);
         var ledger = json.RootElement.GetProperty("identityLedger").EnumerateArray()

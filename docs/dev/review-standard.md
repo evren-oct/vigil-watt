@@ -38,7 +38,7 @@
 | **R5** | 异常不得静默：`catch` 必须留痕（日志 + 计数）；UI 全局兜底不得无限 `Handled = true` | 静默失败会让应用"看起来在跑、实际什么都没做"，是最难排查的一类 | grep 空 `catch`；看全局兜底有没有计数熔断 |
 | **R6** | 注释配额（类头 ≤5 行 / 方法 ≤2 行 / 字段 ≤1 行）+ `docs/x.md §y` 指针必须真实存在 | 注释与行为不符时，它就从文档退化成误导。详见 `docs/dev/comment-style.md` | 读改动附近的注释，逐条对着代码验 |
 | **R7** | 改帧解析 / 读数过滤 / 历史库 / 离线判定，必须带回归单测 | 这几处全是纯逻辑、有现成测试类，不测没有理由 | 看测试项目里对应类有没有新用例 |
-| **R8** | 新增的纯逻辑必须零 WinRT 依赖，能被测试项目 `<Compile Include>` 链进去 | 这条治本：`DeviceManager`(499 行) 至今测不了是因为碰了 WinRT；但**别把"测不了"一律归因于 WinRT**——`BatteryPluginBase` 实测只依赖纯 P/Invoke 的 `Hid` 层、并不碰 WinRT，它测不了是因为**决策逻辑与真实 HID I/O 耦合**（正确解法是把纯决策抽成自由函数，如 `DeviceChangeDetector` / `DeviceStatusFormatter` / `WatcherProps`） | 新文件能否加进 `src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj` |
+| **R8** | 新增的纯逻辑必须零 WinRT 依赖，并随正式 Core 程序集进入测试范围 | 测试工程通过 ProjectReference 消费 Core，不再维护 `Compile Include` 清单；但**别把“可编译”当成“可测”**——`BatteryPluginBase` 的决策逻辑若与真实 HID I/O 耦合，仍应把纯决策抽成自由函数（如 `DeviceChangeDetector` / `DeviceStatusFormatter` / `WatcherProps`），新增文件随 Core 编译后由测试直接引用 | 新文件是否随 Core 编译并能由 `VigilWatt.Core.Tests` 直接调用；改测试工程后跑 `python scripts/check-test-architecture.py` |
 
 > **R2 的例外：混合型插件（2026-10-10 立，2026-10-23 修订）**：一个类里既有走基类的设备、又有必须自建会话的设备时，
 > 允许 `: BatteryPluginBase, IBatteryPlugin` 两种形态并存，但**自建的那部分必须逐条补齐**基类提供的东西，并在类头写明为什么不能复用。

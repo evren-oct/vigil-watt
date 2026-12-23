@@ -8,6 +8,8 @@
 
 ## 2026-12-23
 
+- **T1 测试工程架构治理**：测试工程改为 Windows/x64 并直接引用正式 Core，移除 187 条 Core 源码链接、13 条重复资源与冗余 SQLite 包引用，仅保留 App 6 条和 ProtocolCapture 3 条链接；生产资源读取改走 Core 程序集，`DiscoverPlugins` 仅开放 internal 供发现回归。新增程序集一致性、34 插件发现、路由淘汰/迟到状态/撤销授权生命周期测试与 `scripts/check-test-architecture.py` 结构门禁；构建与全量测试待维护者验证。
+
 - 雷蛇厂商级治理：共享严格运行目录、协议族与句柄会话，独立许可与候选账本分离，原编解码保留离线测试基线；Basilisk V4 Pro 接收器新增电量限定路径。见 [razer.md](../hardware/brands/razer.md) §8。
 
 - **雷蛇批量接入**：基于 BatteryTray/OpenRazer/HaloBattery 的 PID、MI、事务号和窗口共识增加 93 条运行身份（共 99 条软件支持，新增待本项目真机验证）；证据账本与实际主动许可独立。

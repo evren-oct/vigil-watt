@@ -29,6 +29,8 @@
 
 - **雷蛇厂商治理（2026-12-23）**：独立目录、协议族、会话实现，原实现留测试对照；R4 收敛完整枚举阻断解除、V3 协议组限频、旧接口离线、首次休眠重试、查询终态和电量/充电分离；0552 估算电压暂停运行，当前 119 条运行身份、7 条 pending。维护者构建/单测与真机待验，最新统计见 [support-matrix.md](../hardware/support-matrix.md)，证据账本见 [razer.md](../hardware/brands/razer.md) §8。
 
+- **T1 测试工程架构治理（2026-12-23）**：`VigilWatt.Core.Tests` 改为 `net8.0-windows10.0.19041.0` / x64，并通过 ProjectReference 消费正式 Core；Compile Include 196→9（仅 App 6 条、ProtocolCapture 3 条），重复 Core 资源 13→0；Core 以 `InternalsVisibleTo("VigilWatt.Core.Tests")` 提供内部类型访问，新增程序集一致性、34 插件发现、路由淘汰/迟到状态/撤销授权回归与 `scripts/check-test-architecture.py` 结构门禁。构建与全量测试待维护者验证。
+
 ## 2. 设备清单
 
 逐台的验证状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。本机已验证的只有 §1 第 2 条列出的那些；其余条目不要把「代码已接入」当成「已验证」。

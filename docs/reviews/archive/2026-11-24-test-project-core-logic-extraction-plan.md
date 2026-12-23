@@ -1,6 +1,6 @@
 # 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic
 
-> 状态：方案，待审查；未实施。
+> 状态：已被 2026-12-23 T1 测试工程架构决策替代（历史方案，仅保留正文）。现行架构是测试工程通过 ProjectReference 消费正式 `VigilWatt.Core`，不新增 `VigilWatt.Core.Logic`；本方案未实施。
 > 基线：2026-11-24，远程 `dev`；当前测试工程 `VigilWatt.Core.Tests`。
 > 目标：消除测试工程中 150 条指向 `VigilWatt.Core` 的 `<Compile Include>`，把可测纯逻辑收敛到独立项目。
 

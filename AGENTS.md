@@ -95,7 +95,7 @@ VigilWatt：Windows 无线设备电量监控（WinUI 3 / .NET 8，个人自用�
   写不进 `%LOCALAPPDATA%`/`HKCU\Run`、`Shell_NotifyIcon` 失败（没托盘、贴片跑到原点）。构建流程**不再自动修**
   （该自动化在普通终端恒失败，2026-11-27 移除）：先 `icacls <exe> | findstr Mandatory` 确认，再由维护者在
   **管理员终端**执行 `icacls <exe> /setintegritylevel Medium`。见 `docs/dev/runtime-pitfalls.md` §20。
-- 测试：`dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedName~<类名>"`
+- 测试工程通过 ProjectReference 消费正式 Core 程序集（`net8.0-windows10.0.19041.0`、x64），仅保留 App 6 条 / ProtocolCapture 3 条源码链接，Core 类型与生产资源不复制编译。测试：`dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build --filter "FullyQualifiedName~<类名>"`
 - 发布：`dotnet publish src/VigilWatt.App -c Release -p:Platform=x64 -o publish`
   发布前确认没有实例在运行——exe 被占用会导致 `MSB3027` 构建失败。
 

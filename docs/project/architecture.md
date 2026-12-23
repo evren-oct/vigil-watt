@@ -6,7 +6,7 @@
 
 ## 1. 总览
 
-两个项目、一条依赖方向：`VigilWatt.App → VigilWatt.Core`。Core 不依赖任何 UI（WinRT 例外：BLE 用 WinRT API，属平台能力不算 UI），App 不写协议、只消费 Core 的事件。
+两个生产项目、一条生产依赖方向：`VigilWatt.App → VigilWatt.Core`；测试工程 `VigilWatt.Core.Tests → VigilWatt.Core` 只消费正式程序集，Core 不反向引用 App/Tests。Core 不依赖任何 UI（WinRT 例外：BLE 用 WinRT API，属平台能力不算 UI），App 不写协议、只消费 Core 的事件。
 
 ```
 VigilWatt.sln
@@ -68,7 +68,7 @@ VigilWatt.sln
 
 产物：`publish\VigilWatt.App.exe`（self-contained 单目录发布，102MB，已 gitignore）。
 
-配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，`<Compile Include>` 链接 Core 的纯逻辑真源文件）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
+配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，通过 ProjectReference 使用正式 Core 程序集；仅保留 App 6 条与 ProtocolCapture 3 条纯逻辑源码链接，Core 类型与 13 个生产资源不再复制编译）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
 
 ## 2. 关键类型与关系
 

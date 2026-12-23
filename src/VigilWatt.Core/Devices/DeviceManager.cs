@@ -386,7 +386,13 @@ public sealed class DeviceManager : IDisposable
             if (_claims.OwnerOf(info.DevicePath) != null)
                 keys.Add(RegisteredHidFilter.KeyOf(info));
         }
-        return RegisteredHidFilter.Filter(list, keys);
+        var knownPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var info in list)
+        {
+            if (_plugins.Any(plugin => IsPluginEnabled(plugin) && plugin.IsKnownMatchCandidate(info)))
+                knownPaths.Add(info.DevicePath);
+        }
+        return RegisteredHidFilter.Filter(list, keys, knownPaths);
     }
 
     /// <summary>把设备认领的接口 VID:PID 记进 settings.json，供后台扫描只匹配已知设备。</summary>
@@ -441,7 +447,10 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            ReconcileAllEnabled(HidDeviceScanner.Scan());
+            var scan = HidDeviceScanner.ScanEnumeration();
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(scan.Devices);
         }
         catch (Exception ex)
         {
@@ -472,6 +481,15 @@ public sealed class DeviceManager : IDisposable
             }
         }
         return changed;
+    }
+
+    private void ObserveFullEnumeration(HidEnumeration scan)
+    {
+        foreach (var plugin in _plugins)
+        {
+            if (!IsPluginEnabled(plugin)) continue;
+            plugin.ObserveFullEnumeration(scan.Paths, scan.IsComplete);
+        }
     }
 
     /// <summary>把一段 pass 放到线程池并**串行**执行（闸门保证同一时刻只有一段 pass 在动插件）；用 Task.Run 因调用方可能是 UI 线程而 HID 探测是阻塞 I/O。</summary>
@@ -680,12 +698,15 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            var hidDevices = HidDeviceScanner.Scan();
-            bool hidSetChanged = CheckHidSetChanged(hidDevices);
+            var scan = HidDeviceScanner.ScanEnumeration();
+            var hidDevices = scan.Devices;
+            bool hidSetChanged = scan.IsComplete && CheckHidSetChanged(hidDevices);
 
             // 先对所有启用的插件做"消失检测"（零写入）。不进 15 秒节拍的插件（罗技/北通/AULA/GANSS）
             // 本来要等 60 秒主轮询才拆会话，拔掉后条目一直显示在线。
-            ReconcileAllEnabled(hidDevices);
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(hidDevices);
 
             // 启动首轮的全量匹配留给主轮询消费：发现节拍只认领快发现插件，不能把主轮询的补登记吃掉
             var matchDevices = FilterForMatching(hidDevices, fullMatch || hidSetChanged);
@@ -700,6 +721,7 @@ public sealed class DeviceManager : IDisposable
                 // 其余会写帧的插件仍只吃 60 秒主轮询，避免成倍抬高写入频率。
                 if (!plugin.SupportsFastDiscovery && !plugin.SupportsDiscoveryProbe) continue;
                 if (!IsPluginEnabled(plugin)) continue;
+                if (!scan.IsComplete || scan.Paths.Count == 0) continue;
                 tasks.Add(AttachSafeAsync(
                     plugin, ownership.ForPlugin(matchDevices, plugin.Name), "快速发现"));
             }
@@ -738,11 +760,14 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            var hidDevices = HidDeviceScanner.Scan();
-            bool hidSetChanged = CheckHidSetChanged(hidDevices);
+            var scan = HidDeviceScanner.ScanEnumeration();
+            var hidDevices = scan.Devices;
+            bool hidSetChanged = scan.IsComplete && CheckHidSetChanged(hidDevices);
 
             // 消失检测用全量列表：过滤后的列表可能为空，不能把"没登记"误当成"全拔了"
-            ReconcileAllEnabled(hidDevices);
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(hidDevices);
             bool matchAll = ConsumeFullMatch(fullMatch) || hidSetChanged;
             var matchDevices = FilterForMatching(hidDevices, matchAll);
             var ownership = ResolveOwnership(matchDevices);
@@ -760,8 +785,9 @@ public sealed class DeviceManager : IDisposable
                         DropDevicesOf(plugin.Name);
                         continue;
                     }
-                    attachTasks.Add(AttachLabeledAsync(
-                        plugin, ownership.ForPlugin(matchDevices, plugin.Name)));
+                    if (scan.IsComplete && scan.Paths.Count > 0)
+                        attachTasks.Add(AttachLabeledAsync(
+                            plugin, ownership.ForPlugin(matchDevices, plugin.Name)));
                 }
                 catch (Exception ex)
                 {
@@ -803,7 +829,7 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            return await plugin.AttachAsync(hidDevices, _claims).ConfigureAwait(false);
+            return await plugin.AttachAsync(hidDevices, _claims, reconcile: false).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

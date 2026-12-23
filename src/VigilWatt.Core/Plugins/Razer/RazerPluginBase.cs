@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Diagnostics;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 
@@ -12,10 +11,15 @@ namespace VigilWatt.Core.Plugins.Razer;
 public abstract class RazerPluginBase : BatteryPluginBase
 {
     private readonly object _gate = new();
+    private readonly TimeProvider _time;
     private readonly Dictionary<string, long> _lastQuery = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (ushort Pid, long At)> _radioQueries = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, RateStamp> _radioQueries = new(StringComparer.Ordinal);
     private readonly HashSet<string> _blockedPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConditionalWeakTable<HidDeviceHandle, RazerSession> _sessions = new();
+
+    protected RazerPluginBase() : this(TimeProvider.System) { }
+
+    internal RazerPluginBase(TimeProvider time) => _time = time;
 
     public override string Name => "Razer";
     protected override string ClaimId => FastGroup ? "Razer:fast" : "Razer:main";
@@ -39,15 +43,6 @@ public abstract class RazerPluginBase : BatteryPluginBase
     protected override IReadOnlyCollection<string> SkipPathsForThisPass(IReadOnlyList<HidDeviceInfo> availableDevices)
     {
         // 新增目录按已知 MI 和长度路由；仍有多个同身份集合时不轮流试发。
-        var paths = availableDevices.Select(x => x.DevicePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        lock (_gate)
-        {
-            if (paths.Count != 0)
-            {
-                _blockedPaths.RemoveWhere(path => !paths.Contains(path));
-                foreach (var path in _lastQuery.Keys.Where(x => !paths.Contains(x)).ToArray()) _lastQuery.Remove(path);
-            }
-        }
         var ambiguous = availableDevices
             .Where(info => Binding(info)?.Wire.RequireUniqueCollection == true)
             .GroupBy(info => (info.VendorId, info.ProductId,
@@ -64,6 +59,7 @@ public abstract class RazerPluginBase : BatteryPluginBase
     }
 
     protected override bool IsCandidate(HidDeviceInfo info) => Binding(info) is not null;
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => Binding(info) is not null;
     protected override bool FeatureOnly(HidDeviceInfo info) => Binding(info)?.Wire.FeatureOnly == true;
     protected override int MinValidPercent(HidDeviceInfo info) => Binding(info)?.Wire.MinPercent ?? 2;
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
@@ -116,15 +112,16 @@ public abstract class RazerPluginBase : BatteryPluginBase
         {
             if (_blockedPaths.Contains(info.DevicePath)) return false;
             if (binding.Wire.MinPollIntervalMs <= 0) return true;
-            long now = Stopwatch.GetTimestamp();
+            long now = _time.GetTimestamp();
             if (_lastQuery.TryGetValue(info.DevicePath, out var last)
-                && Stopwatch.GetElapsedTime(last, now).TotalMilliseconds < binding.Wire.MinPollIntervalMs) return false;
+                && _time.GetElapsedTime(last, now).TotalMilliseconds < binding.Wire.MinPollIntervalMs) return false;
             if (binding.Wire.RadioGroup is { } radio)
             {
-                if (_radioQueries.TryGetValue(radio, out var previous) && previous.Pid != info.ProductId
-                    && Stopwatch.GetElapsedTime(previous.At, now).TotalMilliseconds < binding.Wire.MinPollIntervalMs)
+                if (_radioQueries.TryGetValue(radio, out var previous)
+                    && _time.GetElapsedTime(previous.At, now).TotalMilliseconds
+                       < Math.Max(previous.IntervalMs, binding.Wire.MinPollIntervalMs))
                     return false;
-                _radioQueries[radio] = (info.ProductId, now);
+                _radioQueries[radio] = new RateStamp(now, binding.Wire.MinPollIntervalMs);
             }
             _lastQuery[info.DevicePath] = now;
             return true;
@@ -138,7 +135,16 @@ public abstract class RazerPluginBase : BatteryPluginBase
 
     internal bool BeginForTest(HidDeviceInfo info) => Binding(info) is { } binding && TryBegin(info, binding);
     private RazerSession Session(HidDeviceHandle handle, RazerBinding binding)
-        => _sessions.GetValue(handle, h => new RazerSession(binding, new RazerHidPort(h)));
+        => _sessions.GetValue(handle, h => new RazerSession(binding, CreatePort(h)));
+
+    private protected virtual IRazerPort CreatePort(HidDeviceHandle handle) => new RazerHidPort(handle);
+
+    public override void ObserveFullEnumeration(IReadOnlyCollection<string> presentPaths, bool isComplete)
+    {
+        if (!isComplete || presentPaths.Count == 0) return;
+        var present = new HashSet<string>(presentPaths, StringComparer.OrdinalIgnoreCase);
+        lock (_gate) _blockedPaths.RemoveWhere(path => !present.Contains(path));
+    }
 
     public override void Detach()
     {
@@ -150,4 +156,5 @@ public abstract class RazerPluginBase : BatteryPluginBase
     internal IReadOnlyCollection<string> SkipsForTest(IReadOnlyList<HidDeviceInfo> info) => SkipPathsForThisPass(info);
     internal bool CandidateForTest(HidDeviceInfo info) => IsCandidate(info);
     internal bool OperationForTest(HidDeviceInfo info, ActiveOperation op) => AllowsActiveOperation(info, op);
+    private readonly record struct RateStamp(long At, long IntervalMs);
 }

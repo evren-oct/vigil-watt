@@ -106,7 +106,7 @@ PID 关系：`productId = 0x00E5`（鼠标本体），`dongleId = 0x00E6`（接�
 
 ### 8.1 来源与证据边界
 
-基线 `cf07a740575db036243596d5379247199669bb9c`。以 [运行目录](../../../src/VigilWatt.Core/Plugins/Razer/razer-catalog.json) 的 `devices` 为唯一运行身份入口，`identityLedger` 是第三方/历史证据与适配状态索引，不能授权或参加认领。目录含 169 个参考身份（新增 Pro Type Ultra 有线候选）；R2 为 99 个真实运行身份；R3 再新增 21 条（19 耳机、2 共享接收器），现为 120 条。最新分类与验证以[支持矩阵](../support-matrix.md)为准。软件适配与真机核验是独立状态。含有线、无线、BLE、底座、共享接收器、无电池产品及证据冲突，不能按条数声称支持台数。
+基线 `cf07a740575db036243596d5379247199669bb9c`。以 [运行目录](../../../src/VigilWatt.Core/Plugins/Razer/razer-catalog.json) 的 `devices` 为唯一运行身份入口，`identityLedger` 是第三方/历史证据与适配状态索引，不能授权或参加认领。目录含 169 个参考身份（新增 Pro Type Ultra 有线候选）；R2 为 99 个真实运行身份；R3 账本接入 21 条（19 耳机、2 共享接收器），其中 `0552` 的电压估算暂停常规发布，现为 119 条运行身份、7 条 pending。最新分类与验证以[支持矩阵](../support-matrix.md)为准。软件适配与真机核验是独立状态。含有线、无线、BLE、底座、共享接收器、无电池产品及证据冲突，不能按条数声称支持台数。
 
 优先交叉核对：
 - [OpenMouse mouse-protocol 设备目录](https://github.com/OpenMouse-Project/mouse-protocol/blob/da38edb512abda0cabde626f6f60c0aab914e8ae/src/razer/devices.ts)（119 项）与 [逐型号测试记录](https://github.com/OpenMouse-Project/mouse-protocol/blob/da38edb512abda0cabde626f6f60c0aab914e8ae/docs/razer-testing.md)；[keyboard-protocol](https://github.com/OpenMouse-Project/keyboard-protocol/blob/93160d97c15a0169440eac005f116e72a60f5742/docs/razer-support.md) 只提供键盘协议线索、该库未真机测试雷蛇键盘。
@@ -118,7 +118,7 @@ PID 关系：`productId = 0x00E5`（鼠标本体），`dongleId = 0x00E6`（接�
 
 协议入口见 [razer.protocols.json](../../../src/VigilWatt.Core/Plugins/Razer/specs/razer.protocols.json)。品牌级代码 `RazerCatalog`（严格运行目录、指纹、分项许可），`RazerFrameCodec`（首尾校验与百分比），`RazerSession`（句柄内查询、调度、结果与 PA 会话），`RazerPluginBase`（基类集成）。固定字节、偏移、帧长、比例、事务号、窗口与协议分类均在雷蛇 JSON。两种调度 adapter 使用不同 ClaimId、同一品牌 Name；快速组 15 秒发现/8 秒冷却，主轮询组保留 Kraken 限频。非候选身份或错误报告长度/ID、未授权操作在目录或句柄层拒绝。无通用 DSL、无 Core/UI/设置/设备 ID 变更。
 
-V4 90B 与 SE 共享查询帧事实，但缩放和响应校验独立。V4 历史 100% 应答的校验字节存有矛盾（样本写 85，按 XOR 计算为 7A）；保留 V4 基于长度、report ID、状态、事务、命令类和命令回显的解析，不把 SE 严格 XOR 直接套过去。新实现只发送经证据确认的 1F 查询，不盲切事务号；Feature 忙/不匹配时仅在有界窗口读取同一请求的后续响应。SE 保留 60ms 等待与交替；PA 保留唤醒两次、单查询、受控释放；Kraken 每轮单查询并保留主轮询。所有主动操作以 BatteryRead / ChargingRead 分开；明确未提交/撤销不记为失败，未知写终态不重发。PA 未确认释放时本句柄停止发送，绝不绕过全局撤销；实际模式恢复及关闭时序仍待真机复核（见 BACKLOG）。
+V4 90B 与 SE 共享查询帧事实，但缩放和响应校验独立。V4 历史 100% 应答的校验字节存有矛盾（样本写 85，按 XOR 计算为 7A）；保留 V4 基于长度、report ID、状态、事务、命令类和命令回显的解析，不把 SE 严格 XOR 直接套过去。新实现只发送经证据确认的 1F 查询，不盲切事务号；Feature 忙/不匹配时仅在有界窗口读取同一请求的后续响应。SE 保留 60ms 等待与交替；PA 保留唤醒两次、单查询、受控释放；Kraken 每轮单查询并保留主轮询。所有主动操作以 BatteryRead / ChargingRead 分开；明确未提交/撤销不记为失败，未知写终态不重发。PA 释放以传输提交为界，不虚构 ACK；RACE 保留有来源的状态 ACK，Macronix app mode 提交后确认丢失直接隔离路径而不追加猜测恢复帧。阻断只在可信非空完整路径枚举确认目标消失后解除，过滤、归属、重开、空枚举或重建句柄都不解除；V3 五分钟门按协议组与单调时钟跨路径生效。交替查询只返回本轮新获得的字段，充电应答不重提缓存电量。
 
 ### 8.3 首个数据化新增型号：Basilisk V4 Pro 接收器
 
@@ -136,7 +136,7 @@ V4 90B 与 SE 共享查询帧事实，但缩放和响应校验独立。V4 历史
 
 新 `RazerCatalogSessionTests` 对照历史向量、身份/报告边界、未知命令、校验、分项授权、未知终态、PA 释放及新句柄读数；需要维护者执行构建与单测，并验证原五个身份、00E3 及批量新增 93 项的行为。优先复核 Viper V2/V3 Pro、DeathAdder V3 Pro、Naga V2 Pro 与键盘；其余耳机依据各自通道独立，不从共享 VID 或型号名推断。具体待办见 [BACKLOG](../../reviews/BACKLOG.md)。
 
-### 8.6 R3 剩余协议接入（21 身份）
+### 8.6 R3 剩余协议接入（21 身份，20 条运行）
 
 本阶段按每个设备通信身份的直接来源接入，不把耳机扩展为全 VID 的 90 字节 Feature。参考 [BatteryTray 音频实现](https://github.com/qu1ncky/BatteryTray/blob/6df64dd78ea3ed1946df2b3115587c4d0e889b13/src/providers/devices/razer_audio.rs)、[BatteryHub Razer 耳机](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/blob/c745b8f81357fd368a506d3080117f50b14d82f7/src/drivers/razer_headset.cpp)、[HaloBattery 协议事实及真机记录](https://github.com/HeyOkay/HaloBattery/blob/ee15d11bf5a360d84db7ef44b9a38930b18ec0fb/docs/protocols.md)、[Razer Battery Report](https://github.com/xzeldon/razer-battery-report/blob/58f7c7f4b66749f3096d2bc8b07674078ba351b9/crates/razer-hid/src/catalog.rs)。独立实现，未直接复制上游代码；参考项目真机核验与本项目真机状态分离。
 
@@ -148,10 +148,10 @@ V4 90B 与 SE 共享查询帧事实，但缩放和响应校验独立。V4 历史
 | MediaTek | 0565、056B、056E、0574 | FF14:0001 Report 02，Chroma 限 MI3；有线 domain 00，接收器 80；序号、状态、方向、数量、校验匹配。Chroma 采用固定 60 与严格回包头 |
 | BlackShark V3 | 0576/0577、0579/057A、0A4E/0A55 | MI5 FF14:0001 Report 02；先两条本地只读唤醒，再按权限查询充电和电量；0577 电量请求采用 BatteryTray/OpenRazer 的一个零参数，其他线缆/Xbox 身份采用 BatteryHub/HaloBattery 的明确路径（线缆请求存在来源差异，独立待验）；至少五分钟一轮，拒绝手动刷新、重探或通道切换加速 |
 | BlackShark V3 X | 057C、057D、0A5B | MI0 FF82:0001 Feature 64 Report 07，事务、成功状态、长度、类/命令和 XOR 校验；不尝试 FF90 |
-| Airoha RACE | 0550、0552 | FF00:0001 Report 02 / FF00:0000 Report 01，64B；分别使用 YS-Tech CRC16 状态 ACK 与 Macronix app mode，严格有界流组帧及本地模式恢复；0550 读原始百分比，0552 单次真实电压经公开曲线换算（估计值），均不推断充电。 |
+| Airoha RACE | 0550、0552 | FF00:0001 Report 02 / FF00:0000 Report 01，64B；分别使用 YS-Tech CRC16 状态 ACK 与 Macronix app mode，严格有界流组帧及本地模式恢复；0550 运行目录只读原始百分比；0552 保留电压解析与换算研究，因缺少结构化电量来源/可信度模型暂停常规发布。 |
 
-- 21 条新增运行身份全部主轮询组、默认品牌关闭。19 条包含充电能力读取许可（Avnera 为同一条 GET 的状态字段），0550/0552 仅电量许可。两类 RACE 的桥接模式必须释放，未确认则阻断该 HID 路径直至后续非空枚举确认路径消失；不进行盲重试。使用品牌独立状态机而非通用 Core 或 DSL；RACE 固定结构、CRC 多项式及会话控制为带注释的协议常量例外。
-- V3 等限频使用单调时钟与路径级门，重开句柄不重置；V3 同型号线缆/接收器切换共用跨通道限频。相同协议系列线缆与接收器同时在场时先保留线缆候选，不合并跨 PID 设备身份/历史，不推断串号；同时连接多台同系列设备可能保守抑制接收器。
+- R3 账本 21 条中 20 条进入运行目录，全部主轮询组、默认品牌关闭。运行身份中 19 条包含充电能力读取许可（Avnera 为同一条 GET 的状态字段），0550 仅电量许可；`0552` 保持 pending 且无主动许可。两类 RACE 的桥接模式必须释放，未确认则阻断该 HID 路径直至后续可信非空完整枚举确认路径消失；不进行盲重试。使用品牌独立状态机而非通用 Core 或 DSL；RACE 固定结构、CRC 多项式及会话控制为带注释的协议常量例外。
+- V3 等限频使用单调时钟，路径级门覆盖同路径重开/手动刷新，协议组门覆盖同 PID 换路径及线缆/接收器切换，插件关闭再开不重置。组只按 JSON `radioGroup` 隔离，不扩张到整个雷蛇品牌；相同协议系列同时在场时先保留线缆候选，不合并跨 PID 设备身份/历史，也不因限频合并记录。
 - 本轮不建立新后台监听，不伪造缓存为新读数；V3 唤醒后的初次失败可能再等五分钟，本期以避免音频链路重置优先。RACE 0552 不采七个电压样本、不依波动推断充电，估计百分比需与实际设备校对。0550 线缆状态曾与真实充电不一致，故暂不开放充电。
 - 公开来源可用于自主适配，不代表该型号每种固件/连接已真机确认。特别复核 RACE 撤销、断电后的恢复；V3 有线与 Xbox 版本的请求长度和校验；Avnera 粗读数过滤与旧值展示；双设备、双连接通道的保守抑制。参见 CR-197。
 

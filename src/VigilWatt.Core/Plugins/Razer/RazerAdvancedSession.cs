@@ -99,7 +99,13 @@ internal sealed partial class RazerSession
             byte[] appMode = new byte[64]; appMode[0] = 1; appMode[1] = 0x40; // protocol-data-exception: RACE 状态机/封装固定字段
             var sent = SendOutput(appMode, Battery);
             if (sent != HidWriteOutcome.Completed) return FailedWrite(sent);
-            if (!AwaitAppMode()) return new(Allowed(Battery) ? RazerAttempt.NoResponse : RazerAttempt.NotAttempted);
+            if (!AwaitAppMode())
+            {
+                // 写入已完成但模式确认丢失，不能假定仍在原模式或追加无来源恢复帧。
+                _blocked = true;
+                Log.Warn("雷蛇 RACE app mode 确认丢失，停止该路径主动查询");
+                return new(RazerAttempt.TransportUnknown);
+            }
         }
 
         var stream = new List<byte>();

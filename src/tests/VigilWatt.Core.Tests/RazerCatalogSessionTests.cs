@@ -285,12 +285,26 @@ public class RazerCatalogSessionTests
     {
         var binding = Bind(Info(0x00DF));
         var port = new FakePort();
+        var nextBattery = RazerViperSeCodecTests.CapturedBattery();
+        nextBattery[10] = 151;
+        RazerViperSeCodecTests.UpdateChecksum(nextBattery);
         port.Replies.Enqueue(RazerViperSeCodecTests.CapturedBattery());
         port.Replies.Enqueue(RazerViperSeCodecTests.CapturedDischarging());
+        port.Replies.Enqueue(nextBattery);
         var session = new RazerSession(binding, port, _ => { });
-        Assert.Equal(61, session.Read(probe: true).Percent);
-        Assert.Equal(ChargingState.Discharging, session.Read().Charging);
-        Assert.Equal(new[] { ActiveOperation.BatteryRead, ActiveOperation.ChargingRead }, port.Sends.Select(x => x.Operation));
+        var probed = session.Read(probe: true);
+        Assert.Equal(61, probed.Percent);
+        Assert.Equal(ChargingState.Unknown, probed.Charging);
+        var charged = session.Read();
+        Assert.Null(charged.Percent);
+        Assert.Equal(ChargingState.Discharging, charged.Charging);
+        var rechecked = session.Read();
+        Assert.Equal(59, rechecked.Percent);
+        Assert.Equal(ChargingState.Unknown, rechecked.Charging);
+        Assert.Equal(new[]
+        {
+            ActiveOperation.BatteryRead, ActiveOperation.ChargingRead, ActiveOperation.BatteryRead,
+        }, port.Sends.Select(x => x.Operation));
         var next = new FakePort();
         next.Replies.Enqueue(RazerViperSeCodecTests.CapturedBattery());
         Assert.Equal(ChargingState.Unknown, new RazerSession(binding, next, _ => { }).Read().Charging);
@@ -322,6 +336,26 @@ public class RazerCatalogSessionTests
     }
 
     [Fact]
+    public void PaReleaseUsesTransportCompletionButUnknownReleaseBlocksPath()
+    {
+        var binding = Bind(Pa());
+        var port = new FakePort
+        {
+            WriteResult = frame => frame[10] == 0xE1 && frame[11] == 0
+                ? HidWriteOutcome.InFlightUnknown : HidWriteOutcome.Completed,
+        };
+        port.Replies.Enqueue(null);
+        port.Replies.Enqueue(RazerHeadsetCodecTests.Battery());
+        var session = new RazerSession(binding, port, _ => { });
+        Assert.Equal(RazerAttempt.TransportUnknown, session.Read(probe: true).Attempt);
+        Assert.True(session.Blocked);
+        int sends = port.Sends.Count;
+        Assert.Equal(RazerFrameCodec.BuildRemoteMode(binding.Wire, false), port.Sends.Last().Frame);
+        Assert.Equal(RazerAttempt.NotAttempted, session.Read().Attempt);
+        Assert.Equal(sends, port.Sends.Count);
+    }
+
+    [Fact]
     public void KrakenMaintainsOneSendPerPoll()
     {
         var port = new FakePort();
@@ -341,6 +375,7 @@ public class RazerCatalogSessionTests
         public List<(bool Feature, ActiveOperation Operation, byte[] Frame)> Sends { get; } = new();
         public Func<ActiveOperation, bool> Allowed { get; set; } = _ => true;
         public HidWriteOutcome NextWrite { get; set; } = HidWriteOutcome.Completed;
+        public Func<byte[], HidWriteOutcome>? WriteResult { get; set; }
         public Action? AfterSend { get; set; }
         public int ReadCount { get; private set; }
 
@@ -355,7 +390,7 @@ public class RazerCatalogSessionTests
             if (!Allowed(op)) return HidWriteOutcome.NotAttempted;
             Sends.Add((feature, op, frame));
             AfterSend?.Invoke();
-            return NextWrite;
+            return WriteResult?.Invoke(frame) ?? NextWrite;
         }
 
         private byte[]? Read()

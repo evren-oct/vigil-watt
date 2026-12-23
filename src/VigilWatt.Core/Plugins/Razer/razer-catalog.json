@@ -1655,20 +1655,6 @@
     },
     {
       "vid": "1532",
-      "pid": "0552",
-      "kind": "headset",
-      "model": "Razer Barracuda X (2022, estimated %)",
-      "protocol": "razer-race-mac",
-      "wired": false,
-      "capabilities": {
-        "batteryRead": "unverified"
-      },
-      "activeOperations": [
-        "batteryRead"
-      ]
-    },
-    {
-      "vid": "1532",
       "pid": "0555",
       "model": "雷蛇 BlackShark V2 Pro",
       "kind": "headset",
@@ -6366,8 +6352,8 @@
       },
       "status": "new-runtime-unverified",
       "activeOperations": [],
-      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
-      "adaptationStatus": "supported",
+      "reason": "R4-C：保留电压换算协议研究，估算值缺少结构化来源与可信度模型，暂停常规发布",
+      "adaptationStatus": "pending",
       "verificationStatus": "pending-vigilwatt-hardware"
     },
     {

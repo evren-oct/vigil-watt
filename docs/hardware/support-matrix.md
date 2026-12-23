@@ -16,7 +16,7 @@
 
 > 2026-11-23 统一口径：旧 `README.md` 曾把部分贡献者设备写成「本机验证」，本表按 `handoff.md` 的保守口径改为「贡献者真机」；若维护者后来已复测，直接改这一列并注明日期。
 
-> 2026-12-23 雷蛇统计：169 条参考身份中 120 条实际软件支持（79 鼠标/接收器、20 键盘、21 耳机身份，非物理型号数），6 条待适配，43 条不适用电量监控。新增 115 条均待本项目真机核验（含 R1 的 00E3、R2 的 93 项及 R3 的 21 项）。逐条来源见 [雷蛇目录](../../src/VigilWatt.Core/Plugins/Razer/razer-catalog.json)。
+> 2026-12-23 雷蛇统计：169 条参考身份中 119 条实际软件支持（79 鼠标/接收器、20 键盘、20 耳机身份，非物理型号数），1 条暂缓（0552 估算电量）、6 条待适配，43 条不适用电量监控。新增 114 条均待本项目真机核验（含 R1 的 00E3、R2 的 93 项及 R3 的 20 条运行身份）。逐条来源见 [雷蛇目录](../../src/VigilWatt.Core/Plugins/Razer/razer-catalog.json)。
 
 默认开关来自 `src/VigilWatt.Core/Settings/AppSettings.cs` 的 `PluginEnabled` 默认表；会写帧的插件默认关，纯被动插件默认开。
 
@@ -146,7 +146,8 @@
 | 雷蛇 RAZER | Nari / BlackShark V2 Pro (2020) | `1532:051C / 1532:0528` | Feature FF；粗粒度电量＋电源状态 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | Barracuda Pro | `1532:053A` | PA report 01；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | BlackShark V2 Pro Xbox | `1532:0A49` | PA report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
-| 雷蛇 RAZER | Barracuda X (2022) | `1532:0550 / 1532:0552` | Airoha RACE；电量（0552 电压换算估计，不推断充电） | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Barracuda X (2022) | `1532:0550` | Airoha RACE YS；只读原始电量，不推断充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Barracuda X (2022 电压估算变体) | `1532:0552` | RACE Macronix 电压解析保留；估算值缺少结构化来源/可信度，暂停常规发布 | 暂缓 / 无主动许可 | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | BlackShark V2 HyperSpeed | `1532:0565 / 1532:056E` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | Kraken V4（USB 有线） | `1532:056B` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | Barracuda X Chroma | `1532:0574` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |

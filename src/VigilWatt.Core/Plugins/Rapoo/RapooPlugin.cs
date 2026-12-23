@@ -151,7 +151,7 @@ public sealed class RapooPlugin : BatteryPluginBase
     /// 接收器模式的产品串是设备级的 "Rapoo Gaming Device"，不含 Mouse。
     /// </summary>
     public override async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
         _mousePids.Clear();
         foreach (var d in availableDevices)
@@ -161,7 +161,7 @@ public sealed class RapooPlugin : BatteryPluginBase
                 _mousePids[$"{d.VendorId:X4}:{d.ProductId:X4}"] = true;
         }
         _engine.Prune(availableDevices);
-        return await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        return await base.AttachAsync(availableDevices, claims, reconcile).ConfigureAwait(false);
     }
 
     /// <summary>插件被禁用/卸载时清空解释器按设备保存的状态。</summary>

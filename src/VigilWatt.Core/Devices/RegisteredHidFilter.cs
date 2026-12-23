@@ -15,12 +15,16 @@ public static class RegisteredHidFilter
     public static string KeyOf(HidDeviceInfo info) => KeyOf(info.VendorId, info.ProductId);
 
     /// <summary>只保留 VID:PID 已登记的接口；保持原顺序。</summary>
-    public static List<HidDeviceInfo> Filter(IReadOnlyList<HidDeviceInfo> devices, IReadOnlySet<string> registeredKeys)
+    public static List<HidDeviceInfo> Filter(
+        IReadOnlyList<HidDeviceInfo> devices,
+        IReadOnlySet<string> registeredKeys,
+        IReadOnlySet<string>? evidencePaths = null)
     {
         var list = new List<HidDeviceInfo>(devices.Count);
         foreach (var device in devices)
         {
-            if (registeredKeys.Contains(KeyOf(device))) list.Add(device);
+            if (registeredKeys.Contains(KeyOf(device))
+                || evidencePaths?.Contains(device.DevicePath) == true) list.Add(device);
         }
         return list;
     }

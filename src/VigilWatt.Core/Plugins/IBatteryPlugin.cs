@@ -31,10 +31,17 @@ public interface IBatteryPlugin
     /// </summary>
     bool SupportsDiscoveryProbe { get; }
 
-    /// <summary>从扫描结果中认领属于自己的设备（幂等：新设备补上，消失的设备标记离线并释放认领）。
+    /// <summary>从候选列表认领设备；<paramref name="reconcile"/> 为 false 时列表只代表路由范围，物理消失由完整枚举单独处理。
     /// 认领前必须经 claims.TryClaim，防止与其他插件抢同一接口。返回认领的设备。
     /// 各插件可并行 await；同一插件内候选接口仍串行探测。</summary>
-    Task<IReadOnlyList<DeviceStatus>> AttachAsync(IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims);
+    Task<IReadOnlyList<DeviceStatus>> AttachAsync(
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true);
+
+    /// <summary>只按已确认协议和接口证据保留首次认领候选；不授予主动查询权限。</summary>
+    bool IsKnownMatchCandidate(HidDeviceInfo info);
+
+    /// <summary>接收可信的完整 HID 路径枚举；过滤或归属结果不得冒充物理拔出。</summary>
+    void ObserveFullEnumeration(IReadOnlyCollection<string> presentPaths, bool isComplete);
 
     /// <summary>轮询一轮电量，返回本次有更新的设备状态。</summary>
     IReadOnlyList<DeviceStatus> Poll();

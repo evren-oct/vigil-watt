@@ -201,7 +201,8 @@ public sealed class ProtocolSchemaTests
             Response = new FrameSpec { ReportId = [1], Length = new IntMatch(1, null, null, null, null) },
         };
 
-        Assert.Null(QueryRunner.Run(handle, active, ActiveOperation.BatteryRead));
+        Assert.Equal(QueryAttempt.FailedBeforeSend,
+            QueryRunner.Run(handle, active, ActiveOperation.BatteryRead).Attempt);
     }
 
     [Fact]

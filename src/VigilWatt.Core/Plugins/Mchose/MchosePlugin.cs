@@ -271,6 +271,8 @@ public sealed class MchosePlugin : BatteryPluginBase
         var resolution = Resolve(info);
         if (resolution.State == MchoseResolutionState.ReportedUnresolved)
             return OfficialProductName(info);
+        if (resolution.State == MchoseResolutionState.SharedFingerprint)
+            return OfficialProductName(info);
         if (resolution.Model.Length > 0) return resolution.Model;
         if (resolution.State == MchoseResolutionState.ExactTransport
             && resolution.TransportDisplayName.Length > 0)
@@ -281,9 +283,9 @@ public sealed class MchosePlugin : BatteryPluginBase
     protected override string BuildDisplayName(HidDeviceHandle handle)
     {
         var resolution = Resolve(handle);
-        if (resolution.State == MchoseResolutionState.SharedFingerprint
-            && _cache.TryGetModel(handle, out var ackModel))
-            return ackModel;
+        if (resolution.State == MchoseResolutionState.SharedFingerprint)
+            return _cache.TryGetModel(handle, out var ackModel)
+                ? ackModel : OfficialProductName(handle.Info);
         return resolution.Model.Length > 0 ? resolution.Model : OfficialProductName(handle.Info);
     }
 
@@ -301,10 +303,10 @@ public sealed class MchosePlugin : BatteryPluginBase
             : base.BuildDeviceId(info);
 
     public override async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
         if (availableDevices.Count > 0) Engine.Prune(availableDevices);
-        var attached = await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        var attached = await base.AttachAsync(availableDevices, claims, reconcile).ConfigureAwait(false);
         var alive = ActiveSessionIds.ToHashSet();
         PruneFlags(KnownProbeConnection, alive);
         PruneFlags(_pushOnly, alive);
@@ -561,15 +563,16 @@ public sealed class MchosePlugin : BatteryPluginBase
     {
         var outcome = Engine.Poll(dev.Handle, RefOf(dev), dev.Protocol, IsWritesEnabled(SettingsKey),
             activeAllowed: MchoseActiveQueryPolicy.Allows(resolution, dev.Protocol));
-        if (outcome.Attempt == PollAttempt.NotAttempted) return null;
         if (outcome.Attempt == PollAttempt.Answered) ReportPollAnswered(dev);
-        else ReportPollFailure(dev);
-        if (outcome.Attempt != PollAttempt.Answered) return null;
+        else if (CountsAsPollFailure(outcome.Attempt)) ReportPollFailure(dev);
+        else return null;
 
         return resolution.Family == MchoseProtocolFamily.CzBlock
             ? MchoseSpecs.ResolveFull(outcome.Percent, outcome.Charging)
             : (outcome.Percent, outcome.Charging);
     }
+
+    internal static bool CountsAsPollFailure(PollAttempt attempt) => attempt == PollAttempt.NoResponse;
 
     private static DeviceRef RefOf(TrackedDevice dev)
         => new(dev.Status.Id, dev.Info.DevicePath, dev.Info.VendorId, dev.Info.ProductId);

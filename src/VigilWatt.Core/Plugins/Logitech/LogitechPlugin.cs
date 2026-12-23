@@ -164,9 +164,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     }
 
     public new async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
-        var centurion = await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        var centurion = await base.AttachAsync(availableDevices, claims, reconcile).ConfigureAwait(false);
         var legacy = await Task.Run(() => AttachCore(availableDevices, claims)).ConfigureAwait(false);
         return centurion.Concat(legacy).ToArray();
     }

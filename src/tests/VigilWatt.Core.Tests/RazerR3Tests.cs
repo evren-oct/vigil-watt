@@ -26,6 +26,10 @@ public class RazerR3Tests
     private static HidDeviceInfo Ys() => Info(0x0550, 0xFF00, 1);
     private static HidDeviceInfo Mac() => Info(0x0552, 0xFF00, 0, id: 1);
     private static HidDeviceInfo V3X() => Info(0x057D, 0xFF82, 1, feature: 64);
+    private static RazerBinding BindMac() => Bind(Ys()) with
+    {
+        Wire = RazerCatalog.Instance.WireProfileForTest("razer-race-mac"),
+    };
 
     [Fact]
     public void R3IdentityLedgerAndActualRuntimeAgree()
@@ -36,13 +40,13 @@ public class RazerR3Tests
         var ledger = document.RootElement.GetProperty("identityLedger").EnumerateArray().ToArray();
         var runtime = document.RootElement.GetProperty("devices").EnumerateArray().ToArray();
         Assert.Equal(runtime.Length, ledger.Count(r => r.GetProperty("adaptationStatus").GetString() == "supported"));
-        Assert.True(runtime.Length >= 120);
+        Assert.Equal(119, runtime.Length);
         var cases = new[]
         {
             Info(0x00A4, 1, 2, feature: 91), Info(0x00B3, 1, 2, feature: 91),
             Info(0x051C, 0xFF00, 1, 5, 64), Info(0x0528, 0xFF00, 1, feature: 64),
             Info(0x053A, 0xFF00, 0, id: 1), Info(0x0A49, 0xFF00, 1, 3),
-            Ys(), Mac(), Info(0x0565, 0xFF14, 1), Info(0x056B, 0xFF14, 1),
+            Ys(), Info(0x0565, 0xFF14, 1), Info(0x056B, 0xFF14, 1),
             Info(0x056E, 0xFF14, 1), Info(0x0574, 0xFF14, 1, 3),
             V3(0x0576), V3(0x0577), V3(0x0579), V3(0x057A), V3(0x0A4E), V3(0x0A55),
             Info(0x057C, 0xFF82, 1, feature: 64), V3X(), Info(0x0A5B, 0xFF82, 1, feature: 64),
@@ -54,11 +58,15 @@ public class RazerR3Tests
             Assert.True(plugin.CandidateForTest(info));
             Assert.False(new RazerPlugin().CandidateForTest(info));
             Assert.True(binding.Allows(ActiveOperation.BatteryRead));
-            Assert.Equal(info.ProductId is not (0x0550 or 0x0552), binding.Allows(ActiveOperation.ChargingRead));
+            Assert.Equal(info.ProductId != 0x0550, binding.Allows(ActiveOperation.ChargingRead));
             Assert.False(binding.Allows(ActiveOperation.DpiRead));
             Assert.False(binding.Allows(ActiveOperation.IdentityQuery));
         }
-        Assert.Equal(21, cases.Length);
+        Assert.Equal(20, cases.Length);
+        Assert.Null(RazerCatalog.Instance.Resolve(Mac()));
+        var paused = ledger.Single(row => row.GetProperty("pid").GetString() == "0552");
+        Assert.Equal("pending", paused.GetProperty("adaptationStatus").GetString());
+        Assert.Empty(paused.GetProperty("activeOperations").EnumerateArray());
         Assert.Null(RazerCatalog.Instance.Resolve(Info(0x057D, 0xFF90, 1, feature: 64)));
         Assert.Null(RazerCatalog.Instance.Resolve(Info(0x0A54, 0xFF82, 1, feature: 64)));
         Assert.Null(RazerCatalog.Instance.Resolve(Info(0x0574, 0xFF14, 1, 4)));
@@ -202,7 +210,7 @@ public class RazerR3Tests
     public void RaceOnlyPublishesAfterConfirmedRemoteRelease(bool mac)
     {
         var port = RacePort(mac);
-        var result = new RazerSession(Bind(mac ? Mac() : Ys()), port, _ => { }).Read();
+        var result = new RazerSession(mac ? BindMac() : Bind(Ys()), port, _ => { }).Read();
         Assert.Equal(RazerAttempt.Answered, result.Attempt);
         Assert.Equal(mac ? 38 : 72, result.Percent);
         Assert.Equal(ChargingState.Unknown, result.Charging);
@@ -228,6 +236,19 @@ public class RazerR3Tests
         port.WriteAllowed = true;
         Assert.Equal(RazerAttempt.NotAttempted, session.Read().Attempt);
         Assert.Equal(2, port.Sends.Count);
+    }
+
+    [Fact]
+    public void RaceAppModeCommitWithoutAckBlocksWithoutInventedRecovery()
+    {
+        var port = new Port();
+        var session = new RazerSession(BindMac(), port, _ => { });
+        Assert.Equal(RazerAttempt.TransportUnknown, session.Read().Attempt);
+        Assert.True(session.Blocked);
+        Assert.Single(port.Sends);
+        Assert.Equal(0x40, port.Sends[0].Bytes[1]);
+        Assert.Equal(RazerAttempt.NotAttempted, session.Read().Attempt);
+        Assert.Single(port.Sends);
     }
 
     private static byte Xor(byte[] data, int start, int end)

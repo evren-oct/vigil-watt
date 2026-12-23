@@ -15,30 +15,40 @@ public static class HidDeviceScanner
 
     /// <summary>只列接口路径，**不开任何句柄**（<see cref="Scan"/> 在它为每个新路径读 caps 之前先拿清单）。</summary>
     public static string[] EnumeratePaths()
+        => TryEnumeratePaths(out var paths) ? paths : Array.Empty<string>();
+
+    private static bool TryEnumeratePaths(out string[] paths)
     {
+        paths = Array.Empty<string>();
         var guid = NativeHid.GuidDeviceInterfaceHid;
         if (NativeHid.CM_Get_Device_Interface_List_SizeW(out uint size, ref guid, null,
-                NativeHid.CM_GET_DEVICE_INTERFACE_LIST_PRESENT) != 0 || size == 0)
-            return Array.Empty<string>();
+                NativeHid.CM_GET_DEVICE_INTERFACE_LIST_PRESENT) != 0)
+            return false;
+        if (size == 0) return true;
 
         var buffer = new char[size];
         if (NativeHid.CM_Get_Device_Interface_ListW(ref guid, null, buffer, size,
                 NativeHid.CM_GET_DEVICE_INTERFACE_LIST_PRESENT) != 0)
-            return Array.Empty<string>();
+            return false;
 
         // 多字符串（double-null 结尾）
-        return new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        paths = new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        return true;
     }
 
     public static List<HidDeviceInfo> Scan()
+        => ScanEnumeration().Devices;
+
+    public static HidEnumeration ScanEnumeration()
     {
         var list = new List<HidDeviceInfo>();
         var meta = new List<string>();
-        var paths = EnumeratePaths();
+        if (!TryEnumeratePaths(out var paths))
+            return new HidEnumeration(list, Array.Empty<string>(), IsComplete: false);
         if (paths.Length == 0)
         {
             lock (CacheGate) Cache.Clear();
-            return list;
+            return new HidEnumeration(list, paths, IsComplete: true);
         }
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -82,7 +92,7 @@ public static class HidDeviceScanner
             foreach (var m in meta) Log.Debug(m);
             foreach (var d in list) Log.Debug("  " + d);
         }
-        return list;
+        return new HidEnumeration(list, paths, IsComplete: true);
     }
 
     /// <summary>当前 HID 接口集合指纹（不含路径）：设备集合变化判定与后台匹配范围升级共用。</summary>
@@ -168,3 +178,9 @@ public static class HidDeviceScanner
         return api(handle, buffer, (uint)(buffer.Length * 2)) ? new string(buffer).TrimEnd('\0') : null;
     }
 }
+
+/// <summary>完整接口枚举快照；元数据读取可缺项，但 <see cref="Paths"/> 只在系统枚举成功时有效。</summary>
+public readonly record struct HidEnumeration(
+    List<HidDeviceInfo> Devices,
+    IReadOnlyList<string> Paths,
+    bool IsComplete);

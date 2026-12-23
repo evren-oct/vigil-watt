@@ -146,10 +146,10 @@ public sealed class HidDeviceHandle : IDisposable
         _handle = handle;
     }
 
-    internal HidDeviceHandle(HidDeviceInfo info, FileStream stream, byte? outputReportIdOverride)
+    internal HidDeviceHandle(HidDeviceInfo info, Stream stream, byte? outputReportId)
         : this(info, stream)
     {
-        _outputReportIdOverride = outputReportIdOverride;
+        _outputReportIdOverride = outputReportId;
         _hasOutputReportIdOverride = true;
     }
 

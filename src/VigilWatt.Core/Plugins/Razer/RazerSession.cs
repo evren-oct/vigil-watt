@@ -82,21 +82,22 @@ internal sealed partial class RazerSession
         {
             _percent = reading.Value;
             _needsBattery = probe && _profile.RepeatBatteryAfterProbe;
-            if (!_profile.Alternate)
-            {
-                // 可选充电失败不吞掉已经取得的电量。
-                var charge = Exchange(ActiveOperation.ChargingRead);
-                _charging = charge.Attempt == RazerAttempt.Answered ? charge.Value == 1 : null;
-            }
-        }
-        else
-        {
-            _charging = reading.Value == 1;
-            _needsBattery = true;
+            if (_profile.Alternate)
+                return new(RazerAttempt.Answered, _percent, ChargingState.Unknown);
+
+            // 可选充电失败不吞掉已经取得的电量。
+            var charge = Exchange(ActiveOperation.ChargingRead);
+            _charging = charge.Attempt == RazerAttempt.Answered ? charge.Value == 1 : null;
+            if (!Allowed(op)) return new(RazerAttempt.NotAttempted);
+            return new(RazerAttempt.Answered, _percent,
+                charge.Attempt == RazerAttempt.Answered ? Charging() : ChargingState.Unknown);
         }
 
         if (!Allowed(op)) return new(RazerAttempt.NotAttempted);
-        return new(RazerAttempt.Answered, _percent, Charging());
+        _charging = reading.Value == 1;
+        _needsBattery = true;
+        return new(RazerAttempt.Answered, null,
+            _percent.HasValue ? Charging() : ChargingState.Unknown);
     }
 
     private ChargingState Charging()

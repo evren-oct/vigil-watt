@@ -248,6 +248,25 @@ public sealed class BetopActiveGateTests
         Assert.Equal(0, probeFake.Length);
     }
 
+    [Fact]
+    public void PollDistinguishesBeforeSendFromSentWithoutResponse()
+    {
+        var info = Info(0x5158);
+        using var nonWritable = new MemoryStream(Array.Empty<byte>(), writable: false);
+        using var beforeSend = new HidDeviceHandle(info, nonWritable, outputReportId: 2);
+        beforeSend.Authorize(_ => true);
+        Assert.Equal(PollAttempt.FailedBeforeSend, GateEngine.Poll(
+            beforeSend, RefOf(info), "gate-active-only", writesEnabled: true, activeAllowed: true).Attempt);
+        Assert.Equal(0, nonWritable.Length);
+
+        using var silent = new MemoryStream();
+        using var noResponse = new HidDeviceHandle(info, silent, outputReportId: 2);
+        noResponse.Authorize(_ => true);
+        Assert.Equal(PollAttempt.NoResponse, GateEngine.Poll(
+            noResponse, RefOf(info), "gate-active-only", writesEnabled: true, activeAllowed: true).Attempt);
+        Assert.True(silent.Length > 0);
+    }
+
     [Theory]
     [InlineData(0x5158, CapabilityState.Supported)]
     [InlineData(0x5159, CapabilityState.Supported)]
@@ -416,4 +435,5 @@ public sealed class BetopActiveGateTests
             => null;
         protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev) => null;
     }
+
 }

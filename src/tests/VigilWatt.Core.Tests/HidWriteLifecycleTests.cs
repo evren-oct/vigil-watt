@@ -115,7 +115,7 @@ public sealed class HidWriteLifecycleTests
         Assert.NotEqual(first.SessionId, second.SessionId);
         first.Dispose();
         Assert.True(first.IsDisposed);
-        Assert.Equal(HidWriteOutcome.NotAttempted,
+        Assert.Equal(HidWriteOutcome.Quarantined,
             first.WriteOutputDetailed(
                 [1], TimeSpan.FromSeconds(1), ActiveOperation.BatteryRead).Outcome);
     }
@@ -213,8 +213,71 @@ public sealed class HidWriteLifecycleTests
             },
         };
 
-        Assert.Null(QueryRunner.Run(handle, active, ActiveOperation.BatteryRead));
+        Assert.Equal(QueryAttempt.NotAttempted,
+            QueryRunner.Run(handle, active, ActiveOperation.BatteryRead).Attempt);
         Assert.Equal(1, stream.WriteCount);
+    }
+
+    [Fact]
+    public void QueryRunnerPreservesBeforeSendNoResponseUnknownAndQuarantined()
+    {
+        var active = new ActiveSpec
+        {
+            Query = new QuerySpec { Fixed = [1] },
+            WindowMs = 5,
+            Attempts = 3,
+            Response = new FrameSpec
+            {
+                ReportId = [1],
+                Length = new IntMatch(1, null, null, null, null),
+            },
+        };
+
+        using var nonWritable = new NonWritableStream();
+        using var beforeSend = new HidDeviceHandle(Info(), nonWritable);
+        beforeSend.Authorize(_ => true);
+        Assert.Equal(QueryAttempt.FailedBeforeSend,
+            QueryRunner.Run(beforeSend, active, ActiveOperation.BatteryRead).Attempt);
+        Assert.Equal(0, nonWritable.WriteCount);
+
+        using var silent = new MemoryStream();
+        using var noResponse = new HidDeviceHandle(Info(), silent);
+        noResponse.Authorize(_ => true);
+        Assert.Equal(QueryAttempt.NoResponse,
+            QueryRunner.Run(noResponse, active, ActiveOperation.BatteryRead).Attempt);
+        Assert.True(silent.Length > 0);
+
+        using var failing = new FailingWriteStream();
+        using var unknown = new HidDeviceHandle(Info(), failing);
+        unknown.Authorize(_ => true);
+        Assert.Equal(QueryAttempt.TransportUnknown,
+            QueryRunner.Run(unknown, active, ActiveOperation.BatteryRead).Attempt);
+        Assert.Equal(QueryAttempt.Quarantined,
+            QueryRunner.Run(unknown, active, ActiveOperation.BatteryRead).Attempt);
+        Assert.Equal(1, failing.WriteCount);
+    }
+
+    private sealed class NonWritableStream : MemoryStream
+    {
+        public int WriteCount { get; private set; }
+        public override bool CanWrite => false;
+        public override Task WriteAsync(
+            byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            WriteCount++;
+            return base.WriteAsync(buffer, offset, count, cancellationToken);
+        }
+    }
+
+    private sealed class FailingWriteStream : MemoryStream
+    {
+        public int WriteCount { get; private set; }
+        public override Task WriteAsync(
+            byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            WriteCount++;
+            return Task.FromException(new IOException("injected write failure"));
+        }
     }
 
     private sealed class HangingStream : Stream

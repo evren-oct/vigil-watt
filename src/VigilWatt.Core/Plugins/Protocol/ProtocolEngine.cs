@@ -9,8 +9,11 @@ namespace VigilWatt.Core.Plugins.Protocol;
 internal enum PollAttempt
 {
     NotAttempted,
+    FailedBeforeSend,
     Answered,
-    Failed,
+    NoResponse,
+    TransportUnknown,
+    Quarantined,
 }
 
 /// <summary>一次轮询的结果。</summary>
@@ -158,12 +161,15 @@ internal sealed class ProtocolEngine
             return (spec.Name, listened.Percent, listened.Charging);
         }
 
-        if (spec.Active is { } active && writesEnabled && activeAllowed
-            && await QueryRunner.RunAsync(handle, active, ActiveOperation.BatteryRead)
-                .ConfigureAwait(false) is { } answered)
+        if (spec.Active is { } active && writesEnabled && activeAllowed)
         {
-            _probeLink[handle.Info.DevicePath] = answered.Link;
-            return (spec.Name, answered.Percent, answered.Charging);
+            var query = await QueryRunner.RunAsync(handle, active, ActiveOperation.BatteryRead)
+                .ConfigureAwait(false);
+            if (query.Attempt == QueryAttempt.Answered && query.Reading is { } answered)
+            {
+                _probeLink[handle.Info.DevicePath] = answered.Link;
+                return (spec.Name, answered.Percent, answered.Charging);
+            }
         }
 
         return null;
@@ -189,9 +195,18 @@ internal sealed class ProtocolEngine
         if (spec.Active is not { } active || !writesEnabled || !activeAllowed)
             return new PollOutcome(PollAttempt.NotAttempted, null, ChargingState.Unknown);
 
-        return QueryRunner.Run(handle, active, ActiveOperation.BatteryRead, windowMs) is { } reading
-            ? new PollOutcome(PollAttempt.Answered, reading.Percent, ApplyDebounce(spec, dev, reading))
-            : new PollOutcome(PollAttempt.Failed, null, ChargingState.Unknown);
+        var query = QueryRunner.Run(handle, active, ActiveOperation.BatteryRead, windowMs);
+        if (query.Attempt == QueryAttempt.Answered && query.Reading is { } reading)
+            return new PollOutcome(PollAttempt.Answered, reading.Percent, ApplyDebounce(spec, dev, reading));
+        var attempt = query.Attempt switch
+        {
+            QueryAttempt.FailedBeforeSend => PollAttempt.FailedBeforeSend,
+            QueryAttempt.NoResponse => PollAttempt.NoResponse,
+            QueryAttempt.TransportUnknown => PollAttempt.TransportUnknown,
+            QueryAttempt.Quarantined => PollAttempt.Quarantined,
+            _ => PollAttempt.NotAttempted,
+        };
+        return new PollOutcome(attempt, null, ChargingState.Unknown);
     }
 
     /// <summary>被动帧解析。帧结构不匹配返回 null；电量越界的帧返回 Percent=null 但保留链路位与遥测。</summary>

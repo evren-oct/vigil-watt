@@ -298,7 +298,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     private DeviceClaimRegistry _claims = null!;
 
     public virtual async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
         _writesRevoked = false;
         _claims = claims;
@@ -307,10 +307,9 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             .Select(d => d.DevicePath)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        // 先释放"这一轮扫描里已经不在"的接口：同轮重连（旧路径消失、新路径出现）时，
-        // 旧条目必须先下线，否则新接口会被当成重复设备、或者与旧条目并成一条。
-        // 空扫描视为枚举失败（同 ReconcileRemovals），不动任何条目。
-        if (availableDevices.Count > 0)
+        // 默认按完整扫描释放；DeviceManager 传入权威路由候选时，旧接口先离线再允许同轮新会话发布。
+        // 默认模式的空扫描仍视为枚举失败，不动任何条目。
+        if (!reconcile || availableDevices.Count > 0)
         {
             foreach (var path in _devices.Keys.ToList())
             {
@@ -322,7 +321,9 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 gone.Status.IsOnline = false;
                 gone.Status.LastUpdated = DateTimeOffset.Now;
                 _claims.Release(path, gone.Claim);
-                Log.Info($"{DisplayName} 设备已移除: {path}");
+                Log.Info(reconcile
+                    ? $"{DisplayName} 设备已移除: {path}"
+                    : $"{DisplayName} 接口不再匹配或路由，释放旧会话: {path}");
                 claimed.Add(gone.Status);
             }
         }
@@ -337,8 +338,10 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             StopPassiveListen(dropped);
             DisposeDeviceHandle(dropped.Handle);
             dropped.Status.IsOnline = false;
+            dropped.Status.LastUpdated = DateTimeOffset.Now;
             _claims.Release(path, dropped.Claim);
             Log.Info($"{DisplayName} 同一设备的另一条接口已接管，释放: {path}");
+            claimed.Add(dropped.Status);
         }
 
         // 第一遍（快）：已有设备直接返回；筛出本轮需要新探测的接口（冷却中/被他人认领的跳过）
@@ -428,10 +431,15 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             CommitProbes(outcomes, claimed);
         }
 
-        // 已拔出的设备
-        claimed.AddRange(ReconcileRemovals(availableDevices));
+        // 完整物理枚举由 DeviceManager 先行观察；旧调用方仍可用默认值保留原语义。
+        if (reconcile)
+            claimed.AddRange(ReconcileRemovals(availableDevices));
         return claimed;
     }
+
+    public virtual bool IsKnownMatchCandidate(HidDeviceInfo info) => false;
+
+    public virtual void ObserveFullEnumeration(IReadOnlyCollection<string> presentPaths, bool isComplete) { }
 
     /// <summary>只拆"扫描结果里已经没有"的设备：关句柄、停监听、释放认领，不探测也不写帧。</summary>
     public IReadOnlyList<DeviceStatus> ReconcileRemovals(IReadOnlyList<HidDeviceInfo> availableDevices)
@@ -578,10 +586,6 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 _claims.Release(o.Info.DevicePath, o.Claim);
                 continue;
             }
-
-            // 同一台设备在本轮里先下线又在新路径上认领回来（同轮重连）：只报新的一条，
-            // 别让上层看到"离线 → 在线"两条同 ID 的快照。
-            claimed.RemoveAll(d => string.Equals(d.Id, id, StringComparison.Ordinal));
 
             var status = new DeviceStatus
             {

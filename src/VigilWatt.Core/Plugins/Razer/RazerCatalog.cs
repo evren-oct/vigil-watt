@@ -129,6 +129,8 @@ internal sealed class RazerCatalog
 
     public ProtocolSpec? Protocol(string name) => _bundle.Protocols.GetValueOrDefault(name);
 
+    internal RazerWireProfile WireProfileForTest(string name) => _profiles[name];
+
     private static string Read(string name)
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)

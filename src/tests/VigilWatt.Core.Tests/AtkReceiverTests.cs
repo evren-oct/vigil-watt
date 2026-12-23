@@ -21,7 +21,11 @@ public class AtkReceiverTests
         };
 
     private static T Invoke<T>(AtkPlugin plugin, string method, object argument)
-        => (T)typeof(AtkPlugin).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!
+        => (T)typeof(AtkPlugin)
+            .GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
+            .Single(candidate => candidate.Name == method
+                && candidate.GetParameters() is [var parameter]
+                && parameter.ParameterType.IsInstanceOfType(argument))
             .Invoke(plugin, [argument])!;
 
     [Theory]

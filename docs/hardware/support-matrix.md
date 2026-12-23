@@ -2,18 +2,21 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-12-14。改状态时同时改这一行。
+> 最后核对：2026-12-23。改状态时同时改这一行。
 
 ## 状态口径
 
 - **本机已验证**：维护者本机有该设备，读数与官方软件或系统设置对照过。
 - **贡献者真机**：社区贡献者真机验证，维护者未复测。
 - **官方实现支持**：厂商官方客户端运行时实现已完整核对，维护者认可为支持证据；仍需真机复测。
-- **仅实现待验**：代码已接入，但没有对应真机的电量读数。
+- **已适配、待验证**（含原「仅实现待验」「官方实现支持」）：软件运行目录、协议族和查询许可已实现，有可追溯来源；尚未在 VigilWatt 真机核验。计入软件支持范围。
+- **待适配**：身份已登记，但未完成运行映射或证据不足，不参与主动查询。
 - **未实现**：只有协议资料或采集包，没有插件。
 - **不支持**：已确认主机侧无电量通道，不再投入。
 
 > 2026-11-23 统一口径：旧 `README.md` 曾把部分贡献者设备写成「本机验证」，本表按 `handoff.md` 的保守口径改为「贡献者真机」；若维护者后来已复测，直接改这一列并注明日期。
+
+> 2026-12-23 雷蛇统计：169 条参考身份中 120 条实际软件支持（79 鼠标/接收器、20 键盘、21 耳机身份，非物理型号数），6 条待适配，43 条不适用电量监控。新增 115 条均待本项目真机核验（含 R1 的 00E3、R2 的 93 项及 R3 的 21 项）。逐条来源见 [雷蛇目录](../../src/VigilWatt.Core/Plugins/Razer/razer-catalog.json)。
 
 默认开关来自 `src/VigilWatt.Core/Settings/AppSettings.cs` 的 `PluginEnabled` 默认表；会写帧的插件默认关，纯被动插件默认开。
 
@@ -86,6 +89,70 @@
 | 雷蛇 RAZER | BlackShark V2 Pro | `1532:0555` | 独立 PA 协议 | 贡献者真机 | 关 | [razer-headset.md](devices/razer-headset.md) |
 | 雷蛇 RAZER | Viper V3 Pro SE | `1532:00DF` | 零权限 Feature | 贡献者真机 | 关 | [razer-viper-se.md](devices/razer-viper-se.md) |
 | 雷蛇 RAZER | Kraken V4 | `1532:056C` | 64 字节 `0x02` | 仅实现待验 | 关 | [razer-kraken.md](devices/razer-kraken.md) |
+| 雷蛇 RAZER | Basilisk V4 Pro（接收器） | `1532:00E3` | 经典 90 字节 Feature，严格 MI_03 消费控制 | 仅实现待验（外部 Windows 电量与 Synapse 对照，非本项目真机） | 关 | [razer.md](brands/razer.md) §8 |
+| 雷蛇 RAZER | Naga Epic | `1532:001F` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Mamba 2012 | `1532:0024 / 1532:0025` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Ouroboros | `1532:0032` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Naga Epic Chroma | `1532:003E / 1532:003F` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Mamba | `1532:0044 / 1532:0045` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Lancehead | `1532:0059 / 1532:005A` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Atheris | `1532:0062` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Lancehead Wireless | `1532:006F / 1532:0070` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Mamba Wireless | `1532:0072 / 1532:0073` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Click | `1532:0077 / 1532:0080` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper Ultimate | `1532:007A / 1532:007B` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathAdder V2 Pro | `1532:007C / 1532:007D` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk X HyperSpeed | `1532:0083` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk Ultimate | `1532:0086 / 1532:0088` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Naga Pro | `1532:008F / 1532:0090` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Orochi V2 | `1532:0094 / 1532:00E0` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Click Mini | `1532:009A` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathAdder V2 X HyperSpeed | `1532:009C` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper Mini SE | `1532:009E / 1532:009F` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper V2 Pro | `1532:00A5 / 1532:00A6` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Naga V2 Pro | `1532:00A7 / 1532:00A8` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V3 Pro | `1532:00AA / 1532:00AB` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Cobra Pro | `1532:00AF / 1532:00B0` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Naga V2 HyperSpeed | `1532:00B4` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathAdder V3 Pro | `1532:00B6 / 1532:00B7 / 1532:00C2 / 1532:00C3` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper V3 HyperSpeed | `1532:00B8` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V3 X HyperSpeed | `1532:00B9` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathAdder V4 Pro | `1532:00BE / 1532:00BF / 1532:00EF / 1532:00F0` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper V3 Pro | `1532:00C0 / 1532:00C1` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathAdder V3 HyperSpeed | `1532:00C4 / 1532:00C5` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Click V2 Vertical | `1532:00C7 / 1532:00C8` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V3 Pro 35K | `1532:00CC / 1532:00CD` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Click V2 | `1532:00D0 / 1532:00D1` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk Mobile | `1532:00D3 / 1532:00D4` | 90 字节 Feature；仅电量 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V3 Pro 35K Phantom Green | `1532:00D6 / 1532:00D7` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Cobra HyperSpeed | `1532:00DA / 1532:00DB` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Viper V3 Pro SE | `1532:00DE` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V4 Pro | `1532:00E2` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Naga V3 Pro | `1532:00E7 / 1532:00E8` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Basilisk V4 HyperSpeed | `1532:00EA / 1532:00EB` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V3 Mini HyperSpeed | `1532:0258 / 1532:0271` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V3 Pro | `1532:025A / 1532:025C` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathStalker V2 Pro | `1532:0292 / 1532:0290` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | DeathStalker V2 Pro TKL | `1532:0298 / 1532:0296` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V4 Mini HyperSpeed | `1532:02B9 / 1532:02BA` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V4 TKL HyperSpeed | `1532:02D7 / 1532:02D5` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Joro | `1532:02CD` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V4 Low-Profile HyperSpeed | `1532:02CC / 1532:02C9` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | BlackWidow V4 Low-Profile TKL HyperSpeed | `1532:02D4 / 1532:02D2` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Type Ultra | `1532:027B` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Pro Type Ergo | `1532:02C4 / 1532:02C2` | 90 字节 Feature；电量＋充电 | 已适配、待验证（公开协议及接口来源） | 关 | [razer.md](brands/razer.md) §8.4 |
+| 雷蛇 RAZER | Mouse Dock Pro（配对鼠标） | `1532:00A4` | 90 字节 Feature；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | HyperPolling Wireless Dongle（配对鼠标） | `1532:00B3` | 90 字节 Feature；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Nari / BlackShark V2 Pro (2020) | `1532:051C / 1532:0528` | Feature FF；粗粒度电量＋电源状态 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Barracuda Pro | `1532:053A` | PA report 01；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | BlackShark V2 Pro Xbox | `1532:0A49` | PA report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Barracuda X (2022) | `1532:0550 / 1532:0552` | Airoha RACE；电量（0552 电压换算估计，不推断充电） | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | BlackShark V2 HyperSpeed | `1532:0565 / 1532:056E` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Kraken V4（USB 有线） | `1532:056B` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | Barracuda X Chroma | `1532:0574` | MediaTek report 02；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | BlackShark V3 / V3 Pro | `1532:0576 / 1532:0577 / 1532:0579 / 1532:057A` | MediaTek report 02；五分钟限频 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | BlackShark V3 Pro Xbox | `1532:0A4E / 1532:0A55` | MediaTek report 02；五分钟限频 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
+| 雷蛇 RAZER | BlackShark V3 X / Xbox | `1532:057C / 1532:057D / 1532:0A5B` | Feature 07；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 华硕 ASUS ROG | Strix Scope II 96 | `0B05:1ACE` | 接收器分组 + 通道 2 查询 | 贡献者真机 | 关 | [asus-rog.md](brands/asus-rog.md) |
 | 索尼 SONY | INZONE H9 II | `054C:0FA8` | `0xFF04` SET_REPORT | 贡献者真机 | 关 | [inzone-h9.md](devices/inzone-h9.md) |
 | 墨将 MOJHON | 烈风2 GALE2 | `E2B7:122C` | 厂商页 `A5 04 04` | 贡献者真机 | 关 | [mojhon.md](brands/mojhon.md) §7.4 |

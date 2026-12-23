@@ -45,10 +45,6 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusKeyboardCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Asus\AsusHeadsetCodec.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerHeadsetCodec.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerViperSeCodec.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerDeviceProfile.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerReadingState.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Thunderobot\ThunderobotCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Akg\AkgN9Codec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Akg\AkgN9PacketAssembler.cs" />
@@ -58,6 +54,13 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaHero68Transport.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Aula\AulaPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Ajazz\AjazzCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerCatalog.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerFrameCodec.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerSession.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerAdvancedSession.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerPluginBase.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerPlugin.cs" />
+    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerMainPollPlugin.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\BatteryPluginBase.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\AppSettings.cs" />
     <Compile Include="..\..\VigilWatt.Core\Settings\DeviceIconSelection.cs" />
@@ -129,8 +132,6 @@
     <Compile Include="..\..\VigilWatt.Core\Plugins\Hecate\HecateCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Delux\DeluxCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Delux\DockChargeFilter.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerCodec.cs" />
-    <Compile Include="..\..\VigilWatt.Core\Plugins\Razer\RazerKrakenCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Sony\InzoneCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Ganss\GanssCodec.cs" />
     <Compile Include="..\..\VigilWatt.Core\Plugins\Flydigi\FlydigiCodec.cs" />
@@ -273,6 +274,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Mchose\specs\mchose-k7-ultra.protocols.json">
       <LogicalName>VigilWatt.Core.Plugins.Mchose.specs.mchose-k7-ultra.protocols.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Razer\razer-catalog.json">
+      <LogicalName>VigilWatt.Core.Plugins.Razer.razer-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Razer\specs\razer.protocols.json">
+      <LogicalName>VigilWatt.Core.Plugins.Razer.specs.razer.protocols.json</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\VigilWatt.Core\Plugins\Rapoo\rapoo-catalog.json">
       <LogicalName>VigilWatt.Core.Plugins.Rapoo.rapoo-catalog.json</LogicalName>

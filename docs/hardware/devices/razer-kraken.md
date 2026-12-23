@@ -32,13 +32,13 @@
 ## 3. 每轮只发一条
 
 接收器对同一时刻的第二帧不应答，所以插件按设备**交替**：第 N 轮问电量、第 N+1 轮问充电，
-读到电量时沿用上次的充电状态，读到充电时沿用上次的电量。见 `RazerKrakenPlugin._turns`。
+读到电量时沿用上次的充电状态，读到充电时沿用上次的电量。新实现的交替状态见 `RazerSession`，按句柄隔离。
 
 充电标志：`1` = 充电中；`0` = 未充电（100% 时由 `ChargingStateMap` 收尾成"已充满"）。
 
 ## 4. 与其它雷蛇插件的关系
 
-`RazerKrakenPlugin` 是独立插件类，但 `Name` 同为 `Razer`、共用「雷蛇 / RAZER」这一个开关，
+`RazerMainPollPlugin` 是主轮询调度 adapter，与快速发现 adapter 共享目录，`Name` 同为 `Razer`、共用「雷蛇 / RAZER」这一个开关，
 设置页按 Name 去重后只出一行（`AGENTS.md` §9）。
 
 ## 5. 未验证项

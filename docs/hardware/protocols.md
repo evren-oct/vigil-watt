@@ -49,6 +49,9 @@
 | 雷蛇 RAZER | 毒蝰 V4 Pro（接收器 / 本体） | `1532:00E6` / `00E5` | [razer.md](brands/razer.md) | 贡献者真机 100%；充电态 Unknown |
 | 雷蛇 RAZER | BlackShark V2 Pro (2023) / Viper V3 Pro SE | `1532:0555` / `00DF` | [razer-headset.md](devices/razer-headset.md) · [razer-viper-se.md](devices/razer-viper-se.md) | 贡献者真机 77% / 58% |
 | 雷蛇 RAZER | Kraken V4 耳机（接收器） | `1532:056C` | [razer-kraken.md](devices/razer-kraken.md) | 贡献者声明 |
+| 雷蛇 RAZER | Basilisk V4 Pro（接收器） | `1532:00E3` | [razer.md](brands/razer.md) §8 | 仅实现待验，电量查询单独许可 |
+| 雷蛇 RAZER | 批量鼠标与键盘 | 93 个新增 PID，详见[支持矩阵](support-matrix.md) | [razer.md](brands/razer.md) §8.4 | 已适配、待验证，分项许可 |
+| 雷蛇 RAZER | R3 音频与共享接收器 | 21 个新增 PID，详见[支持矩阵](support-matrix.md) | [razer.md](brands/razer.md) §8.6 | 已适配、待验证；V3 五分钟限频 |
 | 华硕 ASUS ROG | Strix Scope II 96（Omni 接收器） | `0B05:1ACE` | [asus-rog.md](brands/asus-rog.md) | 贡献者真机 95% |
 | 前行者 EWEADN | X87 键盘 / S9 鼠标 | `0C45:FEFE` / `372E:1026` | [eweadn.md](brands/eweadn.md) | 贡献者真机 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |

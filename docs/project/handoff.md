@@ -27,6 +27,8 @@
 - **迈从身份账本切换（2026-12-13/15）**：新增 `specs/mchose.identities.json`、`MchoseIdentityResolver`、`MchoseProtocolRegistry`、`Mchose0x4DFrame`；`41E4:2001` / `3837:100C` / `3837:4245` 只作 transport，`5253:1020` 降 candidate。PR #138 的 G87 V3（`0x2029`/flags `0x03`）与 PR #121 的 G98 V3（`0x2025`/flags `0x01`）已升 active；K87 V3 仍 candidate。显示名只取官方型号或 HID `Product`，不加前缀或接收器后缀。见 [基线报告](../reviews/2026-12-13-mchose-identity-baseline.md) §5。
 - **协议治理 S0–S6（2026-12-21）**：按 [执行追踪](../reviews/2026-12-21-protocol-governance-trace.md) 完成操作许可分离、通用候选归属、句柄级授权/写终态、会话代次与迈从能力清理；直接 HID 生产入口已迁到显式操作许可，最终构建/测试与真机待验清单以该追踪为准，不宣称 Beta 可发布。
 
+- **雷蛇厂商治理（2026-12-23）**：独立目录、协议族、会话实现，原实现留测试对照；R3 已新增耳机及共享接收器 21 个身份；最新统计及真机验证见 [support-matrix.md](../hardware/support-matrix.md)。验收与证据账本见 [razer.md](../hardware/brands/razer.md) §8。
+
 ## 2. 设备清单
 
 逐台的验证状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。本机已验证的只有 §1 第 2 条列出的那些；其余条目不要把「代码已接入」当成「已验证」。

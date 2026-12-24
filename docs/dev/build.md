@@ -119,8 +119,8 @@ dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug 
 
 **优先在沙箱外执行**（见 §0）。沙箱内 vstest 会连不上 testhost；这不是代码问题，也不是缺运行时。
 
-xUnit 项目（`net8.0-windows10.0.19041.0`、x64），通过 `<ProjectReference>` 消费正式 `VigilWatt.Core` 程序集；只保留 App 6 条与 ProtocolCapture 3 条纯逻辑 `<Compile Include>`，不再链接或重复嵌入 Core 源码/资源。Core 的内部类型由 `InternalsVisibleTo("VigilWatt.Core.Tests")` 提供给测试，13 个生产资源只随 Core 程序集输出。
-**测试边界现在是正式 Core 程序集**：Core 类型、插件发现与嵌入资源都由同一份 `VigilWatt.Core.dll` 提供；新增纯逻辑随 Core 编译即可被测试直接引用，不再维护 Core 文件链接清单。结构一致性由 `python scripts/check-test-architecture.py` 守住（见 `docs/dev/review-standard.md` R8）。
+xUnit 项目（`net8.0-windows10.0.19041.0`、x64），通过 `<ProjectReference>` 消费正式 `VigilWatt.Core` 程序集；只保留 App 6 条与 ProtocolCapture 3 条纯逻辑 `<Compile Include>`，不再链接或重复嵌入 Core 源码/资源。Core 的内部类型由 `InternalsVisibleTo("VigilWatt.Core.Tests")` 提供给测试，生产资源只随 Core 程序集输出。
+**测试边界现在是正式 Core 程序集**：Core 类型、插件发现与嵌入资源都由同一份 `VigilWatt.Core.dll` 提供；新增纯逻辑随 Core 编译即可被测试直接引用，不再维护 Core 文件链接清单。结构一致性由 `python scripts/check-test-architecture.py` 守住（见 `docs/dev/review-standard.md` R8）。类型重复检查仅比较 Core 业务类型，排除编译器生成的辅助类型；插件发现与资源保留既有最低回归基线，新增插件和资源自动纳入检查，不锁定总数。
 
 **绝不要并行跑 `dotnet build` 和 `dotnet test`**：会抢 `bin/` 锁，构建报 MSB4166 被掐死、测试吐假的"测试主机进程崩溃"。
 

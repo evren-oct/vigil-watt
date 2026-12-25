@@ -792,7 +792,7 @@ public sealed partial class DevicesPage : Page
         Frame.Navigate(typeof(DeviceDetailPage), id);
     }
 
-    /// <summary>悬停换底色：卡片不再描边，ListViewItem 的悬停底被卡片盖住。</summary>
+    /// <summary>悬停换底色：卡片底由代码铺上，离开时清掉本地值回落样式底，主题切换也能跟着变。</summary>
     private void DeviceRow_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         if (sender is Border border && HoverFill is { } brush) border.Background = brush;

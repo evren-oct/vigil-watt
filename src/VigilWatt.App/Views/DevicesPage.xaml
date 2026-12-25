@@ -56,6 +56,7 @@
             </HyperlinkButton>
         </Grid>
 
+        <!-- 每台一张带 1px 边框的卡片：一卡多行时分不清哪行属于哪台设备（2026-12-25 截图反馈） -->
         <ListView x:Name="DeviceList" Grid.Row="1" Margin="0,24,0,0" SelectionMode="None"
                   IsItemClickEnabled="True" ItemClick="DeviceRow_Click">
             <ListView.Resources>
@@ -77,17 +78,15 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="v:DeviceRowModel">
-                    <Border Style="{StaticResource DeviceCardStyle}"
-                            Padding="18,20"
-                            Margin="0,0,0,12"
+                    <Border Style="{StaticResource DeviceCardStyle}" Padding="18,12" Margin="0,0,0,8"
                             RightTapped="DeviceRow_RightTapped"
                             PointerEntered="DeviceRow_PointerEntered"
                             PointerExited="DeviceRow_PointerExited">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" MinHeight="60">
                             <controls:DeviceIconPresenter Grid.Column="0" VerticalAlignment="Center"
                                                           Icon="{x:Bind Icon, Mode=OneWay}"
                                                           IconColor="{x:Bind IconColor, Mode=OneWay}" />
-                            <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                Style="{StaticResource AppDeviceNameStyle}"
@@ -115,39 +114,26 @@
                                     </Border>
                                     <FontIcon Glyph="&#xE945;" FontSize="14"
                                               VerticalAlignment="Center"
-                                              Foreground="{x:Bind ProgressBrush, Mode=OneWay}"
+                                              Foreground="{x:Bind StatusBrush, Mode=OneWay}"
                                               Visibility="{x:Bind IsCharging, Mode=OneWay}" />
                                 </StackPanel>
-                                <ProgressBar Value="{x:Bind Progress, Mode=OneWay}" Maximum="100" Height="4"
-                                             CornerRadius="2" Foreground="{x:Bind ProgressBrush, Mode=OneWay}" />
-                                <!-- 设备详情：指针指标行 + 协议/剩余时间/更新时间副行；没有指标的设备指标行折叠 -->
-                                <StackPanel Spacing="4">
-                                    <TextBlock FontSize="11" Visibility="{x:Bind HasPointer, Mode=OneWay}"
-                                               TextTrimming="CharacterEllipsis">
-                                        <Run Text="{x:Bind DpiLabel, Mode=OneWay}" Foreground="{x:Bind DpiLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
-                                        <Run Text=" " />
-                                        <Run Text="{x:Bind DpiValue, Mode=OneWay}" Foreground="{x:Bind DpiValueBrush, Mode=OneWay}" />
-                                        <Run Text="{x:Bind LevelSeparator, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                        <Run Text="{x:Bind LevelLabel, Mode=OneWay}" Foreground="{x:Bind LevelLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
-                                        <Run Text=" " />
-                                        <Run Text="{x:Bind LevelValue, Mode=OneWay}" Foreground="{x:Bind LevelValueBrush, Mode=OneWay}" />
-                                        <Run Text="{x:Bind RateSeparator, Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                        <Run Text="{x:Bind RateLabel, Mode=OneWay}" Foreground="{x:Bind RateLabelBrush, Mode=OneWay}" FontWeight="SemiBold" />
-                                        <Run Text=" " />
-                                        <Run Text="{x:Bind RateValue, Mode=OneWay}" Foreground="{x:Bind RateValueBrush, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock Text="{x:Bind SubText, Mode=OneWay}" FontSize="11"
-                                               TextTrimming="CharacterEllipsis"
-                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                </StackPanel>
+                                <!-- 副行只留一行摘要：状态/剩余时间 + 指针指标，统一中性灰；没有内容时整行折叠 -->
+                                <TextBlock Text="{x:Bind MetaText, Mode=OneWay}" FontSize="13"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                           Visibility="{x:Bind HasMeta, Mode=OneWay}" />
                             </StackPanel>
-                            <TextBlock Grid.Column="2" MinWidth="64" TextAlignment="Right"
-                                       VerticalAlignment="Center"
-                                       Foreground="{x:Bind PercentBrush, Mode=OneWay}">
-                                <Run Text="{x:Bind PercentNumber, Mode=OneWay}" FontSize="22" FontWeight="Bold" />
-                                <Run Text="{x:Bind PercentUnit, Mode=OneWay}" FontSize="13"
-                                     Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            </TextBlock>
+                            <!-- 电量环：与详情页同款，环心只放数字（不带 %）；无读数时环只画轨道 -->
+                            <Grid Grid.Column="2" Width="60" Height="60" VerticalAlignment="Center">
+                                <controls:BatteryRing Percent="{x:Bind PercentValue, Mode=OneWay}"
+                                                      IsKnown="{x:Bind HasReading, Mode=OneWay}"
+                                                      RingColor="{x:Bind StatusColor, Mode=OneWay}"
+                                                      Diameter="60" StrokeWidth="4.5" />
+                                <TextBlock Text="{x:Bind PercentNumber, Mode=OneWay}" FontSize="17"
+                                           FontWeight="Bold" TextAlignment="Center"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{x:Bind StatusBrush, Mode=OneWay}" />
+                            </Grid>
                         </Grid>
                     </Border>
                 </DataTemplate>

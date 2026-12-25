@@ -67,7 +67,8 @@ public sealed class EweadnPlugin : BatteryPluginBase
     {
         if (info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
             && info.UsagePage == KeyboardUsagePage && info.Usage == KeyboardUsage)
-            return info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
+            return !Aula.AulaCatalog.Reserved(info.VendorId, info.ProductId, info.Product)
+                && info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
 
         return info.VendorId == MouseVid && info.ProductId == MousePid
             && info.UsagePage == MouseUsagePage && info.Usage == MouseUsage;

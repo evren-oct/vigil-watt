@@ -8,14 +8,41 @@ using VigilWatt.Core.Utils;
 namespace VigilWatt.Core.Plugins.Aula;
 
 /// <summary>
-/// 功 能： 狼蛛 2.4G 插件：F99 / F99 Pro / HERO 68 键盘（会话）与 L9 Ultra 鼠标（查询）；G9 耳机是独立的被动插件。
+/// 功 能： 狼蛛键鼠遥测，G9 耳机独立监听。
 /// 2026/10/19 15:10:00 xliu；2026/10/23 扩展 HERO 68 Air；2026/10/25 并入 L9 Ultra。
 /// 协议与验证范围见 docs/hardware/brands/aula.md；与迈从 G75 / 凌豹 K98 共用 3554:FA09，靠会话 ACK 型号分流（§1.1）。
 /// </summary>
 public sealed class AulaPlugin : BatteryPluginBase
 {
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
-        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+        => AulaCatalog.Match(info) is { } route
+            ? !route.Passive && operation == ActiveOperation.BatteryRead
+            : IsF99Interface(info) ? operation == ActiveOperation.IdentityQuery
+            : IsHeroInterface(info) ? operation is ActiveOperation.IdentityQuery or ActiveOperation.BatteryRead
+            : IsL9Interface(info) && operation == ActiveOperation.BatteryRead;
+
+    private readonly ConditionalWeakTable<HidDeviceHandle, Model> _models = new();
+    private sealed class Model { public ushort Code; }
+
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => ReferenceEquals(AulaCatalog.Match(opened), AulaCatalog.Match(current));
+
+    protected override bool FeatureOnly(HidDeviceInfo info) => AulaCatalog.Match(info)?.Feature == true;
+
+    protected override HidDeviceHandle OpenDevice(HidDeviceInfo info)
+        => AulaCatalog.Match(info)?.Passive == true ? info.OpenRead() : base.OpenDevice(info);
+
+    protected override bool ShouldListen(TrackedDevice device)
+        => AulaCatalog.Match(device.Handle.Info)?.Passive == true;
+
+    protected override (int? Percent, ChargingState Charging, bool Offline)? TryParsePassiveInput(
+        TrackedDevice dev, byte[] input)
+    {
+        var r = AulaCatalog.Match(dev.Handle.Info);
+        if (r?.Passive != true || r.Key != dev.Protocol || AulaCatalog.Decode(r, input) is not { } value) return null;
+        return (value.Percent, value.Charging, false);
+    }
+
 
     internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
         HidDeviceInfo info)
@@ -52,12 +79,12 @@ public sealed class AulaPlugin : BatteryPluginBase
     public override DeviceKind Kind => DeviceKind.Unknown;
 
     protected override DeviceKind ResolveKind(string protocol)
-        => protocol == ProtocolL9 ? DeviceKind.Mouse : DeviceKind.Keyboard;
+        => AulaCatalog.Kind(protocol) ?? (protocol == ProtocolL9 ? DeviceKind.Mouse : DeviceKind.Keyboard);
 
     /// <summary>失败后 10 秒内不再开会话。不进 15 秒发现，写入留在 60 秒主轮询。</summary>
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(10);
 
-    /// <summary>没有周期性心跳，沉默无意义；查询失败由插件自己报账。</summary>
+    /// <summary>接收器静默不能证明设备离线。</summary>
     protected override OfflinePolicy Offline { get; } = new()
     {
         Silence = TimeSpan.Zero,
@@ -65,7 +92,7 @@ public sealed class AulaPlugin : BatteryPluginBase
     };
 
     protected override bool IsCandidate(HidDeviceInfo info)
-        => IsHeroInterface(info) || IsF99Interface(info) || IsL9Interface(info);
+        => IsHeroInterface(info) || IsF99Interface(info) || IsL9Interface(info) || AulaCatalog.Match(info) != null;
 
     private static bool IsF99Interface(HidDeviceInfo info)
         => info.VendorId == AulaVid && info.ProductId == F99ProPid
@@ -100,26 +127,40 @@ public sealed class AulaPlugin : BatteryPluginBase
     /// <summary>探测：L9 发一条状态查询；F99 Pro 开会话等 0A 推送。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
+        if (AulaCatalog.Match(handle.Info) is { } route)
+        {
+            var reading = AulaBatteryReader.Read(handle, route);
+            return reading is { } result ? (route.Key, result.Percent, result.Charging) : null;
+        }
         if (IsL9Interface(handle.Info))
         {
             var l9 = QueryL9Async(handle, TimeSpan.FromMilliseconds(1200)).GetAwaiter().GetResult();
             return l9 is { } l ? (ProtocolL9, l.Percent, l.Charging) : null;
         }
 
+        if (!IsF99Interface(handle.Info)) return null;
         var read = TryRead(handle);
         return read is { } value ? (ProtocolF99, value.Percent, value.Charging) : null;
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
-        if (!CanWrite(dev)) return null;
+        if (!CanWrite(dev) || ShouldListen(dev)) return null;
+        if (AulaCatalog.Match(dev.Handle.Info) is { } route)
+        {
+            if (dev.Protocol != route.Key) return null;
+            var result = AulaBatteryReader.Read(dev.Handle, route);
+            if (result.HasValue) ReportPollAnswered(dev);
+            return result;
+        }
 
         var read = dev.Protocol switch
         {
             ProtocolHero => _heroTransports.GetValue(dev.Handle, h => new AulaHero68Transport(h, () => WritesEnabled))
                 .ReadBatteryAsync().GetAwaiter().GetResult(),
             ProtocolL9 => QueryL9Async(dev.Handle, TimeSpan.FromMilliseconds(800)).GetAwaiter().GetResult(),
-            _ => TryRead(dev.Handle),
+            ProtocolF99 when IsF99Interface(dev.Handle.Info) => TryRead(dev.Handle),
+            _ => null,
         };
         if (read.HasValue) ReportPollAnswered(dev);
         else ReportPollFailure(dev);
@@ -130,7 +171,7 @@ public sealed class AulaPlugin : BatteryPluginBase
         => Probe(handle);
 
     /// <summary>发开会话帧，等 0A 推送或 4A 响应；拿不到返回 null。ACK 型号不是 F99 系列就让位。</summary>
-    private static (int? Percent, ChargingState Charging)? TryRead(HidDeviceHandle handle)
+    private (int? Percent, ChargingState Charging)? TryRead(HidDeviceHandle handle)
     {
         if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength) return null;
         if (!handle.WriteOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 0x01),
@@ -155,6 +196,9 @@ public sealed class AulaPlugin : BatteryPluginBase
                         $"AULA 跳过：会话 ACK 型号=0x{model:X4}，不是 F99/F99 Pro 原始={Log.Hex(input)}");
                     return null;
                 }
+                var identity = _models.GetOrCreateValue(handle);
+                if (identity.Code != 0 && identity.Code != model) return null;
+                identity.Code = model;
                 modelVerified = true;
                 continue;
             }
@@ -182,10 +226,18 @@ public sealed class AulaPlugin : BatteryPluginBase
     private static ChargingState ParseCharge(byte flag, int percent)
         => ChargingStateMap.FromChargingFlag((flag & 0x10) != 0, percent);
 
+    internal string? SessionModel(HidDeviceHandle handle)
+        => _models.TryGetValue(handle, out var model)
+            ? model.Code == F99ModelCode ? "AULA F99" : "AULA F99 Pro"
+            : null;
+
+    protected override string BuildDisplayName(HidDeviceHandle handle)
+        => SessionModel(handle) ?? BuildDisplayName(handle.Info);
+
     protected override string BuildDisplayName(HidDeviceInfo info)
         => IsHeroInterface(info) ? "AULA HERO 68 Air"
            : IsL9Interface(info) ? "狼蛛 L9 Ultra"
-           : "AULA F99 Pro";
+           : AulaCatalog.Match(info)?.Name ?? "AULA F99 系列";
 
     /// <summary>L9：发一条 0x81 状态查询，在窗口内等回包。</summary>
     private static async Task<(int? Percent, ChargingState Charging)?> QueryL9Async(

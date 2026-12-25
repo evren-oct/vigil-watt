@@ -31,6 +31,10 @@ EXPECTED_CAPTURE_LINKS = {
     CAPTURE_DIR / "UsbCaptureReader.cs",
 }
 REQUIRED_CORE_RESOURCES = {
+    CORE_DIR / "Plugins" / "Vgn" / "vgn-mice.json",
+    CORE_DIR / "Plugins" / "Atk" / "atk-catalog.json",
+    CORE_DIR / "Plugins" / "Aula" / "aula-catalog.json",
+    CORE_DIR / "Plugins" / "Vgn" / "vgn-catalog.json",
     CORE_DIR / "DeviceIcons" / "device-icons.json",
     CORE_DIR / "Plugins" / "Betop" / "betop-catalog.json",
     CORE_DIR / "Plugins" / "Betop" / "specs" / "betop.protocols.json",

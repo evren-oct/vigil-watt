@@ -8,6 +8,7 @@ Mchose/VGN 没有可核对的官方账本时明确报 blocked，不把散文当�
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from collections import Counter
@@ -282,6 +283,123 @@ def collect_code_only(brand: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def collect_atk(brand: dict[str, Any]) -> dict[str, Any]:
+    catalog = load_json(ROOT / brand["catalog"])
+    with (ROOT / brand["officialSource"]).open(encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    counts = Counter(row["vid_pid"] for row in rows)
+    devices = catalog["devices"]
+    keys = Counter(catalog["vendor"] + ":" + row["pid"] for row in devices)
+    ids, active = set(counts), set(keys)
+    invalid = []
+    for device in devices:
+        key = catalog["vendor"] + ":" + device["pid"]
+        matches = [row for row in rows if row["vid_pid"] == key]
+        if (len(matches) != 1 or matches[0]["family"] != device["family"]
+                or matches[0]["receiver"] != str(device["receiver"])
+                or device["family"] not in catalog["rules"]):
+            invalid.append(key)
+    return {
+        "id": brand["id"], "display": brand["display"], "auditStatus": brand["auditStatus"],
+        "officialRecords": len(rows), "officialIdentities": len(ids),
+        "runtimeEntries": len(devices), "runtimeIdentities": len(active),
+        "matched": len(ids & active), "unmapped": len(ids - active),
+        "runtimeExtra": len(active - ids), "missingEvidence": invalid,
+        "unaccounted": [], "duplicateKeys": [key for key, n in keys.items() if n > 1],
+        "statusCounts": dict(Counter(row["family"] for row in devices)),
+        "conflicts": sorted(key for key, n in counts.items() if n > 1), "note": brand["note"],
+    }
+
+
+def collect_aula(brand: dict[str, Any]) -> dict[str, Any]:
+    snapshot = load_json(ROOT / brand["officialSource"])
+    catalog = load_json(ROOT / brand["catalog"])
+    definitions = snapshot["keyboards"]
+    ids = {item["id"] for item in definitions}
+    products = {(item["id"], item["product"].strip()) for item in definitions if item["link"] == "2.4G"}
+    routes = catalog["routes"]
+    counts = Counter(row["key"] for row in routes)
+    missing = [r["key"] for r in routes if not r.get("evidence") or not r.get("interfaces")
+               or (r["transport"] == "listen") != ("request" not in r)]
+    keyboards = [r for r in routes if r["kind"] == "Keyboard"]
+    unaccounted = [r["key"] for r in keyboards if (r["id"], r["product"]) not in products]
+    for key, names in catalog["reserved"].items():
+        if set(names) != {name for identity, name in products if identity == key and name != "2.4G Dongle"}:
+            unaccounted.append(key)
+    active = [r for r in keyboards if r["transport"] != "listen"]
+    active_ids = {r["id"] for r in active}
+    return {
+        "id": brand["id"], "display": brand["display"], "auditStatus": brand["auditStatus"],
+        "officialRecords": len(definitions), "officialIdentities": len(ids),
+        "runtimeEntries": len(active), "runtimeIdentities": len(active_ids),
+        "matched": len(ids & active_ids), "unmapped": len(ids - active_ids),
+        "runtimeExtra": len(active_ids - ids), "missingEvidence": missing,
+        "unaccounted": unaccounted, "duplicateKeys": [k for k, n in counts.items() if n > 1],
+        "statusCounts": dict(Counter(r["transport"] for r in routes)),
+        "downloadEntries": len(snapshot["downloads"]), "note": brand["note"],
+    }
+
+
+def collect_vgn(brand: dict[str, Any]) -> dict[str, Any]:
+    # 两套快照中的同一 USB 身份只算一次，第三方历史账本不参与授权。
+    catalog = load_json(ROOT / brand["routeCatalog"])
+    routes = catalog["devices"]
+    expected = {}
+    records = 0
+    mice = {}
+    for source in ("web", "desktop"):
+        snapshot = load_json(ROOT / f"docs/hardware/reference/vgn-{source}.json")["records"]
+        records += len(snapshot)
+        for n, row in enumerate(snapshot, 1):
+            key = f"{row['vendorId']:04X}:{row['productId']:04X}"
+            family = row["customDeviceType"]
+            info = expected.setdefault(key, {"family": family, "web": [], "desktop": []})
+            if family != info["family"]:
+                raise ValueError(f"VGN family conflict: {key}")
+            info[source].append(n)
+            if source == "web" and family in {"vgn-kc2", "vgn-y2", "vgn-f1-pm"}:
+                mice[key] = (family, row["productName"])
+    legacy = load_json(ROOT / brand["mouseCatalog"])
+    if len(legacy) != len(mice) or {m["id"]: (m["family"], m["model"]) for m in legacy} != mice:
+        raise ValueError("VGN mouse catalog differs from the audited V HUB snapshot")
+    active_mice = {m["id"] for m in legacy if m.get("query")}
+    if active_mice != {r["id"] for r in routes if r.get("legacy") and r["id"] in mice}:
+        raise ValueError("VGN legacy query mismatch")
+    ids = Counter(r["id"] for r in routes)
+    counts = Counter()
+    families = {}
+    failures = []
+    for row in routes:
+        key = row["id"]
+        if any(row[k] != v for k, v in expected.get(key, {}).items()):
+            failures.append(key)
+        modes = [m for m in ("legacy", "query", "listen") if row.get(m)]
+        if len(modes) > 1:
+            failures.append(key)
+        mode = row.get("query") or row.get("listen")
+        rule = catalog["rules"].get(mode, {})
+        if mode and not (rule.get("header") and row["path"] and row["page"] and row["usage"]):
+            failures.append(key)
+        if row.get("query") and not (row.get("evidence") and row.get("batteryRead") == "supported"
+                                      and rule.get("request")):
+            failures.append(key)
+        status = "active" if row.get("query") or row.get("legacy") else "passive" if mode else "reference"
+        counts[status] += 1
+        families.setdefault(row["family"], set()).add(status)
+    by_family = Counter("active" if "active" in s else "passive" if "passive" in s else "reference"
+                        for s in families.values())
+    return {
+        "id": brand["id"], "display": brand["display"], "auditStatus": brand["auditStatus"],
+        "officialRecords": records, "officialIdentities": len(expected),
+        "runtimeEntries": counts["active"], "runtimeIdentities": counts["active"],
+        "matched": counts["active"], "unmapped": len(expected) - counts["active"],
+        "unaccounted": sorted(set(expected) - set(ids)), "runtimeExtra": len(set(ids) - set(expected)),
+        "duplicateKeys": sorted(k for k, n in ids.items() if n > 1), "missingEvidence": sorted(set(failures)),
+        "statusCounts": dict(counts), "protocolTotal": len(families),
+        "protocolStatusCounts": dict(by_family), "note": brand["note"],
+    }
+
+
 def collect_official_ledger(brand: dict[str, Any]) -> dict[str, Any]:
     ledger = load_json(ROOT / brand["officialLedger"])
     base_records = list(ledger.get("records") or [])
@@ -381,6 +499,12 @@ def collect_official_ledger(brand: dict[str, Any]) -> dict[str, Any]:
 def summarize(brand: dict[str, Any]) -> dict[str, Any]:
     if brand.get("auditStatus") == "blocked" and not brand.get("catalog"):
         return collect_code_only(brand)
+    if brand["id"] == "Atk":
+        return collect_atk(brand)
+    if brand["id"] == "Aula":
+        return collect_aula(brand)
+    if brand.get("routeCatalog"):
+        return collect_vgn(brand)
     if brand.get("officialLedger"):
         return collect_official_ledger(brand)
     if brand.get("id") == "Rapoo":
@@ -515,13 +639,24 @@ def render_report(results: list[dict[str, Any]]) -> str:
                 lines.append(f"- 未匹配列表：{', '.join(f'`{item}`' for item in result['missing'])}。")
             if result.get("extra"):
                 lines.append(f"- 运行目录额外身份：{', '.join(f'`{item}`' for item in result['extra'])}。")
+        elif result["id"] == "Atk":
+            lines.extend([
+                f"- 运行目录按协议统计为 `{result['statusCounts']}`。",
+                f"- 官方过滤器重号为 `{result['conflicts']}`。未登记身份不发查询，详见 ATK 品牌文档 §11。",
+            ])
+        elif result["id"] == "Aula":
+            lines.extend([
+                f"- 官方下载页 {result['downloadEntries']} 条是软件条目，不能按设备计数。",
+                f"- 本轮新增键鼠规则分布为 `{result['statusCounts']}`，不含原有路径、SC360 别名和 G9 监听。",
+                "- 共享接收器按产品串和集合分流。未匹配身份含有线键盘和只登记型号。",
+            ])
         elif result["id"] == "Vgn":
             lines.extend(
                 [
-                    f"- Issue #125 官方设备表：{result['officialRecords']} 条记录 / {result['officialIdentities']} 个唯一 VID:PID。",
-                    f"- 运行态：{result['runtimeEntries']} 条（含 {result.get('runtimeExceptions', 0)} 条代码例外）；其余状态：`{result['statusCounts']}`。",
-                    f"- 协议族：{result.get('protocolTotal', 0)} 类，状态 `{result.get('protocolStatusCounts', {})}`。",
-                    "- 官方表只解决“厂商有哪些 VID:PID”，不证明接口指纹或电量帧已接入。",
+                    f"- V HUB 网页和桌面端共 {result['officialRecords']} 条，去重后 {result['officialIdentities']} 组 VID:PID。",
+                    f"- 按身份统计：`{result['statusCounts']}`。仅主动查询计入上表运行身份，未匹配数含被动和仅登记。",
+                    f"- 按每族可用的最高读取方式统计：{result['protocolTotal']} 类，`{result['protocolStatusCounts']}`。",
+                    "- 共享接收器仍需产品串、集合等条件。仅接收不保证有帧，详见 VGN 品牌文档。",
                 ]
             )
         elif result["id"] == "Mchose":

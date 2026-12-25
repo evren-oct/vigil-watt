@@ -1,0 +1,25 @@
+{
+  "vendor": "373B",
+  "rules": {
+    "Mouse":    { "protocol": "atk-v1",           "page": 65282, "usage": 2,  "size": 17, "report": 8 },
+    "Via":      { "protocol": "atk-keyboard-via", "page": 65376, "usage": 97, "size": 33, "report": 0 },
+    "Register": { "protocol": "atk-ff05",         "page": 65285, "usage": 1,  "size": 64, "report": 8 }
+  },
+  "devices": [
+    {"pid": "101B", "family": "Mouse", "group": "promax", "receiver": true},
+    {"pid": "101A", "family": "Mouse", "group": "promax", "receiver": true},
+    {"pid": "1015", "family": "Mouse", "group": "promax", "receiver": false},
+    {"pid": "1303", "family": "Mouse", "group": "v3", "receiver": true},
+    {"pid": "12A9", "family": "Mouse", "group": "v3", "receiver": false},
+    {"pid": "11D9", "family": "Mouse", "group": "f1ult", "receiver": true, "model": "ATK F1 Ultimate 2.0"},
+    {"pid": "11E4", "family": "Mouse", "group": "f1ult", "receiver": false, "model": "ATK F1 Ultimate 2.0"},
+    {"pid": "1278", "family": "Mouse", "group": "a9air", "receiver": true},
+    {"pid": "1293", "family": "Mouse", "group": "a9air", "receiver": false},
+    {"pid": "10C9", "family": "Mouse", "group": "r1nk", "receiver": true, "model": "VXE R1 Nearlink"},
+    {"pid": "10C7", "family": "Mouse", "group": "r1nk", "receiver": false, "model": "VXE R1 Nearlink"},
+    {"pid": "11FE", "family": "Mouse", "group": "a9ultra", "receiver": true, "model": "ATK A9 Ultra Max 2.0"},
+    {"pid": "1216", "family": "Register", "group": "nkff05", "receiver": true, "collection": "mi_02&col04", "request": "087D720200010701"},
+    {"pid": "1223", "family": "Register", "group": "nkff05", "receiver": false, "collection": "mi_02&col02", "request": "087D720000000701", "model": "ATK A9 2.0 NK"},
+    {"pid": "1152", "family": "Via", "group": "", "receiver": false, "model": "ATK A98 Pro"}
+  ]
+}

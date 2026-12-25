@@ -1,3 +1,4 @@
+using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Atk;
 using Xunit;
@@ -37,7 +38,7 @@ public class AtkFf05CodecTests
     [Fact]
     public void F1_构造查询帧与实测请求一致()
     {
-        var q = AtkFf05Codec.BuildQuery();
+        var q = AtkFf05Codec.BuildQuery(AtkRoutes.Resolve(Info(0x1216))!.Request!);
 
         Assert.Equal(AtkFf05Codec.ReportLength, q.Length);
         Assert.Equal("087D720200010701", Convert.ToHexString(q, 0, 8));
@@ -51,7 +52,7 @@ public class AtkFf05CodecTests
         Assert.NotNull(r);
         Assert.Equal(53, r!.Value.Percent);
         Assert.Equal(3804, r.Value.Millivolts);
-        Assert.Equal(ChargingState.Discharging, r.Value.Charging);
+        Assert.Equal(ChargingState.Unknown, r.Value.Charging);
     }
 
     [Fact]
@@ -87,19 +88,19 @@ public class AtkFf05CodecTests
     }
 
     [Fact]
-    public void F7_满电判充满()
+    public void F7_百分之百也不推断充电状态()
     {
         var r = AtkFf05Codec.TryParse(Pad64("08 72 00 05 00 07 01 64 DC 0E"));
 
         Assert.NotNull(r);
         Assert.Equal(100, r!.Value.Percent);
-        Assert.Equal(ChargingState.Full, r.Value.Charging);
+        Assert.Equal(ChargingState.Unknown, r.Value.Charging);
     }
 
     [Fact]
     public void F8_reportID被剥掉的63字节帧同样可解析()
     {
-        // 部分读路径不带 report ID，解析按"标记 + 寄存器回显"搜索，不写死下标
+        // 部分读路径不带 report ID，只接受恰好去掉 ID 的长度
         var stripped = Discharging53[1..];
 
         var r = AtkFf05Codec.TryParse(stripped);
@@ -118,6 +119,52 @@ public class AtkFf05CodecTests
     public void F9_接口判据要求usagePage与PID双精确匹配(
         ushort usagePage, ushort productId, ushort inLen, ushort outLen, bool expected)
     {
-        Assert.Equal(expected, AtkFf05Codec.IsSupportedInterface(usagePage, productId, inLen, outLen));
+        Assert.Equal(expected, AtkRoutes.Resolve(Info(productId, usagePage, inLen, outLen)) != null);
+    }
+
+    private static HidDeviceInfo Info(ushort pid, ushort page = 0xFF05, ushort input = 64,
+        ushort output = 64, byte? report = 8, ushort usage = 1, string? collection = null)
+        => new()
+        {
+            VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = usage,
+            InputReportLength = input, OutputReportLength = output, OutputReportId = report,
+            DevicePath = $@"\\?\hid#vid_373b&pid_{pid:x4}&mi_02&{collection ?? (pid == 0x1223 ? "col02" : "col04")}#test"
+        };
+
+    [Fact]
+    public void WiredUsesLocalRegisterAndSharesReceiverGroup()
+    {
+        var body = AtkRoutes.Resolve(Info(0x1223))!;
+        Assert.False(body.Receiver);
+        Assert.Equal(AtkRoutes.Resolve(Info(0x1216))!.Group, body.Group);
+        Assert.Equal(Pad64("08 7D 72 00 00 00 07 01"), AtkFf05Codec.BuildQuery(body.Request!));
+        var result = AtkFf05Codec.TryParse(Pad64("08 72 00 3B 00 07 01 4D A0 0F"));
+        Assert.Equal((77, 4000, ChargingState.Unknown), result!.Value);
+    }
+
+    [Fact]
+    public void RejectsSiblingInterfacesAndUnknownDevices()
+    {
+        Assert.Null(AtkRoutes.Resolve(Info(0x1223, collection: "col04")));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1216, report: null)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1223, report: 7)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1216, usage: 2)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1222)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x12AF)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x12AF, 0xFF02, 17, 17, 8, 2)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1216, 0xFF02, 17, 17, 8, 2)));
+        Assert.Null(AtkRoutes.Resolve(Info(0xFFFF, 0xFF02, 17, 17, 8, 2)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1242, 0xFF60, 33, 33, 0, 97)));
+        Assert.NotNull(AtkRoutes.Resolve(Info(0x1152, 0xFF60, 33, 33, 0, 97)));
+        Assert.NotNull(AtkRoutes.Resolve(Info(0x1152, 0xFF60, 33, 33, null, 97)));
+        Assert.Null(AtkRoutes.Resolve(Info(0x1152, 0xFF60, 33, 33, 8, 97)));
+    }
+
+    [Fact]
+    public void RejectsShiftedAndTruncatedFrames()
+    {
+        Assert.Null(AtkFf05Codec.TryParse(Discharging53[..^1]));
+        Assert.Null(AtkFf05Codec.TryParse(Pad64("09 72 00 05 00 07 01 35 DC 0E")));
+        Assert.Null(AtkFf05Codec.TryParse(Pad64("08 00 72 00 05 00 07 01 35 DC 0E")));
     }
 }

@@ -53,8 +53,17 @@
 | 英菲克 Inphic | IN9 | `248A:5B2F` | Feature `0x0C` + 刷新帧 | 本机已验证 | 关 | [inphic.md](brands/inphic.md) §2 |
 | HECATE | G5M Pro | `35BB:D00B` | 被动 `0x04` + 主动查询 | 贡献者真机 | 关 | [hecate.md](brands/hecate.md) §3 |
 | HECATE | G3M Pro 升级版 | `35BB:D3FB` | 17 字节 `0xFF02` | 本机已验证（充电位未验） | 关 | [hecate.md](brands/hecate.md) §2 |
+| 狼蛛 AULA | SC580 | `089D:062F` | 30 查询、M137 | 外部真机，项目待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | SC580 SE | `248D:5B5F` | 0C Feature、M057 | 贡献者真机 76% | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | SC360 | `248A:5B2F` | 英菲克插件、M3602 | 贡献者真机 17% | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | V9 Pro+ | `320F:22BA` | 04 / 1A | 外部真机，项目待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | F87 Pro V2C | `0C45:FEFC` | AA 10 页 00，核对内层型号 | 外部真机，项目待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | F87 Pro V2D | `0C45:FEFE` | AA 10 页 00 | 外部真机，项目待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | F99 MAX | `05AC:024F` | AA 10 双页确认 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | SC360 SE、AULA 8K | `249A:5C2F / 320F:22A0` | 仅监听，型号不确定 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §5 |
+| 狼蛛 AULA | NOVA98、MINI60HE MAX、MINI 60 HE PRO | `0C45:FEFC / FEFE` | 仅监听页面 00 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §5 |
 | 狼蛛 AULA | F99 / F99 Pro | `3554:FA09` | 0x13 会话推送 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §1 |
-| 狼蛛 AULA | G9 耳机 | `38A6:0030` | 被动 `AB 47 4D 86` | 仅实现待验 | 关 | [aula.md](brands/aula.md) §3 |
+| 狼蛛 AULA | G9 耳机 | `38A6:0030 / 0021` | 被动 `AB 47 4D 86` | 仅实现待验 | 关 | [aula.md](brands/aula.md) §3 |
 | 狼蛛 AULA | L9 Ultra | `38A6:28FD` | `0x81` 查询 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §4 |
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
@@ -72,6 +81,13 @@
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
+| VGN | 蜻蜓 3 Ultra | `391D:1A25 / 1028` | F7 / 8A | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | 蜻蜓 3 Pro Max | `391D:1A04` | F7 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | Falcon 3 Extreme REV_0129 | `391D:1A2A` | LD 64B | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | Neon75 Air | `391D:2A05` | F7 键盘 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | V98 Pro V3 | `258A:024F` | 电量与充电 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | V98 Pro V4 | `391D:2A03` | 09 87 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | 蜻蜓 3 Turbo+ | `391D:1A21` | kc2 仅电量 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §1.4 |
 | VGN | 蜻蜓 F1 V5 | `391D:1A23` / `1026` | kc2 `0x06` | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §1 |
 | VGN | 蜻蜓 F2 大师+ | `3554:FB56` / `FB57` | y2 BatteryLevel | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §2 |
 | VGN | V98 Pro | `320F:5088` | `0x1A` 查询 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §3 |
@@ -82,6 +98,7 @@
 | ATK | F1 V3 ULTIMATE+ | `373B:1303`（本体 `12A9`） | `FF02` 17 字节 | 贡献者真机（上游真机，维护者未复测） | 关 | [atk.md](brands/atk.md) §4 |
 | ATK | A9 Air 大师版+ | `373B:1278`（本体 `1293`） | `FF02` 17 字节 | 贡献者真机（充电读数虚高约 15pp） | 关 | [atk.md](brands/atk.md) §2.2 |
 | ATK | A9 Ultra Max 2.0 | `373B:11FE` | `FF02` 17 字节 | 仅实现待验 | 关 | [atk.md](brands/atk.md) §10 |
+| ATK | A9 2.0 NK 本体 / NK NANO 接收器 | `373B:1223` / `1216` | FF05 电量，充电未知 | 贡献者真机 | 关 | [atk.md](brands/atk.md) §11 |
 | ATK | A98 Pro 键盘 | `373B:1152` | VIA `02 96 24` | 贡献者真机 | 关 | [atk.md](brands/atk.md) §7 |
 | ATK | N9 系列耳机 | `373B:1204` | CDC-ACM 串口 | 未实现 | 关 | [atk-n9.md](devices/atk-n9.md) |
 | HyperX | Cloud Flight 2 | `03F0:0AC1` | `FF90` 被动推送 | 贡献者真机 | 开 | [hyperx-cf2.md](brands/hyperx-cf2.md) |

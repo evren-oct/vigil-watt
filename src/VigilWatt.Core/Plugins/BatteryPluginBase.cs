@@ -105,6 +105,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     /// 那是 <see cref="OfflinePolicy.CountPollFailures"/> 的事，两者**必须分开**。
     /// </summary>
     protected virtual bool SupportsPassiveListen => false;
+    protected virtual bool ShouldListen(TrackedDevice device) => SupportsPassiveListen;
 
     /// <summary>
     /// 本插件的离线判定策略（第③层配置：机制由基类实现，插件只填参数，每插件一行）。
@@ -369,7 +370,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
             if (_devices.TryGetValue(info.DevicePath, out var known) && !known.NeedsReprobe)
             {
-                if (known.HandleStale || !SameEnumerationIdentity(known.Info, info))
+                if (known.HandleStale || !SameEnumerationIdentity(known.Info, info) ||
+                    !CanReuseRoute(known.Handle.Info, info))
                 {
                     if (known.Handle.HasInflightWrite)
                     {
@@ -615,7 +617,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             AuthorizeHandle(dev.Handle, dev.Info, dev);
             _devices[o.Info.DevicePath] = dev;
             _activeSessions[dev.Handle.SessionId] = dev;
-            if (SupportsPassiveListen)
+            if (ShouldListen(dev))
                 StartPassiveListen(dev);
             Log.Info($"认领{DisplayName}设备: {o.Info} proto={protocol} 电量={percent} 充电={charging}");
             claimed.Add(status);
@@ -1190,6 +1192,9 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
     protected IReadOnlyCollection<long> ActiveSessionIds
         => _activeSessions.Keys.ToArray();
+
+    // 共享接收器可能只换产品串，VID、PID 及报告长度均不变。
+    protected virtual bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current) => true;
 
     protected static bool SameEnumerationIdentity(HidDeviceInfo left, HidDeviceInfo right)
         => left.VendorId == right.VendorId

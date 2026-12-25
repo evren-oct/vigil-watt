@@ -137,4 +137,15 @@ internal static class VgnCodec
         }
         return false;
     }
+
+    /// <summary>蜻蜓 3 Turbo+ 只接受完整 B4/06 应答。没有该型号的充电位证据。</summary>
+    internal static bool TryParseTurboPlus(ReadOnlySpan<byte> frame, byte replyId, out int percent)
+    {
+        percent = 0;
+        if (frame.Length != FrameLength || frame[0] != replyId || frame[1] != CmdConfig) return false;
+        int value = frame[BatteryIndex + 1] & ~ChargingBit;
+        if (value is 0 or > 100) return false;
+        percent = value;
+        return true;
+    }
 }

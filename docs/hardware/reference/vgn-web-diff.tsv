@@ -1,0 +1,177 @@
+vidPid	status	oldKey	oldFamily	oldReportId	row1Based	sourceName	sourceFamily	sourceReportId
+9981:6002	matched	vgn:9981:6002:VGN Dragonfly King	vgn-king	32	1	VGN Dragonfly King	vgn-king	32
+9981:7002	matched	vgn:9981:7002:RX VGN Dragonfly King	vgn-king	32	2	VGN Dragonfly King	vgn-king	32
+372E:10AC	matched	vgn:372e:10ac:VGN Dragonfly King	vgn-king	32	3	VGN Dragonfly King	vgn-king	32
+372E:10AD	matched	vgn:372e:10ad:RX VGN Dragonfly King	vgn-king	32	4	VGN Dragonfly King	vgn-king	32
+3554:F511	matched	vgn:3554:f511:VGN F1 SE	vgn-f1-pm	8	5	VGN F1 SE	vgn-f1-pm	8
+3554:FB51	matched	vgn:3554:fb51:VGN F1 SE	vgn-f1-pm	8	6	VGN F1 SE	vgn-f1-pm	8
+3554:FB50	matched	vgn:3554:fb50:RX VGN F1 SE	vgn-f1-pm	8	7	VGN F1 SE	vgn-f1-pm	8
+3554:FB3D	name-review	vgn:3554:fb3d:VGN Gaming Mouse Y2 Ultra	vgn-y2	8	8	VGN Y2 Ultra	vgn-y2	8
+3554:FB3E	name-review	vgn:3554:fb3e:RX VGN USB Receiver	vgn-y2	8	9	VGN Y2 Ultra	vgn-y2	8
+3554:FB49	matched	vgn:3554:fb49:RX VGN USB Receiver	vgn-y2	8	10	VGN USB Receiver	vgn-y2	8
+3554:FB4A	matched	vgn:3554:fb4a:RX UFO Pro	vgn-y2	8	11	UFO Pro	vgn-y2	8
+3554:FB4B	matched	vgn:3554:fb4b:RX UFO Ultra	vgn-y2	8	12	UFO Ultra	vgn-y2	8
+3554:FB53	name-review	vgn:3554:fb53:VGN Gaming Mouse Y2 Master	vgn-y2	8	13	VGN Y2 Master	vgn-y2	8
+3554:FB52	name-review	vgn:3554:fb52:RX VGN USB Receiver	vgn-y2	8	14	VGN Y2 Master	vgn-y2	8
+3554:FB55	name-review	vgn:3554:fb55:VGN Gaming Mouse Y2 Pro Max	vgn-y2	8	15	VGN Y2 Pro Max	vgn-y2	8
+3554:FB54	name-review	vgn:3554:fb54:RX VGN USB Receiver	vgn-y2	8	16	VGN Y2 Pro Max	vgn-y2	8
+3554:FB57	matched	vgn:3554:fb57:VGN F2 Master	vgn-y2	8	17	VGN F2 Master	vgn-y2	8
+3554:FB56	name-review	vgn:3554:fb56:RX VGN USB Receiver	vgn-y2	8	18	VGN F2 Master	vgn-y2	8
+3554:F502	matched	vgn:3554:f502:VGN vgn-f1-pm (unnamed)	vgn-f1-pm	8	19	-	vgn-f1-pm	8
+3554:F50A	matched	vgn:3554:f50a:VGN vgn-f1-pm (unnamed)	vgn-f1-pm	8	20	-	vgn-f1-pm	8
+3554:F50B	matched	vgn:3554:f50b:RX	vgn-f1-pm	8	21	-	vgn-f1-pm	8
+3554:F503	matched	vgn:3554:f503:RX	vgn-f1-pm	8	22	-	vgn-f1-pm	8
+3554:F505	matched	vgn:3554:f505:RX	vgn-f1-pm	8	23	-	vgn-f1-pm	8
+3554:F506	matched	vgn:3554:f506:VGN F1 MOBA	vgn-f1-pm	8	24	VGN F1 MOBA	vgn-f1-pm	8
+25AA:1001	matched	vgn:25aa:1001:VGN Flash75 keyboard	flash75	0	25	VGN Flash75 keyboard	flash75	0
+1CA6:0104	matched	vgn:1ca6:0104:VGN Neon75 Keyboard	flashextreme	0	26	VGN Neon75 Keyboard	flashextreme	0
+1CA6:0105	name-review	vgn:1ca6:0105:VGN Neon75 Extreme Keyboard	flashextreme	0	27	VGN Neon75 Extreme	flashextreme	0
+1CA6:0103	name-review	vgn:1ca6:0103:VGN Flash75 keyboard	flashextreme	0	28	VGN Flash Extreme	flashextreme	0
+320F:5055	matched	vgn:320f:5055:VGN S99	weisheng	4	29	VGN S99	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN S99 2.4G Dongle	weisheng	4	30	VGN S99 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VGN V98pro V2	weisheng	4	31	VGN V98pro V2	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN V98pro V2 2.4G Dongle	weisheng	4	32	VGN V98pro V2 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VGN V98pro	weisheng	4	33	VGN V98pro	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN V98 PRO 2.4G Dongle	weisheng	4	34	VGN V98 PRO 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VGN N75 PRO	weisheng	4	35	VGN N75 PRO	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN N75 PRO 2.4G Dongle	weisheng	4	36	VGN N75 PRO 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VGN VXE75 V2	weisheng	4	37	VGN VXE75 V2	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN VXE75 V2 2.4G Dongle	weisheng	4	38	VGN VXE75 V2 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VGN VXE75	weisheng	4	39	VGN VXE75	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VGN VXE75 2.4G Dongle	weisheng	4	40	VGN VXE75 2.4G Dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VXE V87	weisheng	4	41	VXE V87	weisheng	4
+320F:5088	matched	vgn:320f:5088:RX VXE V87 2.4G dongle	weisheng	4	42	VXE V87 2.4G dongle	weisheng	4
+320F:5055	matched	vgn:320f:5055:VXE V87 RGB	weisheng	4	43	VXE V87 RGB	weisheng	4
+373B:1028	matched	vgn:373b:1028:VGN S87	weisheng	4	44	VGN S87	weisheng	4
+373B:1029	matched	vgn:373b:1029:RX VGN S87 Dongle	weisheng	4	45	VGN S87 Dongle	weisheng	4
+258A:024E	matched	vgn:258a:024e:VGN V98pro V3	beiying	9	46	VGN V98pro V3	beiying	9
+258A:024F	name-review	vgn:258a:024f:RX VGN V98pro V3 2.4G Dongle	beiying	19	47	VGN V98pro V3	beiying	19
+258A:027E	matched	vgn:258a:027e:VGN V98pro V3	beiying	9	48	VGN V98pro V3	beiying	9
+258A:027F	name-review	vgn:258a:027f:RX VGN V98pro V3 2.4G Dongle	beiying	19	49	VGN V98pro V3	beiying	19
+3151:502F	matched	vgn:3151:502f:RX VGN Neon75	rongyuan	0	50	VGN Neon75	rongyuan	0
+3151:5038	matched	vgn:3151:5038:RX VGN Neon75 Dongle	rongyuan	0	51	VGN Neon75 Dongle	rongyuan	0
+3151:5054	matched	vgn:3151:5054:VGN Neon75 Extreme Tri-mode Keyboard	rongyuan	0	52	VGN Neon75 Extreme Tri-mode Keyboard	rongyuan	0
+3151:5055	matched	vgn:3151:5055:RX VGN Neon75 Extreme 2.4G Dongle	rongyuan	0	53	VGN Neon75 Extreme 2.4G Dongle	rongyuan	0
+258A:010C	name-review	vgn:258a:010c:VXE V87pro Keyboard	beiying	6	54	VXE V87pro	beiying	6
+3554:FA09	name-review	vgn:3554:fa09:RX VXE V87pro 2.4G Dongle	beiying	19	55	VXE V87pro	beiying	19
+3151:502D	matched	vgn:3151:502d:RX VGN Neon75 He	rongyuan	0	56	VGN Neon75 He	rongyuan	0
+258A:026A	matched	vgn:258a:026a:VGN V87 V2	beiying	9	57	VGN V87 V2	beiying	9
+258A:027B	name-review	vgn:258a:027b:RX VXE V87 V2 2.4G Dongle	beiying	19	58	VGN V87 V2	beiying	19
+3837:4042	matched	vgn:3837:4042:VGN Dragonfly3 SE	yongjiaxin	0	59	VGN Dragonfly3 SE	yongjiaxin	0
+391D:1001	matched	vgn:391d:1001:VGN Dragonfly3 SE	yongjiaxin	0	60	VGN Dragonfly3 SE	yongjiaxin	0
+391D:1A01	name-review	vgn:391d:1a01:RX 2.4G Wireless Mouse	yongjiaxin	0	61	VGN Dragonfly3 SE	yongjiaxin	0
+391D:1003	matched	vgn:391d:1003:VGN Dragonfly3 Pro	yongjiaxin	0	62	VGN Dragonfly3 Pro	yongjiaxin	0
+391D:1A03	name-review	vgn:391d:1a03:RX 2.4G Wireless Mouse	yongjiaxin	0	63	VGN Dragonfly3 Pro	yongjiaxin	0
+391D:1004	matched	vgn:391d:1004:Dragonfly3 Pro Max	vgn-ry-mouse	0	64	Dragonfly3 Pro Max	vgn-ry-mouse	0
+391D:1A04	matched	vgn:391d:1a04:RX Dragonfly3 Pro Max	vgn-ry-mouse	0	65	Dragonfly3 Pro Max	vgn-ry-mouse	0
+3554:FB59	matched	vgn:3554:fb59:Dragonfly 3 Master	vgn-y2	8	66	Dragonfly 3 Master	vgn-y2	8
+3554:FB58	matched	vgn:3554:fb58:RX VGN USB Receiver	vgn-y2	8	67	VGN USB Receiver	vgn-y2	8
+391D:1005	matched	vgn:391d:1005:Dragonfly 3 Master	vgn-y2	8	68	Dragonfly 3 Master	vgn-y2	8
+391D:1A05	matched	vgn:391d:1a05:RX VGN USB Receiver	vgn-y2	8	69	VGN USB Receiver	vgn-y2	8
+391D:2002	matched	vgn:391d:2002:VGN Neon68 Extreme+	flashextreme	0	70	VGN Neon68 Extreme+	flashextreme	0
+391D:2001	matched	vgn:391d:2001:VGN Neon68 Extreme	rongyuan	0	71	VGN Neon68 Extreme	rongyuan	0
+391D:1008	matched	vgn:391d:1008:Dragonfly Y2 V2 Pro Max	vgn-ry-mouse	0	72	Dragonfly Y2 V2 Pro Max 	vgn-ry-mouse	0
+391D:1A08	matched	vgn:391d:1a08:RX Dragonfly Y2 V2 Pro Max	vgn-ry-mouse	0	73	Dragonfly Y2 V2 Pro Max	vgn-ry-mouse	0
+391D:2003	matched	vgn:391d:2003:VGN N75 V2	beiying	9	74	VGN N75 V2	beiying	9
+391D:2A01	name-review	vgn:391d:2a01:RX VGN N75 V2 2.4G Dongle	beiying	19	75	VGN N75 V2	beiying	19
+391D:2004	matched	vgn:391d:2004:VGN N75 V2	beiying	9	76	VGN N75 V2	beiying	9
+391D:2005	matched	vgn:391d:2005:VGN V108	beiying	9	77	VGN V108	beiying	9
+391D:2006	matched	vgn:391d:2006:VGN V108	beiying	9	78	VGN V108	beiying	9
+391D:2A02	name-review	vgn:391d:2a02:RX VGN V108 2.4G Dongle	beiying	19	79	VGN V108	beiying	19
+391D:100A	matched	vgn:391d:100a:Dragonfly Y2 V2 Pro	yongjiaxin	0	80	Dragonfly Y2 V2 Pro	yongjiaxin	0
+391D:1A09	matched	vgn:391d:1a09:RX 2.4G Wireless Mouse	yongjiaxin	0	81	2.4G Wireless Mouse	yongjiaxin	0
+391D:100B	matched	vgn:391d:100b:Dragonfly Y2 V2 Plus	yongjiaxin	0	82	Dragonfly Y2 V2 Plus	yongjiaxin	0
+391D:1A0A	matched	vgn:391d:1a0a:RX 2.4G Wireless Mouse	yongjiaxin	0	83	2.4G Wireless Mouse	yongjiaxin	0
+391D:1017	matched	vgn:391d:1017:Dragonfly F1 V2 Pro	yongjiaxin	0	84	Dragonfly F1 V2 Pro	yongjiaxin	0
+391D:1A14	matched	vgn:391d:1a14:RX 2.4G Wireless Mouse	yongjiaxin	0	85	2.4G Wireless Mouse	yongjiaxin	0
+391D:1019	matched	vgn:391d:1019:Dragonfly F1 V2 SE	yongjiaxin	0	86	Dragonfly F1 V2 SE	yongjiaxin	0
+391D:1A16	matched	vgn:391d:1a16:RX 2.4G Wireless Mouse	yongjiaxin	0	87	2.4G Wireless Mouse	yongjiaxin	0
+391D:1018	old-only	vgn:391d:1018:Dragonfly F1 V2 Plus	yongjiaxin	0	-	-	-	-
+391D:1A15	old-only	vgn:391d:1a15:RX 2.4G Wireless Mouse	yongjiaxin	0	-	-	-	-
+391D:2007	matched	vgn:391d:2007:VGN FLASH68	arbit	0	88	VGN FLASH68	arbit	0
+391D:2011	matched	vgn:391d:2011:VGN FLASH68	arbit	0	89	VGN FLASH68	arbit	0
+391D:2009	matched	vgn:391d:2009:VGN FLASH68+	arbit	0	90	VGN FLASH68+	arbit	0
+391D:101B	matched	vgn:391d:101b:Dragonfly F1 V2 Extreme	vgn-ldMs	160	91	Dragonfly F1 V2 Extreme	vgn-ldMs	160
+391D:1A18	matched	vgn:391d:1a18:RX Dragonfly F1 V2 Extreme 2.4G	vgn-ldMs	160	92	Dragonfly F1 V2 Extreme 2.4G	vgn-ldMs	160
+391D:102E	name-review	vgn:391d:102e:Falcon 3 Extreme	vgn-ldMs	160	93	Falcon3 Extreme	vgn-ldMs	160
+391D:1A2A	name-review	vgn:391d:1a2a:RX Falcon 3 Extreme 2.4G	vgn-ldMs	160	94	Falcon3 Extreme 2.4G	vgn-ldMs	160
+391D:1037	name-review	vgn:391d:1037:Falcon 3 Extreme+	vgn-ldMs	160	95	Falcon3 Extreme+	vgn-ldMs	160
+391D:1A29	name-review	vgn:391d:1a29:RX Falcon 3 Extreme+ 2.4G	vgn-ldMs	160	96	Falcon3 Extreme+ 2.4G	vgn-ldMs	160
+391D:101D	matched	vgn:391d:101d:Dragonfly 3 MasterGT	vgn-y2	8	97	Dragonfly 3 MasterGT	vgn-y2	8
+391D:1A1A	matched	vgn:391d:1a1a:RX Dragonfly 3 MasterGT	vgn-y2	8	98	Dragonfly 3 MasterGT	vgn-y2	8
+391D:200B	name-review	vgn:391d:200b:VGN V98Pro V4 8K	bykeyboard	0	99	VGN V98Pro V4	bykeyboard	0
+391D:2A03	name-review	vgn:391d:2a03:RX VGN V98Pro V4 8K 2.4G Dongle	bykeyboard	0	100	VGN V98Pro V4	bykeyboard	0
+391D:201C	name-review	vgn:391d:201c:VGN V98Pro V4 8K TIMI	bykeyboard	0	101	VGN V98Pro V4 TIMI	bykeyboard	0
+391D:2A0A	name-review	vgn:391d:2a0a:RX VGN V98Pro V4 8K TIMI	bykeyboard	0	102	VGN V98Pro V4 TIMI	bykeyboard	0
+391D:200C	name-review	vgn:391d:200c:VGN V98Pro V4 1K	bykeyboard	0	103	VGN V98Pro V4	bykeyboard	0
+391D:2A04	name-review	vgn:391d:2a04:RX VGN V98Pro V4 1K 2.4G Dongle	bykeyboard	0	104	VGN V98Pro V4	bykeyboard	0
+391D:1034	matched	vgn:391d:1034:Dragonfly Y2 V2 MasterGT	vgn-y2	8	105	Dragonfly Y2 V2 MasterGT	vgn-y2	8
+391D:1A2F	matched	vgn:391d:1a2f:RX Dragonfly Y2 V2 MasterGT	vgn-y2	8	106	Dragonfly Y2 V2 MasterGT	vgn-y2	8
+391D:1032	matched	vgn:391d:1032:Dragonfly F2 MasterGT	vgn-y2	8	107	Dragonfly F2 MasterGT	vgn-y2	8
+391D:102D	matched	vgn:391d:102d:RX Dragonfly F2 MasterGT	vgn-y2	8	108	Dragonfly F2 MasterGT	vgn-y2	8
+391D:200D	matched	vgn:391d:200d:VGN Neon75 Air	rongyuan	0	109	VGN Neon75 Air	rongyuan	0
+391D:2A05	matched	vgn:391d:2a05:RX VGN Neon75 Air 2.4G	rongyuan	0	110	VGN Neon75 Air 2.4G	rongyuan	0
+391D:200F	matched	vgn:391d:200f:VGN Neon75 Air	rongyuan	0	111	VGN Neon75 Air	rongyuan	0
+391D:1028	matched	vgn:391d:1028:Dragonfly 3 Ultra	vgn-ry-mouse	0	112	Dragonfly 3 Ultra	vgn-ry-mouse	0
+391D:1A25	matched	vgn:391d:1a25:RX Dragonfly 3 Ultra	vgn-ry-mouse	0	113	Dragonfly 3 Ultra	vgn-ry-mouse	0
+391D:102F	matched	vgn:391d:102f:Dragonfly F1 V5 Ultra	vgn-ry-mouse	0	114	Dragonfly F1 V5 Ultra	vgn-ry-mouse	0
+391D:1A2B	matched	vgn:391d:1a2b:RX Dragonfly F1 V5 Ultra	vgn-ry-mouse	0	115	Dragonfly F1 V5 Ultra	vgn-ry-mouse	0
+391D:1025	matched	vgn:391d:1025:Dragonfly F1 V5 Turbo	vgn-kc2	0	116	Dragonfly F1 V5 Turbo	vgn-kc2	0
+391D:1A22	name-review	vgn:391d:1a22:RX Dragonfly F1 V5 Turbo	vgn-kc2	0	117	Dragonfly F1 V5 Turbo 2.4G	vgn-kc2	0
+391D:1026	matched	vgn:391d:1026:Dragonfly F1 V5 Turbo+	vgn-kc2	0	118	Dragonfly F1 V5 Turbo+	vgn-kc2	0
+391D:1A23	name-review	vgn:391d:1a23:RX Dragonfly F1 V5 Turbo+	vgn-kc2	0	119	Dragonfly F1 V5 Turbo+ 2.4G	vgn-kc2	0
+391D:1038	matched	vgn:391d:1038:Dragonfly F1 V2 SE+	vgn-y2	8	120	Dragonfly F1 V2 SE+	vgn-y2	8
+391D:1A32	matched	vgn:391d:1a32:RX Dragonfly F1 V2 SE+	vgn-y2	8	121	Dragonfly F1 V2 SE+	vgn-y2	8
+391D:1036	matched	vgn:391d:1036:Dragonfly F2 Turbo+	vgn-y2	8	122	Dragonfly F2 Turbo+	vgn-y2	8
+391D:1A31	matched	vgn:391d:1a31:RX Dragonfly F2 Turbo+	vgn-y2	8	123	Dragonfly F2 Turbo+	vgn-y2	8
+391D:1035	matched	vgn:391d:1035:Dragonfly F2 Turbo	vgn-y2	8	124	Dragonfly F2 Turbo	vgn-y2	8
+391D:1A30	matched	vgn:391d:1a30:RX Dragonfly F2 Turbo	vgn-y2	8	125	Dragonfly F2 Turbo	vgn-y2	8
+391D:2016	matched	vgn:391d:2016:VGN Neon75 Turbo	rongyuan	0	126	VGN Neon75 Turbo	rongyuan	0
+391D:2A07	matched	vgn:391d:2a07:RX VGN Neon75 Turbo2.4G	rongyuan	0	127	VGN Neon75 Turbo2.4G	rongyuan	0
+391D:1033	matched	vgn:391d:1033:Dragonfly F1 V2 SE+	vgn-byMs	8	128	Dragonfly F1 V2 SE+	vgn-byMs	8
+391D:1A2E	matched	vgn:391d:1a2e:RX Dragonfly F1 V2 SE+	vgn-byMs	8	129	Dragonfly F1 V2 SE+	vgn-byMs	8
+391D:103E	matched	vgn:391d:103e:Dragonfly F1 V2 Pro+	vgn-byMs	8	130	Dragonfly F1 V2 Pro+	vgn-byMs	8
+391D:1039	matched	vgn:391d:1039:Dragonfly 3 MINI SE+	vgn-y2	8	131	Dragonfly 3 MINI SE+	vgn-y2	8
+391D:1A37	matched	vgn:391d:1a37:RX Dragonfly F1 V2 Pro+	vgn-byMs	8	132	Dragonfly F1 V2 Pro+	vgn-byMs	8
+391D:1A33	matched	vgn:391d:1a33:RX Dragonfly 3 MINI SE+	vgn-y2	8	133	Dragonfly 3 MINI SE+	vgn-y2	8
+391D:103C	matched	vgn:391d:103c:Dragonfly 3 MINI Turbo	vgn-kc2	0	134	Dragonfly 3 MINI Turbo	vgn-kc2	0
+391D:1A35	matched	vgn:391d:1a35:RX Dragonfly 3 MINI Turbo	vgn-kc2	0	135	Dragonfly 3 MINI Turbo	vgn-kc2	0
+391D:103D	matched	vgn:391d:103d:Dragonfly 3 MINI Turbo+	vgn-kc2	0	136	Dragonfly 3 MINI Turbo+	vgn-kc2	0
+391D:1A36	matched	vgn:391d:1a36:RX Dragonfly 3 MINI Turbo+	vgn-kc2	0	137	Dragonfly 3 MINI Turbo+	vgn-kc2	0
+391D:1023	matched	vgn:391d:1023:Dragonfly 3 Turbo	vgn-kc2	0	138	Dragonfly 3 Turbo	vgn-kc2	0
+391D:1A20	matched	vgn:391d:1a20:RX Dragonfly 3 Turbo	vgn-kc2	0	139	Dragonfly 3 Turbo	vgn-kc2	0
+391D:1024	matched	vgn:391d:1024:Dragonfly 3 Turbo+	vgn-kc2	0	140	Dragonfly 3 Turbo+	vgn-kc2	0
+391D:1A21	matched	vgn:391d:1a21:RX Dragonfly 3 Turbo+	vgn-kc2	0	141	Dragonfly 3 Turbo+	vgn-kc2	0
+A8A4:2355	matched	vgn:a8a4:2355:VGN N87	yjxkeyboard	240	152	VGN N87	yjxkeyboard	240
+A8A5:2255	matched	vgn:a8a5:2255:RX VGN N87	yjxkeyboard	240	153	VGN N87	yjxkeyboard	240
+391D:2015	matched+report	vgn:391d:2015:VGN V87Pro V2	bykeyboard	9	148	VGN V87Pro V2	bykeyboard	0
+391D:2A06	matched+report	vgn:391d:2a06:RX VGN V87Pro V2	bykeyboard	9	149	VGN V87Pro V2	bykeyboard	0
+391D:1053	matched	vgn:391d:1053:Dragonfly M3 SE+	vgn-byMs	8	142	Dragonfly M3 SE+	vgn-byMs	8
+391D:1A44	matched	vgn:391d:1a44:RX Dragonfly M3 SE+	vgn-byMs	8	143	Dragonfly M3 SE+	vgn-byMs	8
+391D:1015	matched	vgn:391d:1015:Dragonfly F1 V2 Pro Max	vgn-ry-mouse	0	150	Dragonfly F1 V2 Pro Max	vgn-ry-mouse	0
+391D:1A13	matched	vgn:391d:1a13:RX Dragonfly F1 V2 Pro Max	vgn-ry-mouse	0	151	Dragonfly F1 V2 Pro Max	vgn-ry-mouse	0
+391D:2018	matched	vgn:391d:2018:VGN V108Pro	bykeyboard	9	154	VGN V108Pro	bykeyboard	9
+391D:2A08	matched	vgn:391d:2a08:RX VGN V108Pro	bykeyboard	9	155	VGN V108Pro	bykeyboard	9
+391D:1048	matched	vgn:391d:1048:Dragonfly F2 V2 Ultra	vgn-ry-mouse	0	158	Dragonfly F2 V2 Ultra	vgn-ry-mouse	0
+391D:1A41	matched	vgn:391d:1a41:RX Dragonfly F2 V2 Ultra	vgn-ry-mouse	0	159	Dragonfly F2 V2 Ultra	vgn-ry-mouse	0
+391D:1042	source-unpaired	-	-	-	144	Dragonfly F1 V5 Air Turbo	vgn-kc2	0
+391D:1A3B	source-unpaired	-	-	-	145	Dragonfly F1 V5 Air Turbo 2.4G	vgn-kc2	0
+391D:1043	source-unpaired	-	-	-	146	Dragonfly F1 V5 Air Turbo+	vgn-kc2	0
+391D:1A3C	source-unpaired	-	-	-	147	Dragonfly F1 V5 Air Turbo+ 2.4G	vgn-kc2	0
+391D:1045	source-unpaired	-	-	-	156	Dragonfly 3 RT+	vgn-kc2	0
+391D:1A3E	source-unpaired	-	-	-	157	Dragonfly 3 RT+	vgn-kc2	0
+391D:1059	source-unpaired	-	-	-	160	Dragonfly 3 Plus	vgn-byMs	8
+391D:1A4A	source-unpaired	-	-	-	161	Dragonfly 3 Plus	vgn-byMs	8
+391D:201F	source-unpaired	-	-	-	162	VGN Neon68 Turbo	rongyuan	0
+391D:2023	source-unpaired	-	-	-	163	VGN Neon75 Turbo TIMI	rongyuan	0
+391D:2A0F	source-unpaired	-	-	-	164	VGN Neon75 Turbo TIMI 2.4G	rongyuan	0
+391D:1046	source-unpaired	-	-	-	165	Dragonfly F2 V2 Turbo	vgn-kc2	0
+391D:1A3F	source-unpaired	-	-	-	166	Dragonfly F2 V2 Turbo	vgn-kc2	0
+391D:1047	source-unpaired	-	-	-	167	Dragonfly F2 V2 Turbo+	vgn-kc2	0
+391D:1A40	source-unpaired	-	-	-	168	Dragonfly F2 V2 Turbo+	vgn-kc2	0
+391D:1A4F	source-unpaired	-	-	-	169	Dragonfly F2 V2 Turbo+ UFO	vgn-kc2	0
+391D:105E	source-unpaired	-	-	-	170	Dragonfly F2 Ultra	vgn-ry-mouse	0
+391D:1A4E	source-unpaired	-	-	-	171	Dragonfly F2 Ultra	vgn-ry-mouse	0
+391D:1058	source-unpaired	-	-	-	172	Dragonfly 3 S	vgn-byMs	8
+391D:1A49	source-unpaired	-	-	-	173	Dragonfly 3 S	vgn-byMs	8
+391D:0004	source-unpaired	-	-	-	174	VGN Mo	vgn-kt	75

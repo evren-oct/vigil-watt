@@ -182,6 +182,33 @@ public sealed class HidDeviceHandle : IDisposable
         lock (_ioSync) return CanStart(operation);
     }
 
+    /// <summary>从当前句柄重新读取描述符。编号和报文长度必须同时成立，不能用输入 ID 推测输出。</summary>
+    internal bool HasReport(NativeHid.HIDP_REPORT_TYPE type, byte reportId, int bytes)
+    {
+        lock (_ioSync)
+        {
+            if (IsDisposed || _handle is null || !NativeHid.HidD_GetPreparsedData(_handle, out var data))
+                return false;
+            try
+            {
+                var caps = new NativeHid.HIDP_CAPS();
+                if (NativeHid.HidP_GetCaps(data, ref caps) != NativeHid.HIDP_STATUS_SUCCESS ||
+                    caps.UsagePage != Info.UsagePage || caps.Usage != Info.Usage) return false;
+                int length = type switch
+                {
+                    NativeHid.HIDP_REPORT_TYPE.HidP_Feature => caps.FeatureReportByteLength,
+                    NativeHid.HIDP_REPORT_TYPE.HidP_Output => caps.OutputReportByteLength,
+                    _ => caps.InputReportByteLength,
+                };
+                if (length != bytes) return false;
+                var fields = NativeHid.ReadFields(data, type);
+                return fields.Count > 0 && fields.All(f => f.ReportId == reportId) &&
+                    fields.Sum(f => (long)f.BitSize * f.ReportCount) == (bytes - 1) * 8;
+            }
+            finally { NativeHid.HidD_FreePreparsedData(data); }
+        }
+    }
+
     /// <summary>读 feature report（HidD 同步调用，自带设备层超时）；buffer[0] 是 report ID。</summary>
     public byte[]? GetFeature(byte reportId, ActiveOperation operation, int? reportLength = null)
         => GetFeature(reportId, operation, out _, reportLength);

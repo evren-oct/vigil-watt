@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="DeviceIcons\device-icons.json" />
+    <EmbeddedResource Include="Plugins\Vgn\vgn-mice.json" />
+    <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\betop-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\specs\betop.protocols.json" />
     <EmbeddedResource Include="Plugins\Compx\specs\compx-shared.identities.json" />

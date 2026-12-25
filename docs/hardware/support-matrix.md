@@ -72,6 +72,13 @@
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
+| VGN | 蜻蜓 3 Ultra | `391D:1A25 / 1028` | F7 / 8A | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | 蜻蜓 3 Pro Max | `391D:1A04` | F7 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | Falcon 3 Extreme REV_0129 | `391D:1A2A` | LD 64B | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | Neon75 Air | `391D:2A05` | F7 键盘 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | V98 Pro V3 | `258A:024F` | 电量与充电 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | V98 Pro V4 | `391D:2A03` | 09 87 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
+| VGN | 蜻蜓 3 Turbo+ | `391D:1A21` | kc2 仅电量 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §1.4 |
 | VGN | 蜻蜓 F1 V5 | `391D:1A23` / `1026` | kc2 `0x06` | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §1 |
 | VGN | 蜻蜓 F2 大师+ | `3554:FB56` / `FB57` | y2 BatteryLevel | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §2 |
 | VGN | V98 Pro | `320F:5088` | `0x1A` 查询 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §3 |

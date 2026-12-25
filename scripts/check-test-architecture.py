@@ -31,6 +31,8 @@ EXPECTED_CAPTURE_LINKS = {
     CAPTURE_DIR / "UsbCaptureReader.cs",
 }
 EXPECTED_CORE_RESOURCES = {
+    CORE_DIR / "Plugins" / "Vgn" / "vgn-mice.json",
+    CORE_DIR / "Plugins" / "Vgn" / "vgn-catalog.json",
     CORE_DIR / "DeviceIcons" / "device-icons.json",
     CORE_DIR / "Plugins" / "Betop" / "betop-catalog.json",
     CORE_DIR / "Plugins" / "Betop" / "specs" / "betop.protocols.json",
@@ -194,9 +196,9 @@ def main() -> int:
         include_path(CORE_PROJECT, element.get("Include", ""))
         for element in elements(core_root, "EmbeddedResource")
     ]
-    if len(core_resource_paths) != 13 or set(core_resource_paths) != EXPECTED_CORE_RESOURCES:
+    if len(core_resource_paths) != len(EXPECTED_CORE_RESOURCES) or set(core_resource_paths) != EXPECTED_CORE_RESOURCES:
         errors.append(
-            f"Core 应唯一嵌入当前 13 个生产资源，实际 {len(core_resource_paths)} 条："
+            f"Core 应唯一嵌入当前 {len(EXPECTED_CORE_RESOURCES)} 个生产资源，实际 {len(core_resource_paths)} 条："
             + ", ".join(sorted(relative(path) for path in core_resource_paths))
         )
 

@@ -121,15 +121,12 @@
       "protocols": null,
       "officialSource": "issue-125",
       "runtimeSource": "code",
+      "routeCatalog": "src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json",
+      "mouseCatalog": "src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json",
       "officialLedger": "docs/hardware/reference/vgn-official.json",
       "protocolLedger": "docs/hardware/reference/vgn-protocols.json",
       "auditStatus": "ready",
-      "runtimeProtocols": [
-        "vgn-kc2",
-        "vgn-y2",
-        "vgn-v98pro-1a"
-      ],
-      "note": "Issue #125 的 155 条官方设备表已导入；5 条运行态、151 条 candidate"
+      "note": "双端去重，运行身份仅统计有条件主动查询"
     }
   ]
 }

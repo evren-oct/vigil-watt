@@ -30,6 +30,12 @@
 | AULA | HERO 68 Air（2.4G） | `372E:106C` + UUID `12000000000A` | [aula.md](brands/aula.md) §2 | 贡献者真机 10% 放电/充电 |
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
 | 凌豹 LINGBAO | K98 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [lingbao.md](brands/lingbao.md) §2 | 贡献者真机 100% |
+| VGN | 蜻蜓 3 Ultra（F7 / 8A） | `391D:1A25 / 1028` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
+| VGN | 蜻蜓 3 Pro Max（F7） | `391D:1A04` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
+| VGN | Falcon 3 Extreme REV_0129（LD 64B） | `391D:1A2A` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
+| VGN | Neon75 Air（F7 键盘） | `391D:2A05` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
+| VGN | V98 Pro V3（电量与充电） | `258A:024F` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
+| VGN | V98 Pro V4（09 87） | `391D:2A03` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN 蜻蜓 | F1 V5 Turbo+（2.4G / 有线） | `391D:1A23` / `1026` | [vgn.md](brands/vgn.md) §1 | 贡献者真机 |
 | VGN 蜻蜓 | F2 大师+（接收器 / 有线） | `3554:FB56` / `FB57` | [vgn.md](brands/vgn.md) §2 | 贡献者真机 80% |
 | 狼蛛 AULA | F108 Pro（与 GANSS 同指纹，按产品名分品牌） | `05AC:024F` | [ganss.md](brands/ganss.md) §7 | 贡献者真机 |

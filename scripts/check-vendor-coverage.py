@@ -8,6 +8,7 @@ Mchose/VGN 没有可核对的官方账本时明确报 blocked，不把散文当�
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from collections import Counter
@@ -282,6 +283,34 @@ def collect_code_only(brand: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def collect_atk(brand: dict[str, Any]) -> dict[str, Any]:
+    catalog = load_json(ROOT / brand["catalog"])
+    with (ROOT / brand["officialSource"]).open(encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    counts = Counter(row["vid_pid"] for row in rows)
+    devices = catalog["devices"]
+    keys = Counter(catalog["vendor"] + ":" + row["pid"] for row in devices)
+    ids, active = set(counts), set(keys)
+    invalid = []
+    for device in devices:
+        key = catalog["vendor"] + ":" + device["pid"]
+        matches = [row for row in rows if row["vid_pid"] == key]
+        if (len(matches) != 1 or matches[0]["family"] != device["family"]
+                or matches[0]["receiver"] != str(device["receiver"])
+                or device["family"] not in catalog["rules"]):
+            invalid.append(key)
+    return {
+        "id": brand["id"], "display": brand["display"], "auditStatus": brand["auditStatus"],
+        "officialRecords": len(rows), "officialIdentities": len(ids),
+        "runtimeEntries": len(devices), "runtimeIdentities": len(active),
+        "matched": len(ids & active), "unmapped": len(ids - active),
+        "runtimeExtra": len(active - ids), "missingEvidence": invalid,
+        "unaccounted": [], "duplicateKeys": [key for key, n in keys.items() if n > 1],
+        "statusCounts": dict(Counter(row["family"] for row in devices)),
+        "conflicts": sorted(key for key, n in counts.items() if n > 1), "note": brand["note"],
+    }
+
+
 def collect_aula(brand: dict[str, Any]) -> dict[str, Any]:
     snapshot = load_json(ROOT / brand["officialSource"])
     catalog = load_json(ROOT / brand["catalog"])
@@ -470,6 +499,8 @@ def collect_official_ledger(brand: dict[str, Any]) -> dict[str, Any]:
 def summarize(brand: dict[str, Any]) -> dict[str, Any]:
     if brand.get("auditStatus") == "blocked" and not brand.get("catalog"):
         return collect_code_only(brand)
+    if brand["id"] == "Atk":
+        return collect_atk(brand)
     if brand["id"] == "Aula":
         return collect_aula(brand)
     if brand.get("routeCatalog"):
@@ -608,6 +639,11 @@ def render_report(results: list[dict[str, Any]]) -> str:
                 lines.append(f"- 未匹配列表：{', '.join(f'`{item}`' for item in result['missing'])}。")
             if result.get("extra"):
                 lines.append(f"- 运行目录额外身份：{', '.join(f'`{item}`' for item in result['extra'])}。")
+        elif result["id"] == "Atk":
+            lines.extend([
+                f"- 运行目录按协议统计为 `{result['statusCounts']}`。",
+                f"- 官方过滤器重号为 `{result['conflicts']}`。未登记身份不发查询，详见 ATK 品牌文档 §11。",
+            ])
         elif result["id"] == "Aula":
             lines.extend([
                 f"- 官方下载页 {result['downloadEntries']} 条是软件条目，不能按设备计数。",

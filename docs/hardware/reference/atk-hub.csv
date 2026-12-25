@@ -1,0 +1,289 @@
+vid_pid,family,hub_page,usage,receiver,hub_label
+373B:1014,Mouse,FF04,2,False,ATK F1 PRO
+373B:1015,Mouse,FF04,2,False,ATK F1 PRO MAX
+373B:1016,Mouse,FF04,2,False,ATK X1 PRO
+373B:1017,Mouse,FF04,2,False,ATK X1 PRO MAX
+373B:1018,Mouse,FF04,2,False,ATK Z1 PRO
+373B:1019,Mouse,FF04,2,False,ATK Z1 PRO MAX
+373B:101A,Mouse,FF04,2,True,ATK Mouse 1K Dongle
+373B:101B,Mouse,FF04,2,True,ATK Mouse 8K Dongle
+373B:102E,Mouse,FF04,2,False,ATK F1 Ultimate
+373B:102F,Mouse,FF04,2,False,ATK X1 Ultra
+373B:1030,Mouse,FF04,2,False,ATK FIERCE X
+373B:1031,Mouse,FF04,2,True,ATK 8K Dongle Light Version
+373B:103C,Mouse,FF04,2,False,ATK F1 Ultra
+373B:103D,Mouse,FF04,2,False,ATK X1 Ultimate
+373B:103E,Mouse,FF04,2,False,MAD R MAJOR
+373B:103F,Mouse,FF04,2,False,MAD R
+373B:1040,Mouse,FF04,2,True,MAD 8K Dongle
+373B:1045,Mouse,FF04,2,False,ATK F1 EXTREME
+373B:104A,Mouse,FF04,2,False,ATK Z1 Ultra
+373B:104B,Mouse,FF04,2,False,MAD R +
+373B:104C,Mouse,FF04,2,False,MAD R MAJOR+
+373B:104D,Mouse,FF04,2,True,MAD 1K Dongle
+373B:105B,Mouse,FF04,2,False,ATK F1 LEVIATAN
+373B:1065,Mouse,FF04,2,False,VXE R1 NK
+373B:1067,Mouse,FF04,2,True,R1 NK
+373B:1068,Mouse,FF04,2,True,R1 NK
+373B:1069,Mouse,FF04,2,True,R1 NK
+373B:106A,Mouse,FF04,2,True,R1 NK
+373B:1084,Mouse,FF04,2,False,VXE R1S+
+373B:1085,Mouse,FF04,2,True,Wireless mouse 1k dongle  
+373B:1086,Mouse,FF04,2,False,ATK U2 MINI
+373B:1087,Mouse,FF04,2,False,ATK U2 Ultimate
+373B:10AC,Mouse,FF04,2,False,ATK U2 Ultra
+373B:10C7,Mouse,FF04,2,False,VXE R1 NK
+373B:10C9,Mouse,FF04,2,True,NK Mouse Dongle
+373B:10CA,Mouse,FF04,2,True,R1 NK
+373B:10CB,Mouse,FF04,2,True,R1 NK
+373B:10CC,Mouse,FF04,2,True,R1 NK
+373B:10E7,Mouse,FF04,2,False,VXE V3 NK
+373B:10E8,Mouse,FF04,2,False,VXE V3 PRO NK
+373B:10E9,Mouse,FF04,2,False,ATK X1 EXTREME
+373B:10FD,Mouse,FF04,2,False,ATK Y9 PRO MAX
+373B:1106,Mouse,FF04,2,False,ATK X1 S NK
+373B:1107,Mouse,FF04,2,False,ATK X1 SE NK
+373B:110D,Mouse,FF04,2,False,ATK U2 Plus NK
+373B:110E,Mouse,FF04,2,False,ATK U2 NK
+373B:1115,Mouse,FF04,2,False,ATK A9 Plus NK
+373B:1116,Mouse,FF04,2,False,ATK A9 NK
+373B:1117,Mouse,FF04,2,False,ATK A9 Pro Max
+373B:1119,Mouse,FF04,2,False,ATK A9 Ultra
+373B:111A,Mouse,FF04,2,True,Wireless mouse -8K NANO dongle
+373B:111B,Mouse,FF04,2,True,Wireless mouse -8K NANO dongle
+373B:1135,Mouse,FF04,2,False,ATK A9 SE NK
+373B:113E,Mouse,FF04,2,False,ATK X1 Lite
+373B:113F,Mouse,FF04,2,False,ATK X1E
+373B:1149,Mouse,FF04,2,False,ATK U2 SE NK
+373B:114A,Mouse,FF04,2,False,DRAGONFLY F1 V2 Plus NK
+373B:114B,Mouse,FF04,2,False,DRAGONFLY F1 V2 NK
+373B:114C,Mouse,FF04,2,False,DRAGONFLY F1 V2 SE NK
+373B:1152,Via,FF60,97,False,ATK A98 Pro
+373B:1154,Register,FF05,1,False,ATK ZERO
+373B:1155,Register,FF05,1,True,Wireless mouse 8k dongle-L1
+373B:1157,Mouse,FF04,2,False,ATK A9
+373B:1158,Mouse,FF04,2,False,ATK U2 Pro Max
+373B:1159,Mouse,FF04,2,True,ATK 8K Dongle Light Version
+373B:115B,Mouse,FF04,2,False,ATK Y9 Plus NK
+373B:115C,Mouse,FF04,2,False,ATK Y9 NK
+373B:115D,Mouse,FF04,2,False,ATK Y9 SE NK
+373B:115E,Mouse,FF04,2,True,Wireless mouse 8k dongle
+373B:11A0,Mouse,FF04,2,False,ATK A9 X
+373B:11A6,Mouse,FF04,2,False,ATK Duckbill Ultra
+373B:11A7,Mouse,FF04,2,True,ATK Mouse 8K Dongle
+373B:11A9,Mouse,FF04,2,True,Wireless mouse 4k dongle
+373B:11AA,Mouse,FF04,2,False,ATK U2
+373B:11AB,Mouse,FF04,2,False,DRAGONFLY F1 V2 PRO MAX
+373B:11B3,Mouse,FF04,2,True,Flow 7
+373B:11B6,Mouse,FF04,2,False,ATK A9 Ultimate
+373B:11C8,Mouse,FF04,2,True,Wireless mouse -8K TypeC dongle
+373B:11CC,Mouse,FF04,2,False,ATK ZERO EX
+373B:11CD,Mouse,FF04,2,True,Wireless mouse -8K TypeC dongle
+373B:11CE,Mouse,FF04,2,True,Wireless mouse-8K NANO dongle
+373B:11CF,Mouse,FF04,2,False,ATK Y9 Ultimate
+373B:11D2,Mouse,FF04,2,False,VXE R1 UlTRA
+373B:11D8,Mouse,FF04,2,True,Wireless mouse 8k dongle-H
+373B:11D9,Mouse,FF04,2,True,Wireless mouse 8k dongle-L
+373B:11DB,Register,FF05,1,False,ATK A9 Pro Max 2.0 NK
+373B:11DC,Register,FF05,1,True,NK mouse 8K NANO dongle
+373B:11DD,Mouse,FF04,2,False,ATK A9 ULTRA MAX 2.0
+373B:11E3,Mouse,FF04,2,False,ATK F1 EXTREME 2.0
+373B:11E4,Mouse,FF04,2,False,ATK F1 Ultimate 2.0
+373B:11E5,Mouse,FF04,2,False,ATK X1 EXTREME 2.0
+373B:11E7,Mouse,FF04,2,False,ATK X1 Ultimate 2.0
+373B:11EC,Mouse,FF04,2,False,ATK X1 Ultra Max 2.0
+373B:11ED,Mouse,FF04,2,False,ATK F1 Ultra Max 2.0
+373B:11F0,Mouse,FF04,2,False,ATK F1 LEVIATAN 2.0
+373B:11F2,Mouse,FF04,2,False,ATK A9 Ultra Max 2.0 Tri-Mode
+373B:11F3,Mouse,FF04,2,False,ATK A9 NB ULTRA
+373B:11F4,Mouse,FF04,2,True,Wireless mouse -8K TOWER dongle
+373B:11F5,Mouse,FF04,2,False,ATK U2 Ultimate 2.0
+373B:11F6,Mouse,FF04,2,False,ATK U2 Mini 2.0
+373B:11F7,Mouse,FF04,2,False,ATK U2 Ultra Max 2.0
+373B:11F9,Mouse,FF04,2,False,VXE R1 Ultra
+373B:11FD,Mouse,FF04,2,True,Wireless mouse 8k NANO dongle-L
+373B:11FE,Mouse,FF04,2,True,Wireless mouse 8k NANO dongle-L
+373B:1201,Mouse,FF04,2,False,ATK Z1 Ultimate 2.0
+373B:120A,Mouse,FF04,2,False,ATK A9 Air
+373B:120B,Mouse,FF04,2,False,ATK X1 EXTREME GT
+373B:120D,Mouse,FF04,2,False,ATK Ghost EXTREME
+373B:120E,Mouse,FF04,2,False,ATK Ghost Ultimate
+373B:1211,Register,FF05,1,False,ATK A9 Ultimate 3.0
+373B:1213,Register,FF05,1,False,VXE V3 NK
+373B:1214,Register,FF05,1,False,VXE V3 PRO NK
+373B:1215,Register,FF05,1,False,VXE V3 Plus
+373B:1216,Register,FF05,1,True,NK mouse NANO dongle
+373B:121F,Mouse,FF04,2,False,VXE R1 S NK
+373B:1222,Register,FF05,1,False,ATK A9 SE NK
+373B:1223,Register,FF05,1,False,ATK A9 2.0 NK
+373B:1224,Register,FF05,1,False,ATK A9 Plus NK
+373B:1230,Mouse,FF04,2,False,ATK Duckbill EXTREME
+373B:123A,Register,FF05,1,False,ATK Ghost Ultimate
+373B:1245,Mouse,FF04,2,False,ATK A9 NB
+373B:1246,Mouse,FF04,2,True,Wireless mouse -1K TOWER dongle
+373B:1248,Mouse,FF04,2,False,VXE X3
+373B:1249,Mouse,FF04,2,False,VXE X3 Pro
+373B:124A,Mouse,FF04,2,False,VXE X3 Turbo
+373B:124C,Register,FF05,1,False,VXE R1 NK
+373B:124D,Register,FF05,1,False,VXE R1 S NK
+373B:124E,Mouse,FF04,2,False,ATK ZERO
+373B:124F,Register,FF05,1,True,Wireless mouse 8k dongle-L0
+373B:1251,Register,FF05,1,False,ATK A9 Mini +
+373B:1256,Mouse,FF04,2,False,ATK A9 Mini
+373B:125A,Mouse,FF04,2,False,ATK A9 Mini
+373B:1263,Register,FF05,1,False,ATK A9 Plus NK
+373B:1264,Register,FF05,1,False,ATK A9 Pro Max 2.0 NK
+373B:1266,Mouse,FF04,2,False,ATK PHANTOM EXTREME
+373B:1268,Register,FF05,1,False,ATK A9 Mini
+373B:1269,Mouse,FF04,2,False,ATK A9 Mini +
+373B:126C,Mouse,FF04,2,False,ATK U2 Plus NK
+373B:126D,Mouse,FF04,2,False,ATK U2 Pro Max
+373B:126E,Mouse,FF04,2,False,ATK F1 Ultra Max 2.0
+373B:126F,Mouse,FF04,2,False,ATK A9 ULTRA MAX 2.0
+373B:1270,Mouse,FF04,2,False,ATK A9 Ultra Max 2.0 Tri-Mode
+373B:1271,Mouse,FF04,2,False,VXE R1
+373B:1272,Mouse,FF04,2,False,VXE R1 PRO
+373B:1273,Mouse,FF04,2,False,VXE R1 PRO MAX
+373B:1274,Mouse,FF04,2,False,ATK X1 Ultra Max 2.0
+373B:1278,Mouse,FF04,2,True,Wireless mouse 8k dongle-L
+373B:1279,Mouse,FF04,2,True,Wireless mouse 8k NANO dongle-L
+373B:127A,Mouse,FF04,2,True,Wireless mouse 8k NANO dongle-L
+373B:127B,Register,FF05,1,False,VXE V3 PRO Max
+373B:127C,Mouse,FF04,2,False,ATK X1 Air +
+373B:127E,Mouse,FF04,2,False,ATK A9 Ultimate +
+373B:127F,Mouse,FF04,2,False,ATK A9 Air +
+373B:1285,Mouse,FF04,2,False,ATK X1 EXTREME 2.0 +
+373B:1286,Mouse,FF04,2,False,ATK X1 Ultimate 2.0 +
+373B:1287,Register,FF05,1,False,ATK A9 Ultimate +
+373B:1288,Register,FF05,1,False,ATK A9 Air +
+373B:1289,Mouse,FF04,2,False,ATK ZERO EX +
+373B:128A,Mouse,FF04,2,False,ATK Ghost EXTREME +
+373B:128B,Mouse,FF04,2,False,ATK Ghost Ultimate +
+373B:128C,Mouse,FF04,2,False,ATK U2 Ultimate 2.0 +
+373B:128D,Mouse,FF04,2,False,ATK U2 Mini 2.0 +
+373B:128E,Mouse,FF04,2,False,ATK A9 Mini +
+373B:128F,Register,FF05,1,False,ATK A9 ULTRA MAX 2.0
+373B:1290,Register,FF05,1,True,Wireless mouse 8k dongle-M1
+373B:1291,Register,FF05,1,True,Wireless mouse 8k NANO dongle-M1
+373B:1292,Mouse,FF04,2,False,ATK A9 Ultimate +
+373B:1293,Mouse,FF04,2,False,ATK A9 Air +
+373B:1296,Mouse,FF04,2,False,ATK PHANTOM ULTIMATE
+373B:1299,Register,FF05,1,False,ATK X1 SE Nearlink
+373B:129A,Register,FF05,1,False,VXE R1 PRO MAX 2.0 NK
+373B:129B,Mouse,FF04,2,False,ATK F1 V3 EXTREME +
+373B:129C,Mouse,FF04,2,False,ATK F1 Ultimate 2.0 +
+373B:129D,Mouse,FF04,2,False,ATK F1 V3 LEVIATAN +
+373B:129E,Register,FF05,1,False,ATK ZERO +
+373B:12A2,Mouse,FF04,2,False,ATK X1 Air +
+373B:12A3,Register,FF05,1,False,Mouse
+373B:12A7,Mouse,FF04,2,False,ATK F1 V3 ULTIMATE +
+373B:12A8,Mouse,FF04,2,False,ATK F1 V3 ULTIMATE +
+373B:12A9,Mouse,FF04,2,False,ATK F1 V3 ULTIMATE +
+373B:12AB,Mouse,FF04,2,False,ATK A9 NB ULTRA +
+373B:12AF,Mouse,FF04,2,False,ATK Y9 Ultimate +
+373B:12AF,Register,FF05,1,True,Wireless mouse 8k NANO dongle-L
+373B:12B0,Mouse,FF04,2,False,ATK Z1 Ultimate 2.0 +
+373B:12B1,Register,FF05,1,False,VXE R2 SE NK
+373B:12B3,Mouse,FF04,2,False,ATK A9 Ultimate Silent
+373B:12B4,Mouse,FF04,2,False,ATK X1 Ultimate 2.0 Silent
+373B:12BF,Mouse,FF04,2,False,VXE R1SE+ Silent
+373B:12C6,Mouse,FF04,2,False,ATK A9 Wireless Charging
+373B:12CC,Mouse,FF04,2,True,Wireless mouse 8k dongle-H
+373B:12CD,Register,FF05,1,True,Wireless mouse 8k NANO dongle-M1
+373B:12CE,Register,FF05,1,False,ATK PHANTOM ULTIMATE
+373B:12D0,Register,FF05,1,False,ATK A9 NB ULTRA
+373B:12D1,Register,FF05,1,True,Wireless mouse -8K TOWER dongle
+373B:12D2,Register,FF05,1,False,VXE V3 NK
+373B:12D7,Mouse,FF04,2,False,Flow 7
+373B:12D8,Register,FF05,1,False,Mouse
+373B:12D9,Register,FF05,1,False,ATK X1 ULTIMATE 2.0+
+373B:12DA,Mouse,FF04,2,True,ATK Wireless Charging dongle
+373B:12DC,Register,FF05,1,False,VXE R1 SE+
+373B:12DE,Register,FF05,1,False,ATK X1 Ultra Max 2.0 + Tri-Mode
+373B:12E1,Register,FF05,1,False,Mouse
+373B:12E3,Register,FF05,1,False,ATK U2 Plus NK
+373B:12E9,Mouse,FF04,2,True,Wireless mouse 8k NANO dongle-M
+373B:12EA,Register,FF05,1,True,Wireless mouse 8k dongle-G
+373B:12EC,Register,FF05,1,False,ATK X1 Air+
+373B:12F1,Register,FF05,1,False,ATK A9 Ultimate +
+373B:12F5,Register,FF05,1,True,Wireless mouse 8k dongle-M1
+373B:12F7,Mouse,FF04,2,False,ATK ARC 01 ULTIMATE+
+373B:12F9,Mouse,FF04,2,False,Mouse
+373B:12FA,Mouse,FF04,2,False,ATK F1 V3 ULTIMATE
+373B:12FB,Mouse,FF04,2,False,Mouse
+373B:12FF,Mouse,FF04,2,False,ATK X1 Ultra Max 2.0
+373B:1300,Register,FF05,1,False,ATK A9 Plus NK
+373B:1301,Register,FF05,1,False,ATK A9 Pro Max 2.0 NK
+373B:1302,Register,FF05,1,True,Wireless mouse 8k dongle-O
+373B:1303,Mouse,FF04,2,True,Wireless mouse 8k dongle-M
+373B:1304,Register,FF05,1,False,ATK F1 V3 ULTIMATE+
+373B:1305,Register,FF05,1,False,ATK A9 3.0 NK
+373B:1306,Register,FF05,1,False,VXE V3 PRO NK
+373B:1307,Register,FF05,1,False,ATK F1 V3 ULTRA MAX
+373B:1308,Register,FF05,1,False,ATK F1 V3 ULTIMATE+
+373B:130B,Register,FF05,1,False,Mouse
+373B:130E,Register,FF05,1,False,ATK X1 SE NK
+373B:130F,Register,FF05,1,False,ATK A9 SE 3.0 NK
+373B:1310,Register,FF05,1,False,VXE R1 S NK
+373B:1311,Register,FF05,1,False,VXE R1 NK
+373B:1312,Register,FF05,1,False,ATK PHANTOM ULTIMATE
+373B:1314,Register,FF05,1,False,ATK A9 Ultimate
+373B:1315,Register,FF05,1,True,Wireless mouse 8k NANO dongle-M1
+373B:1316,Mouse,FF04,2,False,Mouse
+373B:131A,Mouse,FF04,2,False,ATK X1 S NK
+373B:1324,Register,FF05,1,False,Mouse
+373B:1325,Register,FF05,1,False,Mouse
+373B:1326,Register,FF05,1,False,Mouse
+373B:132A,Mouse,FF04,2,False,ATK F1 V3 PIKACHU Edition
+373B:132B,Mouse,FF04,2,False,MAD R+
+373B:1331,Register,FF05,1,False,ATK ZERO + GENGAR EDITION
+373B:1332,Register,FF05,1,True,Wireless mouse 8k dongle-G
+373B:1337,Register,FF05,1,False,ATK A9 Plus 3.0 NK
+373B:1338,Register,FF05,1,False,ATK A9 Pro Max 3.0 NK
+373B:133B,Mouse,FF04,2,False,ATK A9 Mini SPRIGATITO Edition
+373B:133C,Register,FF05,1,False,Mouse
+373B:133D,Register,FF05,1,False,Mouse
+373B:133E,Register,FF05,1,True,Wireless mouse 8k NANO dongle-A1
+373B:133F,Register,FF05,1,True,NK mouse NANO dongle
+373B:1340,Mouse,FF04,2,False,ATK A9 MAG
+373B:1341,Mouse,FF04,2,False,ATK X1 MAG
+373B:1342,Mouse,FF04,2,True,ATK Wireless Charging-S dongle
+373B:1343,Register,FF05,1,False,ATK A9 Air
+373B:1344,Register,FF05,1,False,ATK F1 V3 ULTIMATE
+373B:1345,Register,FF05,1,False,ATK F1 V3 ULTIMATE+
+373B:1346,Register,FF05,1,True,Wireless mouse 8k dongle-M2
+373B:1347,Register,FF05,1,True,Wireless mouse 8k NANO dongle-M1
+373B:1348,Register,FF05,1,True,Wireless mouse 8k NANO dongle-M1
+373B:134B,Register,FF05,1,True,Wireless mouse 8k dongle
+373B:134C,Register,FF05,1,False,Mouse
+373B:134D,Register,FF05,1,False,ATK A9 SE 3.0 NK
+373B:134E,Register,FF05,1,False,ATK A9 3.0 NK
+373B:134F,Register,FF05,1,False,ATK A9 Plus 3.0 NK
+373B:1350,Register,FF05,1,False,ATK A9 Pro Max 3.0 NK
+373B:1357,Register,FF05,1,False,Mouse
+373B:1358,Mouse,FF04,2,False,VXE R1SE+
+373B:1359,Mouse,FF04,2,False,VXE R1SE+ Silent
+373B:135A,Register,FF05,1,False,Mouse
+373B:135B,Register,FF05,1,False,VXE R1 S NK
+373B:135C,Register,FF05,1,False,VXE R1 NK
+373B:135D,Register,FF05,1,False,VXE V3 NK
+373B:135E,Register,FF05,1,False,VXE V3 Pro NK
+373B:1363,Mouse,FF04,2,False,Mouse
+373B:1366,Register,FF05,1,False,VXE V3 Silent NK
+373B:1367,Register,FF05,1,False,VXE V3 Pro Silent NK 
+373B:1368,Register,FF05,1,False,VXE R1 SE+
+373B:1369,Register,FF05,1,False,Mouse
+373B:1371,Register,FF05,1,False,Mouse
+373B:1372,Register,FF05,1,False,ATK Flux 9
+373B:1374,Register,FF05,1,False,Mouse
+373B:1375,Register,FF05,1,True,Wireless mouse 8k dongle-O
+373B:1376,Register,FF05,1,False,ATK X1 V3 SE NK
+373B:137E,Register,FF05,1,False,ATK PHANTOM ULTIMATE
+373B:137F,Register,FF05,1,False,Mouse
+373B:1383,Register,FF05,1,False,VXE V3 Tact NK 
+373B:1384,Register,FF05,1,False,VXE V3 Pro Tact NK
+373B:1385,Register,FF05,1,False,Mouse
+373B:1387,Register,FF05,1,False,ATK Flux 9 EX
+373B:1389,Register,FF05,1,False,Mouse
+373B:1391,Mouse,FF04,2,False,Mouse
+373B:1399,Register,FF05,1,False,Mouse

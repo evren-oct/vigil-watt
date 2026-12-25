@@ -3,18 +3,12 @@ namespace VigilWatt.Core.Plugins.Atk;
 using VigilWatt.Core.Models;
 
 /// <summary>
-/// 功 能： ATK 新固件 FF05 通道的 64 字节寄存器读（373B:1216），与 FF02 的 17 字节 op 帧无共用字段。
+/// 功 能： ATK 新固件 FF05 通道的 64 字节寄存器读（接收器与有线本体），与 FF02 的 17 字节 op 帧无共用字段。
 /// 2026/11/01 17:05 xliu
 /// 帧样本来自社区实测（2026-10-31），本机无该设备、未复测；帧格式与判据见 docs/hardware/brands/atk.md 的 FF05 一节。
 /// </summary>
 internal static class AtkFf05Codec
 {
-    /// <summary>电量口的 usage page；老型号是 0xFF02，新固件换成这个。</summary>
-    public const ushort UsagePage = 0xFF05;
-
-    /// <summary>唯一登记过的 FF05 设备。必须精确匹配：别对其他 FF05 口发帧（safety.md §3 规则 1）。</summary>
-    public const ushort ProductId = 0x1216;
-
     /// <summary>该接口唯一的 output report ID。</summary>
     public const byte ReportId = 0x08;
 
@@ -32,31 +26,23 @@ internal static class AtkFf05Codec
     private const int PercentOffset = 6;
     private const int MillivoltOffset = 7;
 
-    /// <summary>构造 64 字节电量查询帧；前 8 字节有意义，其余补 0。</summary>
-    public static byte[] BuildQuery()
+    // 仅允许读取电量寄存器。用既有无线帧或将其路由清零后的有线帧校验目录。
+    internal static bool ValidRequest(string request, byte report)
     {
-        var frame = new byte[ReportLength];
-        frame[0] = ReportId;
-        frame[1] = 0x7D;
-        frame[2] = ReplyMark;
-        frame[3] = 0x02;
-        frame[4] = 0x00;
-        frame[5] = 0x01;
-        frame[6] = RegisterLow;
-        frame[7] = RegisterHigh;
-        return frame;
+        var frame = Convert.FromHexString(request);
+        return report == ReportId && frame.Length == 8 && frame[0] == ReportId &&
+            frame[1] == 0x7D && frame[2] == ReplyMark && frame[4] == 0x00 &&
+            ((frame[3], frame[5]) is (0x02, 0x01) or (0, 0)) &&
+            frame[6] == RegisterLow && frame[7] == RegisterHigh;
     }
 
-    /// <summary>
-    /// 四样同时精确匹配才认领：usagePage + 登记过的 PID + 64 进 64 出。
-    /// 不做"FF05 就发帧"的宽判，避免对同厂商其他 FF05 集合写数据。
-    /// </summary>
-    public static bool IsSupportedInterface(ushort usagePage, ushort productId,
-        ushort inputLength, ushort outputLength)
-        => usagePage == UsagePage
-           && productId == ProductId
-           && inputLength == ReportLength
-           && outputLength == ReportLength;
+    internal static byte[] BuildQuery(string request)
+    {
+        if (!ValidRequest(request, ReportId)) throw new InvalidDataException("Invalid battery request");
+        var frame = new byte[ReportLength];
+        Convert.FromHexString(request).CopyTo(frame, 0);
+        return frame;
+    }
 
     /// <summary>
     /// 解析电量响应；null = 不是本协议报文，或电量是休眠/关机占位。
@@ -72,28 +58,18 @@ internal static class AtkFf05Codec
         // ⚠ 小端，与 AtkCodec 的大端相反：C1 0E = 3777 mV。别顺手把两边统一。
         int millivolts = frame[MillivoltOffset] | (frame[MillivoltOffset + 1] << 8);
 
-        // 本帧不带充电位：读它要再发一条 0x010F 查询，超出"每周期 1 帧"（safety.md §3 规则 4）。
-        // 故只按满电推断，充电中会显示为放电——待补第二条查询时再修。
-        ChargingState charging = percent >= 100 ? ChargingState.Full : ChargingState.Discharging;
-        return (percent, millivolts, charging);
+        // 本寄存器没有充电位，每个周期只发一条查询。
+        return (percent, millivolts, ChargingState.Unknown);
     }
 
-    /// <summary>
-    /// 定位响应头。report ID 在不在缓冲里都可能（读路径不同会差一个字节），
-    /// 故按"标记 + 寄存器回显"搜索而不是写死下标。
-    /// </summary>
     private static bool TryLocate(byte[]? input, out ReadOnlySpan<byte> frame)
     {
         frame = default;
-        if (input is null) return false;
-
-        for (int i = 0; i + MillivoltOffset + 1 < input.Length; i++)
-        {
-            if (input[i] != ReplyMark || input[i + 1] != 0x00) continue;
-            if (input[i + 4] != RegisterLow || input[i + 5] != RegisterHigh) continue;
-            frame = input.AsSpan(i);
-            return true;
-        }
-        return false;
+        if (input == null) return false;
+        if (input.Length == ReportLength && input[0] == ReportId) frame = input.AsSpan(1);
+        else if (input.Length == ReportLength - 1) frame = input;
+        else return false;
+        return frame[0] == ReplyMark && frame[1] == 0 && frame[3] == 0 &&
+            frame[4] == RegisterLow && frame[5] == RegisterHigh;
     }
 }

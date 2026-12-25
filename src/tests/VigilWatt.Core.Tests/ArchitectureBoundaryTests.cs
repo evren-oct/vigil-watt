@@ -17,6 +17,7 @@ public sealed class ArchitectureBoundaryTests
     [
         "VigilWatt.Core.DeviceIcons.device-icons.json",
         "VigilWatt.Core.Plugins.Vgn.vgn-mice.json",
+        "VigilWatt.Core.Plugins.Atk.atk-catalog.json",
         "VigilWatt.Core.Plugins.Aula.aula-catalog.json",
         "VigilWatt.Core.Plugins.Vgn.vgn-catalog.json",
         "VigilWatt.Core.Plugins.Betop.betop-catalog.json",
@@ -60,7 +61,7 @@ public sealed class ArchitectureBoundaryTests
             .OfType<string>(),
             coreTypes.Contains);
 
-        Assert.Equal(16, CoreResources.Length);
+        Assert.Equal(17, CoreResources.Length);
         var coreResources = core.GetManifestResourceNames().ToHashSet(StringComparer.Ordinal);
         var testResources = tests.GetManifestResourceNames().ToHashSet(StringComparer.Ordinal);
         Assert.All(CoreResources, resource =>

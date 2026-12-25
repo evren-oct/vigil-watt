@@ -115,6 +115,14 @@
       }
     },
     {
+      "id": "Atk",
+      "display": "ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro）",
+      "catalog": "src/VigilWatt.Core/Plugins/Atk/atk-catalog.json",
+      "officialSource": "docs/hardware/reference/atk-hub.csv",
+      "auditStatus": "ready",
+      "note": "按 VID/PID 去重，跨协议重号须人工核对。仅统计所列来源。"
+    },
+    {
       "id": "Aula",
       "display": "狼蛛 AULA（F99 MAX 软件键盘表）",
       "catalog": "src/VigilWatt.Core/Plugins/Aula/aula-catalog.json",

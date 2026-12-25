@@ -98,6 +98,7 @@
 | ATK | F1 V3 ULTIMATE+ | `373B:1303`（本体 `12A9`） | `FF02` 17 字节 | 贡献者真机（上游真机，维护者未复测） | 关 | [atk.md](brands/atk.md) §4 |
 | ATK | A9 Air 大师版+ | `373B:1278`（本体 `1293`） | `FF02` 17 字节 | 贡献者真机（充电读数虚高约 15pp） | 关 | [atk.md](brands/atk.md) §2.2 |
 | ATK | A9 Ultra Max 2.0 | `373B:11FE` | `FF02` 17 字节 | 仅实现待验 | 关 | [atk.md](brands/atk.md) §10 |
+| ATK | A9 2.0 NK 本体 / NK NANO 接收器 | `373B:1223` / `1216` | FF05 电量，充电未知 | 贡献者真机 | 关 | [atk.md](brands/atk.md) §11 |
 | ATK | A98 Pro 键盘 | `373B:1152` | VIA `02 96 24` | 贡献者真机 | 关 | [atk.md](brands/atk.md) §7 |
 | ATK | N9 系列耳机 | `373B:1204` | CDC-ACM 串口 | 未实现 | 关 | [atk-n9.md](devices/atk-n9.md) |
 | HyperX | Cloud Flight 2 | `03F0:0AC1` | `FF90` 被动推送 | 贡献者真机 | 开 | [hyperx-cf2.md](brands/hyperx-cf2.md) |

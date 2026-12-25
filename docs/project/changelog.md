@@ -6,6 +6,10 @@
 
 > 更早的条目见 `docs/project/archive/`：`changelog-2026-10.md`、`changelog-2026-11.md`
 
+## 2026-12-24
+
+- **T1-F 测试架构收尾**：重复类型检查排除编译器生成的辅助类型；插件和资源门禁保留既有最低回归基线并自动覆盖新增项，避免厂商扩展受固定数量限制。
+
 ## 2026-12-23
 
 - **T1 测试工程架构治理**：测试工程改为 Windows/x64 并直接引用正式 Core，移除 187 条 Core 源码链接、13 条重复资源与冗余 SQLite 包引用，仅保留 App 6 条和 ProtocolCapture 3 条链接；生产资源读取改走 Core 程序集，`DiscoverPlugins` 仅开放 internal 供发现回归。新增程序集一致性、34 插件发现、路由淘汰/迟到状态/撤销授权生命周期测试与 `scripts/check-test-architecture.py` 结构门禁；构建与全量测试待维护者验证。

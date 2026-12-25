@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Logitech;
@@ -13,7 +14,7 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public sealed class ArchitectureBoundaryTests
 {
-    private static readonly string[] CoreResources =
+    private static readonly string[] RequiredCoreResources =
     [
         "VigilWatt.Core.DeviceIcons.device-icons.json",
         "VigilWatt.Core.Plugins.Betop.betop-catalog.json",
@@ -48,23 +49,16 @@ public sealed class ArchitectureBoundaryTests
         Assert.Same(core, typeof(RazerPlugin).Assembly);
         Assert.Same(core, typeof(RazerMainPollPlugin).Assembly);
 
-        var coreTypes = core.GetTypes()
-            .Select(type => type.FullName)
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
-        Assert.DoesNotContain(tests.GetTypes()
-            .Select(type => type.FullName)
-            .OfType<string>(),
-            coreTypes.Contains);
+        var duplicateTypes = CoreBusinessTypeNames(core.GetTypes())
+            .Intersect(CoreBusinessTypeNames(tests.GetTypes()), StringComparer.Ordinal)
+            .OrderBy(name => name, StringComparer.Ordinal);
+        Assert.Empty(duplicateTypes);
 
-        Assert.Equal(13, CoreResources.Length);
         var coreResources = core.GetManifestResourceNames().ToHashSet(StringComparer.Ordinal);
         var testResources = tests.GetManifestResourceNames().ToHashSet(StringComparer.Ordinal);
-        Assert.All(CoreResources, resource =>
-        {
-            Assert.Contains(resource, coreResources);
-            Assert.DoesNotContain(resource, testResources);
-        });
+        Assert.All(RequiredCoreResources, resource => Assert.Contains(resource, coreResources));
+        Assert.Empty(coreResources.Intersect(testResources, StringComparer.Ordinal)
+            .OrderBy(name => name, StringComparer.Ordinal));
 
         Assert.True(typeof(RazerPluginBase).IsAbstract);
         foreach (var adapter in new[] { typeof(RazerPlugin), typeof(RazerMainPollPlugin) })
@@ -74,4 +68,13 @@ public sealed class ArchitectureBoundaryTests
             Assert.Same(core, adapter.Assembly);
         }
     }
+
+    // 编译器生成的辅助类型可在不同程序集同名，不属于业务源码重复编译。
+    private static IEnumerable<string> CoreBusinessTypeNames(IEnumerable<Type> types)
+        => types.Where(type =>
+                type.Namespace is string ns
+                && (ns == "VigilWatt.Core" || ns.StartsWith("VigilWatt.Core.", StringComparison.Ordinal))
+                && !type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false))
+            .Select(type => type.FullName)
+            .OfType<string>();
 }

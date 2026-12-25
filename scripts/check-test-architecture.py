@@ -30,7 +30,7 @@ EXPECTED_CAPTURE_LINKS = {
     CAPTURE_DIR / "CaptureRecordFactory.cs",
     CAPTURE_DIR / "UsbCaptureReader.cs",
 }
-EXPECTED_CORE_RESOURCES = {
+REQUIRED_CORE_RESOURCES = {
     CORE_DIR / "DeviceIcons" / "device-icons.json",
     CORE_DIR / "Plugins" / "Betop" / "betop-catalog.json",
     CORE_DIR / "Plugins" / "Betop" / "specs" / "betop.protocols.json",
@@ -194,10 +194,23 @@ def main() -> int:
         include_path(CORE_PROJECT, element.get("Include", ""))
         for element in elements(core_root, "EmbeddedResource")
     ]
-    if len(core_resource_paths) != 13 or set(core_resource_paths) != EXPECTED_CORE_RESOURCES:
+    core_resources = set(core_resource_paths)
+    missing_required = REQUIRED_CORE_RESOURCES - core_resources
+    if missing_required:
         errors.append(
-            f"Core 应唯一嵌入当前 13 个生产资源，实际 {len(core_resource_paths)} 条："
-            + ", ".join(sorted(relative(path) for path in core_resource_paths))
+            "Core 缺少既有生产资源："
+            + ", ".join(sorted(relative(path) for path in missing_required))
+        )
+    if len(core_resource_paths) != len(core_resources):
+        errors.append("Core 重复声明 EmbeddedResource")
+    invalid_resources = [
+        path for path in core_resources
+        if not is_under(path, CORE_DIR) or not path.is_file()
+    ]
+    if invalid_resources:
+        errors.append(
+            "Core 资源必须是 Core 目录内存在的文件："
+            + ", ".join(sorted(relative(path) for path in invalid_resources))
         )
 
     check_solution(errors)
@@ -214,6 +227,7 @@ def main() -> int:
     print(
         "[OK] 测试工程架构门禁通过：ProjectReference=1，Compile Include=9"
         "（Core=0、App=6、ProtocolCapture=3），重复 Core EmbeddedResource=0，"
+        f"Core 资源={len(core_resources)}（既有基线完整、允许新增），"
         "solution Debug/Release x64 映射完整，无 VigilWatt.Core.Logic"
     )
     return 0

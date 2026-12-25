@@ -68,7 +68,7 @@ VigilWatt.sln
 
 产物：`publish\VigilWatt.App.exe`（self-contained 单目录发布，102MB，已 gitignore）。
 
-配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，通过 ProjectReference 使用正式 Core 程序集；仅保留 App 6 条与 ProtocolCapture 3 条纯逻辑源码链接，Core 类型与 13 个生产资源不再复制编译）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
+配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，通过 ProjectReference 使用正式 Core 程序集；仅保留 App 6 条与 ProtocolCapture 3 条纯逻辑源码链接，Core 类型与生产资源不再复制编译）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
 
 ## 2. 关键类型与关系
 

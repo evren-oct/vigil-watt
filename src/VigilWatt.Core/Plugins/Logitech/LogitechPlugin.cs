@@ -129,7 +129,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
         public byte Resolve(HidppIO io, byte devIdx, ushort featureId)
         {
-            Index = HidppFeatureProbe.Next(Index, ResolveFeature(io, devIdx, featureId), ref _misses);
+            Index = HidppFeatureProbe.Next(
+                Index, ResolveFeature(io, devIdx, featureId, ActiveOperation.BatteryRead), ref _misses);
             return Index ?? 0;
         }
     }
@@ -137,6 +138,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     private sealed class ReceiverSession
     {
         public required HidDeviceInfo Info;
+        public required ClaimOwner Claim;
         public HidppIO? Io;
         public bool OpenFailed;
         public DateTimeOffset OpenFailedAt;             // 上次打开失败的时刻，供退避重试（CR-17）
@@ -162,9 +164,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     }
 
     public new async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
-        var centurion = await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        var centurion = await base.AttachAsync(availableDevices, claims, reconcile).ConfigureAwait(false);
         var legacy = await Task.Run(() => AttachCore(availableDevices, claims)).ConfigureAwait(false);
         return centurion.Concat(legacy).ToArray();
     }
@@ -196,16 +198,34 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                 {
                     StopListening(skipped);
                     skipped.Io?.Dispose();
-                    claims.Release(info.DevicePath, Name);
+                    claims.Release(info.DevicePath, skipped.Claim);
                 }
                 Log.Info($"罗技跳过冗余接口（偏好={pref}）: {info}");
                 continue;
             }
-            if (!claims.TryClaim(info.DevicePath, Name))
-                continue;
-
-            var session = _sessions.GetOrAdd(info.DevicePath,
-                p => new ReceiverSession { Info = info });
+            if (HidDeviceHandle.IsWritePending(info.DevicePath)) continue;
+            if (_sessions.TryGetValue(info.DevicePath, out var existing)
+                && (!SameEnumerationIdentity(existing.Info, info) || existing.Io?.Handle.IsQuarantined == true)
+                && _sessions.TryRemove(info.DevicePath, out var stale))
+            {
+                bool quarantined = stale.Io?.Handle.IsQuarantined == true;
+                StopListening(stale);
+                stale.Io?.Dispose();
+                claims.Release(info.DevicePath, stale.Claim);
+                foreach (var device in stale.Devices.Values)
+                {
+                    device.Status.IsOnline = false;
+                    claimed.Add(device.Status);
+                }
+                if (quarantined) continue;
+            }
+            if (!_sessions.TryGetValue(info.DevicePath, out var session))
+            {
+                var lease = new ClaimOwner(Name, Name, Guid.NewGuid().ToString("N"));
+                if (!claims.TryClaim(info.DevicePath, lease)) continue;
+                session = new ReceiverSession { Info = info, Claim = lease };
+                _sessions[info.DevicePath] = session;
+            }
 
             session.Info = info;
 
@@ -214,7 +234,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                 try
                 {
                     session.Io = new HidppIO(info.Open());
-                    session.Io.WritesAllowed = () => WritesEnabled;
+                    session.Io.WritesAllowed = () => !WritesRevoked && WritesEnabled;
                     // 新句柄 = 新会话：自报槽位可能来自另一个固件/接口，重新探一次
                     session.SlotCountProbed = false;
                     session.ReportedSlotCount = null;
@@ -282,7 +302,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
         var started = System.Diagnostics.Stopwatch.StartNew();
         var request = CenturionCodec.BuildBatteryRequest();
-        if (!handle.WriteOutput(request, TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(request, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
             Log.Warn($"Logitech Centurion 电量查询无响应 purpose={purpose} stage=write elapsedMs={started.ElapsedMilliseconds}");
             return false;
@@ -318,7 +338,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                 d.Status.IsOnline = false;
                 gone.Add(d.Status);
             }
-            _claims?.Release(path, Name);
+            _claims?.Release(path, session.Claim);
             Log.Info($"罗技接口已移除: {path}");
         }
         return gone;
@@ -343,7 +363,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         if (session.ReceiverInfoUnavailable) return;
 
         Span<byte> args = stackalloc byte[1] { HidppCodec.ReceiverInfoSubRegister };
-        var resp = io.Request(0xFF, 0x83B5, args, patchSw: false,
+        var resp = io.Request(0xFF, 0x83B5, args, ActiveOperation.IdentityQuery, patchSw: false, // protocol-data-exception: HID++ receiver register flow
             timeout: TimeSpan.FromMilliseconds(800));
 
         if (resp != null && HidppCodec.TryParseReceiverSlotCount(resp, out var slots))
@@ -439,6 +459,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             StopListening(session);
             session.Io?.Dispose();
             session.Io = null;
+            session.PendingDiscover.Clear();
             session.EmptySlotUntil.Clear();
             Log.Info($"罗技接收器整轮无应答（第 {session.NotReadyScans} 次），丢弃句柄稍后重开");
             return;   // InitialScanDone 保持 false，下一轮仍做全扫
@@ -502,7 +523,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
         var io = session.Io!;
         // 0x0005 的下标因固件而异，两个调用（名字 / 类型）共用一次 GetFeature
-        byte nameIdx = ResolveFeature(io, idx, 0x0005);
+        byte nameIdx = ResolveFeature(io, idx, 0x0005, ActiveOperation.IdentityQuery); // protocol-data-exception: HID++ device identity flow
         string name = ReadDeviceName(io, idx, nameIdx) ?? $"罗技设备 {idx}";
         ushort? wpid = null;
         DeviceKind pairedKind = DeviceKind.Unknown;
@@ -519,6 +540,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         var status = new DeviceStatus
         {
             Id = SlotId(session, idx),
+            SessionId = io.Handle.SessionId,
             Name = name,
             Source = DeviceSource.Hid24G,
             Kind = kind,
@@ -555,7 +577,11 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         if (session.Io == null || session.ListenTask != null) return;
 
         var io = session.Io;
-        session.NotifyHandler = (devIdx, data) => OnHidppNotification(session, devIdx, data);
+        session.NotifyHandler = (devIdx, data) =>
+        {
+            if (ReferenceEquals(session.Io, io) && !io.Handle.IsDisposed)
+                OnHidppNotification(session, devIdx, data);
+        };
         io.NotificationReceived += session.NotifyHandler;
         session.ListenCts = new CancellationTokenSource();
         var cts = session.ListenCts;
@@ -570,7 +596,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                 {
                     io.PumpNotifications(TimeSpan.FromMilliseconds(500));
                     // 通知回调只登记待发现槽位，真正的补发现在这里做（此时不在任何等包循环里）。
-                    DrainPendingDiscover(session);
+                    if (!cts.IsCancellationRequested && ReferenceEquals(session.Io, io))
+                        DrainPendingDiscover(session);
                 }
                 catch (Exception ex)
                 {
@@ -721,7 +748,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             var unifiedIdx = dev.UnifiedBattery.Resolve(io, idx, 0x1004);
             if (unifiedIdx != 0)
             {
-                var resp = io.Request(idx, HidppCodec.FeatureFunc(unifiedIdx, 1), ReadOnlySpan<byte>.Empty);
+                var resp = io.Request(idx, HidppCodec.FeatureFunc(unifiedIdx, 1),
+                    ReadOnlySpan<byte>.Empty, ActiveOperation.BatteryRead);
                 if (resp != null && HidppCodec.TryParseUnifiedBattery(resp, out var pct, out var chg))
                 {
                     ApplyBattery(status, pct, chg);
@@ -733,7 +761,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             var statusIdx = dev.BatteryStatus.Resolve(io, idx, 0x1000);
             if (statusIdx != 0)
             {
-                var resp = io.Request(idx, HidppCodec.FeatureFunc(statusIdx, 0), ReadOnlySpan<byte>.Empty);
+                var resp = io.Request(idx, HidppCodec.FeatureFunc(statusIdx, 0),
+                    ReadOnlySpan<byte>.Empty, ActiveOperation.BatteryRead);
                 if (resp != null && HidppCodec.TryParseBatteryStatus(resp, out var pct, out var chg))
                 {
                     ApplyBattery(status, pct, chg);
@@ -745,7 +774,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             var voltIdx = dev.BatteryVoltage.Resolve(io, idx, HidppCodec.FeatureBatteryVoltage);
             if (voltIdx != 0)
             {
-                var resp = io.Request(idx, HidppCodec.FeatureFunc(voltIdx, 0), ReadOnlySpan<byte>.Empty);
+                var resp = io.Request(idx, HidppCodec.FeatureFunc(voltIdx, 0),
+                    ReadOnlySpan<byte>.Empty, ActiveOperation.BatteryRead);
                 var curve = HidppCatalog.CurveFor(dev.WirelessPid, adcFeature: false);
                 if (resp != null &&
                     HidppCodec.TryParseBatteryVoltage(resp, curve, out var pct, out var chg, out _))
@@ -759,7 +789,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             var adcIdx = dev.AdcMeasurement.Resolve(io, idx, HidppCodec.FeatureAdcMeasurement);
             if (adcIdx != 0)
             {
-                var resp = io.Request(idx, HidppCodec.FeatureFunc(adcIdx, 0), ReadOnlySpan<byte>.Empty);
+                var resp = io.Request(idx, HidppCodec.FeatureFunc(adcIdx, 0),
+                    ReadOnlySpan<byte>.Empty, ActiveOperation.BatteryRead);
                 var curve = HidppCatalog.CurveFor(dev.WirelessPid, adcFeature: true);
                 if (resp != null &&
                     HidppCodec.TryParseAdcMeasurement(resp, curve, out var pct, out var chg, out _))
@@ -776,6 +807,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         {
             if (register.HasValue && register.Value != reg) continue;
             var resp = io.Request(idx, (ushort)(0x8100 | reg), ReadOnlySpan<byte>.Empty,
+                ActiveOperation.BatteryRead,
                 patchSw: false);
             if (resp != null && resp.Length >= 3)
             {
@@ -845,7 +877,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
         byte func = dev.DpiExtended ? HidppPointerCodec.FuncGetDpiParameters : HidppPointerCodec.FuncGetSensorDpi;
         var resp = io.Request(idx, HidppCodec.FeatureFunc(dev.DpiIdx.GetValueOrDefault(), func), new byte[] { 0, 0, 0 },
-            timeout: PointerProbeTimeout);
+            ActiveOperation.DpiRead, timeout: PointerProbeTimeout);
         if (resp == null) return false;
         return dev.DpiExtended
             ? HidppPointerCodec.TryParseExtendedDpi(resp, out dpi)
@@ -862,7 +894,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             ? HidppPointerCodec.FuncGetExtendedReportRate
             : HidppPointerCodec.FuncGetReportRate;
         var resp = io.Request(idx, HidppCodec.FeatureFunc(dev.ReportRateIdx.GetValueOrDefault(), func), new byte[] { 0, 0, 0 },
-            timeout: PointerProbeTimeout);
+            ActiveOperation.RateRead, timeout: PointerProbeTimeout);
         if (resp == null) return false;
 
         if (dev.ReportRateExtended)
@@ -879,11 +911,14 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         if (dev.DpiIdx is { } cached && (cached != 0 || dev.DpiProbeMisses >= PointerProbeAttempts))
             return cached != 0;
 
-        byte index = ResolveFeature(io, idx, HidppPointerCodec.FeatureAdjustableDpi, PointerProbeTimeout);
+        byte index = ResolveFeature(
+            io, idx, HidppPointerCodec.FeatureAdjustableDpi, ActiveOperation.DpiRead, PointerProbeTimeout);
         bool extended = false;
         if (index == 0 && io.IsLongMessage)
         {
-            index = ResolveFeature(io, idx, HidppPointerCodec.FeatureExtendedAdjustableDpi, PointerProbeTimeout);
+            index = ResolveFeature(
+                io, idx, HidppPointerCodec.FeatureExtendedAdjustableDpi, ActiveOperation.DpiRead,
+                PointerProbeTimeout);
             extended = index != 0;
         }
 
@@ -899,11 +934,14 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         if (dev.ReportRateIdx is { } cached && (cached != 0 || dev.ReportRateProbeMisses >= PointerProbeAttempts))
             return cached != 0;
 
-        byte index = ResolveFeature(io, idx, HidppPointerCodec.FeatureReportRate, PointerProbeTimeout);
+        byte index = ResolveFeature(
+            io, idx, HidppPointerCodec.FeatureReportRate, ActiveOperation.RateRead, PointerProbeTimeout);
         bool extended = false;
         if (index == 0)
         {
-            index = ResolveFeature(io, idx, HidppPointerCodec.FeatureExtendedReportRate, PointerProbeTimeout);
+            index = ResolveFeature(
+                io, idx, HidppPointerCodec.FeatureExtendedReportRate, ActiveOperation.RateRead,
+                PointerProbeTimeout);
             extended = index != 0;
         }
 
@@ -949,7 +987,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
         Span<byte> args = stackalloc byte[1] { subReg };
         // 0x83B5 = 长寄存器读 RECEIVER_INFO（0x2B5）
-        var resp = io.Request(0xFF, 0x83B5, args, patchSw: false,
+        var resp = io.Request(0xFF, 0x83B5, args, ActiveOperation.IdentityQuery, patchSw: false, // protocol-data-exception: HID++ receiver register flow
             timeout: TimeSpan.FromMilliseconds(800));
         if (resp == null)
         {
@@ -981,10 +1019,11 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     }
 
     /// <summary>Root.GetFeature：查询特性 ID 对应的 feature index，0 = 不支持。</summary>
-    private static byte ResolveFeature(HidppIO io, byte devIdx, ushort featureId, TimeSpan? timeout = null)
+    private static byte ResolveFeature(
+        HidppIO io, byte devIdx, ushort featureId, ActiveOperation operation, TimeSpan? timeout = null)
     {
         Span<byte> args = stackalloc byte[2] { (byte)(featureId >> 8), (byte)featureId };
-        var resp = io.Request(devIdx, 0x0000, args, timeout: timeout);
+        var resp = io.Request(devIdx, 0x0000, args, operation, timeout: timeout); // protocol-data-exception: HID++ Root.GetFeature
         return resp != null ? HidppCodec.ParseFeatureIndex(resp) : (byte)0;
     }
 
@@ -994,7 +1033,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         protocolMajor = 0;
         byte mark = (byte)(Random.Shared.Next(1, 255));
         Span<byte> args = stackalloc byte[3] { 0, 0, mark };
-        var resp = io.Request(devIdx, 0x0010, args, timeout: timeout); // 0x0010|sw → feature 0x00, func 1
+        var resp = io.Request(
+            devIdx, 0x0010, args, ActiveOperation.DiscoveryProbe, timeout: timeout); // protocol-data-exception: HID++ Root.Ping
         if (resp != null && resp.Length >= 5 && resp[4] == mark)
         {
             protocolMajor = resp[2];
@@ -1009,7 +1049,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     {
         if (nameIdx == 0) return null;
 
-        var header = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 0), ReadOnlySpan<byte>.Empty); // GetCount
+        var header = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 0),
+            ReadOnlySpan<byte>.Empty, ActiveOperation.IdentityQuery); // GetCount
         if (!HidppCodec.TryParseDeviceNameLength(header, out int length))
         {
             // 两种失败都只表现为 name=null，留原始回包才能区分 0x8F 错误帧与字符数越界
@@ -1023,7 +1064,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         for (int offset = 0; offset < length; offset += chunkSize)
         {
             int take = Math.Min(chunkSize, length - offset);
-            var resp = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 1), new[] { (byte)offset }); // GetDeviceName
+            var resp = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 1), new[] { (byte)offset },
+                ActiveOperation.IdentityQuery); // GetDeviceName
             if (!HidppCodec.TryParseDeviceNameChunk(resp, take, out var chunk)) return null;
             sb.Append(chunk);
         }
@@ -1040,7 +1082,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     private static DeviceKind ReadDeviceKind(HidppIO io, byte devIdx, byte nameIdx)
     {
         if (nameIdx == 0) return DeviceKind.Unknown;
-        var resp = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 2), ReadOnlySpan<byte>.Empty);
+        var resp = io.Request(devIdx, HidppCodec.FeatureFunc(nameIdx, 2),
+            ReadOnlySpan<byte>.Empty, ActiveOperation.IdentityQuery);
         return resp == null || resp.Length < 3 ? DeviceKind.Unknown : HidppCodec.MapDeviceTypeKind(resp[2]);
     }
 
@@ -1059,6 +1102,17 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         };
     }
 
+    protected override bool IsCurrentStatus(DeviceStatus status)
+        => base.IsCurrentStatus(status) || _sessions.Values.Any(session =>
+            session.Io?.Handle is { IsDisposed: false } handle && handle.SessionId == status.SessionId);
+
+    public override void RevokeWrites()
+    {
+        base.RevokeWrites();
+        foreach (var session in _sessions.Values)
+            session.Io?.Handle.RevokeAuthorization();
+    }
+
     public override void Detach()
     {
         int released = _sessions.Count;
@@ -1066,6 +1120,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         {
             StopListening(session);
             session.Io?.Dispose();
+            _claims?.Release(session.Info.DevicePath, session.Claim);
         }
         _sessions.Clear();
         base.Detach();

@@ -10,7 +10,9 @@ English | [简体中文](README.md)
 
 Device list and battery levels:
 
-![Device battery levels](assets/screenshot-devices.png)
+![Device list](assets/screenshot-devices.png)
+
+![Device details](assets/screenshot-detail.png)
 
 Statistics, history, and settings:
 
@@ -79,10 +81,12 @@ Only devices verified on the maintainer's machine are listed here. The full matr
 | Logitech Bolt (C548 + MX Master 3S) · HID++ | Verified on the maintainer's device |
 | Logitech PRO X 2 LIGHTSPEED | Verified on the maintainer's device (USB wired untested) |
 | Rapoo VT3 Gen 2 · passive `status-report7` | Verified on the maintainer's device |
+| Rapoo VT2S Air Max V2 · passive `status-report7` | Verified on the maintainer's device (other models not tested one by one) |
 | Betop T9 · passive stream | Verified on the maintainer's device |
 | Inphic ZHEN / IN9 | Verified on the maintainer's device |
 | HECATE G3M Pro upgraded | Verified on the maintainer's device (charging bit untested) |
 | ATK F1 Pro Max | Verified on the maintainer's device |
+| VXE R1 Nearlink · `FF02` 17-byte query | Verified on the maintainer's device |
 | EDIFIER W820NB · HFP gateway | Verified on the maintainer's device |
 | System battery | Verified on the maintainer's device (optional) |
 

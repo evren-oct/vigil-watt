@@ -1,6 +1,9 @@
 using VigilWatt.App.Services;
+using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -26,7 +29,7 @@ public sealed partial class WidgetWindow : Window
     // 与 XAML 的 Root.Padding / ChipStack.Spacing 保持一致
     private const double PadH = 16, PadV = 14;
     private const double RowGap = 16;           // 行与行间距（= ChipStack.Spacing）
-    private const double IconSize = 22;         // 设备类型图标方块边长
+    private const double IconSize = 22;         // 设备识别图标方块边长
     private const double IconGap = 10;          // 图标与名称间距
     private const double RowInnerGap = 9;       // 名称行与电量条间距
     private const double BarHeight = 6;
@@ -70,6 +73,7 @@ public sealed partial class WidgetWindow : Window
     public WidgetWindow()
     {
         InitializeComponent();
+        _refreshHandler = RefreshQueued;
 
         Title = "VigilWatt 小组件";
         AppWindow.Title = Title;
@@ -141,6 +145,7 @@ public sealed partial class WidgetWindow : Window
     private void OnThemeChanged(FrameworkElement sender, object args) => RefreshContent();
 
     private int _refreshQueued;
+    private readonly DispatcherQueueHandler _refreshHandler;
 
     /// <summary>上一次真正画出来的内容指纹：相同就整块跳过，不重建元素树（心跳补推每 30 秒来一次）。</summary>
     private string? _lastSignature;
@@ -159,11 +164,14 @@ public sealed partial class WidgetWindow : Window
     private void RequestRefresh()
     {
         if (Interlocked.Exchange(ref _refreshQueued, 1) == 1) return;
-        DispatcherQueue.TryEnqueue(() =>
-        {
-            Interlocked.Exchange(ref _refreshQueued, 0);   // 先复位再刷新：刷新期间来的请求不会被吞掉
-            RefreshContent();
-        });
+        if (!DispatcherQueue.TryEnqueue(_refreshHandler))
+            Interlocked.Exchange(ref _refreshQueued, 0);
+    }
+
+    private void RefreshQueued()
+    {
+        Interlocked.Exchange(ref _refreshQueued, 0);   // 先复位再刷新：刷新期间来的请求不会被吞掉
+        RefreshContent();
     }
 
     private void OnClosed(object sender, WindowEventArgs args)
@@ -215,18 +223,19 @@ public sealed partial class WidgetWindow : Window
         // 低电量优先：充电中/已满的排末尾，未知电量殿后，同级按名称保持稳定
         var devices = App.Services.Manager.Devices
             .Where(d => d.IsOnline)
-            // Kind 要在这里补好：小组件按 Kind 直绘图标，插件声明 Unknown 的（雷柏/迈从）否则会画成「未识别」
-            .Select(d => DevicePresentation.WithIconKind(
-                DevicePresentation.Apply(d, App.Services.Settings), App.Services.Settings))
+            .Select(d => DevicePresentation.Apply(d, App.Services.Settings))
             .OrderBy(d => DeviceStatusFormatter.IsChargingOrFull(d.Charging))
             .ThenBy(d => d.BatteryPercent ?? 999)
             .ThenBy(d => d.DisplayName)
             .ToList();
+        var iconKeys = devices.ToDictionary(
+            device => device.Id,
+            device => DevicePresentation.ResolveIcon(device, App.Services.Settings));
 
         var maxVisible = WidgetMaxDevicesOptions.Clamp(App.Services.Settings.WidgetMaxDevices);
 
         // 显示内容没变就不重建元素树：心跳每 30 秒补推一次、轮询每拍一次，重建整棵树的代价是肉眼可见的闪
-        string signature = BuildSignature(devices, maxVisible, Root.ActualTheme, Scale, now);
+        string signature = BuildSignature(devices, iconKeys, maxVisible, Root.ActualTheme, Scale, now);
         if (signature == _lastSignature) return;
 
         ChipStack.Children.Clear();
@@ -266,7 +275,13 @@ public sealed partial class WidgetWindow : Window
 
         foreach (var d in devices)
         {
-            ChipStack.Children.Add(BuildRow(d, rowW, skin, now));
+            ChipStack.Children.Add(BuildRow(
+                d,
+                iconKeys.TryGetValue(d.Id, out var iconKey)
+                    ? iconKey
+                    : new ResolvedDeviceIcon(
+                        BuiltInDeviceIconCatalog.GenericKey, null, DeviceIconColorMode.Original),
+                rowW, skin, now));
         }
 
         // 一屏最多显示 MaxVisibleDevices 条（设置项，1~5，默认 3），多出来的靠滚轮查看。
@@ -283,7 +298,8 @@ public sealed partial class WidgetWindow : Window
 
     /// <summary>只覆盖"画得出来的东西"：时间戳之类不进指纹，否则每拍都判定为变化。缩放比例要进——它决定窗口物理尺寸。</summary>
     private static string BuildSignature(
-        IReadOnlyList<DeviceStatus> devices, int maxVisible, ElementTheme theme, double scale, DateTimeOffset now)
+        IReadOnlyList<DeviceStatus> devices, IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
+        int maxVisible, ElementTheme theme, double scale, DateTimeOffset now)
     {
         var sb = new StringBuilder(64 + devices.Count * 48);
         sb.Append((int)theme).Append('|').Append(maxVisible).Append('|').Append(scale.ToString("0.###"))
@@ -293,6 +309,9 @@ public sealed partial class WidgetWindow : Window
             sb.Append('|').Append(d.Id)
               .Append(',').Append(d.DisplayName)
               .Append(',').Append((int)d.Kind)
+              .Append(',').Append(iconKeys.TryGetValue(d.Id, out var iconKey)
+                  ? $"{iconKey.BuiltInKey}:{iconKey.CustomAssetId}:{iconKey.CustomColorMode}"
+                  : "-")
               .Append(',').Append((int)d.Source)
               .Append(',').Append((int)(d.Connection.Value ?? ConnectionKind.Unknown))
               .Append(',').Append((int)d.Charging)
@@ -372,7 +391,8 @@ public sealed partial class WidgetWindow : Window
         return w;
     }
 
-    private static UIElement BuildRow(DeviceStatus d, double width, Skin skin, DateTimeOffset now)
+    private static UIElement BuildRow(
+        DeviceStatus d, ResolvedDeviceIcon icon, double width, Skin skin, DateTimeOffset now)
     {
         var percent = d.BatteryPercent;
         var charging = DeviceStatusFormatter.IsCharging(d.Charging);
@@ -390,7 +410,9 @@ public sealed partial class WidgetWindow : Window
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        line.Children.Add(DeviceIconFactory.Boxed(d.Kind, skin.IconFill, skin.IconStroke, IconSize));
+        line.Children.Add(icon.IsCustom
+            ? App.Services.DeviceIcons.Boxed(icon, skin.IconFill, stateColor, IconSize)
+            : DeviceIconFactory.Boxed(icon.BuiltInKey, skin.IconFill, skin.IconStroke, IconSize));
 
         var name = new TextBlock
         {
@@ -547,7 +569,35 @@ public sealed partial class WidgetWindow : Window
     {
         e.Handled = true;
         var pos = Native.GetCursorPos();
-        AppPopupMenu.Show(WinRT.Interop.WindowNative.GetWindowHandle(this), pos.X, pos.Y);
+        AppPopupMenu.Show(WinRT.Interop.WindowNative.GetWindowHandle(this), pos.X, pos.Y,
+            onRefresh: RefreshFromMenu, onCloseWidget: CloseFromMenu);
+    }
+
+    private void RefreshFromMenu() => _ = RefreshFromMenuAsync();
+
+    /// <summary>右键「刷新」：与主界面刷新同义（全量匹配），跑完再按最新状态重画。</summary>
+    private async Task RefreshFromMenuAsync()
+    {
+        try
+        {
+            await App.Services.Manager.RequestPollAsync(fullMatch: true);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("小组件手动刷新失败", ex);
+        }
+        RequestRefresh();
+    }
+
+    /// <summary>右键「关闭小组件」：与设置页关掉开关一致，落盘后关闭窗口，重启不会再出现。</summary>
+    private void CloseFromMenu()
+    {
+        var settings = App.Services.Settings;
+        settings.WidgetEnabled = false;
+        if (!settings.Save())
+            Log.Warn("关闭小组件：设置保存失败，本次仍关闭窗口");
+        App.Services.Widget = null;
+        Close();
     }
 
     // ---------- 显示模式 ----------

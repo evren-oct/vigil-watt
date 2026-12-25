@@ -266,7 +266,7 @@ def build_manifest(entry: dict, pids: list[str], out_dir: Path, asar: Asar, max_
         "colors": colors,
         "source": "; ".join(f"{SOURCE_LABEL} {s}" for s in sources),
         "capturedAt": "2026-11-18",
-        "licenseNote": "厂商产品图，版权归厂商；当前按个人自用处理，缩略图随包分发。",
+        "licenseNote": "厂商产品图，版权归厂商；当前按个人自用处理，缩略图托管在 123/R2。",
     }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

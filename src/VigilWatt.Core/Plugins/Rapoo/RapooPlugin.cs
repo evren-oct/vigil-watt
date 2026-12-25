@@ -71,6 +71,9 @@ public sealed class RapooPlugin : BatteryPluginBase
     /// <summary>认领判据完全由 JSON 的 interface 段决定：目录命中先定协议，未收录才按注册顺序比形态。</summary>
     protected override bool IsCandidate(HidDeviceInfo info) => _engine.Matches(info);
 
+    /// <summary>测试接缝：直接验证目录命中与未收录兜底，不打开真实设备。</summary>
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
+
     /// <summary>同一只鼠标插线后有线/无线共用 SN，归一到同一 ID，避免列表两行（rapoo.md §4.3）。</summary>
     protected override string BuildDeviceId(HidDeviceInfo info)
         => RapooDeviceIdentity.StableId(_engine, info, Name.ToLowerInvariant()) ?? base.BuildDeviceId(info);
@@ -148,7 +151,7 @@ public sealed class RapooPlugin : BatteryPluginBase
     /// 接收器模式的产品串是设备级的 "Rapoo Gaming Device"，不含 Mouse。
     /// </summary>
     public override async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
     {
         _mousePids.Clear();
         foreach (var d in availableDevices)
@@ -158,7 +161,7 @@ public sealed class RapooPlugin : BatteryPluginBase
                 _mousePids[$"{d.VendorId:X4}:{d.ProductId:X4}"] = true;
         }
         _engine.Prune(availableDevices);
-        return await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
+        return await base.AttachAsync(availableDevices, claims, reconcile).ConfigureAwait(false);
     }
 
     /// <summary>插件被禁用/卸载时清空解释器按设备保存的状态。</summary>

@@ -22,6 +22,15 @@ if ($Version -ne "") { $publishArgs += "-p:Version=$Version" }
 dotnet publish @publishArgs
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败" }
 
+# 2.5) 产品图 PNG 不再随 Release 分发；旧 publish 目录里的残留必须先清掉，
+#      否则 vpk pack 仍会把上一次的图打进安装包。
+$deviceImageDir = Join-Path $publishDir "Assets\device-images"
+if (Test-Path -LiteralPath $deviceImageDir) {
+    Get-ChildItem -LiteralPath $deviceImageDir -Recurse -File |
+        Where-Object { $_.Extension -in ".png", ".jpg", ".jpeg", ".webp" } |
+        Remove-Item -Force
+}
+
 # 3) 版本号：默认从发布 exe 的 FileVersion 读（单一来源是 csproj 的 <Version>）。
 #    FileVersion 是 4 段（1.0.0.0），vpk 只收 3 段 SemVer2，截掉第 4 段。
 $exe = Join-Path $publishDir "VigilWatt.App.exe"

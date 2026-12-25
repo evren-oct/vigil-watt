@@ -148,38 +148,36 @@ public sealed class MchoseIdentityTests
         Assert.Equal("dongle-cz", transport.Role);
     }
 
-    /// <summary>
-    /// 认领路由跟着目录走：`0x1018` 走精确指纹；其余 0x4D 传输 PID 走目录登记 + 宽松形态；
-    /// 非 0x4D 的通道（A5 / CZ）与标准键盘页不得被误认。
-    /// </summary>
+    /// <summary>共享 transport 单独出现只能 Pending；标准键盘页与旁路接口不能借到 0x4D 身份。</summary>
     [Fact]
-    public void ClaimRoutesFollowCatalogTransports()
+    public void ResolverDoesNotTurnSharedTransportIntoModel()
     {
-        const string path = @"\\?\hid#vid_test&pid_test&mi_02&col02#test";
+        var resolver = MchoseIdentityResolver.Default;
+        var dongle = Info(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
+        var pending = resolver.Resolve(dongle);
+        Assert.Equal(MchoseResolutionState.Pending, pending.State);
+        Assert.Empty(pending.Model);
 
-        // 0x1018：唯一有真机指纹的一颗
-        Assert.Equal(MchoseInterfaceKind.Mouse0x4D,
-            MchoseInterfaceClassifier.Classify(0x3837, 0x1018, path, 0xFF01, 0x0001, 64, 64, 0, 0x4D));
+        var standardKeyboardPage = Info(0x3837, 0x1018, 0x0001, 0x0006, 20, 20, 0, 0x00);
+        Assert.Equal(MchoseResolutionState.Unknown, resolver.Resolve(standardKeyboardPage).State);
 
-        // 0x1014 / 0x1016 / 0x101C / 0x101D：目录登记为 mchose-0x4d，按厂商页 + 64/64 认
-        foreach (ushort pid in new ushort[] { 0x1014, 0x1016, 0x101C, 0x101D })
-            Assert.Equal(MchoseInterfaceKind.Mouse0x4D,
-                MchoseInterfaceClassifier.Classify(0x3837, pid, path, 0xFF01, 0x0001, 64, 64, 0, 0x4D));
-
-        // 同 PID 但落在标准键盘页：不是厂商通道，不能认成 0x4D
-        Assert.Equal(MchoseInterfaceKind.None,
-            MchoseInterfaceClassifier.Classify(0x3837, 0x1014, path, 0x0001, 0x0006, 20, 20, 0, 0x00));
-
-        // A5 的 Feature 通道仍归 MchoseA5Plugin，不能被 0x4D 抢走
-        Assert.Equal(MchoseInterfaceKind.MouseA5,
-            MchoseInterfaceClassifier.Classify(0x3837, 0x100C, path, 0xFF01, 0x0001, 0, 0, 21, 0x00));
-
-        // CZ 通用 dongle 仍按 ≥60 字节兜底（它不认 0x4D，走 cz-block）
-        Assert.Equal(MchoseInterfaceKind.MouseV2,
-            MchoseInterfaceClassifier.Classify(0x3837, 0x3033, path, 0xFF00, 0x0002, 65, 65, 0, 0x4D));
-
-        // 本体 0x4028 靠目录命中，判据不变
-        Assert.Equal(MchoseInterfaceKind.Mouse0x4D,
-            MchoseInterfaceClassifier.Classify(0x3837, 0x4028, path, 0xFF01, 0x0001, 64, 64, 0, 0x4D));
+        var a5 = Info(0x3837, 0x100C, 0xFF01, 0x0001, 0, 0, 21, 0x00);
+        Assert.Equal(MchoseResolutionState.ExactTransport, resolver.Resolve(a5).State);
+        Assert.Equal("mouse-a5", resolver.Resolve(a5).Protocol);
     }
+
+    private static HidDeviceInfo Info(ushort vid, ushort pid, ushort page, ushort usage,
+        ushort input, ushort output, ushort feature, byte reportId)
+        => new()
+        {
+            DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{input}-{output}-{feature}",
+            VendorId = vid,
+            ProductId = pid,
+            UsagePage = page,
+            Usage = usage,
+            InputReportLength = input,
+            OutputReportLength = output,
+            FeatureReportLength = feature,
+            OutputReportId = reportId,
+        };
 }

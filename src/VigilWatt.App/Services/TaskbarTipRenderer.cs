@@ -24,15 +24,15 @@ public static class TaskbarTipRenderer
 
     public static Skin SkinFor(bool light) => light
         ? new Skin(
-            Fill: Gdi.Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3),
-            Border: Gdi.Color.FromArgb(0xFF, 0xE0, 0xE0, 0xE0),
+            Fill: Gdi.Color.FromArgb(0xFF, 0xFA, 0xFA, 0xFA),
+            Border: Gdi.Color.FromArgb(0xFF, 0xD6, 0xD6, 0xD6),
             Text: Gdi.Color.FromArgb(0xFF, 0x1A, 0x1A, 0x1A),
-            Shadow: Gdi.Color.FromArgb(0x38, 0x00, 0x00, 0x00))
+            Shadow: Gdi.Color.FromArgb(0x28, 0x00, 0x00, 0x00))
         : new Skin(
             Fill: Gdi.Color.FromArgb(0xFF, 0x2C, 0x2C, 0x2C),
-            Border: Gdi.Color.FromArgb(0xFF, 0x3F, 0x3F, 0x3F),
+            Border: Gdi.Color.FromArgb(0xFF, 0x4A, 0x4A, 0x4A),
             Text: Gdi.Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF),
-            Shadow: Gdi.Color.FromArgb(0x55, 0x00, 0x00, 0x00));
+            Shadow: Gdi.Color.FromArgb(0x40, 0x00, 0x00, 0x00));
 
     /// <summary>画提示；位图含阴影边距，<paramref name="bubbleW"/>/<paramref name="bubbleH"/> 是可见气泡。</summary>
     public static Gdi.Bitmap Render(
@@ -60,7 +60,7 @@ public static class TaskbarTipRenderer
         var bmp = new Gdi.Bitmap(widthPx, heightPx, GdiImaging.PixelFormat.Format32bppPArgb);
         using var g = Gdi.Graphics.FromImage(bmp);
         g.SmoothingMode = Gdi2.SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Gdi.Color.Transparent);
 
         float bx = shadowPx;
@@ -69,7 +69,8 @@ public static class TaskbarTipRenderer
         for (int i = shadowPx; i >= 1; i--)
         {
             float t = i / (float)shadowPx;
-            int a = (int)(skin.Shadow.A * t * t);
+            // 越靠外越淡：t=1 是外缘，t→0 是气泡边缘
+            int a = (int)(skin.Shadow.A * (1 - t) * (1 - t));
             using var path = RoundRect(bx - i, by - i + shadowOy, bubbleW + i * 2, bubbleH + i * 2, radius + i);
             using var brush = new Gdi.SolidBrush(Gdi.Color.FromArgb(a, skin.Shadow));
             g.FillPath(brush, path);

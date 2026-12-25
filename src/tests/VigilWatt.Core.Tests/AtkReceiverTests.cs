@@ -15,13 +15,17 @@ public class AtkReceiverTests
         => new()
         {
             DevicePath = $@"\\?\hid#vid_373b&pid_{pid:x4}&mi_01&col05#test",
-            VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2,
+            VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2, OutputReportId = 8,
             InputReportLength = input, OutputReportLength = output,
             Product = "NK mouse NANO dongle",
         };
 
     private static T Invoke<T>(AtkPlugin plugin, string method, object argument)
-        => (T)typeof(AtkPlugin).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!
+        => (T)typeof(AtkPlugin)
+            .GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
+            .Single(candidate => candidate.Name == method
+                && candidate.GetParameters() is [var parameter]
+                && parameter.ParameterType.IsInstanceOfType(argument))
             .Invoke(plugin, [argument])!;
 
     [Theory]

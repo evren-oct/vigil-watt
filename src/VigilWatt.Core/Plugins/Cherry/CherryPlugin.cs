@@ -94,7 +94,8 @@ public sealed class CherryPlugin : BatteryPluginBase
     {
         payload = Array.Empty<byte>();
         var request = CherryCodec.BuildRequest(block, length);
-        if (!handle.WriteOutput(request, TimeSpan.FromMilliseconds(500))) return false;
+        if (!handle.WriteOutput(request, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
+            return false;
 
         var deadline = DateTime.UtcNow + ReplyWindow;
         while (DateTime.UtcNow < deadline)

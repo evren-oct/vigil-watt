@@ -19,17 +19,20 @@
 
 ```powershell
 dotnet build VigilWatt.sln -c Debug
-dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedName~<测试类名>"
+dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build --filter "FullyQualifiedName~<测试类名>"
 ```
 
 **不要**为了绕过沙箱去改 `OutDir` / `BaseOutputPath`、复制测试产物到工作区外、或反复重试。
-测试工程已用 `RestoreTestHostIntegrityLevel` 在每次 Build 后把输出目录里的
-`testhost.exe` / `testhost.x86.exe` 提回 Medium；不要改工作区目录本身的标签，也不要用
-`--arch x64`、`.runsettings` 或改 SDK 目录里的 `testhost.exe.config` 绕，这些都不解决 Low IL。
+不要改工作区目录本身的标签，也不要用 `--arch x64`、`.runsettings` 或改 SDK 目录里的
+`testhost.exe.config` 绕，这些都不解决 Low IL。
+
+`testhost.exe` / exe 若确为 Low IL，在**管理员终端**执行
+`icacls "<文件路径>" /setintegritylevel Medium` 提回；普通终端缺 `WRITE_OWNER`，必然失败（退出码 5）。
+2026-11-27 已删除 `RestoreTestHostIntegrityLevel` / `RestoreExeIntegrityLevel` 两个构建目标，以及
+`run-app.ps1` 里的同类调用——它们依赖提权，普通终端恒失败，只产出警告噪音。见 `runtime-pitfalls.md` §20。
 
 2026-11-19 已验证沙箱外标准命令 `dotnet build VigilWatt.sln -c Debug` 一次成功，**0 警告 0 错误**。
-2026-11-24 已验证：`testhost.exe` 为 Medium 时全量测试 **1982 通过 / 1 跳过 / 0 失败**；
-新增的构建目标在故意把 testhost 降回 Low 后仍能自动恢复为 Medium。
+2026-11-24 已验证：`testhost.exe` 为 Medium 时全量测试 **1982 通过 / 1 跳过 / 0 失败**。
 
 ## 1. XamlCompiler 静默崩溃（最阴的坑）
 
@@ -111,13 +114,13 @@ Debug 构建不启用该生成器，所以**只有 Release 打包时暴露**（`
 ### 4.1 测试
 
 ```
-dotnet test src/tests/VigilWatt.Core.Tests --no-build --filter "FullyQualifiedName~<测试类名>"
+dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build --filter "FullyQualifiedName~<测试类名>"
 ```
 
 **优先在沙箱外执行**（见 §0）。沙箱内 vstest 会连不上 testhost；这不是代码问题，也不是缺运行时。
 
-xUnit 项目（`net8.0`、AnyCPU），用 `<Compile Include>` 直接链接 `src/VigilWatt.Core` 里的真源文件，不引 WinRT。
-**链接清单就是"可测边界"**：文件在 `VigilWatt.Core.Tests.csproj` 里出现，才谈得上单测覆盖；新增纯逻辑文件应一并加进去（见 `docs/dev/review-standard.md` R8）。
+xUnit 项目（`net8.0-windows10.0.19041.0`、x64），通过 `<ProjectReference>` 消费正式 `VigilWatt.Core` 程序集；只保留 App 6 条与 ProtocolCapture 3 条纯逻辑 `<Compile Include>`，不再链接或重复嵌入 Core 源码/资源。Core 的内部类型由 `InternalsVisibleTo("VigilWatt.Core.Tests")` 提供给测试，生产资源只随 Core 程序集输出。
+**测试边界现在是正式 Core 程序集**：Core 类型、插件发现与嵌入资源都由同一份 `VigilWatt.Core.dll` 提供；新增纯逻辑随 Core 编译即可被测试直接引用，不再维护 Core 文件链接清单。结构一致性由 `python scripts/check-test-architecture.py` 守住（见 `docs/dev/review-standard.md` R8）。类型重复检查仅比较 Core 业务类型，排除编译器生成的辅助类型；插件发现与资源保留既有最低回归基线，新增插件和资源自动纳入检查，不锁定总数。
 
 **绝不要并行跑 `dotnet build` 和 `dotnet test`**：会抢 `bin/` 锁，构建报 MSB4166 被掐死、测试吐假的"测试主机进程崩溃"。
 
@@ -163,6 +166,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 - `VigilWattApp-win-Setup.exe`：安装包（**仅当前用户**、无 UAC、装到 `%LocalAppData%\VigilWattApp`，自动建桌面+开始菜单快捷方式、写卸载条目）
 - `VigilWattApp-win-Portable.zip`：绿色免安装版（vpk 顺带生成）
 - `VigilWattApp-*-full.nupkg`、`RELEASES`、`releases.win.json`：Velopack 更新数据；发布上传时（GitHub 主下载 / Gitee 镜像）由维护者将 `dist/` 全部产物作为附件上传，确保清单引用的包都可下载
+- 设备产品图：只带 `Assets/device-images/**/manifest.json`，PNG 默认一律不进包（Debug 也是，见 `docs/project/device-images-remote.md` §8）；发版前先把资产同步到 123/R2 并校验，见同文档 §7。
 
 ### 关键决策与坑
 

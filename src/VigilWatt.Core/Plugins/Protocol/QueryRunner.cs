@@ -3,6 +3,18 @@ using VigilWatt.Core.Utils;
 
 namespace VigilWatt.Core.Plugins.Protocol;
 
+internal enum QueryAttempt
+{
+    NotAttempted,
+    FailedBeforeSend,
+    Answered,
+    NoResponse,
+    TransportUnknown,
+    Quarantined,
+}
+
+internal readonly record struct QueryOutcome(QueryAttempt Attempt, FrameReading? Reading = null);
+
 /// <summary>
 /// 功 能： 按 <see cref="ActiveSpec"/> 发查询帧并读到截止，重试次数与窗口全部来自 JSON。
 /// 2026/11/01 23:20:00 xliu
@@ -14,15 +26,24 @@ internal static class QueryRunner
     private static readonly TimeSpan Slice = TimeSpan.FromMilliseconds(300);
 
     /// <summary>同步版：给 <c>PollDevice</c> 这类不能 await 的入口用。</summary>
-    public static FrameReading? Run(HidDeviceHandle handle, ActiveSpec spec, int? windowMs = null)
+    public static QueryOutcome Run(
+        HidDeviceHandle handle, ActiveSpec spec, ActiveOperation operation, int? windowMs = null)
     {
         var frame = BuildFrame(spec.Query, handle.GetOutputReportId(), handle.Info.OutputReportLength);
-        if (frame is null) return null;
+        if (frame is null) return new(QueryAttempt.NotAttempted);
         int window = windowMs ?? spec.WindowMs;
+        bool sent = false;
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            if (!handle.WriteOutput(frame, WriteTimeout, quiet: true)) return null;
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
+            if (!write.Completed)
+            {
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend
+                    && handle.IsOperationAllowed(operation)) continue;
+                return Failure(write.Outcome, sent);
+            }
+            sent = true;
 
             var deadline = DateTime.UtcNow.AddMilliseconds(window);
             while (DateTime.UtcNow < deadline)
@@ -32,22 +53,34 @@ internal static class QueryRunner
 
                 var input = handle.ReadInput(slice);
                 if (input is null) continue;
-                if (TryParse(spec, frame, input) is { } reading) return reading;
+                if (TryParse(spec, frame, input) is { } reading)
+                    return handle.IsOperationAllowed(operation)
+                        ? new(QueryAttempt.Answered, reading) : new(QueryAttempt.NotAttempted);
             }
+            if (!handle.IsOperationAllowed(operation)) return new(QueryAttempt.NotAttempted);
         }
-        return null;
+        return new(sent ? QueryAttempt.NoResponse : QueryAttempt.FailedBeforeSend);
     }
 
     /// <summary>异步版：给探测用，避免阻塞其它插件的扫描。</summary>
-    public static async Task<FrameReading?> RunAsync(HidDeviceHandle handle, ActiveSpec spec, int? windowMs = null)
+    public static async Task<QueryOutcome> RunAsync(
+        HidDeviceHandle handle, ActiveSpec spec, ActiveOperation operation, int? windowMs = null)
     {
         var frame = BuildFrame(spec.Query, handle.GetOutputReportId(), handle.Info.OutputReportLength);
-        if (frame is null) return null;
+        if (frame is null) return new(QueryAttempt.NotAttempted);
         int window = windowMs ?? spec.WindowMs;
+        bool sent = false;
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            if (!handle.WriteOutput(frame, WriteTimeout, quiet: true)) return null;
+            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
+            if (!write.Completed)
+            {
+                if (write.Outcome == HidWriteOutcome.FailedBeforeSend
+                    && handle.IsOperationAllowed(operation)) continue;
+                return Failure(write.Outcome, sent);
+            }
+            sent = true;
 
             var deadline = DateTime.UtcNow.AddMilliseconds(window);
             while (DateTime.UtcNow < deadline)
@@ -57,10 +90,24 @@ internal static class QueryRunner
 
                 var input = await handle.ReadInputAsync(slice).ConfigureAwait(false);
                 if (input is null) continue;
-                if (TryParse(spec, frame, input) is { } reading) return reading;
+                if (TryParse(spec, frame, input) is { } reading)
+                    return handle.IsOperationAllowed(operation)
+                        ? new(QueryAttempt.Answered, reading) : new(QueryAttempt.NotAttempted);
             }
+            if (!handle.IsOperationAllowed(operation)) return new(QueryAttempt.NotAttempted);
         }
-        return null;
+        return new(sent ? QueryAttempt.NoResponse : QueryAttempt.FailedBeforeSend);
+    }
+
+    private static QueryOutcome Failure(HidWriteOutcome outcome, bool sent)
+    {
+        if (outcome == HidWriteOutcome.InFlightUnknown)
+            return new(QueryAttempt.TransportUnknown);
+        if (outcome == HidWriteOutcome.Quarantined)
+            return new(QueryAttempt.Quarantined);
+        if (outcome == HidWriteOutcome.FailedBeforeSend)
+            return new(sent ? QueryAttempt.NoResponse : QueryAttempt.FailedBeforeSend);
+        return new(QueryAttempt.NotAttempted);
     }
 
     /// <summary>有的接收器会把主机写入回显进输入队列，整帧等于查询帧时丢弃。</summary>

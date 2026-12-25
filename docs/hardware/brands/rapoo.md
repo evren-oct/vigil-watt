@@ -192,8 +192,8 @@ bit7 恒为 0**（实测帧 `[18]=0x00`）。旧实现只看 bit7 → 每 3 秒�
 **必须用 `dwDesiredAccess=0`（不请求任何权限）才能打开**并读到它的产品串。
 `HidDeviceScanner.Inspect` 因此加了 access=0 回退。
 
-> **2026-11-01 起**：设备目录命中时直接用官方型号（`雷柏 VT3`），上面这条兄弟接口判据退化成
-> "未收录设备"的兜底。目录见 [rapoo-catalog.md](../reference/rapoo-catalog.md) §3。
+> **2026-11-01 起**：设备目录命中时直接用官方型号（`雷柏 VT3`）；2026-12-01 已加严格目录开关但尚未启用，
+> 未收录设备仍保留兜底。目录见 [rapoo-catalog.md](../reference/rapoo-catalog.md) §3。
 
 ### 4.3 同一只鼠标的有线/无线是**两个 PID**
 

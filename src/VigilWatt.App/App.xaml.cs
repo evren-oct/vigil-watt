@@ -17,6 +17,7 @@ public sealed class AppServices : IDisposable
     public HistoryStore History { get; }
     public DeviceManager Manager { get; }
     public DeviceImageService DeviceImages { get; }
+    public DeviceIconService DeviceIcons { get; }
     public TrayService Tray { get; private set; } = null!;
     public WidgetWindow? Widget { get; set; }
     public TaskbarPillManager? TaskbarBattery { get; set; }
@@ -26,6 +27,8 @@ public sealed class AppServices : IDisposable
     {
         Settings = AppSettings.Load();
         DeviceImages = new DeviceImageService();
+        DeviceIcons = new DeviceIconService(Path.Combine(AppPaths.RootDir, "device-icons"));
+        DeviceIcons.Sweep(Settings);
         History = new HistoryStore();
         Manager = new DeviceManager(Settings, History);
     }
@@ -50,6 +53,7 @@ public sealed class AppServices : IDisposable
         if (_disposed) return;
         _disposed = true;
         // 逐个兜底：释放 HID 句柄 / Timer / SQLite 连接。任一项失败不能连累其余（CR-07）。
+        try { DeviceImages.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceImageService 释放失败: {ex.Message}"); }
         try { Views.CapturePage.DisposeActive(); } catch (Exception ex) { Log.Warn($"采集会话释放失败: {ex.Message}"); }
         try { Manager.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceManager 释放失败: {ex.Message}"); }
         try { History.Dispose(); } catch (Exception ex) { Log.Warn($"HistoryStore 释放失败: {ex.Message}"); }

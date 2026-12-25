@@ -1,0 +1,2523 @@
+{
+  "schemaVersion": 1,
+  "brand": "MCHOSE",
+  "source": {
+    "historicalCount": 97,
+    "files": [
+      "docs/hardware/reference/mchose-official-productkeys.json",
+      "docs/hardware/reference/mchose-official-cardList-data.json",
+      "docs/hardware/reference/mchose-catalog.md",
+      "src/VigilWatt.Core/Plugins/Mchose/specs/mchose.identities.json",
+      "src/VigilWatt.Core/Plugins/Mchose/specs/mchose-k7-ultra.protocols.json",
+      "scripts/vendor-coverage.json"
+    ],
+    "unmergedSources": [],
+    "completeness": "cardList+productKeys+docs+identities"
+  },
+  "records": [
+    {
+      "officialKey": "mchose:CZ:Ace 60:1",
+      "model": "Ace 60",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2102",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff1b",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2101",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2102",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc30",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff1b",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 60 Pro:2",
+      "model": "Ace 60 Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2104",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff0f",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2103",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2104",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc31",
+          "role": "device"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff0f",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 60 Pro ISO FR:3",
+      "model": "Ace 60 Pro ISO FR",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3041",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3040",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3041",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 60 Pro Nordic:4",
+      "model": "Ace 60 Pro Nordic",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3022",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3002",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3022",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 60X I:5",
+      "model": "Ace 60X I",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2127",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2126",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2127",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 60X II:6",
+      "model": "Ace 60X II",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2113",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2112",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2113",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 I:7",
+      "model": "Ace 68 I",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2115",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2114",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2115",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Pro:8",
+      "model": "Ace 68 Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2117",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2116",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2117",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 III:9",
+      "model": "Ace 68 III",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x302a",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3003",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302a",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Air II:10",
+      "model": "Ace 68 Air II",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2121",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2120",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2121",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Air III:11",
+      "model": "Ace 68 Air III",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2133",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2132",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2133",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Air 2:12",
+      "model": "Ace 68 Air 2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x300b",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300a",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300b",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 GT:13",
+      "model": "Ace 68 GT",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3009",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3007",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3009",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Turbo 16K:14",
+      "model": "Ace 68 Turbo 16K",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3027",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3026",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3027",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 Turbo 8K:15",
+      "model": "Ace 68 Turbo 8K",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3029",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3028",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3029",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 68 V2 III:16",
+      "model": "Ace 68 V2 III",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3025",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3024",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3025",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Ace 75 8K:17",
+      "model": "Ace 75 8K",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x303d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x303c",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x303d",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:G75 V2:18",
+      "model": "G75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2022",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2021",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2022",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:CZ:G87 V2:19",
+      "model": "G87 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2019",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2019",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:CZ:G98 V3:20",
+      "model": "G98 V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2025",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2025",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2026",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x2025",
+      "evidence": [
+        "batteryRead: S2: PR #121 G98 V3 0x0900 92%",
+        "connectionRead: S2: PR #121 G98 V3 connect=2"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:CZ:God 60:21",
+      "model": "God 60",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x301a",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3020",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x301a",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:GT 75:22",
+      "model": "GT 75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x302f",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302d",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302f",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Jet 75 I:23",
+      "model": "Jet 75 I",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2119",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2118",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2119",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Jet 75 II:24",
+      "model": "Jet 75 II",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x211b",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211a",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211b",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:K87 V3:25",
+      "model": "K87 V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2023",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2023",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2024",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": "device:0x3837:0x2023",
+      "evidence": [],
+      "notes": "运行态缺能力证据"
+    },
+    {
+      "officialKey": "mchose:CZ:K87S:26",
+      "model": "K87S",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x200f",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x200e",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x200f",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:CZ:K99 V3:27",
+      "model": "K99 V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x201f",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2020",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x201f",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:CZ:Mix 87 I:28",
+      "model": "Mix 87 I",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2123",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2122",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2123",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Mix 87 III:29",
+      "model": "Mix 87 III",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x302c",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300d",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302c",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:CZ:Zero75X:30",
+      "model": "Zero75X",
+      "kind": "keyboard",
+      "officialProtocolFamily": "CZ",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x211d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211c",
+          "role": "device"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211d",
+          "role": "device"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:BY:G87:31",
+      "model": "G87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x41e4:0x2001",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §1"
+      ],
+      "notes": "",
+      "sessionPassword": "03 00 00 00 02 1c"
+    },
+    {
+      "officialKey": "mchose:BY:K99:32",
+      "model": "K99",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 00 77"
+    },
+    {
+      "officialKey": "mchose:BY:K99 V2:33",
+      "model": "K99 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 df"
+    },
+    {
+      "officialKey": "mchose:BY:G98:34",
+      "model": "G98",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 32"
+    },
+    {
+      "officialKey": "mchose:BY:X75:35",
+      "model": "X75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 00 d6"
+    },
+    {
+      "officialKey": "mchose:BY:G98 Pro:36",
+      "model": "G98 Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "0a 00 00 00 00 03"
+    },
+    {
+      "officialKey": "mchose:BY:X75 V2:37",
+      "model": "X75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 c6"
+    },
+    {
+      "officialKey": "mchose:BY:G75 Pro:38",
+      "model": "G75 Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3554:0xfa09",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §5"
+      ],
+      "notes": "",
+      "sessionPassword": "03 00 00 00 01 15"
+    },
+    {
+      "officialKey": "mchose:BY:G98 V2:39",
+      "model": "G98 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "0a 00 00 00 00 18"
+    },
+    {
+      "officialKey": "mchose:BY:UT98:40",
+      "model": "UT98",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "0a 00 00 00 00 2b"
+    },
+    {
+      "officialKey": "mchose:BY:Z75:41",
+      "model": "Z75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "0a 00 00 00 00 01"
+    },
+    {
+      "officialKey": "mchose:BY:Z75S:42",
+      "model": "Z75S",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "0a 00 00 00 00 09"
+    },
+    {
+      "officialKey": "mchose:BY:KX75:43",
+      "model": "KX75",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 c7"
+    },
+    {
+      "officialKey": "mchose:BY:GX87:44",
+      "model": "GX87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 74"
+    },
+    {
+      "officialKey": "mchose:BY:GX87 V2:45",
+      "model": "GX87 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 ed"
+    },
+    {
+      "officialKey": "mchose:BY:K87:46",
+      "model": "K87",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": "03 00 00 00 01 35"
+    },
+    {
+      "officialKey": "mchose:BY:G75 V2:47",
+      "model": "G75 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": "",
+      "sessionPassword": "03 00 00 00 03 35"
+    },
+    {
+      "officialKey": "mchose:BY:G87 V2:48",
+      "model": "G87 V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x3033",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §2.4"
+      ],
+      "notes": "",
+      "sessionPassword": "0a 00 00 00 00 34"
+    },
+    {
+      "officialKey": "mchose:BY:a.includes(\"X75\"):49",
+      "model": "a.includes(\"X75\")",
+      "kind": "keyboard",
+      "officialProtocolFamily": "BY",
+      "identities": [],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环",
+      "sessionPassword": ""
+    },
+    {
+      "officialKey": "mchose:Vb:A5 V3 Pro:50",
+      "model": "A5 V3 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4035",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A5 V3 Ultra:51",
+      "model": "A5 V3 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4042",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A5 V3 Ultra+:52",
+      "model": "A5 V3 Ultra+",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4026",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4026",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x4026",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §3.3",
+        "chargingRead: S1: docs/hardware/brands/mchose.md §3.3",
+        "connectionRead: S1: docs/hardware/brands/mchose.md §3.3"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:Vb:A5 V3 Ultra+(3955):53",
+      "model": "A5 V3 Ultra+(3955)",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4034",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4034",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:K7 V2 Pro:54",
+      "model": "K7 V2 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403b",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "runtime-passive",
+      "runtimeRef": "device:0x3837:0x403b",
+      "evidence": [],
+      "notes": "运行态缺能力证据"
+    },
+    {
+      "officialKey": "mchose:Vb:K7 V2 Pro+:55",
+      "model": "K7 V2 Pro+",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4027",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4027",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-passive",
+      "runtimeRef": "device:0x3837:0x4027",
+      "evidence": [],
+      "notes": "运行态缺能力证据"
+    },
+    {
+      "officialKey": "mchose:Vb:K7 V2 Ultra:56",
+      "model": "K7 V2 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403c",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "runtime-passive",
+      "runtimeRef": "device:0x3837:0x403c",
+      "evidence": [],
+      "notes": "运行态缺能力证据"
+    },
+    {
+      "officialKey": "mchose:Vb:K7 V2 Ultra+:57",
+      "model": "K7 V2 Ultra+",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4028",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4028",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-passive",
+      "runtimeRef": "device:0x3837:0x4028",
+      "evidence": [],
+      "notes": "运行态缺能力证据"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3:58",
+      "model": "A7 V3",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4030",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3 Pro:59",
+      "model": "A7 V3 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4031",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3 Pro+:60",
+      "model": "A7 V3 Pro+",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4032",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4032",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3 Ultra:61",
+      "model": "A7 V3 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403d",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3 Ultra+:62",
+      "model": "A7 V3 Ultra+",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4033",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4033",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3-X:63",
+      "model": "A7 V3-X",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403a",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x403a",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:A7 V3 Magnetic:64",
+      "model": "A7 V3 Magnetic",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403f",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:K5 V2:65",
+      "model": "K5 V2",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4040",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x101c",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:K5 Pro:66",
+      "model": "K5 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4037",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:K5 Ultra:67",
+      "model": "K5 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4038",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:R7 Ultra:68",
+      "model": "R7 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4036",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1014",
+          "role": "dongle"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1018",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:V7:69",
+      "model": "V7",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x402a",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1016",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:V7 Pro:70",
+      "model": "V7 Pro",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x403e",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x101d",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:G3 V3:71",
+      "model": "G3 V3",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4029",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x101d",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:Vb:G3 S:72",
+      "model": "G3 S",
+      "kind": "mouse",
+      "officialProtocolFamily": "Vb",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4041",
+          "role": "body"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x101d",
+          "role": "dongle"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:S9 PRO:73",
+      "model": "S9 PRO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x291d",
+          "pid": "0x385d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x3402",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G9 PRO:74",
+      "model": "G9 PRO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x291d",
+          "pid": "0x385d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x3502",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9:75",
+      "model": "V9",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x291d",
+          "pid": "0x385d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x3201",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9 PRO:76",
+      "model": "V9 PRO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x291d",
+          "pid": "0x385d",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x3202",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x291d:0x385d",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §6"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:headset:X9:77",
+      "model": "X9",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6045",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x6045",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §3.3"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "mchose:headset:K9:78",
+      "model": "K9",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6047",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G9 V2:79",
+      "model": "G9 V2",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6089",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G9 WIRED HEADSET:80",
+      "model": "G9 WIRED HEADSET",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x8080",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G20:81",
+      "model": "G20",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x0e6a",
+          "pid": "0x0111",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G20 PRO:82",
+      "model": "G20 PRO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x0e6a",
+          "pid": "0x0111",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:K20:83",
+      "model": "K20",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x60c4",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:K20 PRO:84",
+      "model": "K20 PRO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6003",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:K9 ULTRA:85",
+      "model": "K9 ULTRA",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6002",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:K9 ULTRA HEADSET:86",
+      "model": "K9 ULTRA HEADSET",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6001",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9 TURBO+:87",
+      "model": "V9 TURBO+",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x600a",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9 TURBO HEADSET:88",
+      "model": "V9 TURBO HEADSET",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6009",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9 TURBO:89",
+      "model": "V9 TURBO",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x600d",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:V9 PRO 2:90",
+      "model": "V9 PRO 2",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6011",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:G9 V2-II:91",
+      "model": "G9 V2-II",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6011",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:K20 GT:92",
+      "model": "K20 GT",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x60c6",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:headset:R9:93",
+      "model": "R9",
+      "kind": "headset",
+      "officialProtocolFamily": "headset",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x6013",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "MCHOSE 2.4G Wireless-G87_V2$$$14391$$$8219",
+      "model": "2.4G Wireless-G87_V2",
+      "kind": "keyboard",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x201b",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x201b",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §1.6"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "MCHOSE A7 V2 Pro+$$$14391$$$16419",
+      "model": "A7 V2 Pro+",
+      "kind": "unknown",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4023",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x100a",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x100b",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x5253",
+          "pid": "0x1020",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "MCHOSE A7 V2 Ultra+$$$14391$$$16417",
+      "model": "A7 V2 Ultra+",
+      "kind": "unknown",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4021",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x100a",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x100b",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x5253",
+          "pid": "0x1020",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "MCHOSE G87 V2 (1K)$$$14391$$$8218",
+      "model": "G87 V2 (1K)",
+      "kind": "unknown",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x201a",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "MCHOSE K7 ULTRA$$$14391$$$4097",
+      "model": "K7 Ultra",
+      "kind": "mouse",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x1001",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x4150",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x5253",
+          "pid": "0x1020",
+          "role": "unknown"
+        },
+        {
+          "vid": "0x5253",
+          "pid": "0x1021",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x1001",
+      "evidence": [
+        "batteryRead: S3: official M HUB WEB mouseDeviceReadOrder/parser; docs/hardware/brands/mchose.md §7"
+      ],
+      "notes": ""
+    },
+    {
+      "officialKey": "MCHOSE MAGDOCK$$$14391$$$4114",
+      "model": "MAGDOCK",
+      "kind": "unknown",
+      "officialProtocolFamily": "productKey",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x1012",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+    },
+    {
+      "officialKey": "mchose:cardList:G87 V3 配置",
+      "model": "G87 V3",
+      "kind": "keyboard",
+      "officialProtocolFamily": "cardList",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2029",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x202a",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "role": "device"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "role": "device"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x2029",
+      "evidence": [
+        "batteryRead: S2: PR #138 G87 V3 0x0900 89%",
+        "connectionRead: S2: PR #138 G87 V3 connect=2"
+      ],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    }
+  ],
+  "runtimeExceptions": [
+    {
+      "officialKey": "runtime:device:0x3554:0xfa09",
+      "model": "G75 Pro",
+      "kind": "keyboard",
+      "officialProtocolFamily": "runtime-only",
+      "identities": [
+        {
+          "vid": "0x3554",
+          "pid": "0xfa09",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3554:0xfa09",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §5"
+      ],
+      "notes": "运行目录有、官方账本未收录"
+    },
+    {
+      "officialKey": "runtime:transport:0x41e4:0x2001",
+      "model": "0x41e4:0x2001",
+      "kind": "keyboard",
+      "officialProtocolFamily": "runtime-only",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2001",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x41e4:0x2001",
+      "evidence": [
+        "batteryRead: S1: docs/hardware/brands/mchose.md §1"
+      ],
+      "notes": "运行目录有、官方账本未收录"
+    },
+    {
+      "officialKey": "runtime:transport:0x3837:0x100c",
+      "model": "0x3837:0x100c",
+      "kind": "mouse",
+      "officialProtocolFamily": "runtime-only",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x100c",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-passive",
+      "runtimeRef": "transport:0x3837:0x100c",
+      "evidence": [],
+      "notes": "运行目录有、官方账本未收录"
+    },
+    {
+      "officialKey": "runtime:transport:0x3837:0x4245",
+      "model": "0x3837:0x4245",
+      "kind": "mouse",
+      "officialProtocolFamily": "runtime-only",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x4245",
+          "role": "unknown"
+        }
+      ],
+      "coverage": "runtime-active",
+      "runtimeRef": "transport:0x3837:0x4245",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §4"
+      ],
+      "notes": "运行目录有、官方账本未收录"
+    }
+  ],
+  "statusCounts": {
+    "candidate": 85,
+    "runtime-active": 11,
+    "runtime-passive": 4
+  },
+  "runtimeExceptionCounts": {
+    "runtime-active": 3,
+    "runtime-passive": 1
+  }
+}

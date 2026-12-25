@@ -1,5 +1,7 @@
+using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Devices;
+using VigilWatt.Core.Settings;
 using Gdi = System.Drawing;
 using Gdi2 = System.Drawing.Drawing2D;
 using GdiImaging = System.Drawing.Imaging;
@@ -52,6 +54,7 @@ public static class TaskbarPillRenderer
     /// <summary>画一整条贴片，返回位图；<paramref name="widthPx"/> 是裁掉右侧空白后的实际宽度。</summary>
     public static Gdi.Bitmap Render(
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
+        IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
         Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits)
     {
@@ -72,7 +75,7 @@ public static class TaskbarPillRenderer
             g.Clear(Gdi.Color.Transparent);
             using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
                 g.FillRectangle(hit, 0, 0, width, heightPx);
-            DrawPieces(g, pieces, skin, heightPx, scale, percentFont, plainFont, sf);
+            DrawPieces(g, pieces, iconKeys, skin, heightPx, scale, percentFont, plainFont, sf);
         }
 
         widthPx = Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
@@ -139,7 +142,7 @@ public static class TaskbarPillRenderer
                 string tip = piece.Device.DisplayName;
                 if (remainingTimeEstimates != null && remainingTimeEstimates.TryGetValue(piece.Device.Id, out var remaining))
                     tip += remaining.IsAvailable
-                        ? $"\n约{RemainingTimeEstimator.Format(remaining.Remaining!.Value)}剩余"
+                        ? $"\n约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余"
                         : $"\n{remaining.Explain()}";
                 // 贴片横向放不下 DPI（单格会从 60px 涨到 120px），只挂在悬停提示里，宽度零成本
                 if (PointerTelemetryFormatter.Summary(piece.Device, DateTimeOffset.Now) is { } pointer)
@@ -167,7 +170,8 @@ public static class TaskbarPillRenderer
     }
 
     private static void DrawPieces(
-        Gdi.Graphics g, List<Piece> pieces, Skin skin, int heightPx, float scale,
+        Gdi.Graphics g, List<Piece> pieces, IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
+        Skin skin, int heightPx, float scale,
         Gdi.Font percentFont, Gdi.Font plainFont, Gdi.StringFormat sf)
     {
         float padLeft = (float)(PadH * scale);
@@ -191,21 +195,31 @@ public static class TaskbarPillRenderer
                     break;
 
                 case PieceKind.Chip:
-                    DrawChip(g, piece.Device!, skin, x, heightPx, scale, percentFont, sf);
+                    DrawChip(
+                        g, piece.Device!,
+                        iconKeys.TryGetValue(piece.Device!.Id, out var iconKey)
+                            ? iconKey
+                            : new ResolvedDeviceIcon(
+                                BuiltInDeviceIconCatalog.GenericKey, null, DeviceIconColorMode.Original),
+                        skin, x, heightPx, scale, percentFont, sf);
                     break;
             }
         }
     }
 
     private static void DrawChip(
-        Gdi.Graphics g, DeviceStatus d, Skin skin, float x, int heightPx, float scale,
+        Gdi.Graphics g, DeviceStatus d, ResolvedDeviceIcon icon, Skin skin, float x, int heightPx, float scale,
         Gdi.Font percentFont, Gdi.StringFormat sf)
     {
         var charging = DeviceStatusFormatter.IsCharging(d.Charging);
         var state = UiPalette.ToDrawing(UiPalette.BatteryLevel(d.BatteryPercent, charging));
 
         float iconBox = (float)(IconBox * scale);
-        DeviceIconFactory.DrawGlyph(g, d.Kind, skin.IconStroke, new Gdi.RectangleF(x, (heightPx - iconBox) / 2f, iconBox, iconBox), scale);
+        var iconBoxRect = new Gdi.RectangleF(x, (heightPx - iconBox) / 2f, iconBox, iconBox);
+        if (icon.IsCustom)
+            App.Services.DeviceIcons.DrawGlyph(g, icon, state, iconBoxRect);
+        else
+            DeviceIconFactory.DrawGlyph(g, icon.BuiltInKey, skin.IconStroke, iconBoxRect);
         x += iconBox + (float)(IconTextGap * scale);
 
         if (charging)

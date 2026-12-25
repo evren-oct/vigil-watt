@@ -10,7 +10,7 @@
 | 标记 | 含义 | 使用要求 |
 |---|---|---|
 | **已实现** | 当前代码里存在对应类型、方法或配置 | 可以据此写接入方案 |
-| **已验证** | 有真机读数、抓包或单测钉住的证据 | 只有这一档才能把能力写成 `supported` |
+| **已验证** | 有真机读数、抓包、单测钉住的证据，或维护者认可的官方客户端完整实现 | 只有这一档才能把能力写成 `supported` |
 | **规划** | 审计建议或未来方向，代码尚未落地 | 不得写成“已有能力”，不得据此假设接口存在 |
 | **禁止** | 违反只读原则、安全规则或本标准的做法 | 不进入实现与评审 |
 
@@ -144,7 +144,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
 - 一个插件管键盘、鼠标、耳机等多类设备；`MchoseInterfaceClassifier` 按 VID/PID、usage、报告长度、`pathContains` 分类。
 - 有状态协议留在 C#：`keyboard-v1`（`0x13` 会话 + ACK + 电量查询）、`mchose-0x4d`（`0x0900` 查询、`0x0600` 电源事件、`0x0003`/`0x0002` 遥测）、`mouse-v2`（E2 被动帧 + `0x11/0x06` 触发）。
-- 形态固定的 `cz-block`（分块读）/ `gmouse` / `headset-v9` / `headset-x9` 走 `MchoseSpecs.Engine`；有状态的三套在 `MchosePlugin` 内分派。`MchoseA5Plugin` 是另一个插件类，共用 `Mchose` 设置键，靠 `ClaimId` 保持认领互斥。
+- 形态固定的 `cz-block`（分块读）/ `gmouse` / `headset-v9` / `headset-x9` 走 `MchoseSpecs.Engine`；有状态的三套以及 A5 / K7 Feature 族都在 `MchosePlugin` 内分派，不再按型号独立成插件。
 - 身份：`MchoseDeviceIdentity` 把 USB 枚举身份与协议自报身份分开；`KnownProtocolByPath` 只在探测成功后写入，失败不清记忆，避免每 15 秒重复白写。
 - 离线：`Silence=0`（推送稀疏）、`CountPollFailures=false`；`PollDevice` 只在确实发过帧的分支调 `ReportPollFailure` / `ReportPollAnswered`。`0x4D` 的 `payload[10]` 连接位只刷徽标，不当离线判据。
 - 适用：协议有握手/会话/密码门/分块/多代共存；新增型号优先加目录和协议规格，只有流程差异才加代码分支。
@@ -197,6 +197,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 | `model` | 官方型号 | 用于显示名；不要写品类 |
 | `kind` | 设备类型 | `mouse` / `keyboard` / `headset` / `speaker` / `gamepad` / `unknown` |
 | `protocol` | 协议名 | 必须指向 `protocols` 里存在的键 |
+| `productContains` | 共享 PID 的产品串条件（当前仅迈从目录加载器） | 只在精确身份无法区分时使用；不是协议字段 |
 | `pairedPid` | 有线/无线配对 | 非 0 时两组都要写，且恰有一条 `wired: true` |
 | `wired` | 配对组里的有线本体 | 只影响配对与摘接口，不按 PID 大小猜 |
 | `role` | 目录角色 | `controller` / `dongle` / `dock`；**不参与认领** |
@@ -240,7 +241,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
 | 状态 | 含义 | 证据要求 |
 |---|---|---|
-| `supported` | 已实现，且当前适配与连接方式下有足够证据 | 真机读数 / 被单测钉住的解析 |
+| `supported` | 已实现，且当前适配与连接方式下有足够证据 | 真机读数 / 被单测钉住的解析 / 维护者认可的官方完整实现（S3） |
 | `unsupported` | 已确认当前 VigilWatt 适配不提供 | 有明确的接口/协议证据 |
 | `unverified` | 尚未验证或证据不足 | 默认态；省略即此值 |
 
@@ -332,7 +333,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 | **B. 设备目录差异** | VID/PID、型号、角色、配对、group、能力不同 | `*-catalog.json` 的 `devices[]` | 鲲鹏 20 三通道、罗技接收器族 |
 | **C. 插件编排差异** | 先听后查、稳定窗口、会话、ACK、分块、按路径记忆 | 插件 C# | 北通 T9 settle、迈从 `keyboard-v1` |
 | **D. 跨品牌通用能力** | 两个以上品牌同构，且不依赖品牌事实 | Core（按 §7 准入） | `DeviceClaimRegistry`、`OfflinePolicy` |
-| **E. 没有证据** | 只有理论规格、官方声明或单点观测 | 文档标 `unverified` / `unsupported` | 未验证的 DPI/回报率 |
+| **E. 没有证据** | 只有理论规格、官方规格声明或单点观测（不含官方客户端完整实现） | 文档标 `unverified` / `unsupported` | 未验证的 DPI/回报率 |
 | **F. 写入/配置** | 会改变设备配置 | 禁止 | DPI 写入、灯光、回报率写入 |
 
 特殊处理必须留下“为什么”：
@@ -399,7 +400,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 |---|---|---|---|
 | 雷柏 | `RapooPlugin` | 纯数据、纯被动、零写入 | VT3 / VT2S Air Max 本机验证；其余型号按目录，未逐台复测 |
 | 北通 | `BetopPlugin` | 多协议、数据优先、少量传输编排 | T9、鲲鹏 20 2.4G/有线本机验证；`20DD` 电量格式未定，宙斯新 PID 待真机 |
-| 迈从 | `MchosePlugin` / `MchoseA5Plugin` | 多协议、有状态、多代共存 | G87、官方通用 dongle 本机验证；多数鼠标/耳机为贡献者真机或声明，本机未复测 |
+| 迈从 | `MchosePlugin` | 多协议、有状态、多代共存 | G87、官方通用 dongle 本机验证；多数鼠标/耳机为贡献者真机或声明，本机未复测；K7 Ultra 为官方实现支持、待真机复测 |
 | 罗技 | `LogitechPlugin` | 多设备接收器 + 混合型 | C548 + MX Master 3S 本机验证；C53F 名称读取待复验；槽位枚举部分族未实测 |
 
 状态与逐台清单以 [support-matrix.md](../hardware/support-matrix.md) 为准；协议细节以各品牌文档为准。不要把“代码已接入”当成“本机已验证”。
@@ -421,7 +422,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 | 统一目录加载器 | 当前不做 | 现有三类目录形状不同；没有第二个同构实现，强行统一会增加适配层 |
 | 新抽象接口 | 当前不做 | 现有 `IBatteryPlugin` / `BatteryPluginBase` / `OfflinePolicy` / JSON 已覆盖当前需求 |
 | 设备配置写入 | 禁止 | 违反只读原则；不设计、不实现、不声明 `supported` |
-| 未验证能力升级 | 等证据 | 只有真机读数或录制帧单测才能从 `unverified` 升级 |
+| 未验证能力升级 | 等证据 | 真机读数、录制帧单测，或维护者认可的官方客户端完整实现才能从 `unverified` 升级 |
 
 ## 10. 提交前检查清单
 
@@ -430,7 +431,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 - [ ] 能由 JSON 规格表达的设备身份、接口指纹、帧偏移、码表、查询帧、协议名优先放进 JSON；C# 中保留品牌专用常量时有明确协议/实现理由，没有随意硬编码。
 - [ ] 新增/修改 `devices[]` 时人工检查没有重复 `VID:PID`；当前加载器不会拒绝重复项。
 - [ ] 新型号优先加目录；只有真实流程差异才加代码。
-- [ ] 能力只写在 `devices[].capabilities`，`supported` 有真机/单测证据。
+- [ ] 新增/修改插件 C# 后跑 `python scripts/check-protocol-hardcode.py`；`Plugins/Protocol/` 之外新增协议数字常量必须失败。
+- [ ] 能力只写在 `devices[].capabilities`，`supported` 有真机/单测/官方完整实现证据。
 - [ ] 会写帧的插件默认关闭；写入经过 `WritesEnabled` / `CanWrite` 或等价闸门。
 - [ ] 身份归一有明确规则；没有按型号/PID/名字猜合并。
 - [ ] 离线路径与 `OfflinePolicy` 匹配协议事实；`CountPollFailures` 与 `SupportsPassiveListen` 分开。

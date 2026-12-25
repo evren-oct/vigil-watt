@@ -272,4 +272,7 @@ internal sealed class DeviceEntry
 
     /// <summary>本型号自己的能力声明。**不能**放到 ProtocolSpec 上：同协议多设备会串用（docs/dev/protocol-json.md §2.1）。</summary>
     public CapabilitySet Capabilities { get; init; } = CapabilitySet.Empty;
+
+    /// <summary>该型号、该接口已明确许可的主动操作；能力 Supported 不会自动生成这里的许可。</summary>
+    public IReadOnlySet<ActiveOperation> ActiveOperations { get; init; } = new HashSet<ActiveOperation>();
 }

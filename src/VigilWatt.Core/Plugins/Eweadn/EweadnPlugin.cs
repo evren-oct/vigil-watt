@@ -67,7 +67,8 @@ public sealed class EweadnPlugin : BatteryPluginBase
     {
         if (info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
             && info.UsagePage == KeyboardUsagePage && info.Usage == KeyboardUsage)
-            return info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
+            return !Aula.AulaCatalog.Reserved(info.VendorId, info.ProductId, info.Product)
+                && info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
 
         return info.VendorId == MouseVid && info.ProductId == MousePid
             && info.UsagePage == MouseUsagePage && info.Usage == MouseUsage;
@@ -139,7 +140,7 @@ public sealed class EweadnPlugin : BatteryPluginBase
         }
 
         var frame = EweadnKeyboardCodec.BuildQuery();
-        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
             Log.Info($"前行者键盘 查询写失败: {handle.Info.DevicePath}");
             return null;
@@ -173,7 +174,7 @@ public sealed class EweadnPlugin : BatteryPluginBase
         }
 
         var frame = EweadnMouseCodec.BuildBasicsQuery();
-        if (!handle.SetFeature(EweadnMouseCodec.FeatureReportId, frame))
+        if (!handle.SetFeature(EweadnMouseCodec.FeatureReportId, frame, ActiveOperation.BatteryRead))
         {
             Log.Info($"前行者鼠标 查询写失败: {handle.Info.DevicePath}");
             return null;
@@ -181,7 +182,7 @@ public sealed class EweadnPlugin : BatteryPluginBase
 
         // 设备侧处理需要几毫秒；官方 Hub 也留了延迟再读（transport delay）。
         Thread.Sleep(20);
-        var response = handle.GetFeature(EweadnMouseCodec.FeatureReportId);
+        var response = handle.GetFeature(EweadnMouseCodec.FeatureReportId, ActiveOperation.BatteryRead);
         if (response == null)
         {
             Log.Info($"前行者鼠标 读 feature 失败: {handle.Info.DevicePath}");

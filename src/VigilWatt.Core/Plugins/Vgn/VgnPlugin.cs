@@ -5,17 +5,14 @@ using VigilWatt.Core.Utils;
 namespace VigilWatt.Core.Plugins.Vgn;
 
 /// <summary>
-/// 功 能： VGN 2.4G 插件：蜻蜓 F1 V5（kc2 配置帧）、F2 大师+（y2 查询）与 V98 Pro 键盘（0x1A 查询）。
-/// 2026/10/19 新增；2026/10/21 并入 F2 大师+；2026/10/25 并入 V98 Pro。
-/// 三套帧、接口判据与真机边界见 docs/hardware/brands/vgn.md；会写帧，故默认关闭。
+/// 功 能：VGN 电量遥测，目录身份本身无权发送。
+/// 2026/10/19 新增，详见 docs/hardware/brands/vgn.md。
 /// </summary>
 public sealed class VgnPlugin : BatteryPluginBase
 {
     /// <summary>插件开关的键（插件开关即写入授权）。</summary>
     private const string SettingsKey = "Vgn";
 
-    private const string ProtocolKc2 = "vgn-kc2";
-    private const string ProtocolY2 = "vgn-y2";
     private const string ProtocolV98Pro = "vgn-v98pro-1a";
 
     /// <summary>V98 Pro 键盘的接收器（`320F:5088`，与蜻蜓不同号段、协议无关）。</summary>
@@ -26,28 +23,34 @@ public sealed class VgnPlugin : BatteryPluginBase
     public override string DisplayName => "VGN";
     public override string DisplayNameEn => "VGN";
 
-    /// <summary>一个插件管鼠标与键盘：具体图标由 <see cref="ResolveKind"/> 按协议给。</summary>
+    /// <summary>一个插件管鼠标与键盘及耳机：具体图标由 <see cref="ResolveKind"/> 按协议给。</summary>
     public override DeviceKind Kind => DeviceKind.Unknown;
 
     protected override DeviceKind ResolveKind(string protocol)
-        => protocol == ProtocolV98Pro ? DeviceKind.Keyboard : DeviceKind.Mouse;
+        => protocol == ProtocolV98Pro ? DeviceKind.Keyboard : VgnRoutes.Kind(protocol);
 
-    /// <summary>该协议没有可用的自发推送（只见过命令应答，没见过状态广播），只能主动问。</summary>
-    protected override bool SupportsPassiveListen => false;
+    protected override bool ShouldListen(TrackedDevice device)
+        => VgnRoutes.Resolve(device.Handle.Info)?.Listen != null;
 
-    /// <summary>
-    /// 离线策略：**不熔断**，理由与 <c>PmoPlugin</c> 相同——
-    /// 基类的熔断链是"连续失败 → 停写 → 被动监听的空闲 tick 里半开"，
-    /// 本插件没有被动监听，半开永远不触发，一旦睡过一次退避就会逐次加码（30s→300s）。
-    /// 鼠标空闲一两分钟就睡，这条路径会把恢复拖到几分钟，所以改由 <see cref="PollDevice"/> 自己数：
-    /// 够了只 <c>RequestOffline</c>（标离线、不停写），下一轮照常发帧。
-    /// </summary>
+    protected override bool FeatureOnly(HidDeviceInfo info) => VgnRoutes.Resolve(info)?.Feature == true;
+
+    protected override HidDeviceHandle OpenDevice(HidDeviceInfo info)
+        => VgnRoutes.Resolve(info)?.Listen != null ? info.OpenRead() : info.Open();
+
+    protected override (int? Percent, ChargingState Charging, bool Offline)? TryParsePassiveInput(
+        TrackedDevice dev, byte[] input)
+    {
+        var route = VgnRoutes.Resolve(dev.Handle.Info);
+        if (route?.Listen == null || route.Protocol != dev.Protocol) return null;
+        var value = VgnReadback.DecodeInput(route, input, dev.Handle.Info.InputReportLength);
+        return value is { } reading ? (reading.Percent, reading.Charging, false) : null;
+    }
+
+    // 休眠、无应答、授权撤销均不能证明设备离线。接口拔除由设备管理器处理。
     protected override OfflinePolicy Offline { get; } = new()
     {
         Silence = TimeSpan.Zero,
         CountPollFailures = false,
-        // 连续 10 次（约 10 分钟）没应答才标离线；鼠标睡一会儿不该在界面上闪成"离线"
-        MaxFailures = 10,
     };
 
     /// <summary>探测会写 1 帧。冷却 20 秒，睡着时不会被 15 秒发现节拍反复戳。</summary>
@@ -56,36 +59,26 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// <summary>参与 15 秒快速发现：插上 dongle 后不必等满 60 秒才出现。</summary>
     public override bool SupportsDiscoveryProbe => true;
 
-    /// <summary>
-    /// 只认"VID + 厂商 usage + 长度"三件套，两代协议各一套：
-    /// VGN 自家号段的 kc2（<c>0x391D</c> + <c>0xFFC1/0x0001</c> + 64/64），
-    /// 与 Compx 号段的 y2（<c>0x3554</c> + <c>0xFF02/0x0002</c> + 17/17，蜻蜓 F2 大师+）。
-    /// 同一 VID 下还有别的接口（kc2 的 0x008C 只读接口、y2 的 FF04 feature 接口），长度校验能把它们排除掉。
-    /// </summary>
-    protected override bool IsCandidate(HidDeviceInfo info)
-        => VgnCodec.IsMatch(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
-               info.InputReportLength, info.OutputReportLength)
-           || VgnY2Codec.IsMatch(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
-               info.InputReportLength, info.OutputReportLength)
-           || IsV98ProInterface(info);
+    protected override bool IsCandidate(HidDeviceInfo info) => ProtocolFor(info) != null;
 
-    /// <summary>V98 Pro：`320F:5088` 的 0xFF1C/0x0092 集合，输出 ≥17 字节。</summary>
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && CanQuery(info);
+
+    internal static bool CanQuery(HidDeviceInfo info)
+        => IsV98ProInterface(info) || VgnMouseCatalog.Active(info) != null || VgnRoutes.Resolve(info)?.Enabled == true;
+
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
+
+    // 七种键盘共用同一接收器，无法确认产品时不沿用旧查询。
     private static bool IsV98ProInterface(HidDeviceInfo info)
         => info.VendorId == V98Vid && info.ProductId == V98DonglePid
-           && info.UsagePage == 0xFF1C && info.Usage == 0x0092
-           && info.OutputReportLength >= 17;
+           && VgnRoutes.Find(info.VendorId, info.ProductId) is { Legacy: ProtocolV98Pro } row
+           && info.UsagePage == row.Page && info.Usage == row.Usage && VgnRoutes.MatchesPath(row, info.DevicePath)
+           && VgnRoutes.ForInput("ws", info.InputReportLength) != null
+           && info.OutputReportLength == info.InputReportLength && info.OutputReportId == VgnV98ProCodec.ReportId
+           && VgnRoutes.Display(info).Equals(row.Product, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>这条接口属于 y2 协议（蜻蜓 F2 大师+ / Compx dongle）。</summary>
-    private static bool IsY2(HidDeviceInfo info)
-        => VgnY2Codec.IsMatch(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
-            info.InputReportLength, info.OutputReportLength);
-
-    /// <summary>
-    /// 同一只鼠标插线后会多出一条接口（无线接收器 + 插线两条同时在场），
-    /// 两条都认领会在设备列表里变成两行互相矛盾的读数（一行充电中、一行还是插线前的旧电量）。
-    /// 这里只保留**插线**那条——只有它带充电状态；配对依据是序列号（同一只设备两个接口同一个 SN），
-    /// 所以用户真有两台同型号鼠标时不会被误合并。
-    /// </summary>
+    /// <summary>仅对已有配对证据的接口按序列号去重。</summary>
     protected override IReadOnlyCollection<string> SkipPathsForThisPass(
         IReadOnlyList<HidDeviceInfo> availableDevices)
     {
@@ -95,14 +88,14 @@ public sealed class VgnPlugin : BatteryPluginBase
         return VgnDevicePairing.WirelessPathsToSkip(refs);
     }
 
-    private static string ProtocolFor(HidDeviceInfo info)
-        => IsV98ProInterface(info) ? ProtocolV98Pro : IsY2(info) ? ProtocolY2 : ProtocolKc2;
+    internal static string? ProtocolFor(HidDeviceInfo info)
+        => IsV98ProInterface(info) ? ProtocolV98Pro : VgnMouseCatalog.Active(info)?.Family ?? VgnRoutes.Resolve(info)?.Protocol;
 
-    /// <summary>系统给的名字是 <c>Geek Yanxuan | Dragonfly F1 V5 Turbo+</c>，去掉厂商前缀。</summary>
     protected override string BuildDisplayName(HidDeviceInfo info)
     {
-        if (IsV98ProInterface(info)) return "VGN V98 Pro";
+        if (IsV98ProInterface(info) || VgnRoutes.Resolve(info) != null) return VgnRoutes.Display(info);
 
+        if (VgnMouseCatalog.Active(info) is { Query: "turboPlus" } mouse) return "VGN " + mouse.Model;
         var product = info.Product;
         if (string.IsNullOrWhiteSpace(product)) return "VGN 鼠标";
 
@@ -115,7 +108,7 @@ public sealed class VgnPlugin : BatteryPluginBase
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
-        if (!IsWritesEnabled(SettingsKey))
+        if (CanQuery(handle.Info) && !IsWritesEnabled(SettingsKey))
         {
             Log.Once(LogLevel.Info, $"{handle.Info.DevicePath}|vgn-no-permit",
                 $"VGN: 未开启写入许可，跳过主动查询: {handle.Info.DevicePath}");
@@ -124,8 +117,8 @@ public sealed class VgnPlugin : BatteryPluginBase
         Log.ResetOnce($"{handle.Info.DevicePath}|vgn-no-permit");
 
         var protocol = ProtocolFor(handle.Info);
-        var reading = protocol == ProtocolV98Pro ? QueryV98Pro(handle)
-            : IsY2(handle.Info) ? QueryY2(handle) : Query(handle);
+        if (protocol is null) return null;
+        var reading = QueryProtocol(handle, protocol);
         if (reading == null)
         {
             Log.Debug($"VGN 探测无应答: {handle.Info.DevicePath}");
@@ -138,19 +131,22 @@ public sealed class VgnPlugin : BatteryPluginBase
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
-        if (!CanWrite(dev)) return null;
+        if (ShouldListen(dev) || !CanWrite(dev)) return null;
 
-        var reading = dev.Protocol == ProtocolV98Pro ? QueryV98Pro(dev.Handle)
-            : IsY2(dev.Handle.Info) ? QueryY2(dev.Handle) : Query(dev.Handle);
-        if (reading == null)
+        return QueryProtocol(dev.Handle, dev.Protocol);
+    }
+
+    internal static (int Percent, ChargingState Charging)? QueryProtocol(HidDeviceHandle handle, string protocol)
+    {
+        if (ProtocolFor(handle.Info) != protocol) return null;
+        if (VgnRoutes.Resolve(handle.Info) is { } route) return VgnReadback.Read(handle, route);
+        return protocol switch
         {
-            // 失败自己数（基类那条路会熔断停写，见 Offline 注释）：够了只标离线，不停写
-            if (++dev.ConsecutiveFailures >= Offline.MaxFailures) RequestOffline(dev);
-            return null;
-        }
-
-        dev.ConsecutiveFailures = 0;
-        return (reading.Value.Percent, reading.Value.Charging);
+            ProtocolV98Pro => QueryV98Pro(handle),
+            VgnMouseCatalog.Y2 => QueryY2(handle),
+            VgnMouseCatalog.Kc2 => Query(handle),
+            _ => null,
+        };
     }
 
     /// <summary>
@@ -165,10 +161,13 @@ public sealed class VgnPlugin : BatteryPluginBase
     {
         foreach (byte reportId in ReportIdCandidates(handle))
         {
-            if (!handle.WriteOutput(VgnCodec.BuildConfigRequest(reportId),
-                    TimeSpan.FromMilliseconds(300), quiet: true))
+            var write = handle.WriteOutputDetailed(VgnCodec.BuildConfigRequest(reportId),
+                TimeSpan.FromMilliseconds(300), ActiveOperation.BatteryRead, quiet: true);
+            if (!write.Completed)
             {
-                // 写失败多半是句柄废了（设备拔插后路径没变）；本轮换下一个 report ID 试，失败计数交给基类。
+                if (write.Outcome is HidWriteOutcome.InFlightUnknown or HidWriteOutcome.Quarantined)
+                    return null;
+                // 只有提交前失败才允许按既有协议切换下一个 report ID。
                 continue;
             }
 
@@ -185,7 +184,7 @@ public sealed class VgnPlugin : BatteryPluginBase
     private static (int Percent, ChargingState Charging)? QueryY2(HidDeviceHandle handle)
     {
         if (!handle.WriteOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel),
-                TimeSpan.FromMilliseconds(500), quiet: true))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
         {
             Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {handle.Info.DevicePath}");
             return null;
@@ -213,11 +212,17 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// <summary>候选 report ID：驱动报的优先（个别固件会变），再补两个真机验证过的常量。</summary>
     private static IEnumerable<byte> ReportIdCandidates(HidDeviceHandle handle)
     {
+        if (VgnMouseCatalog.Active(handle.Info)?.Query == "turboPlus")
+        {
+            yield return VgnCodec.ReportId;
+            yield break;
+        }
         var seen = new HashSet<byte>();
         byte? hinted = null;
         try { hinted = handle.GetOutputReportId(); } catch { /* caps 拿不到就走常量 */ }
 
-        if (hinted is { } id && id != 0 && seen.Add(id)) yield return id;
+        if (hinted is byte id && id is VgnCodec.ReportId or VgnCodec.ReportIdAlt && seen.Add(id))
+            yield return id;
         if (seen.Add(VgnCodec.ReportId)) yield return VgnCodec.ReportId;
         if (seen.Add(VgnCodec.ReportIdAlt)) yield return VgnCodec.ReportIdAlt;
     }
@@ -231,6 +236,12 @@ public sealed class VgnPlugin : BatteryPluginBase
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(200));
             if (input == null) continue;
 
+            if (VgnMouseCatalog.Active(handle.Info)?.ReplyId is byte replyId)
+            {
+                if (VgnCodec.TryParseTurboPlus(input, replyId, out var level))
+                    return (level, ChargingState.Unknown);
+                continue;
+            }
             if (VgnCodec.TryParseBattery(input, out var percent, out var charging))
             {
                 Log.Debug($"VGN 电量应答: {percent}% {charging} 原始={Log.Hex(input)}");
@@ -244,15 +255,17 @@ public sealed class VgnPlugin : BatteryPluginBase
     private static (int Percent, ChargingState Charging)? QueryV98Pro(HidDeviceHandle handle)
     {
         if (!handle.WriteOutput(VgnV98ProCodec.BuildQueryReport(handle.Info.OutputReportLength),
-                TimeSpan.FromMilliseconds(500), quiet: true))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
             return null;
 
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(1);
+        var deadline = DateTime.UtcNow + TimeSpan.FromMilliseconds(2500);
         while (DateTime.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(250));
             if (input == null) continue;
-            if (!VgnV98ProCodec.TryParse(input, out int percent, out var charging)) continue;
+            if (input.Length != handle.Info.InputReportLength || VgnRoutes.ForInput("ws", input.Length) is not { } rule ||
+                !input.AsSpan().StartsWith(rule.Signature) ||
+                !VgnV98ProCodec.TryParse(input, out int percent, out var charging)) continue;
             Log.Info($"VGN V98 Pro 电量: {percent}% {charging} 原始={Log.Hex(input)}");
             return (percent, charging);
         }

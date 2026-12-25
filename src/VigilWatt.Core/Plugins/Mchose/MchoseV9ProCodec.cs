@@ -23,18 +23,6 @@ public static class MchoseV9ProCodec
 
     private static ProtocolSpec Spec => MchoseSpecs.Get("headset-v9");
 
-    /// <summary>
-    /// 电量集合的接口判据。同接收器上还有别的 collection，全部不认。
-    /// </summary>
-    public static bool IsSupportedInterface(ushort vendorId, ushort productId, string path,
-        ushort usagePage, ushort usage, ushort inputLength, ushort outputLength,
-        ushort featureLength, byte? reportId)
-        => vendorId == VendorId && productId == ProductId
-           && path.Contains("&mi_00&col05#", StringComparison.OrdinalIgnoreCase)
-           && usagePage == 0xFF90 && usage == 0x0001
-           && inputLength == ReportLength && outputLength == ReportLength
-           && featureLength == 0 && reportId == ReportId;
-
     /// <summary>64 字节查询帧：<c>55 65 01</c>，余下 61 字节为 0（来自 JSON 的 <c>active.query</c>）。</summary>
     public static byte[] CreateQuery() => (byte[])Spec.Active!.QueryBytes.Clone();
 

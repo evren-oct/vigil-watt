@@ -7,7 +7,9 @@
 > 目录分**两层**，这是本阶段最重要的约定：
 > - `devices[]`（110 条）——**运行时认领目录**，`ProtocolEngine` 只读这一段。认领、显示名、能力、`group` 全靠它。
 > - `officialDevices[]`（66 PID / 118 身份）——**官方注册表**，BetopGame 2.6.2 逆向所得。**不参与认领**，
+>   当前与运行目录的身份差集（6 PID / 8 身份）见 [coverage-audit.md](coverage-audit.md)。
 >   加载器会忽略这个键。它回答"官方认哪些 PID、叫什么、走哪套接口、电量在哪一字节"，不回答"VigilWatt 支持谁"。
+> `ProtocolEngine.AllowShapeFallback` 已实现，但北通当前仍保留形态兜底；候选/被动路径完成后再启用严格目录。
 
 ## 1. 数据来源
 

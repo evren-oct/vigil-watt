@@ -152,7 +152,7 @@ CodeGraph 当前识别到 **40 个 `BatteryPluginBase` 实现**。这比“每�
 | 0x4D 设备信息 / DPI / 回报率 | 已实现 + 已自动化测试 + 已包含于候选 | `Mchose0x4DCodec`、`Mchose0x4D*Tests` |
 | CZ 分块读 | 已实现 + 已自动化测试 + 已包含于候选 | `cz-block` JSON、`MchoseCzSpecTests`、`MchosePlugin.TrySpec` |
 | Gmouse G3 V2 | 已实现 + 已自动化测试 + 已包含于候选 | `gmouse` JSON、`MchoseGmouseCodecTests` |
-| A5 V2 Ultra 反码 Feature | 已实现 + 已自动化测试 + 已包含于候选 | `MchoseA5Plugin`、`MchoseA5CodecTests` |
+| A5 V2 Ultra 反码 Feature | 已实现 + 已自动化测试 + 已包含于候选 | `MchosePlugin` 的 A5 族、`MchoseA5CodecTests` |
 | V9 Pro / X9 耳机 | 已实现 + 已自动化测试 + 已包含于候选 | `MchoseV9ProCodec`、`MchoseX9Codec` 及测试 |
 | 本机真机验证 | 已有真机验证（本机） | 支持矩阵记录 G87、通用 dongle `3837:3033` |
 | 贡献者真机 | 已有真机验证（贡献者） | G87 V2 / A7 V2 Pro、0x4D、G3 V2、G75 Pro、V9 Pro、X9 |
@@ -682,7 +682,7 @@ dotnet test src/tests/VigilWatt.Core.Tests -c Release --logger "console;verbosit
 - 本报告没有修改业务代码、版本号、协议 JSON、设备目录或插件实现；并行 AI 的 testhost 完整性修复保留在工作区，但不属于本报告改动。
 - 没有合并分支、没有提交、没有推送、没有创建 GitHub/Gitee Release。
 - 没有创建 Issue、修改 PR 或添加标签；第 8/11 节只是建议关联项。
-- `docs/INDEX.md` 当前由生成器收录了未跟踪的 `docs/reviews/2026-11-24-test-project-core-logic-extraction-plan.md`（并行 AI 的方案稿），不属于本次审计基线；提交前需决定该文档去留后重跑 `python scripts/gen-doc-index.py`，本轮没有手改索引。
+- 2026-11-30 收口：并行 AI 的 `2026-11-24-test-project-core-logic-extraction-plan.md` 已归档到 `docs/reviews/archive/`，索引已重新生成；本报告审计时它尚未跟踪，不属于本次审计基线。
 
 ## 13. 预发布可绑定 Issue 与可引用 PR 证据
 

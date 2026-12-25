@@ -12,11 +12,13 @@ internal static class AppPopupMenu
     private const uint IdOpen = 1;
     private const uint IdExit = 2;
     private const uint IdLock = 3;
+    private const uint IdRefresh = 4;
+    private const uint IdCloseWidget = 5;
     private const string ForegroundKey = "popup-menu-foreground";
 
-    /// <summary>在屏幕坐标弹出"打开主窗口 / 退出"。**模态**：返回时用户已选中或已取消。
-    /// 传 <paramref name="lockPosition"/> 时多一项可勾选的"锁定位置"（只有贴片有位置可锁）。</summary>
-    public static void Show(IntPtr owner, int x, int y, bool? lockPosition = null, Action<bool>? onLockToggled = null)
+    /// <summary>在屏幕坐标弹出菜单：贴片有可勾选的"锁定位置"，小组件有"刷新 / 关闭小组件"。**模态**：返回时用户已选中或已取消。</summary>
+    public static void Show(IntPtr owner, int x, int y, bool? lockPosition = null, Action<bool>? onLockToggled = null,
+        Action? onRefresh = null, Action? onCloseWidget = null)
     {
         var menu = Native.CreatePopupMenu();
         if (menu == IntPtr.Zero) return;
@@ -29,8 +31,15 @@ internal static class AppPopupMenu
                 Native.AppendMenuW(menu, flags, (IntPtr)IdLock, "锁定位置");
                 Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
             }
+            if (onRefresh != null)
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdRefresh, "刷新");
             Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdOpen, "打开主窗口");
             Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
+            if (onCloseWidget != null)
+            {
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdCloseWidget, "关闭小组件");
+                Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
+            }
             Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdExit, "退出");
 
             // owner 必须是前台窗口，否则点菜单外不关闭。贴片的 WS_EX_NOACTIVATE 只挡"鼠标点击激活"，
@@ -44,7 +53,9 @@ internal static class AppPopupMenu
             // MSDN 托盘菜单样例的收尾：不补这一下，菜单偶发地关不干净
             Native.PostMessageW(owner, Native.WM_NULL, IntPtr.Zero, IntPtr.Zero);
 
-            if (cmd == IdOpen) TrayService.ShowMainWindow();
+            if (cmd == IdRefresh && onRefresh != null) onRefresh();
+            else if (cmd == IdOpen) TrayService.ShowMainWindow();
+            else if (cmd == IdCloseWidget && onCloseWidget != null) onCloseWidget();
             else if (cmd == IdExit) TrayService.ExitApplication();
             else if (cmd == IdLock && lockPosition.HasValue) onLockToggled?.Invoke(!lockPosition.Value);
         }

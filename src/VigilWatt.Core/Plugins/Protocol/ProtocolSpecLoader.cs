@@ -746,6 +746,7 @@ internal static class ProtocolSpecLoader
                 Role = dto.Role?.Trim() ?? "",
                 Group = dto.Group?.Trim() ?? "",
                 Capabilities = ReadCapabilities(dto.Capabilities, vid, pid, prefix),
+                ActiveOperations = ReadActiveOperations(dto.ActiveOperations, vid, pid, prefix),
             }, dto.Override));
         }
         return result;
@@ -847,6 +848,30 @@ internal static class ProtocolSpecLoader
                 $"{prefix}/devices.json: 设备 {vid:X4}:{pid:X4} 的 capabilities.{field} 状态 \"{other}\" 非法" +
                 "（supported / unsupported / unverified）"),
         };
+    }
+
+    private static IReadOnlySet<ActiveOperation> ReadActiveOperations(
+        JsonNode? node, ushort vid, ushort pid, string prefix)
+    {
+        if (node is null) return new HashSet<ActiveOperation>();
+        if (node is not JsonArray list)
+            throw new InvalidOperationException(
+                $"{prefix}/devices.json: 设备 {vid:X4}:{pid:X4} 的 activeOperations 必须是数组");
+
+        var result = new HashSet<ActiveOperation>();
+        foreach (var item in list)
+        {
+            if (item is not JsonValue value || !value.TryGetValue<string>(out var text))
+                throw new InvalidOperationException(
+                    $"{prefix}/devices.json: 设备 {vid:X4}:{pid:X4} 的 activeOperations 只能包含字符串");
+
+            if (!ActiveOperationNames.ByName.TryGetValue(text.Trim(), out var operation))
+                throw new InvalidOperationException(
+                    $"{prefix}/devices.json: 设备 {vid:X4}:{pid:X4} 的 activeOperations 含未知操作 \"{text}\"" +
+                    $"（可选：{string.Join(" / ", ActiveOperationNames.ByName.Keys)}）");
+            result.Add(operation);
+        }
+        return result;
     }
 
     private static JsonObject MergeObject(JsonObject target, JsonObject patch)
@@ -999,12 +1024,16 @@ internal static class ProtocolSpecLoader
         public string? Kind { get; set; }
         public string? Protocol { get; set; }
         public string? PairedPid { get; set; }
+        public string? ProductContains { get; set; }
+        public string? Status { get; set; }
         public bool Wired { get; set; }
         public string? Role { get; set; }
         public string? Group { get; set; }
 
         /// <summary>用 JsonNode 收，好把"不是对象 / 值不是字符串"变成带 VID:PID 的加载期错误，而不是反序列化异常。</summary>
         public JsonNode? Capabilities { get; set; }
+
+        public JsonNode? ActiveOperations { get; set; }
 
         public JsonObject? Override { get; set; }
     }

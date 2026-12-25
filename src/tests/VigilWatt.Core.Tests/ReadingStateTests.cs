@@ -392,8 +392,10 @@ public class ReadingStateTests : IDisposable
         reply[8] = 0x00;   // percent = 0 → 越界
 
         using var handle = FakeHandle(info, Concat(spec.Active!.QueryBytes, reply));
+        handle.Authorize(operation => operation == ActiveOperation.BatteryRead);
         var outcome = MchoseSpecs.Engine.Poll(
-            handle, new DeviceRef("x", "gmouse", 0x3837, 0x4245), "gmouse", writesEnabled: true);
+            handle, new DeviceRef("x", "gmouse", 0x3837, 0x4245), "gmouse",
+            writesEnabled: true, activeAllowed: true);
 
         Assert.Equal(PollAttempt.Answered, outcome.Attempt);
         Assert.Null(outcome.Percent);

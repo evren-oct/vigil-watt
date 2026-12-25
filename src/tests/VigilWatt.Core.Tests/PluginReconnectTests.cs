@@ -18,8 +18,14 @@ public class PluginReconnectTests : IDisposable
     public PluginReconnectTests() => Log.MinLevel = LogLevel.Off;
     public void Dispose() => Log.MinLevel = _priorLevel;
 
-    private static HidDeviceInfo Info(string path, ushort unit = 1)
-        => new() { DevicePath = path, Product = "Same controller model", Version = unit };
+    private static HidDeviceInfo Info(string path, ushort unit = 1, string serial = "")
+        => new()
+        {
+            DevicePath = path,
+            Product = "Same controller model",
+            Version = unit,
+            SerialNumber = serial,
+        };
 
     [Fact]
     public async Task RemovedInterfacePublishesOfflineSnapshotAndReleasesResources()
@@ -38,12 +44,24 @@ public class PluginReconnectTests : IDisposable
     }
 
     [Fact]
-    public async Task ReconnectInSameScanKeepsOnlyTheNewOnlineStatus()
+    public async Task ReconnectInSameScanPublishesOfflineThenNewOnlineStatus()
     {
         using var plugin = new FakePlugin();
         var claims = new DeviceClaimRegistry();
         var initial = Assert.Single(await plugin.AttachAsync([Info("old")], claims));
-        var replacement = Assert.Single(await plugin.AttachAsync([Info("new")], claims));
+        var updates = await plugin.AttachAsync([Info("new")], claims);
+        Assert.Collection(updates,
+            offline =>
+            {
+                Assert.Equal(initial.Id, offline.Id);
+                Assert.False(offline.IsOnline);
+            },
+            replacement =>
+            {
+                Assert.Equal(initial.Id, replacement.Id);
+                Assert.True(replacement.IsOnline);
+            });
+        var replacement = updates[^1];
         Assert.Equal(initial.Id, replacement.Id);
         Assert.True(replacement.IsOnline);
         Assert.False(claims.IsClaimedBy("old", plugin.Name));
@@ -75,7 +93,9 @@ public class PluginReconnectTests : IDisposable
         plugin.IdentityChanged = true;
         plugin.Poll();
         plugin.Poll();
-        var replacement = Assert.Single(await plugin.AttachAsync([Info("same")], claims));
+        var updates = await plugin.AttachAsync([Info("same")], claims);
+        var replacement = Assert.Single(updates, status => status.IsOnline);
+        Assert.Single(updates, status => !status.IsOnline);
         Assert.Equal(initial.Id, replacement.Id);
         Assert.True(replacement.IsOnline);
         Assert.True(claims.IsClaimedBy("same", plugin.Name));
@@ -160,6 +180,46 @@ public class PluginReconnectTests : IDisposable
         Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
     }
 
+    [Fact]
+    public async Task DetectableDeviceReplacementOnSamePathStartsNewSession()
+    {
+        using var plugin = new FakePlugin();
+        var claims = new DeviceClaimRegistry();
+        var original = Assert.Single(await plugin.AttachAsync([Info("same", serial: "A")], claims));
+        var updates = await plugin.AttachAsync([Info("same", serial: "B")], claims);
+        var replacement = Assert.Single(updates, status => status.IsOnline);
+        Assert.Single(updates, status => !status.IsOnline);
+
+        Assert.Equal(original.Id, replacement.Id);
+        Assert.True(replacement.IsOnline);
+        Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+        Assert.Equal(2, plugin.Streams.Count);
+    }
+
+    [Fact]
+    public async Task SkippedInterfacePublishesOfflineBeforeSameRoundReplacement()
+    {
+        using var plugin = new FakePlugin();
+        var claims = new DeviceClaimRegistry();
+        var original = Assert.Single(await plugin.AttachAsync([Info("old")], claims));
+        plugin.SkipOld = true;
+        var updates = await plugin.AttachAsync([Info("old"), Info("new")], claims);
+        Assert.Collection(updates,
+            offline =>
+            {
+                Assert.Equal(original.Id, offline.Id);
+                Assert.False(offline.IsOnline);
+            },
+            online =>
+            {
+                Assert.Equal(original.Id, online.Id);
+                Assert.True(online.IsOnline);
+            });
+        Assert.False(claims.IsClaimedBy("old", plugin.Name));
+        Assert.True(claims.IsClaimedBy("new", plugin.Name));
+        Assert.True(plugin.Streams[0].SafeFileHandle.IsClosed);
+    }
+
     private sealed class FakePlugin : BatteryPluginBase, IDisposable
     {
         public override string Name => "Test";
@@ -172,10 +232,15 @@ public class PluginReconnectTests : IDisposable
         public bool FailProbe { get; set; }
         public bool FailIdentity { get; set; }
         public bool IdentityChanged { get; set; }
+        public bool SkipOld { get; set; }
         // 只认非 other: 的路径：测试用 other:x 模拟"扫描里有别的 HID 设备、目标设备已消失"，
         // 这样既能走"移除"分支，又不会把空扫描（= CM 枚举失败）当成全拔了。
         protected override bool IsCandidate(HidDeviceInfo info)
             => !info.DevicePath.StartsWith("other:", StringComparison.OrdinalIgnoreCase);
+        protected override IReadOnlyCollection<string> SkipPathsForThisPass(
+            IReadOnlyList<HidDeviceInfo> availableDevices)
+            => SkipOld && availableDevices.Any(info => info.DevicePath == "old")
+                ? ["old"] : Array.Empty<string>();
         protected override string BuildDeviceId(HidDeviceInfo info)
             => FailIdentity ? throw new InvalidDataException("Injected identity failure") : $"test:unit-{info.Version}";
         protected override HidDeviceHandle OpenDevice(HidDeviceInfo info)

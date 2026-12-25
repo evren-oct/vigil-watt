@@ -141,19 +141,6 @@ public sealed class Mchose0x4DCodecTests
         => Assert.False(Mchose0x4DCodec.TryParseStatusEvent(
             Frame("4D01010D0006000000000000000000000000000000" + "00"), out _));
 
-    /// <summary>接口指纹：只有完整命中才算 K7，同 VID 的其它 PID / 用法一律不认。</summary>
-    [Theory]
-    [InlineData(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, true)]   // 真机命令通道
-    [InlineData(0x3837, 0x1018, 0xFF01, 0x0001, 65, 65, true)]   // 长度富余也认（固件可能多 1 字节）
-    [InlineData(0x3837, 0x3033, 0xFF00, 0x0002, 64, 64, false)]  // QHW 世代 dongle
-    [InlineData(0x3837, 0x100A, 0xFF00, 0x0002, 65, 65, false)]  // A7 V2 Pro 接收器
-    [InlineData(0x3837, 0x1018, 0xFF0B, 0x00C4, 61, 61, false)]  // 同 dongle 的另一条静默接口
-    [InlineData(0x3837, 0x201B, 0xFF02, 0x0002, 20, 20, false)]  // 键盘 V1 会话通道
-    [InlineData(0x291D, 0x385D, 0xFF01, 0x0001, 64, 64, false)]  // V9 Pro 耳机的 VID
-    public void OnlyExactFingerprintIsK7(ushort vid, ushort pid, ushort page, ushort usage,
-        ushort input, ushort output, bool expected)
-        => Assert.Equal(expected, Mchose0x4DCodec.IsSupportedInterface(vid, pid, page, usage, input, output));
-
     /// <summary>flags 恒 1、seq 恒 0：连续构造多帧也不得自增（自增会让设备的应答匹配错位）。</summary>
     [Fact]
     public void FrameHeaderIsStableAcrossCalls()

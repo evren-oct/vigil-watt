@@ -86,13 +86,18 @@
 
 `unsupported` 与 `unverified` 都按“不授权”处理；只有 `supported` 才能进入主动查询分支。能力声明不跨型号、不跨接口、不通过 `extends` / `override` 继承。
 
+能力与具体主动操作分开：设备条目还可声明 `activeOperations`，只有其中列出的操作才允许发送对应命令。
+`BatteryRead=supported` 不会自动授权 DPI、档位、回报率或身份握手；`ProtocolEngine` 的
+`activeAllowed` 默认值为 `false`，调用方必须显式传入设备/操作许可。
+
 ## 6. 公共引擎与厂商直接 HID 的覆盖
 
 | 路径 | 当前授权方式 | 现状 | M2 要求 |
 |---|---|---|---|
 | `ProtocolEngine.ProbeAsync` | `writesEnabled` + `activeAllowed` | 已有接缝；默认 `activeAllowed=true` | 调用方必须传设备级能力结果，未知设备传 `false` |
 | `ProtocolEngine.Poll` | `writesEnabled` + `activeAllowed` | 已有接缝；默认 `activeAllowed=true` | 同上；未授权返回 `NotAttempted`，不记失败 |
-| 北通 | `BatteryReadVerified` + `WritesEnabled` + `CanWrite` | 已落地；`BetopActiveGateTests` 覆盖 | 保持并作为参考实现 |
+| 北通 | `activeOperations: ["batteryRead"]` + `WritesEnabled` + `CanWrite` | 已落地；`5159` 静默零发送，`BetopActiveGateTests` 覆盖 | 保持并作为参考实现 |
+| 迈从 | `MchoseActiveQueryPolicy` + `mchose.identities.json` 的逐型号/传输 `activeOperations` | Battery 查询按显式许可；DPI/Rate 无独立许可时零发送；Pending/Shared 只保留受限身份路径 | 继续按操作维度迁移其它直接 HID 路径 |
 | 其它数据协议插件 | 多数只检查 `WritesEnabled` / `CanWrite` | 设备级能力门控未统一 | 逐插件补能力授权与测试 |
 | 厂商直接 HID | `WritesEnabled`、`CanWrite` 或等价闸门 | 罗技用 `HidppIO.WritesAllowed`；其它插件各自实现 | 必须有等价设备级授权，不能只靠插件开关 |
 | BLE / 经典蓝牙 / 本机电源 | 无主动写入 | 不属于主动查询 | 不引入插件写入抽象 |
@@ -113,9 +118,15 @@
 ## 7. 失败处理
 
 - 写失败：视为当前通道不可用，不换命令、不扩大重试范围；必要时标记句柄失效。
+- 所有生产 Output、Feature、控制传输和主机 GET 都携带显式 `ActiveOperation`；许可检查与实际提交在
+  `HidDeviceHandle` 同一会话锁内完成。插件关闭先 `RevokeWrites` 撤销全部活句柄，清理句柄可随后在轮询闸门内完成。
+- `WriteOutputDetailed` / `SetFeatureDetailed` / `SendOutputReportDetailed` 区分未尝试、完成、未知和隔离；
+  Win32 false、提交异常和超时不再直接归为未发送。未知终态会阻止同会话的 Output、Feature、控制传输与主动 GET，
+  旧在途任务未结束前不重建会话；可检测替换后的新 `SessionId` 才可恢复。
+- `HidDeviceHandle.SessionId` 同时约束身份缓存、认领租约、FA09 确认、异步任务和状态发布；旧任务不能写入或释放新会话。
 - 读超时：设备可能在睡，不立即判离线；按插件离线策略处理。
 - 查询回显：接收器可能把主机写入回显到输入队列；整帧等于查询帧时丢弃。
-- 无应答：区分“没发帧”（`NotAttempted`）和“发了没应答”（`Failed`）；零写入协议不得被误记成失败。
+- 无应答：区分“没发帧”（`NotAttempted` / `FailedBeforeSend`）、“确实发送但无有效应答”（`NoResponse`）与未知/隔离终态；只有 `NoResponse` 才进入品牌既有的失败记账，零写入协议不得被误记成失败。
 - 熔断：连续失败达到阈值后停写，只留被动监听；退避期满按同一条已知命令半开重试。
 - 发现探测 / 半开探活：失败不计失败次数、不升退避档位；间隔按品牌实测，不批量照抄。
 - 安全失败默认“少做”：授权信息缺失、能力状态不明、身份不确定时，宁可不查询，也不猜测。
@@ -148,14 +159,27 @@
 - 北通按目录能力门控主动查询；
 - 北通门控测试覆盖未授权、已授权、被动帧、未登记接口、写入关闭。
 
-未完成：
+已继续完成（2026-12-21）：
 
-- 其它引擎调用点没有统一传设备级能力；
-- 直接 HID 插件没有统一的设备级能力授权；
-- 握手、会话、发现探测、半开探活的覆盖矩阵未完成；
-- 完整写入点清单未审计。
+- `ProtocolEngine` 的 `activeAllowed` 改为默认 `false`，北通/迈从调用方显式传许可；
+- 迈从把 Battery / DPI / Rate 操作许可从能力声明中拆开，Pending 轮询先过 `CanWrite`，共享指纹只允许受限身份探测；
+- 北通 `5159` 保持广播解析但静默零发送，`5191` 无主动许可；
+- `BetopActiveGateTests`、`MchoseActiveQueryPolicyTests` 覆盖未授权、能力与操作分离、零发送和旧读数边界。
 
-本任务只写规范，不实施门控。M2 的实现工作应另立任务，并按本文的授权层级和测试要求验收。
+验收缺陷收敛（2026-12-21 第二轮）：
+
+- 生产写点与主机 GET 已全部迁到句柄级操作许可；ATK 不再通过重新打开原生句柄绕过隔离；
+- 罗技 HID++ 按 Battery / Identity / DPI / Rate / Discovery 分项授权，保留专用会话与多槽位行为；
+- 迈从 0x4D、V1、V3、雷蛇事务候选只在明确未发送时继续重试，未知终态立即停止；
+- 插件关闭即时撤销授权，不等待串行轮询；空枚举容错、被动监听与离线策略保持不变；
+- 最终构建、全量测试与真机待验项以 [执行追踪](../reviews/2026-12-21-protocol-governance-trace.md) 为准。
+
+R4 厂商治理收敛（2026-12-23，待维护者构建与单测）：
+
+- 完整 HID 路径枚举与过滤/归属候选分离；会话隔离只由可信非空完整枚举确认路径消失后解除。
+- `QueryRunner` → `ProtocolEngine` → `PollOutcome` 保留提交前失败、无应答、未知和隔离终态，迈从只在 `NoResponse` 时记失败。
+- 雷蛇交替查询不再把缓存电量作为新观测重提；充电与电量独立发布；0552 估算电压结果退出常规发布并回到 pending。
+- V3 五分钟门按协议组和单调时钟跨路径/重开生效；RACE Macronix app mode 提交后确认丢失直接隔离，不追加无来源恢复命令。
 
 ## 10. 相关文档
 

@@ -25,16 +25,6 @@ public static class MchoseGmouseCodec
 
     private static ProtocolSpec Spec => MchoseSpecs.Get("gmouse");
 
-    /// <summary>接口是不是 Gmouse 命令通道：完整指纹（VID+PID+厂商用法+双向 65 字节），判错会把帧发到别的设备上。</summary>
-    public static bool IsSupportedInterface(ushort vendorId, ushort productId,
-        ushort usagePage, ushort usage, ushort inputLength, ushort outputLength)
-        => vendorId == VendorId
-           && productId == PidG3V2
-           && usagePage == UsagePage
-           && usage == Usage
-           && inputLength >= FrameLength
-           && outputLength >= FrameLength;
-
     /// <summary>电量查询帧（65 字节），来自 JSON 的 <c>active.query</c>。</summary>
     public static byte[] CreateQuery() => (byte[])Spec.Active!.QueryBytes.Clone();
 

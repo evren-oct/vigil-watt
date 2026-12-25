@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using VigilWatt.App.Services;
+using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Settings;
@@ -13,7 +14,7 @@ namespace VigilWatt.App.ViewModels;
 /// <summary>
 /// 功 能： 设备列表行（可变 + 属性通知，原地更新；Brush 在 UI 线程的刷新路径里创建）。
 /// 2026/10/06 15:53:36 xliu
-/// 不重建对象：替换集合元素会让 ListView 回收容器、整行闪一下（runtime-pitfalls.md §25）；只留扫读四项，DPI/剩余时间在详情页。
+/// 不重建对象：替换集合元素会让 ListView 回收容器、整行闪一下（runtime-pitfalls.md §25）；副行只留一行摘要。
 /// </summary>
 public sealed class DeviceRowModel : INotifyPropertyChanged
 {
@@ -21,27 +22,28 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     private static readonly Color Unset = Color.FromArgb(0, 0, 0, 0);
 
     private string _name = "";
-    private string _percentText = "----";
+    private string _metaText = "";
+    private string _percentNumber = "----";
     private string _sourceText = "";
     private string _receiverText = "";
     private string? _receiverIconKey;
-    private DeviceKind _iconKind;
+    private ResolvedDeviceIcon _icon = new(
+        BuiltInDeviceIconCatalog.GenericKey, null, DeviceIconColorMode.Original);
     private Color _iconColor;
     private Color _sourceColor = Unset;
     private Color _receiverIconColor = Unset;
-    private Color _progressColor = Unset;
-    // null 是合法值（正常态用主题前景色），所以初始必须给 Unset——否则首帧被判"没变化"，
-    // 刷子会停在构造函数里那个灰色，百分比一直是灰的（2026-11-07 回归，见 runtime-pitfalls §25）
-    private Color? _percentColor = Unset;
-    private double _progress;
+    private Color _statusColor = Unset;
+    private double _percentValue;
+    private bool _hasMeta;
+    private bool _hasReading;
     private bool _hasReceiver;
     private bool _isCharging;
     private bool _isOnline = true;
     private Brush _sourceBrush = UiPalette.Brush(UiPalette.Offline);
     private Brush _sourceBackgroundBrush = UiPalette.Brush(UiPalette.Offline);
     private Brush _receiverBackgroundBrush = UiPalette.Brush(UiPalette.Offline);
-    private Brush _progressBrush = UiPalette.Brush(UiPalette.Offline);
-    private Brush _percentBrush = UiPalette.Brush(UiPalette.Offline);
+    private Brush _receiverBrush = UiPalette.Brush(UiPalette.Offline);
+    private Brush _statusBrush = UiPalette.Brush(UiPalette.Offline);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -49,15 +51,20 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
 
     /// <summary>行首图标只存值，由模板里的 <see cref="Controls.DeviceIconPresenter"/> 现画：
     /// 存画好的元素会让复用行把它带进第二个容器（docs/dev/runtime-pitfalls.md §22）。</summary>
-    public DeviceKind IconKind { get => _iconKind; private set => Set(ref _iconKind, value); }
+    public ResolvedDeviceIcon Icon { get => _icon; private set => Set(ref _icon, value); }
 
     public Color IconColor { get => _iconColor; private set => Set(ref _iconColor, value); }
 
     public string Name { get => _name; private set => Set(ref _name, value); }
 
-    public string PercentText { get => _percentText; private set => Set(ref _percentText, value); }
+    /// <summary>电量环心的数字（不带 %，环本身已表达电量）：无读数时是 "----"，不写成 "----%"。</summary>
+    public string PercentNumber { get => _percentNumber; private set => Set(ref _percentNumber, value); }
 
-    public double Progress { get => _progress; private set => Set(ref _progress, value); }
+    /// <summary>电量环弧长百分比（0~100）；没有读数时为 0，画不画弧由 <see cref="HasReading"/> 决定。</summary>
+    public double PercentValue { get => _percentValue; private set => Set(ref _percentValue, value); }
+
+    /// <summary>是否有电量读数：false 时电量环只画轨道，数字显示 "----"（不拿 0% 冒充没读到）。</summary>
+    public bool HasReading { get => _hasReading; private set => Set(ref _hasReading, value); }
 
     public string SourceText { get => _sourceText; private set => Set(ref _sourceText, value); }
 
@@ -72,6 +79,12 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
 
     public bool HasReceiver { get => _hasReceiver; private set => Set(ref _hasReceiver, value); }
 
+    /// <summary>副行摘要：状态/剩余时间在前，指针指标随后；整行统一中性灰（ui-style.md §4）。</summary>
+    public string MetaText { get => _metaText; private set => Set(ref _metaText, value); }
+
+    /// <summary>副行为空时折叠，整行保持单行高度（没有剩余估算也没有指针指标的设备）。</summary>
+    public bool HasMeta { get => _hasMeta; private set => Set(ref _hasMeta, value); }
+
     public bool IsCharging { get => _isCharging; private set => Set(ref _isCharging, value); }
 
     /// <summary>只有离线设备能删：在线设备删掉等于藏起来，插件下一轮又会报回来。</summary>
@@ -83,51 +96,75 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     /// <summary>连接徽标胶囊底色（同色压淡）。</summary>
     public Brush SourceBackgroundBrush { get => _sourceBackgroundBrush; private set => Set(ref _sourceBackgroundBrush, value); }
 
-    /// <summary>体系标签底色：与链路同色相、更淡一档——它是链路的从属信息，不另起色相。</summary>
+    /// <summary>体系标签底色：中性灰，避免和链路徽标的来源色抢注意力。</summary>
     public Brush ReceiverBackgroundBrush { get => _receiverBackgroundBrush; private set => Set(ref _receiverBackgroundBrush, value); }
 
-    /// <summary>电量条着色：充电蓝 / 低电红 / 中等橙 / 正常绿 / 离线灰。</summary>
-    public Brush ProgressBrush { get => _progressBrush; private set => Set(ref _progressBrush, value); }
+    /// <summary>体系标签文字色：中性灰，不再跟链路色；链路徽标才承载来源色。</summary>
+    public Brush ReceiverBrush { get => _receiverBrush; private set => Set(ref _receiverBrush, value); }
 
-    /// <summary>百分比文字：仅异常状态着色（充电蓝 / 低电红 / 离线灰），正常态用主题前景色。
+    /// <summary>电量环取色：充电蓝 / 低电红 / 中等橙 / 正常绿 / 离线灰（与百分比、⚡ 同一把尺子）。</summary>
+    public Color StatusColor => _statusColor;
+
+    /// <summary>百分比文字与 ⚡ 的着色：与 <see cref="StatusColor"/> 同色。
     /// 注意 x:Bind 绑 null 会压掉样式默认前景导致文字不可见，此属性必须非空。</summary>
-    public Brush PercentBrush { get => _percentBrush; private set => Set(ref _percentBrush, value); }
+    public Brush StatusBrush { get => _statusBrush; private set => Set(ref _statusBrush, value); }
 
     /// <summary>
     /// 把一台设备的当前状态写进本行。只对真正变了的字段发通知——轮询每拍都会调它，
     /// 值没变就不该产生任何布局开销。
     /// </summary>
-    public void Update(DeviceStatus source, AppSettings settings)
+    public void Update(
+        DeviceStatus source, AppSettings settings, RemainingTimeEstimateResult remainingTime, DateTimeOffset now)
     {
-        // 插件没声明类型的按名字猜图标；贴片走同一个方法，两处图标不会再分叉
-        var d = DevicePresentation.WithIconKind(DevicePresentation.Apply(source, settings), settings);
+        var d = DevicePresentation.Apply(source, settings);
         var percent = d.BatteryPercent;
         bool charging = DeviceStatusFormatter.IsCharging(d.Charging);
+        bool online = d.IsOnline;
+        var statusColor = online ? UiPalette.BatteryLevel(percent, charging) : UiPalette.Offline;
 
         Id = d.Id;
         Name = d.DisplayName;
-        IconKind = d.Kind;
-        IconColor = PrimaryColor;
-        // 无读数用 "----"：与 "100%" 同宽，右对齐时不会和相邻行差半个字
-        PercentText = DeviceStatusFormatter.PercentText(percent, "----");
-        Progress = percent ?? 0;
+        Icon = DevicePresentation.ResolveIcon(d, settings);
+        IconColor = statusColor;
+        PercentNumber = percent?.ToString() ?? "----";
+        PercentValue = percent ?? 0;
+        HasReading = percent.HasValue;
+        SetStatusColor(statusColor);
         // 颜色先就位：体系图标与文本同一拍更新，晚一拍会闪一下透明或旧色
         // 离线徽标必须变灰并标"最后"，不能把历史链路显示成当前连接（M4-3B-2C-4）
-        bool online = d.IsOnline;
         SetSourceColor(online ? UiPalette.ConnectionTag(d.Connection, d.Source) : UiPalette.Offline);
         SourceText = DeviceConnectionInfo.Badge(d.Connection, d.Source, online);
         ReceiverText = DeviceConnectionInfo.ReceiverLabel(d.Receiver) ?? "";
         ReceiverIconKey = DeviceConnectionInfo.ReceiverIconKey(d.Receiver);
         HasReceiver = ReceiverText.Length > 0;
+        var meta = BuildMetaText(d, remainingTime, now);
+        MetaText = meta;
+        HasMeta = meta.Length > 0;
         IsCharging = charging;
         IsOnline = online;
 
-        SetProgressColor(online ? UiPalette.BatteryLevel(percent, charging) : UiPalette.Offline);
-        // null = 用主题前景色（正常态），非空才换 UiPalette 的固定色
-        SetPercentColor(!online ? UiPalette.Offline
-            : charging ? UiPalette.Charging
-            : percent is <= 20 ? UiPalette.Low
-            : null);
+        ReceiverBrush = Tertiary;
+        ReceiverBackgroundBrush = ThemeBrush("AppNeutralPillFillBrush",
+            UiPalette.Brush(UiPalette.Tint(UiPalette.Offline, 0x1A)));
+        ReceiverIconColor = TertiaryColor;
+    }
+
+    /// <summary>副行摘要：状态/剩余时间在前，指针指标按 DPI → 档位 → 回报率追加；离线不显示指标。</summary>
+    private static string BuildMetaText(DeviceStatus d, RemainingTimeEstimateResult remaining, DateTimeOffset now)
+    {
+        if (!d.IsOnline) return $"离线 · 最后已知 {d.LastUpdated:MM-dd HH:mm}";
+
+        var parts = new List<string>(4);
+        if (d.Charging == ChargingState.Charging) parts.Add("充电中");
+        else if (d.Charging == ChargingState.Full) parts.Add("已充满");
+        else if (remaining.IsAvailable)
+            parts.Add($"约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余");
+        else if (!d.BatteryPercent.HasValue)
+            parts.Add("尚未读到电量");
+
+        foreach (var metric in PointerTelemetryFormatter.Metrics(d, now))
+            parts.Add($"{metric.Label} {metric.Value}");
+        return string.Join(" · ", parts);
     }
 
     private void SetSourceColor(Color color)
@@ -136,23 +173,14 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
         _sourceColor = color;
         SourceBrush = UiPalette.Brush(color);
         SourceBackgroundBrush = UiPalette.Brush(UiPalette.Tint(color));
-        // 体系标签压在链路之下：同色相、约一半浓度，并排时不会抢徽标的注意力
-        ReceiverBackgroundBrush = UiPalette.Brush(UiPalette.Tint(color, 0x1A));
-        ReceiverIconColor = color;
     }
 
-    private void SetProgressColor(Color color)
+    private void SetStatusColor(Color color)
     {
-        if (_progressColor == color) return;
-        _progressColor = color;
-        ProgressBrush = UiPalette.Brush(color);
-    }
-
-    private void SetPercentColor(Color? color)
-    {
-        if (Nullable.Equals(_percentColor, color)) return;
-        _percentColor = color;
-        PercentBrush = color is { } value ? UiPalette.Brush(value) : PrimaryBrush;
+        if (_statusColor == color) return;
+        _statusColor = color;
+        Raise(nameof(StatusColor));
+        StatusBrush = UiPalette.Brush(color);
     }
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
@@ -164,10 +192,15 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
 
     private void Raise(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-    private static Brush PrimaryBrush =>
-        Application.Current.Resources["TextFillColorPrimaryBrush"] as Brush ?? UiPalette.Brush(UiPalette.Offline);
+    private static Brush Tertiary =>
+        Application.Current.Resources["TextFillColorTertiaryBrush"] as Brush ?? UiPalette.Brush(UiPalette.Offline);
 
-    private static Color PrimaryColor =>
-        (Application.Current.Resources["TextFillColorPrimaryBrush"] as SolidColorBrush)?.Color
+    private static Color TertiaryColor =>
+        (Application.Current.Resources["TextFillColorTertiaryBrush"] as SolidColorBrush)?.Color
         ?? Color.FromArgb(255, 80, 80, 80);
+
+    private static Brush ThemeBrush(string key, Brush fallback) =>
+        Application.Current.Resources.TryGetValue(key, out var value) && value is Brush brush
+            ? brush
+            : fallback;
 }

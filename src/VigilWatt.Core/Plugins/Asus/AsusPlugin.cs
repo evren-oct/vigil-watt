@@ -23,10 +23,15 @@ public sealed class AsusPlugin : BatteryPluginBase
             info.Usage, info.InputReportLength, info.OutputReportLength, info.OutputReportId, info.DevicePath)
         || AsusHeadsetCodec.IsHeadsetInterface(info);
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead
+            or ActiveOperation.ChargingRead
+            or ActiveOperation.IdentityQuery;
+
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
         if (AsusHeadsetCodec.IsHeadsetInterface(handle.Info)) return ProbeHeadset(handle);
-        if (!WritesEnabled || !VerifyPairedModel(handle.Info)) return null;
+        if (!WritesEnabled || !VerifyPairedModel(handle)) return null;
         var reading = QueryBattery(handle);
         return reading.HasValue ? ("asus-omni-12-01", reading.Value.Percent, reading.Value.Charging) : null;
     }
@@ -48,9 +53,9 @@ public sealed class AsusPlugin : BatteryPluginBase
     protected override DeviceKind ResolveKind(string protocol) =>
         protocol == AsusHeadsetCodec.Protocol ? DeviceKind.Headset : base.ResolveKind(protocol);
 
-    private bool VerifyPairedModel(HidDeviceInfo keyboard)
+    private bool VerifyPairedModel(HidDeviceHandle keyboard)
     {
-        string? key = AsusKeyboardCodec.ReceiverKey(keyboard.DevicePath);
+        string? key = AsusKeyboardCodec.ReceiverKey(keyboard.Info.DevicePath);
         if (key == null) return false;
         var own = HidDeviceScanner.Scan().Where(x =>
             x.VendorId == 0x0B05 && x.ProductId == 0x1ACE
@@ -59,12 +64,23 @@ public sealed class AsusPlugin : BatteryPluginBase
             && string.Equals(AsusKeyboardCodec.ReceiverKey(x.DevicePath), key, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (own.Length != 1 || !WritesEnabled) return false;
         using var control = own[0].Open();
+        BindPairingControl(keyboard, control);
         var reply = Query(control, AsusKeyboardCodec.CreatePairedQuery(),
-            r => AsusKeyboardCodec.HasScopeKeyboard(r));
+            r => AsusKeyboardCodec.HasScopeKeyboard(r), ActiveOperation.IdentityQuery);
         if (reply != null) return true;
-        Log.Once(LogLevel.Warn, keyboard.DevicePath + "|asus-pair",
+        Log.Once(LogLevel.Warn, keyboard.Info.DevicePath + "|asus-pair",
             "ROG Omni 未确认当前通道配对的是 Scope II 96，跳过电量查询");
         return false;
+    }
+
+    // 配对表和键盘属于同一接收器的不同集合，控制口不能套用键盘的 report ID。
+    internal static void BindPairingControl(HidDeviceHandle keyboard, HidDeviceHandle control)
+    {
+        var key = AsusKeyboardCodec.ReceiverKey(keyboard.Info.DevicePath);
+        control.Authorize(operation => operation == ActiveOperation.IdentityQuery
+            && key is not null
+            && string.Equals(key, AsusKeyboardCodec.ReceiverKey(control.Info.DevicePath), StringComparison.OrdinalIgnoreCase)
+            && keyboard.IsOperationAllowed(operation));
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
@@ -96,7 +112,7 @@ public sealed class AsusPlugin : BatteryPluginBase
     {
         var command = AsusHeadsetCodec.CmdPower;
         var reply = Query(handle, AsusHeadsetCodec.BuildRead(command),
-            r => AsusHeadsetCodec.TryParse(r, command, out _));
+            r => AsusHeadsetCodec.TryParse(r, command, out _), ActiveOperation.BatteryRead);
         if (reply == null || !AsusHeadsetCodec.TryParse(reply, command, out var data)) return null;
         if (!AsusHeadsetCodec.TryParsePower(data, out int percent, out _, out _)) return null;
         return percent;
@@ -107,7 +123,7 @@ public sealed class AsusPlugin : BatteryPluginBase
     {
         var command = AsusHeadsetCodec.CmdCharging;
         var reply = Query(handle, AsusHeadsetCodec.BuildRead(command),
-            r => AsusHeadsetCodec.TryParse(r, command, out _));
+            r => AsusHeadsetCodec.TryParse(r, command, out _), ActiveOperation.ChargingRead);
         if (reply == null || !AsusHeadsetCodec.TryParse(reply, command, out var data)) return null;
         if (!AsusHeadsetCodec.TryParseCharging(data, out bool charging)) return null;
         return ChargingStateMap.FromChargingFlag(charging, percent);
@@ -116,18 +132,20 @@ public sealed class AsusPlugin : BatteryPluginBase
     private (int? Percent, ChargingState Charging)? QueryBattery(HidDeviceHandle handle)
     {
         var reply = Query(handle, AsusKeyboardCodec.CreateBatteryQuery(), r =>
-            AsusKeyboardCodec.TryParseBattery(r, out _, out _));
+            AsusKeyboardCodec.TryParseBattery(r, out _, out _), ActiveOperation.BatteryRead);
         if (reply == null || !AsusKeyboardCodec.TryParseBattery(reply, out int percent, out bool charging))
             return null;
         return (percent, ChargingStateMap.FromChargingFlag(charging, percent));
     }
 
-    private byte[]? Query(HidDeviceHandle handle, byte[] request, Func<byte[], bool> matches)
+    private byte[]? Query(
+        HidDeviceHandle handle, byte[] request, Func<byte[], bool> matches, ActiveOperation operation)
     {
         if (!WritesEnabled) return null;
         for (int i = 0; i < 8; i++)
             if (handle.ReadInput(TimeSpan.FromMilliseconds(1)) == null) break;
-        if (!WritesEnabled || !handle.WriteOutput(request, TimeSpan.FromMilliseconds(500))) return null;
+        if (!WritesEnabled || !handle.WriteOutput(
+                request, TimeSpan.FromMilliseconds(500), operation)) return null;
         var until = DateTime.UtcNow.AddMilliseconds(700);
         while (DateTime.UtcNow < until)
         {

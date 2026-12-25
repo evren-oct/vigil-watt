@@ -1,0 +1,6727 @@
+{
+  "brand": "雷蛇",
+  "version": "2026-12-23",
+  "sources": {
+    "openmouse": "OpenMouse-Project/mouse-protocol@da38edb512abda0cabde626f6f60c0aab914e8ae",
+    "openrazer": "openrazer/openrazer@d2ef6275b0a4b8accc30df10993dd0c2ed7f26dd",
+    "halo": "HeyOkay/HaloBattery@ee15d11bf5a360d84db7ef44b9a38930b18ec0fb",
+    "vigilwatt": "cf07a740575db036243596d5379247199669bb9c",
+    "batterytray": "qu1ncky/BatteryTray@6df64dd78ea3ed1946df2b3115587c4d0e889b13:src/providers/razer_peripheral.rs",
+    "batteryhub": "krisgfx9/Wireless-Device-Battery-Monitor@c745b8f81357fd368a506d3080117f50b14d82f7:src/drivers/razer_headset.cpp",
+    "razerBatteryReport": "xzeldon/razer-battery-report@58f7c7f4b66749f3096d2bc8b07674078ba351b9:crates/razer-hid/src/catalog.rs"
+  },
+  "devices": [
+    {
+      "vid": "1532",
+      "pid": "001F",
+      "model": "Razer Naga Epic",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0024",
+      "model": "Razer Mamba 2012",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0025",
+      "model": "Razer Mamba 2012",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0032",
+      "model": "Razer Ouroboros",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "003E",
+      "model": "Razer Naga Epic Chroma",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "003F",
+      "model": "Razer Naga Epic Chroma",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0044",
+      "model": "Razer Mamba",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0045",
+      "model": "Razer Mamba",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0059",
+      "model": "Razer Lancehead",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "005A",
+      "model": "Razer Lancehead",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0062",
+      "model": "Razer Atheris",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-400ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "006F",
+      "model": "Razer Lancehead Wireless",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0070",
+      "model": "Razer Lancehead Wireless",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0072",
+      "model": "Razer Mamba Wireless",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0073",
+      "model": "Razer Mamba Wireless",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0077",
+      "model": "Razer Pro Click",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "007A",
+      "model": "Razer Viper Ultimate",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-60ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "007B",
+      "model": "Razer Viper Ultimate",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-60ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "007C",
+      "model": "Razer DeathAdder V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-60ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "007D",
+      "model": "Razer DeathAdder V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-3f-60ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0080",
+      "model": "Razer Pro Click",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0083",
+      "model": "Razer Basilisk X HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-ff-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0086",
+      "model": "Razer Basilisk Ultimate",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0088",
+      "model": "Razer Basilisk Ultimate",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "008F",
+      "model": "Razer Naga Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0090",
+      "model": "Razer Naga Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0094",
+      "model": "Razer Orochi V2",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-400ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "009A",
+      "model": "Razer Pro Click Mini",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "009C",
+      "model": "Razer DeathAdder V2 X HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "009E",
+      "model": "Razer Viper Mini SE",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-60ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "009F",
+      "model": "Razer Viper Mini SE",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-60ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00A4",
+      "kind": "mouse",
+      "model": "Razer Mouse Dock Pro (paired mouse)",
+      "protocol": "razer-dock-pro",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00A5",
+      "model": "Razer Viper V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00A6",
+      "model": "Razer Viper V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00A7",
+      "model": "Razer Naga V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00A8",
+      "model": "Razer Naga V2 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00AA",
+      "model": "Razer Basilisk V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00AB",
+      "model": "Razer Basilisk V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00AF",
+      "model": "Razer Cobra Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B0",
+      "model": "Razer Cobra Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B3",
+      "kind": "mouse",
+      "model": "Razer HyperPolling (paired mouse)",
+      "protocol": "razer-hyperpolling-dongle",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B4",
+      "model": "Razer Naga V2 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B6",
+      "model": "Razer DeathAdder V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B7",
+      "model": "Razer DeathAdder V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B8",
+      "model": "Razer Viper V3 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-60ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00B9",
+      "model": "Razer Basilisk V3 X HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00BE",
+      "model": "Razer DeathAdder V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00BF",
+      "model": "Razer DeathAdder V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C0",
+      "model": "Razer Viper V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C1",
+      "model": "Razer Viper V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-60ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C2",
+      "model": "Razer DeathAdder V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C3",
+      "model": "Razer DeathAdder V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C4",
+      "model": "Razer DeathAdder V3 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C5",
+      "model": "Razer DeathAdder V3 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C7",
+      "model": "Razer Pro Click V2 Vertical",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00C8",
+      "model": "Razer Pro Click V2 Vertical",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00CC",
+      "model": "Razer Basilisk V3 Pro 35K",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00CD",
+      "model": "Razer Basilisk V3 Pro 35K",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D0",
+      "model": "Razer Pro Click V2",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D1",
+      "model": "Razer Pro Click V2",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D3",
+      "model": "Razer Basilisk Mobile",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D4",
+      "model": "Razer Basilisk Mobile",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D6",
+      "model": "Razer Basilisk V3 Pro 35K Phantom Green",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00D7",
+      "model": "Razer Basilisk V3 Pro 35K Phantom Green",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00DA",
+      "model": "Razer Cobra HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00DB",
+      "model": "Razer Cobra HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00DE",
+      "model": "Razer Viper V3 Pro SE",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00DF",
+      "model": "雷蛇 Viper V3 Pro SE",
+      "kind": "mouse",
+      "protocol": "razer-90b",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "supported",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E0",
+      "model": "Razer Orochi V2",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-400ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E2",
+      "model": "Razer Basilisk V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi3-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E3",
+      "model": "Razer Basilisk V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-hid",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ],
+      "override": {
+        "interface": {
+          "usagePage": 12,
+          "usage": 1,
+          "pathContains": "&mi_03",
+          "featureLength": 91
+        }
+      }
+    },
+    {
+      "vid": "1532",
+      "pid": "00E5",
+      "model": "Razer Viper V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-hid",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "supported",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E6",
+      "model": "Razer Viper V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-hid",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "supported",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E7",
+      "model": "Razer Naga V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00E8",
+      "model": "Razer Naga V3 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi3-1f-100ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00EA",
+      "model": "Razer Basilisk V4 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi3-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00EB",
+      "model": "Razer Basilisk V4 HyperSpeed",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi3-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00EF",
+      "model": "Razer DeathAdder V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "00F0",
+      "model": "Razer DeathAdder V4 Pro",
+      "kind": "mouse",
+      "protocol": "razer-mouse-mi0-1f-31ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0258",
+      "model": "Razer BlackWidow V3 Mini HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "025A",
+      "model": "Razer BlackWidow V3 Pro",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-3f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "025C",
+      "model": "Razer BlackWidow V3 Pro",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0271",
+      "model": "Razer BlackWidow V3 Mini HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "027B",
+      "model": "Razer Pro Type Ultra",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0290",
+      "model": "Razer DeathStalker V2 Pro",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0292",
+      "model": "Razer DeathStalker V2 Pro",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0296",
+      "model": "Razer DeathStalker V2 Pro TKL",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0298",
+      "model": "Razer DeathStalker V2 Pro TKL",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02B9",
+      "model": "Razer BlackWidow V4 Mini HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02BA",
+      "model": "Razer BlackWidow V4 Mini HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02C2",
+      "model": "Razer Pro Type Ergo",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02C4",
+      "model": "Razer Pro Type Ergo",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02C9",
+      "model": "Razer BlackWidow V4 Low-Profile HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02CC",
+      "model": "Razer BlackWidow V4 Low-Profile HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02CD",
+      "model": "Razer Joro",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02D2",
+      "model": "Razer BlackWidow V4 Low-Profile TKL HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02D4",
+      "model": "Razer BlackWidow V4 Low-Profile TKL HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02D5",
+      "model": "Razer BlackWidow V4 TKL HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi2-9f-5ms",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "02D7",
+      "model": "Razer BlackWidow V4 TKL HyperSpeed",
+      "kind": "keyboard",
+      "protocol": "razer-keyboard-mi3-1f-1ms",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "051C",
+      "kind": "headset",
+      "model": "Razer Nari",
+      "protocol": "razer-avnera-nari",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0528",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (2020)",
+      "protocol": "razer-avnera-ff",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "053A",
+      "kind": "headset",
+      "model": "Razer Barracuda Pro",
+      "protocol": "razer-pa-barracuda",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0550",
+      "kind": "headset",
+      "model": "Razer Barracuda X (2022)",
+      "protocol": "razer-race-ys",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0555",
+      "model": "雷蛇 BlackShark V2 Pro",
+      "kind": "headset",
+      "protocol": "razer-pa",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "supported",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0565",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 HyperSpeed",
+      "protocol": "razer-mtk-hyperspeed",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "056B",
+      "kind": "headset",
+      "model": "Razer Kraken V4",
+      "protocol": "razer-mtk-cable",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "056C",
+      "model": "Razer Kraken V4",
+      "kind": "headset",
+      "protocol": "razer-kraken-v4-report2",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "056E",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 HyperSpeed",
+      "protocol": "razer-mtk-cable",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0574",
+      "kind": "headset",
+      "model": "Razer Barracuda X Chroma",
+      "protocol": "razer-mtk-chroma",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0576",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro",
+      "protocol": "razer-blackshark-v3-pro-cable",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0577",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro",
+      "protocol": "razer-blackshark-v3-pro",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0579",
+      "kind": "headset",
+      "model": "Razer BlackShark V3",
+      "protocol": "razer-blackshark-v3-cable",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "057A",
+      "kind": "headset",
+      "model": "Razer BlackShark V3",
+      "protocol": "razer-blackshark-v3",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "057C",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 X",
+      "protocol": "razer-feature07-v3x",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "057D",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 X",
+      "protocol": "razer-feature07-v3x-receiver",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0A49",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (Xbox)",
+      "protocol": "razer-pa-xbox",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0A4E",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro Xbox",
+      "protocol": "razer-blackshark-v3-xbox-cable",
+      "wired": true,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0A55",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro Xbox",
+      "protocol": "razer-blackshark-v3-xbox",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    },
+    {
+      "vid": "1532",
+      "pid": "0A5B",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 X Xbox",
+      "protocol": "razer-feature07-v3x",
+      "wired": false,
+      "capabilities": {
+        "batteryRead": "unverified",
+        "chargingRead": "unverified"
+      },
+      "activeOperations": [
+        "batteryRead",
+        "chargingRead"
+      ]
+    }
+  ],
+  "identityLedger": [
+    {
+      "vid": "1532",
+      "pid": "0015",
+      "kind": "mouse",
+      "model": "Naga",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "001F",
+      "kind": "mouse",
+      "model": "Naga Epic",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerNagaEpic"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Naga Epic",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0020",
+      "kind": "mouse",
+      "model": "Abyssus 1800",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0024",
+      "kind": "mouse",
+      "model": "Mamba2012 Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerMamba2012Wired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Mamba 2012",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0025",
+      "kind": "mouse",
+      "model": "Mamba2012 Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerMamba2012Wireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Mamba 2012",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "002E",
+      "kind": "mouse",
+      "model": "Naga 2012",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "002F",
+      "kind": "mouse",
+      "model": "Imperator 2012",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0032",
+      "kind": "mouse",
+      "model": "Ouroboros",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerOuroboros"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Ouroboros",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0034",
+      "kind": "mouse",
+      "model": "Taipan",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0036",
+      "kind": "mouse",
+      "model": "Naga Hex (Red)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0037",
+      "kind": "mouse",
+      "model": "DeathAdder 2013",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0038",
+      "kind": "mouse",
+      "model": "DeathAdder 1800",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0039",
+      "kind": "mouse",
+      "model": "Orochi 2013",
+      "sources": {
+        "openmouse": {
+          "catalogued": true
+        }
+      },
+      "status": "candidate",
+      "activeOperations": [],
+      "reason": "AA 电池、USB/蓝牙双模；OpenMouse 目录声明电池但未发现精确 Windows 电量响应，保留待核实",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "003E",
+      "kind": "mouse",
+      "model": "Naga Epic Chroma Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerNagaEpicChromaWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Naga Epic Chroma",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "003F",
+      "kind": "mouse",
+      "model": "Naga Epic Chroma Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerNagaEpicChromaWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Naga Epic Chroma",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0040",
+      "kind": "mouse",
+      "model": "Naga 2014",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0041",
+      "kind": "mouse",
+      "model": "Naga Hex",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0042",
+      "kind": "mouse",
+      "model": "Abyssus 2014",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0043",
+      "kind": "mouse",
+      "model": "DeathAdder Chroma",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0044",
+      "kind": "mouse",
+      "model": "Mamba Chroma Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerMambaChromaWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Mamba",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0045",
+      "kind": "mouse",
+      "model": "Mamba Chroma Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerMambaChromaWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Mamba",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0046",
+      "kind": "mouse",
+      "model": "Mamba Tournament Edition",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0048",
+      "kind": "mouse",
+      "model": "Orochi (Wired)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "004C",
+      "kind": "mouse",
+      "model": "Diamondback Chroma",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "004F",
+      "kind": "mouse",
+      "model": "DeathAdder 2000",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0050",
+      "kind": "mouse",
+      "model": "Naga Hex V2",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0053",
+      "kind": "mouse",
+      "model": "Naga Chroma",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0054",
+      "kind": "mouse",
+      "model": "DeathAdder 3500",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0059",
+      "kind": "mouse",
+      "model": "Lancehead Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerLanceheadWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer Lancehead",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "005A",
+      "kind": "mouse",
+      "model": "Lancehead Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerLanceheadWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer Lancehead",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "005B",
+      "kind": "mouse",
+      "model": "Abyssus V2",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "005C",
+      "kind": "mouse",
+      "model": "DeathAdder Elite",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "005E",
+      "kind": "mouse",
+      "model": "Abyssus 2000",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "005F",
+      "kind": "mouse",
+      "model": "DeathAdder 2000 (Alt)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0060",
+      "kind": "mouse",
+      "model": "Lancehead Tournament Edition",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0062",
+      "kind": "mouse",
+      "model": "Atheris Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerAtherisReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Atheris",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 400,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "0064",
+      "kind": "mouse",
+      "model": "Basilisk",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0065",
+      "kind": "mouse",
+      "model": "Basilisk Essential",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0067",
+      "kind": "mouse",
+      "model": "Naga Trinity",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "006A",
+      "kind": "mouse",
+      "model": "Abyssus Elite (D.Va Edition)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "006B",
+      "kind": "mouse",
+      "model": "Abyssus Essential",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "006C",
+      "kind": "mouse",
+      "model": "Mamba Elite",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "006E",
+      "kind": "mouse",
+      "model": "DeathAdder Essential",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "006F",
+      "kind": "mouse",
+      "model": "Lancehead Wireless Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerLanceheadWirelessReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Lancehead Wireless",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0070",
+      "kind": "mouse",
+      "model": "Lancehead Wireless Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerLanceheadWirelessWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Lancehead Wireless",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0071",
+      "kind": "mouse",
+      "model": "DeathAdder Essential White Edition",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0072",
+      "kind": "mouse",
+      "model": "Mamba Wireless Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerMambaWirelessReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer Mamba Wireless",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0073",
+      "kind": "mouse",
+      "model": "Mamba Wireless Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerMambaWirelessWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer Mamba Wireless",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0077",
+      "kind": "mouse",
+      "model": "Pro Click Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "007A",
+      "kind": "mouse",
+      "model": "Viper Ultimate Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerViperUltimateWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Viper Ultimate",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "007B",
+      "kind": "mouse",
+      "model": "Viper Ultimate Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingTransaction": "FF",
+          "record": "RazerViperUltimateWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Viper Ultimate",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "007C",
+      "kind": "mouse",
+      "model": "Death Adder V2 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerDeathAdderV2ProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V2 Pro",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "007D",
+      "kind": "mouse",
+      "model": "Death Adder V2 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerDeathAdderV2ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V2 Pro",
+          "kind": "mouse",
+          "transaction": "3F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0080",
+      "kind": "mouse",
+      "model": "Pro Click Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0083",
+      "kind": "mouse",
+      "model": "Basilisk XHyper Speed",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "FF",
+          "chargingCommandAbsent": true,
+          "record": "RazerBasiliskXHyperSpeed"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "FF"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk X HyperSpeed",
+          "kind": "mouse",
+          "transaction": "FF",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "0084",
+      "kind": "mouse",
+      "model": "DeathAdder V2",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0085",
+      "kind": "mouse",
+      "model": "Basilisk V2",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0086",
+      "kind": "mouse",
+      "model": "Basilisk Ultimate Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskUltimateWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk Ultimate",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0088",
+      "kind": "mouse",
+      "model": "Basilisk Ultimate Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskUltimateReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk Ultimate",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "008C",
+      "kind": "mouse",
+      "model": "DeathAdder V2 Mini",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "008D",
+      "kind": "mouse",
+      "model": "Naga Left-Handed Edition 2020",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "008F",
+      "kind": "mouse",
+      "model": "Naga Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerNagaProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0090",
+      "kind": "mouse",
+      "model": "Naga Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerNagaProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0091",
+      "kind": "mouse",
+      "model": "Viper 8KHz",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0094",
+      "kind": "mouse",
+      "model": "Orochi V2 Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerOrochiV2Receiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Orochi V2",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 400,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "0095",
+      "kind": "mouse",
+      "model": "Orochi V2 Bluetooth",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerOrochiV2Bluetooth"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Orochi V2",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 400,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "candidate",
+      "activeOperations": [],
+      "reason": "上游标记 Bluetooth；不套用 USB MI，已有系统蓝牙电量独立处理",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0096",
+      "kind": "mouse",
+      "model": "Naga X",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0098",
+      "kind": "mouse",
+      "model": "DeathAdder Essential (2021)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0099",
+      "kind": "mouse",
+      "model": "Basilisk V3",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "009A",
+      "kind": "mouse",
+      "model": "Pro Click Mini Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickMiniReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click Mini",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "Pro Click Mini 可更换电池，暂不主动查充电"
+    },
+    {
+      "vid": "1532",
+      "pid": "009C",
+      "kind": "mouse",
+      "model": "Death Adder V2 XHyper Speed",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerDeathAdderV2XHyperSpeed"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V2 X HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "009E",
+      "kind": "mouse",
+      "model": "Viper Mini SEWired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperMiniSEWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper Mini SE",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "009F",
+      "kind": "mouse",
+      "model": "Viper Mini SEWireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperMiniSEWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper Mini SE",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A1",
+      "kind": "mouse",
+      "model": "DeathAdder V2 Lite",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A4",
+      "kind": "mouse",
+      "model": "Mouse Dock Pro",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "r3": {
+          "protocol": "razer-dock-pro",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A5",
+      "kind": "mouse",
+      "model": "Viper V2 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV2ProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V2 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A6",
+      "kind": "mouse",
+      "model": "Viper V2 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV2ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V2 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A7",
+      "kind": "mouse",
+      "model": "Naga V2 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerNagaV2ProWired"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga V2 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00A8",
+      "kind": "mouse",
+      "model": "Naga V2 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerNagaV2ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga V2 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00AA",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3ProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00AB",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00AF",
+      "kind": "mouse",
+      "model": "Cobra Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerCobraProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Cobra Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B0",
+      "kind": "mouse",
+      "model": "Cobra Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerCobraProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Cobra Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B2",
+      "kind": "mouse",
+      "model": "DeathAdder V3",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B3",
+      "kind": "mouse",
+      "model": "Hyper Polling Wireless Dongle",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerHyperPollingWirelessDongle"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer HyperPolling Mouse",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        },
+        "r3": {
+          "protocol": "razer-hyperpolling-dongle",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B4",
+      "kind": "mouse",
+      "model": "Naga V2 Hyper Speed Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerNagaV2HyperSpeedReceiver"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga V2 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B6",
+      "kind": "mouse",
+      "model": "Death Adder V3 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3ProWired"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B7",
+      "kind": "mouse",
+      "model": "Death Adder V3 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B8",
+      "kind": "mouse",
+      "model": "Viper V3 Hyper Speed",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerViperV3HyperSpeed"
+        },
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V3 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00B9",
+      "kind": "mouse",
+      "model": "Basilisk V3 XHyper Speed",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerBasiliskV3XHyperSpeed"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 X HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00BE",
+      "kind": "mouse",
+      "model": "Death Adder V4 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV4ProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00BF",
+      "kind": "mouse",
+      "model": "Death Adder V4 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV4ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C0",
+      "kind": "mouse",
+      "model": "Viper V3 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV3ProWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C1",
+      "kind": "mouse",
+      "model": "Viper V3 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV3ProWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C2",
+      "kind": "mouse",
+      "model": "Death Adder V3 Pro Wired_Alternate",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3ProWired_Alternate"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C3",
+      "kind": "mouse",
+      "model": "Death Adder V3 Pro Wireless_Alternate",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3ProWireless_Alternate"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C4",
+      "kind": "mouse",
+      "model": "Death Adder V3 Hyper Speed Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3HyperSpeedWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C5",
+      "kind": "mouse",
+      "model": "Death Adder V3 Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathAdderV3HyperSpeedWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V3 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C7",
+      "kind": "mouse",
+      "model": "Pro Click V2 Vertical Edition Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickV2VerticalEditionWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click V2 Vertical",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00C8",
+      "kind": "mouse",
+      "model": "Pro Click V2 Vertical Edition Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickV2VerticalEditionWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click V2 Vertical",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00CB",
+      "kind": "mouse",
+      "model": "Basilisk V3 35K",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "hasBattery": false
+        }
+      },
+      "status": "not-applicable",
+      "activeOperations": [],
+      "reason": "OpenMouse 对该有线配置声明无电池；不适用电量监控，不进入运行目录",
+      "adaptationStatus": "not-applicable",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "00CC",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro35 KWired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3Pro35KWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro 35K",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00CD",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro35 KWireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3Pro35KWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro 35K",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D0",
+      "kind": "mouse",
+      "model": "Pro Click V2 Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickV2Wired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click V2",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D1",
+      "kind": "mouse",
+      "model": "Pro Click V2 Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerProClickV2Wireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Click V2",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D3",
+      "kind": "mouse",
+      "model": "Basilisk Mobile Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerBasiliskMobileWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk Mobile",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D4",
+      "kind": "mouse",
+      "model": "Basilisk Mobile Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerBasiliskMobileReceiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk Mobile",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D6",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro35 KPhantom Green Edition Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3Pro35KPhantomGreenEditionWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro 35K Phantom Green",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00D7",
+      "kind": "mouse",
+      "model": "Basilisk V3 Pro35 KPhantom Green Edition Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBasiliskV3Pro35KPhantomGreenEditionWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V3 Pro 35K Phantom Green",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00DA",
+      "kind": "mouse",
+      "model": "Cobra Hyper Speed",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerCobraHyperSpeed"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Cobra HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00DB",
+      "kind": "mouse",
+      "model": "Cobra Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerCobraHyperSpeedWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Cobra HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00DE",
+      "kind": "mouse",
+      "model": "Viper V3 Pro SEWired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV3ProSEWired"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Viper V3 Pro SE",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00DF",
+      "kind": "mouse",
+      "model": "Viper V3 Pro SEWireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV3ProSEWireless"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "vigilwatt": {
+          "legacyRuntime": true,
+          "batteryEvidence": "supported"
+        },
+        "batterytray": {
+          "model": "Razer Viper V3 Pro SE",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "existing-runtime",
+      "activeOperations": [],
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "priorProjectEvidence": "historical-contributor"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E0",
+      "kind": "mouse",
+      "model": "Orochi V22026 Receiver",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingCommandAbsent": true,
+          "record": "RazerOrochiV22026Receiver"
+        },
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Orochi V2",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 400,
+          "chargingQuery": false,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "chargingNote": "无独立充电许可或公开实现不发送该命令"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E2",
+      "kind": "mouse",
+      "model": "Basilisk V4 Pro",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E3",
+      "kind": "mouse",
+      "model": "Basilisk V4 Pro",
+      "sources": {
+        "openmouse": {
+          "catalogued": true,
+          "explicitVerified": true,
+          "controlInterface": "MI_03, Consumer Control, Feature report 0; 列表记固件 1.01 实测"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F",
+          "batteryObserved": "Windows 接收器读数与 Synapse 一致，见 issue #514 comment 7090441354"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "仅登记证据支持的电量操作；Windows HID 指纹严格匹配，VigilWatt 真机待验；不发充电查询",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "priorExternalEvidence": "Windows battery reported by HaloBattery; no VigilWatt test"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E5",
+      "kind": "mouse",
+      "model": "Viper V4 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV4ProWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "vigilwatt": {
+          "legacyRuntime": true,
+          "batteryEvidence": "supported"
+        },
+        "batterytray": {
+          "model": "Razer Viper V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "existing-runtime",
+      "activeOperations": [],
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "priorProjectEvidence": "historical-contributor"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E6",
+      "kind": "mouse",
+      "model": "Viper V4 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerViperV4ProWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "vigilwatt": {
+          "legacyRuntime": true,
+          "batteryEvidence": "supported"
+        },
+        "batterytray": {
+          "model": "Razer Viper V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 60,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "existing-runtime",
+      "activeOperations": [],
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "priorProjectEvidence": "historical-contributor"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E7",
+      "kind": "mouse",
+      "model": "Naga V3 Pro (Wired)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00E8",
+      "kind": "mouse",
+      "model": "Naga V3 Pro",
+      "sources": {
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Naga V3 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 100,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00EA",
+      "kind": "mouse",
+      "model": "Razer Basilisk V4 HyperSpeed",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V4 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00EB",
+      "kind": "mouse",
+      "model": "Razer Basilisk V4 HyperSpeed",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Basilisk V4 HyperSpeed",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00EF",
+      "kind": "mouse",
+      "model": "DeathAdder V4 Pro Carbon Fiber Edition (Wired)",
+      "sources": {
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "00F0",
+      "kind": "mouse",
+      "model": "DeathAdder V4 Pro Carbon Fiber Edition",
+      "sources": {
+        "openmouse": {
+          "catalogued": true
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathAdder V4 Pro",
+          "kind": "mouse",
+          "transaction": "1F",
+          "usbInterface": 0,
+          "featureLength": 91,
+          "waitMs": 31,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0258",
+      "kind": "keyboard",
+      "model": "Black Widow V3 Mini Hyper Speed Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBlackWidowV3MiniHyperSpeedWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V3 Mini HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "025A",
+      "kind": "keyboard",
+      "model": "Black Widow V3 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "3F",
+          "chargingTransaction": "3F",
+          "record": "RazerBlackWidowV3ProWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "3F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V3 Pro",
+          "kind": "keyboard",
+          "transaction": "3F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "025C",
+      "kind": "keyboard",
+      "model": "Black Widow V3 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerBlackWidowV3ProWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V3 Pro",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0271",
+      "kind": "keyboard",
+      "model": "Black Widow V3 Mini Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerBlackWidowV3MiniHyperSpeedWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V3 Mini HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0277",
+      "kind": "keyboard",
+      "model": "Razer Pro Type Ultra",
+      "sources": {
+        "batterytray": {
+          "model": "Razer Pro Type Ultra",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "activeOperations": [],
+      "status": "candidate",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified",
+      "reason": "HaloBattery 明确暂缓该有线身份；未解决来源差异"
+    },
+    {
+      "vid": "1532",
+      "pid": "027B",
+      "kind": "keyboard",
+      "model": "Razer Pro Type Ultra",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Type Ultra",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0290",
+      "kind": "keyboard",
+      "model": "Death Stalker V2 Pro Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerDeathStalkerV2ProWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer DeathStalker V2 Pro",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0292",
+      "kind": "keyboard",
+      "model": "Death Stalker V2 Pro Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathStalkerV2ProWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathStalker V2 Pro",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0296",
+      "kind": "keyboard",
+      "model": "Death Stalker V2 Pro TKLWireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerDeathStalkerV2ProTKLWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer DeathStalker V2 Pro TKL",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0298",
+      "kind": "keyboard",
+      "model": "Death Stalker V2 Pro TKLWired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerDeathStalkerV2ProTKLWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer DeathStalker V2 Pro TKL",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02B9",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Mini Hyper Speed Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBlackWidowV4MiniHyperSpeedWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Mini HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02BA",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Mini Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerBlackWidowV4MiniHyperSpeedWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Mini HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02C2",
+      "kind": "keyboard",
+      "model": "Razer Pro Type Ergo",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Type Ergo",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02C4",
+      "kind": "keyboard",
+      "model": "Razer Pro Type Ergo",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Pro Type Ergo",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02C9",
+      "kind": "keyboard",
+      "model": "Razer BlackWidow V4 Low-profile HyperSpeed",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Low-Profile HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02CC",
+      "kind": "keyboard",
+      "model": "Razer BlackWidow V4 Low-profile HyperSpeed",
+      "sources": {
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Low-Profile HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02CD",
+      "kind": "keyboard",
+      "model": "Joro",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerJoro"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer Joro",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02D2",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Low Profile Tenkeyless Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerBlackWidowV4LowProfileTenkeylessHyperSpeedWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Low-Profile TKL HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02D4",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Low Profile Tenkeyless Hyper Speed Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBlackWidowV4LowProfileTenkeylessHyperSpeedWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 Low-Profile TKL HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02D5",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Tenkeyless Hyper Speed Wireless",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "9F",
+          "chargingTransaction": "9F",
+          "record": "RazerBlackWidowV4TenkeylessHyperSpeedWireless"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "9F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 TKL HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "9F",
+          "usbInterface": 2,
+          "featureLength": 91,
+          "waitMs": 5,
+          "chargingQuery": true,
+          "wireless": true,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "02D7",
+      "kind": "keyboard",
+      "model": "Black Widow V4 Tenkeyless Hyper Speed Wired",
+      "sources": {
+        "openrazer": {
+          "batteryMethod": true,
+          "batteryTransaction": "1F",
+          "chargingTransaction": "1F",
+          "record": "RazerBlackWidowV4TenkeylessHyperSpeedWired"
+        },
+        "halo": {
+          "catalogued": true,
+          "batteryTransaction": "1F"
+        },
+        "batterytray": {
+          "model": "Razer BlackWidow V4 TKL HyperSpeed",
+          "kind": "keyboard",
+          "transaction": "1F",
+          "usbInterface": 3,
+          "featureLength": 91,
+          "waitMs": 1,
+          "chargingQuery": true,
+          "wireless": false,
+          "evidence": "source-implementation-not-hardware-verified"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "依据精确 MI、报告长度和独立来源事务号已完成软件适配；真机未核验",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "051C",
+      "kind": "headset",
+      "model": "Razer Nari",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-avnera-nari",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0528",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (2020)",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-avnera-ff",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "053A",
+      "kind": "headset",
+      "model": "Barracuda Pro",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-pa-barracuda",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0550",
+      "kind": "headset",
+      "model": "Barracuda X 2022 variant",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-race-ys",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0552",
+      "kind": "headset",
+      "model": "Barracuda X 2022",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-race-mac",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R4-C：保留电压换算协议研究，估算值缺少结构化来源与可信度模型，暂停常规发布",
+      "adaptationStatus": "pending",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0555",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (2023)",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "vigilwatt": {
+          "legacyRuntime": true,
+          "batteryEvidence": "supported"
+        }
+      },
+      "status": "existing-runtime",
+      "activeOperations": [],
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware",
+      "priorProjectEvidence": "historical-contributor"
+    },
+    {
+      "vid": "1532",
+      "pid": "0556",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (2023)",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        }
+      },
+      "status": "candidate",
+      "activeOperations": [],
+      "reason": "HaloBattery 通用与 PA fallback 并存，尚缺确切接口与协议分流，禁止自动轮试",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0557",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (2023)",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        }
+      },
+      "status": "candidate",
+      "activeOperations": [],
+      "reason": "HaloBattery 通用与 PA fallback 并存，尚缺确切接口与协议分流，禁止自动轮试",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0565",
+      "kind": "headset",
+      "model": "BlackShark V2 HyperSpeed receiver",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-mtk-hyperspeed",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "056B",
+      "kind": "headset",
+      "model": "Kraken V4 cable",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-mtk-cable",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "056C",
+      "kind": "headset",
+      "model": "Kraken V4 receiver",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "vigilwatt": {
+          "legacyRuntime": true,
+          "batteryEvidence": "unverified"
+        }
+      },
+      "status": "existing-runtime",
+      "activeOperations": [],
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "056E",
+      "kind": "headset",
+      "model": "BlackShark V2 HyperSpeed cable",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-mtk-cable",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0574",
+      "kind": "headset",
+      "model": "Razer Barracuda X Chroma",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-mtk-chroma",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0576",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3-pro-cable",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0577",
+      "kind": "headset",
+      "model": "Razer BlackShark V3 Pro",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3-pro",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0579",
+      "kind": "headset",
+      "model": "Razer BlackShark V3",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3-cable",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "057A",
+      "kind": "headset",
+      "model": "Razer BlackShark V3",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "057C",
+      "kind": "headset",
+      "model": "BlackShark V3 X",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-feature07-v3x",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "057D",
+      "kind": "headset",
+      "model": "BlackShark V3 X",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-feature07-v3x-receiver",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0A49",
+      "kind": "headset",
+      "model": "Razer BlackShark V2 Pro (Xbox)",
+      "sources": {
+        "halo": {
+          "catalogued": true
+        },
+        "r3": {
+          "protocol": "razer-pa-xbox",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0A4E",
+      "kind": "headset",
+      "model": "BlackShark V3 Pro Xbox cable",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3-xbox-cable",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0A54",
+      "kind": "headset",
+      "model": "BlackShark V3 X Xbox cable",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        }
+      },
+      "status": "candidate",
+      "activeOperations": [],
+      "reason": "HaloBattery 的真机记录：USB 模式无 FF82:0001 查询集合；不启用无线帧，需独立证据",
+      "adaptationStatus": "pending",
+      "verificationStatus": "not-verified"
+    },
+    {
+      "vid": "1532",
+      "pid": "0A55",
+      "kind": "headset",
+      "model": "BlackShark V3 Pro Xbox receiver",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-blackshark-v3-xbox",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    },
+    {
+      "vid": "1532",
+      "pid": "0A5B",
+      "kind": "headset",
+      "model": "BlackShark V3 X Xbox receiver",
+      "sources": {
+        "halo": {
+          "candidateAudio": true
+        },
+        "r3": {
+          "protocol": "razer-feature07-v3x",
+          "evidence": "public implementation and fixed interface facts; not VigilWatt hardware test"
+        }
+      },
+      "status": "new-runtime-unverified",
+      "activeOperations": [],
+      "reason": "R3：已接入明确协议路径；本项目尚未真机验证",
+      "adaptationStatus": "supported",
+      "verificationStatus": "pending-vigilwatt-hardware"
+    }
+  ]
+}

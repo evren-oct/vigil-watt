@@ -109,7 +109,7 @@ SLOT 0: CONNECTED packet=181586 buttons=0x0000
   USBPcapCMD.exe -d "\\.\USBPcap1" -A --inject-descriptors -o <ASCII路径>.pcap
   ```
 - ⚠️ **坑**：`USBPcapCMD.exe` 的 `-o` 走 ANSI 代码页，**中文路径会静默失败**（退出码 0 但文件不生成、无报错）。输出必须先用纯 ASCII 路径，事后再复制进仓库。
-- 产物：`captures/mojhon-vendor-frames.jsonl`（厂商通道 70 条记录，随本 PR 入库）、`captures/mojhon-e2b7-20261026.pcap`（完整 USB 抓包 3.1 MB，二进制未入库，需要可向提交者索取）。
+- 产物：`docs/hardware/reference/captures/mojhon-vendor-frames.jsonl`（厂商通道 70 条记录，随本 PR 入库）、`docs/hardware/reference/captures/mojhon-e2b7-20261026.pcap`（完整 USB 抓包 3.1 MB，二进制未入库，需要可向提交者索取）。
 
 ### 6.2 端点拓扑（配置描述符实测，与 §3 的 HID 视图对应）
 
@@ -154,7 +154,7 @@ SLOT 0: CONNECTED packet=181586 buttons=0x0000
 | `A5 04 D6 7F` | 8 个块（`01`~`08`，64/48 字节） | 配置块转储：DPI 阶梯 `1D 14 2D 28 3E 3C 4E 50 5F 64`、按键映射 `01 09 04 FF…` |
 | `A5 04 FA A3` | `00` | 收尾再读一次 |
 
-用 `scripts/decode-frames.py captures/mojhon-vendor-frames.jsonl` 可复现上述对照。
+用 `scripts/decode-frames.py docs/hardware/reference/captures/mojhon-vendor-frames.jsonl` 可复现上述对照。
 
 ### 6.5 本次抓包确认了什么
 
@@ -466,6 +466,6 @@ PID 0x122C
 - `scripts/probe-mojhon-linkwatch.py`（USB 层 + 协议层联合时间线，定位断连发生在哪一层）
 - `scripts/probe-vendor-passive.py`（零写入被动监听）
 - `scripts/probe-hid-caps.py`（接口能力探测）
-- `captures/mojhon-vendor-frames.jsonl`（厂商通道原始帧，随 PR 入库）；
-  `captures/mojhon-e2b7-20261026.pcap`（完整 USB 抓包 3.1 MB，二进制未入库）
+- `docs/hardware/reference/captures/mojhon-vendor-frames.jsonl`（厂商通道原始帧，随 PR 入库）；
+  `docs/hardware/reference/captures/mojhon-e2b7-20261026.pcap`（完整 USB 抓包 3.1 MB，二进制未入库）
 

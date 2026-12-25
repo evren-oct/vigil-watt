@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""校验内置设备产品图资产：清单、图片文件、显示名冲突与体积。"""
+"""校验本地设备产品图资产：清单、图片文件、显示名冲突与体积。
+
+PNG 已 gitignore，Release 只带 manifest；用 --root 指向本地资产目录即可。
+"""
 
 import argparse
 import collections

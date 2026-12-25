@@ -3,6 +3,7 @@
 > 状态：M2 阶段 2 只读审计完成；未改代码、协议 JSON、设备目录、测试或运行行为。
 > 基线：`dev` 分支 `447def5e776912ce06a9d938a0a36de2030be564`；工作区审计开始时干净。
 > 本文回答“哪些设备实际依赖主动查询、需要什么能力、哪些型号有足够证据”，不实施门控。
+> 2026-12-03 补注：维护者裁定官方客户端完整实现可作 S3 支持证据；本文为历史审计快照。
 
 ## 1. 审计基线与范围
 
@@ -132,7 +133,7 @@
 | M7 | 迈从 / `MchosePlugin` | V9 Pro `291D:385D` | `TrySpec` → `Engine` | BatteryRead | 插件开关；`Engine` 未传 `activeAllowed` | 无 | S2：100% 单点 | B=S（单点）；C=U | 只有一个电量点；`[3]` 未校准；需 catalog |
 | M8 | 迈从 / `MchosePlugin` | X9 `3837:6045` | `TrySpec` → `Engine` | BatteryRead、ChargingRead | 插件开关；`Engine` 未传 `activeAllowed` | 无 | S2：80% / 90%；充电只见过 `0x02` | B=S；C=U | `0x03` / `0x04` / `0x1A` 只有官方代码；需 catalog |
 | M9 | 迈从 / `MchosePlugin` | `3837:3033` CZ 分块（G87 V2 / G75 V2 / K87S / K99 V3） | `TrySpec` → `Engine` | BatteryRead、ChargingRead | 插件开关；`Engine` 未传 `activeAllowed` | 无 | S1：电量与充电位真机 | B=S；C=S | 共享 dongle，需按型号/本体身份绑定；不能给所有 CZ 设备泛化 |
-| M10 | 迈从 / `MchoseA5Plugin` | A5 V2 Ultra `3837:100C` | `MchoseMouseProtocol.QueryAsync` | BatteryRead、ChargingRead | 插件开关 + `CanWrite` | 无 | 贡献者声明，支持矩阵记为“仅实现待验” | U | 维护者未复测；需补真机读数后再声明 |
+| M10 | 迈从 / `MchosePlugin`（A5 族） | A5 V2 Ultra `3837:100C` | `MchoseMouseProtocol.QueryAsync` | BatteryRead、ChargingRead | 插件开关 + `CanWrite` | 无 | 贡献者声明，支持矩阵记为“仅实现待验” | U | 维护者未复测；需补真机读数后再声明 |
 | L1 | 罗技 / `LogitechPlugin` | PRO X 2 LIGHTSPEED `046D:0AF7` | `TryReadCenturionBattery` | BatteryRead、ChargingRead | 插件开关 + `CanWrite` | 无 | S1：45% 放电、43% 充电 | B=S；C=S | 需按直连 PID 建最小设备目录 |
 | L2 | 罗技 / `LogitechPlugin` | Bolt `046D:C548` 槽位 + MX Master 3S；其他接收器/槽位 | `RefreshBattery` | BatteryRead、ChargingRead | 插件开关 + `HidppIO.WritesAllowed` | 无 | S1 MX Master 3S：95% 放电；其他槽位 S4 | MX B=S；MX C=S（仅见放电态）；其他 U | 接收器 PID 不是设备身份；需按 wireless PID / 名称 / 槽位建目录 |
 | L3 | 罗技 / `LogitechPlugin` | HID++ 2.0 鼠标 | `RefreshPointer` / `TryReadDpi` | DpiRead | 插件开关 + `HidppIO.WritesAllowed` | 无 | S1 MX Master 3S：DPI=1000；其他 U | MX Dpi=S；其他 U | 需按设备型号绑定，不能给所有 HID++ 鼠标授权 |

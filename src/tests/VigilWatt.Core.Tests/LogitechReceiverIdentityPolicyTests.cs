@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 using VigilWatt.Core.Plugins.Logitech;
 using Xunit;
@@ -65,7 +64,7 @@ public class LogitechReceiverIdentityPolicyTests
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "bolt", "unifying", "nano", "lightning", "multi", "wireless" };
 
-        using var stream = Assembly.GetExecutingAssembly()
+        using var stream = typeof(HidppCatalog).Assembly
             .GetManifestResourceStream("VigilWatt.Core.Plugins.Logitech.logitech-hidpp.json")!;
         using var doc = JsonDocument.Parse(stream);
 

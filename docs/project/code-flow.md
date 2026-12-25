@@ -22,8 +22,11 @@ RequestPollAsync                       # 若已有整轮在跑 → 直接复用�
 └── RunExclusiveAsync(PollOnceAsync)   # Task.Run + _passGate(SemaphoreSlim) 串行：同一时刻只有一段 pass 在动插件
 PollOnceAsync
 ├── HidDeviceScanner.Scan()            # 枚举路径；路径未变则复用元数据缓存，不再 CreateFile
+├── CheckHidSetChanged                 # 与上次扫描的接口集合指纹对比；变化（插拔）→ 本轮全量匹配（见 §2.4）
+├── ReconcileAllEnabled(全量列表)      # 先用全量列表做消失检测：过滤后的列表可能为空，不能误当"全拔了"
+├── FilterForMatching                  # 默认只保留已登记 VID:PID；刷新 / 关闭开关 / 启动首轮 / 接口集合变化才全量（见 §2.4）
 ├── 未启用插件 → Detach + ReleaseAll（串行）
-├── Task.WhenAll(各启用插件 AttachAsync)  # 不同接收器并行探测；同一插件内候选仍串行
+├── Task.WhenAll(各启用插件 AttachAsync(过滤后列表))  # 不同接收器并行探测；同一插件内候选仍串行
 │      → 全部结束后再逐个 Upsert（历史写入不跨任务）
 ├── foreach 插件 Poll()                # 已认领设备仍按插件顺序轮询
 ├── await _ble.PollConnectedAsync()
@@ -38,7 +41,10 @@ PollOnceAsync
 ```
 DiscoverOnlyAsync
 ├── HidDeviceScanner.Scan()
-├── Task.WhenAll(SupportsFastDiscovery || SupportsDiscoveryProbe 的启用插件 AttachAsync)
+├── CheckHidSetChanged                 # 变化时触发一次全量主轮询（RequestPollAsync(fullMatch:true)）
+├── ReconcileAllEnabled(全量列表)
+├── FilterForMatching                  # 与主轮询同一套已登记过滤；接口集合变化本轮也全量（见 §2.4）
+├── Task.WhenAll(SupportsFastDiscovery || SupportsDiscoveryProbe 的启用插件 AttachAsync(过滤后列表))
 │      → 只认领，不 Poll；Upsert 仍在闸门线程
 └── HasHalfOpenProbe 的启用插件 NudgeHalfOpen()
        → 对熔断停写中的设备按 BreakerProbeInterval 发一帧核实（runtime-pitfalls.md §23）
@@ -121,7 +127,7 @@ HID 侧没有插拔事件。**两个方向的目标不同**：
 |---|---|---|
 | `WM_DEVICECHANGE`（托盘消息窗口） | `RequestReconcileAsync`：对所有启用插件做**消失检测**（只拆、不认领、不写帧） | ~0.3 秒 |
 | 15 秒快速发现节拍 | `DiscoverOnlyAsync` 开头的 `ReconcileAllEnabled`，同上，给不进 15 秒档的插件兜底 | ≤15 秒 |
-| 主界面「刷新」 | `RequestPollAsync` → `PollOnceAsync` → `AttachLabeledAsync`，会认领新设备 | 立即 |
+| 主界面「刷新」 | `RequestPollAsync(fullMatch: true)` → `PollOnceAsync`，全量匹配并认领新设备 | 立即 |
 
 **插入为什么不在广播里认领**：`DBT_DEVNODES_CHANGED` 在插入方向实测经常收不到（拔掉能收到），
 且插入那一刻接口往往还没枚举出来，扫到的仍是旧集合。要覆盖它就得叠重试阶梯，成本远大于收益。
@@ -152,6 +158,21 @@ HID 侧没有插拔事件。**两个方向的目标不同**：
 
 设备**自己**休眠/静音仍走 §4.2 的延迟确认与沉默兜底（6~10 秒确认 / 60~90 秒兜底），**没有改快**：
 那些数值是拿真机噪音校准的（雷柏停手 = dongle 静音，静音 ≠ 离线），缩短只会换来误判。
+
+### 2.4 匹配范围：默认只匹配已登记设备（2026-12-20）
+
+设备首次入库（`Upsert`，`Usb` 有效）时把认领接口的 `VID:PID`（大写 `XXXX:YYYY`）写入
+`AppSettings.RegisteredHidDevices`；之后后台每轮（60 秒主轮询 / 15 秒快速发现）只把已登记
+`VID:PID` 的 HID 接口交给插件，避免设备变多后每轮对所有接口做无效匹配。
+
+- **全量匹配时机**：手动「刷新」（主列表 / 详情 / 统计页 / 小组件右键）、设置保存
+  （`ApplySettings`）、解除屏蔽、每次启动后的首轮（兜住关闭期间新插的设备与旧版升级补登记）、
+  **HID 接口集合指纹变化时**（插拔设备，`CheckHidSetChanged`；15 秒发现节拍检测到后还会立即补跑一轮全量主轮询，非快发现插件也能认领新设备）。
+- **设置开关**：`AppSettings.OnlyMatchRegisteredDevices`（默认 `true`）；关闭后每轮扫描全部接口。
+- 过滤只作用于 Attach 匹配列表；消失检测始终用全量列表，且内存里正在跟踪的设备也视为已登记。
+- 按 `VID:PID` 而不是路径登记：换 USB 口后路径会变、`VID:PID` 不变；同 VID:PID 的其它集合仍会交给插件，由 `IsCandidate` 挡掉。
+  同一设备的另一个接口若是不同 VID:PID（例如有线本体与 2.4G 接收器），需点一次「刷新」把它登记进来。
+- 手动刷新请求撞上正在跑的自动轮询时，`RequestPollAsync(fullMatch: true)` 会等当前轮结束后补跑一轮全量（`ChainFullPollAsync`），不会复用非全量轮次。
 
 ## 3. 蓝牙设备流（BleBatteryWatcher + BluetoothClassicWatcher）
 **发现**：`BluetoothLEDevice.GetDeviceSelector()` 建 DeviceWatcher，属性候选列表逐个试（本机只有 `System.Devices.Aep.IsConnected` 可用）。Added/Updated 回调 → HandleDevice → 组 DeviceStatus（含名称、连接态）→ DeviceUpdated → Manager.Upsert。
@@ -368,7 +389,9 @@ Initialize：RegisterClassW 建隐藏消息窗口（类名带 GUID）→ Shell_N
 
 ## 9. 设置流（SettingsPage.Save）
 
-收集 UI 值 → AppSettings.Save()（settings.json）→ 按改动项生效：AutostartService 写/删 HKCU Run 键、小组件开/关、Manager.ApplySettings()（重建定时器 + 同步本机电量开关 + 刷新展示）、CleanupHistoryNow()（按保留天数清理）。
+收集 UI 值 → AppSettings.Save()（settings.json）→ 按改动项生效：AutostartService 写/删 HKCU Run 键、小组件开/关、Manager.ApplySettings()（重建定时器 + 同步本机电量开关 + 刷新展示 + 全量匹配一轮）、CleanupHistoryNow()（按保留天数清理）。
+
+`OnlyMatchRegisteredDevices` 决定后台是否只匹配已登记的 `VID:PID`（默认开，见 §2.4）；保存设置会触发一次全量匹配，所以打开新品牌插件后未登记的设备立刻能被认领。
 
 剩余时间估算按设备从历史库读取最近 90 天样本，充电或满电样本会重置放电区间；仅在线、未充电且未满电时展示。至少需要 3 个不同时间点和可测到的净下降（≥1 点），不再设最短观察时长或固定下降门槛；列表和任务栏悬停共用缓存结果。设置 `RemainingTimeEstimateEnabled` 默认开启。
 

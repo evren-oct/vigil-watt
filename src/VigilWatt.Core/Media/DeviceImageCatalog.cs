@@ -28,7 +28,8 @@ public sealed class DeviceImageCatalog
     public int Count => _entries.Count;
 
     /// <summary>扫描 <paramref name="rootDir"/> 下所有 manifest.json；坏清单只跳过，不拖垮其余型号。</summary>
-    public static DeviceImageCatalog Load(string rootDir, Action<string>? onWarning = null)
+    public static DeviceImageCatalog Load(
+        string rootDir, Action<string>? onWarning = null, bool requireLocalFiles = true)
     {
         if (!Directory.Exists(rootDir)) return Empty;
 
@@ -48,7 +49,7 @@ public sealed class DeviceImageCatalog
         {
             try
             {
-                if (Entry.TryLoad(path, rootDir) is { } entry) entries.Add(entry);
+                if (Entry.TryLoad(path, rootDir, requireLocalFiles) is { } entry) entries.Add(entry);
             }
             catch (Exception ex)
             {
@@ -181,7 +182,7 @@ public sealed class DeviceImageCatalog
             return false;
         }
 
-        public static Entry? TryLoad(string manifestPath, string rootDir)
+        public static Entry? TryLoad(string manifestPath, string rootDir, bool requireLocalFiles)
         {
             var dir = Path.GetDirectoryName(manifestPath);
             if (string.IsNullOrEmpty(dir)) return null;
@@ -207,12 +208,15 @@ public sealed class DeviceImageCatalog
             foreach (var color in dto.Colors)
             {
                 if (string.IsNullOrWhiteSpace(color.Key) || string.IsNullOrWhiteSpace(color.Image)) continue;
-                var thumbnailPath = ResolveFile(dir, rootDir, color.Thumbnail);
-                var imagePath = ResolveFile(dir, rootDir, color.Image) ?? thumbnailPath;
+                var thumbnailPath = ResolveFile(dir, rootDir, color.Thumbnail, requireLocalFiles);
+                var imagePath = ResolveFile(dir, rootDir, color.Image, requireLocalFiles) ?? thumbnailPath;
                 if (imagePath is null) continue;
+                var remoteRelativePath = ResolveRemoteRelative(
+                    dir, rootDir, color.Thumbnail, thumbnailPath, color.Image, imagePath);
+                if (remoteRelativePath is null) continue;
                 colors.Add(new DeviceImageAsset(
                     model, color.Key.Trim(), color.Label?.Trim(), imagePath, thumbnailPath,
-                    color.Source?.Trim() ?? dto.Source?.Trim()));
+                    color.Source?.Trim() ?? dto.Source?.Trim(), remoteRelativePath, requireLocalFiles));
             }
             if (colors.Count == 0) return null;
 
@@ -240,7 +244,8 @@ public sealed class DeviceImageCatalog
         }
 
         /// <summary>清单里的相对路径必须落在图片包根目录内；越界路径直接忽略。</summary>
-        private static string? ResolveFile(string dir, string rootDir, string? relativePath)
+        private static string? ResolveFile(
+            string dir, string rootDir, string? relativePath, bool mustExist)
         {
             if (string.IsNullOrWhiteSpace(relativePath)) return null;
             try
@@ -251,7 +256,33 @@ public sealed class DeviceImageCatalog
                     ? root
                     : root + Path.DirectorySeparatorChar;
                 if (!full.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase)) return null;
-                return File.Exists(full) ? full : null;
+                return mustExist && !File.Exists(full) ? null : full;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>清单里的文件相对图片包根目录的路径；下载 URL 直接用这份路径。</summary>
+        private static string? ResolveRemoteRelative(
+            string dir, string rootDir, string? thumbnail, string? thumbnailPath,
+            string? image, string? imagePath)
+        {
+            var chosen = thumbnailPath is not null && !string.IsNullOrWhiteSpace(thumbnail)
+                ? thumbnail
+                : imagePath is not null && !string.IsNullOrWhiteSpace(image) ? image : null;
+            if (chosen is null) return null;
+
+            try
+            {
+                var root = Path.GetFullPath(rootDir);
+                var full = Path.GetFullPath(Path.Combine(dir, chosen));
+                var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+                    ? root
+                    : root + Path.DirectorySeparatorChar;
+                if (!full.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase)) return null;
+                return Path.GetRelativePath(root, full).Replace('\\', '/');
             }
             catch (Exception)
             {
@@ -289,4 +320,5 @@ public sealed class DeviceImageCatalog
 
 /// <summary>清单里的一条配色；路径是绝对路径，调用方只负责显示。</summary>
 public readonly record struct DeviceImageAsset(
-    string Model, string ColorKey, string? Label, string ImagePath, string? ThumbnailPath, string? Source);
+    string Model, string ColorKey, string? Label, string ImagePath, string? ThumbnailPath, string? Source,
+    string RemoteRelativePath, bool IsUserOverride);

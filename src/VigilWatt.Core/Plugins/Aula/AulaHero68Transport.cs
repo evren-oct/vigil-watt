@@ -93,7 +93,7 @@ internal sealed class AulaHero68Transport(HidDeviceHandle handle, Func<bool> wri
                 info.UsagePage, info.Usage, info.InputReportLength, info.OutputReportLength, info.OutputReportId))
             return false;
         Log.Debug($"AULA HERO 68 Air 输出: {Log.Hex(report)}");
-        return handle.WriteOutput(report, TimeSpan.FromMilliseconds(500));
+        return handle.WriteOutput(report, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead);
     }
 
     private static byte[]? Failure()

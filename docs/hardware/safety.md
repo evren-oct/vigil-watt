@@ -65,39 +65,42 @@
 
 | 插件 | 写入开关（= 插件开关） | 默认 | 说明 |
 |---|---|---|---|
-| 雷蛇 | `PluginEnabled["Razer"]` | **false** | 鼠标/毒蝰 SE 走 feature 查询、耳机走 PA 或 64 字节 `0x02` 报告；Kraken V4 电量与充电两条命令每轮交替发一条，共用一个开关，见 `razer*.md` |
+| 雷蛇 | `PluginEnabled["Razer"]` | **false** | 鼠标/毒蝰 SE 走 feature 查询、耳机按目录选择 PA、MediaTek、Avnera、Feature 07、RACE；V3 按协议组至少五分钟一轮（路径、句柄与重开不重置），RACE 至少一分钟一轮；未确认释放或模式确认丢失会隔离路径，只在可信非空完整枚举确认消失后解除；0552 电压估算暂停常规发布。同一开关，见 [razer.md](brands/razer.md) §8.6 |
 | 华硕 | `PluginEnabled["Asus"]` | **false** | Omni 只读配对身份核实与 Scope II 96 的 12/01 查询；耳机 `0x1AFA` 每轮 2 帧（`12 07` 电量 + `12 08` 充电位，2026-10-27 用户批准），见 [asus-rog.md](brands/asus-rog.md) |
-| 迈从（含 X9 耳机） | `PluginEnabled["Mchose"]` | **false** | dongle 协议未破解，探测写入可能干扰设备，故默认关；开插件即授权写帧。**一个开关管键盘、鼠标、V9 Pro / X9 耳机、K7 鼠标、G3 V2（gmouse）、A5 V2 Ultra（反码 Feature）七类设备**（品牌级，`AGENTS.md` §9） |
+| 迈从（含 X9 耳机） | `PluginEnabled["Mchose"]` | **false** | dongle 协议未破解，探测写入可能干扰设备，故默认关；开插件即授权写帧。**一个开关管键盘、鼠标、V9 Pro / X9 耳机、K7 V2 / K7 Ultra、G3 V2（gmouse）、A5 V2 Ultra（反码 Feature）八类设备**（品牌级，`AGENTS.md` §9） |
 | 北通 | `PluginEnabled["Betop"]` | **true** | 鲲鹏20 的 2.4G 广播通道**纯听零写入**，只有有线静默接口才发 `02 15` 查询； 查询是官方客户端同款只读命令（cmd=0x5），风险低，故默认开 |
-| 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 历史路径保留 `HidppIO.WritesAllowed` 与专用会话处理 |
+| 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 保留专用会话，并把 Battery / Identity / DPI / Rate / Discovery 分项送入句柄级操作许可 |
 | 雷柏 | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`，零写入 |
 | 黑爵 | `PluginEnabled["Ajazz"]` | **false** | 3151:4011 已验证 F7 状态查询；见 `ak870-ml903.md` |
 | 雷神 | `PluginEnabled["Thunderobot"]` | **false** | 369B:0234 官方 02 设备信息查询；见 `ak870-ml903.md` |
 | 樱桃 | `PluginEnabled["Cherry"]` | **false** | 046A 块通道读 `0x1A` 必须发帧；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s；见 `cherry.md` §1.7 |
 | 派世 | `PluginEnabled["Pulsar"]` | **false** | 3554:F508 的 STATUS/POWER 两帧查询；同上节拍；见 `pulsar.md` §1.6 |
 | 英菲克 | `PluginEnabled["Inphic"]` | **false** | ZHEN（`1D57:FA65`）纯被动读 report `0x03`、零写入（`WritesEnabled => false` + `ProbeWrites => false`）；IN9（`248A:5B2F`）每轮先发刷新帧（序号自增，首条被当重复请求时换号重试一次，单轮最多 2 条）再 GetFeature。两型共用一行开关，按"会写帧"默认关，见 [inphic.md](brands/inphic.md) §2 |
-| HECATE（查询型） | `PluginEnabled["HecateWireless"]` | **false** | 35BB:D3FB 只发 STATUS `08 03` / POWER `08 04` 两条只读查询；走 15 秒发现节拍，见 `hecate.md` §2 |
-| HECATE | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；仅读 `35BB:D00B` 的 report `0x04` |
+| HECATE Wireless Receiver | `PluginEnabled["HecateWireless"]` | **false** | 35BB:D3FB 走独立的 17 字节 `0xFF02` 协议，只发 STATUS `08 03` / POWER `08 04` 两条只读查询；走 15 秒发现节拍，见 `hecate.md` §2 |
+| HECATE G5M Pro | `PluginEnabled["Hecate"]` | **false** | 35BB:D00B 走 64 字节 `0xFF1C/0x0092` 协议：开启后可被动读 report `0x04`，并会主动写 `04 00 00 1A` 查询帧；`ProbeWrites = true`，见 `hecate.md` §1、§3。不得与 D3FB 的 17 字节协议或开关混同 |
 | DELUX | 无（纯被动） | **false** | 与英菲克同 VID/PID，只读 `0x000A`；本机未扫到接收器，故默认关 |
-| AULA | `PluginEnabled["Aula"]` | **false** | F99 Pro 发 `13 05 01`、HERO 68 Air 发固定 UUID 查询与分片 ACK、L9 发 `0B 81`；G9 耳机是同一开关下的纯被动插件（零写入）。见 `aula.md` §2 §3 §4 |
+| AULA | `PluginEnabled["Aula"]` | **false** | F99 Pro 发 `13 05 01`、HERO 68 Air 发固定 UUID 查询与分片 ACK、L9 发 `0B 81`；SC580 / SC580 SE / V9 Pro+ / F87 Pro V2C / V2D / F99 MAX 按身份与接口指纹查询（SC360 SE、AULA 8K、NOVA98、MINI60HE 只接收）；G9 耳机是同一开关下的纯被动插件（零写入）。见 `aula.md` §2 §3 §4 §5 |
 | AKG | `PluginEnabled["Akg"]` | **false** | N9 Hybrid 接收器只发固定 `0CD6` 电量查询，控制输入读取结果，不重发；见 `akg.md` |
-| VGN | `PluginEnabled["Vgn"]` | **false** | 蜻蜓 F1 发配置帧 `0x06`（report ID `0xB3`/`0xB5`）、F2 发 `BatteryLevel` 查询、V98 Pro 发 7 字节 `0x1A` 查询；y2 靠 `ProbeCooldown` 兜住发现节拍，见 `vgn.md` §5 |
+| VGN | `PluginEnabled["Vgn"]` | **false** | 蜻蜓 F1 发配置帧 `0x06`（report ID `0xB3`/`0xB5`）、F2 发 `BatteryLevel` 查询、V98 Pro 发 7 字节 `0x1A` 查询；目录查询路由（ryMouse / ryCable / ryKeyboard / v3 / v4 / falcon）只在启用后按身份与接口发帧，被动路径用 OpenRead；y2 靠 `ProbeCooldown` 兜住发现节拍，见 `vgn.md` §5 §6 |
 | 凌豹 | `PluginEnabled["Lingbao"]` | **false** | M5PRO Max 发官方驱动同款 `F7` feature 查询；K98 只发 `13 05 01` 会话帧，按型号码 `0x0212` 与 AULA 区分。**参与 15 秒发现节拍**（`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，插件级、两条链路都算），见 `lingbao.md` §2.2 |
 | GANSS / 狼蛛 F108 | `PluginEnabled["Ganss"]` | **false** | 发固定查询帧才能读电量；两个品牌同指纹共用这一行开关；不进 15 秒发现，见 `ganss.md` §7 |
 | DualSense | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读蓝牙 HID `054C:0CE6` |
 | Haute42 | `PluginEnabled["Haute42Gaming"]` | **false** | 只发 `HidD_GetFeature`（`0xF8` 固件串 / `0xFA` 芯片 ID / `0xF9` 电量），零写入；与 DualSense 插件按「USB / 蓝牙」互斥，见 `haute42.md` §5 |
-| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`；两条链路共用一个开关，见 `atk.md` §5 §7。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
+| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`、A9 2.0 NK 发 FF05 寄存器读（`1223` 本体 / `1216` 接收器，只读两条路由）；各链路共用一个开关，见 `atk.md` §5 §7 §11。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
 | HyperX | 无（纯被动） | **true** | `WritesEnabled => false` + `ProbeWrites => false`；dongle 固件只实现 interrupt OUT，写帧一律 `ERROR_INVALID_FUNCTION`，只读 `FF90` 推送帧 |
 | 墨将 | `PluginEnabled["Mojhon"]` | **false** | `E2B7:122C` 厂商页 `0xFFAB` 只发官方助手实录里的只读帧 `A5 04 04`（电量+充电标志）与认领时一次的 `A5 04 E2`（型号标识）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，见 `mojhon.md` §7 |
 | 飞智 | `PluginEnabled["Flydigi"]` | **false** | `37D7:2501` 厂商口 `0xFFA0/0x0001` 发官方同款心跳（帧出自官方 `service_log`）；见 `flydigi.md` §2 |
 | 狼途 | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读 `1A2C:8FFF` 的 `0xFF02` 状态推送帧，`0xFF` 哨兵必丢，见 [langtu.md](devices/langtu.md) §1 |
 | ilovbee | 无（纯被动） | **true** | `WritesEnabled => false` + `ProbeWrites => false`；只读 `258A:01BB` 的 `0xFF02` 20 字节 `0x13` 推送帧，校验和不过即丢，见 [ilovbee.md](devices/ilovbee.md) §1 |
 
-三条硬约束：
+六条硬约束：
 
 1. **判定入口唯一**：`BatteryPluginBase.WritesEnabled => IsWritesEnabled(Name)`，直读 `AppSettings.PluginEnabled[Name]`——**插件关着就写不了**。写点各自保留这道检查作为纵深防御（R1：写入必须能被一个开关挡住）。
 2. **会写帧的新插件必须默认关闭**（`PluginEnabled` 里默认 `false`），否则装上去就自动写帧。
 3. **熔断降级仍在**：连续 3 次失败 → 停写（`WritesDisabled`）→ 只被动监听 + **递增退避**（30 秒起、封顶 5 分钟，见 §3 规则 3）。这是**自动**降级，与用户开关无关——用户那侧只有"插件开/关"两档。
+4. **提交前重新授权**：每次 Output、Feature、控制传输或主机 GET 都在会话锁内重新核对当前设备、操作类别、插件开关、运行时退避与会话有效性；关闭插件立即撤销全部活句柄，不等待串行轮询结束。
+5. **未知终态不重试**：Win32 false、异常、超时或取消不能直接证明未发送。未知终态隔离整个会话，禁止切 Feature、Output、report ID、控制传输或新句柄盲重发；旧在途任务未结束前不得重建同路径会话。会话/路径隔离不能因过滤列表、归属结果、插件重开或空/失败枚举而解除，只能由可信非空完整枚举确认目标路径消失后解除。
+6. **旧会话不发布新状态**：身份缓存、FA09 确认、认领租约和状态发布都绑定 `SessionId`；旧任务不得覆盖新状态、授权、缓存或错误释放新认领。
 
 ## 4. 应急恢复（给用户的手册）
 

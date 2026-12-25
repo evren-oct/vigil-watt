@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "brand": "VGN",
+  "source": {
+    "issue": "https://github.com/evren-oct/vigil-watt/issues/125",
+    "attachment": "protocols.zip",
+    "sha256": "e3935690fa694c9248cb4a63f49b9a220aa6c005c4ac85ac60ba434274ac39e3",
+    "files": ["_overview.md", "01-mouse-vgn-king.md", "02-mouse-vgn-f1-pm-y2.md", "04-mouse-vgn-kc2.md", "08-keyboard-weisheng.md", "15-earphone-cmedia.md"],
+    "license": "Issue #125 未声明许可；只记录设备事实与协议状态，不复制实现代码"
+  },
+  "protocols": [
+    { "name": "vgn-king", "serveClass": "FgServe", "kind": "mouse", "reportId": "0x20", "query": "0x08", "batteryOffset": "[9]", "charging": "[8]&0x02==0", "status": "candidate", "runtimeRef": null, "notes": "官方表 4 条；尚未接入" },
+    { "name": "vgn-f1-pm", "serveClass": "JmServe", "kind": "mouse", "reportId": "0x08", "query": "0x04", "batteryOffset": "[5]", "charging": "[6]==1", "status": "candidate", "runtimeRef": null, "notes": "官方表 9 条；尚未接入" },
+    { "name": "vgn-y2", "serveClass": "JmServe", "kind": "mouse", "reportId": "0x08", "query": "0x04", "batteryOffset": "[5]", "charging": "[6]==1", "status": "runtime-active", "runtimeRef": "protocol:vgn-y2", "notes": "当前 F2 已接入" },
+    { "name": "vgn-ry-mouse", "serveClass": "RyMsServe", "kind": "mouse", "reportId": "0", "query": "0x8A", "batteryOffset": "[1]", "charging": "有线 false / 2.4G false", "status": "candidate", "runtimeRef": null, "notes": "官方表 12 条；尚未接入" },
+    { "name": "vgn-kc2", "serveClass": "VgnMsServe", "kind": "mouse", "reportId": "0xB3 / 0xB5", "query": "0x06", "batteryOffset": "[19]&0x7F", "charging": "[19]&0x80", "status": "runtime-active", "runtimeRef": "protocol:vgn-kc2", "notes": "当前 F1 V5 已接入" },
+    { "name": "vgn-ldMs", "serveClass": "LdMsServe", "kind": "mouse", "reportId": "0xA0", "query": "0x02", "batteryOffset": "[2]", "charging": "[2]==1", "status": "candidate", "runtimeRef": null, "notes": "官方表 6 条；尚未接入" },
+    { "name": "yongjiaxin", "serveClass": "YjxServe", "kind": "mouse", "reportId": "0", "query": "0x30", "batteryOffset": "[8]", "charging": "[9]==1", "status": "candidate", "runtimeRef": null, "notes": "官方表 15 条；尚未接入" },
+    { "name": "vgn-byMs", "serveClass": "ByMsServe", "kind": "mouse", "reportId": "0x08", "query": "0x02", "batteryOffset": "[6]&0x7F", "charging": "[6]&0x80", "status": "candidate", "runtimeRef": null, "notes": "官方表 6 条；尚未接入" },
+    { "name": "weisheng", "serveClass": "WsServe", "kind": "keyboard", "reportId": "0x04", "query": "0x1A", "batteryOffset": "[7]", "charging": "[8]", "status": "candidate", "runtimeRef": null, "notes": "官方表 17 条；当前 V98 Pro 代码不属于该表" },
+    { "name": "beiying", "serveClass": "ByServe 系列", "kind": "keyboard", "reportId": "9 / 6 / 19", "query": "0x87 / 0x4A", "batteryOffset": "[8] / [4]", "charging": "[9]>>4==1 / [5]>>4==1", "status": "candidate", "runtimeRef": null, "notes": "官方表 14 条；尚未接入" },
+    { "name": "rongyuan", "serveClass": "RyServe", "kind": "keyboard", "reportId": "0", "query": "0x82 / 0xF7", "batteryOffset": "[1]", "charging": "[9]!=0", "status": "candidate", "runtimeRef": null, "notes": "官方表 11 条；尚未接入" },
+    { "name": "arbit", "serveClass": "ArbServe", "kind": "keyboard", "reportId": "0", "query": "0xAA + cmd 5", "batteryOffset": "[32]&0x7F", "charging": "[37]!=0", "status": "candidate", "runtimeRef": null, "notes": "官方表 3 条；尚未接入" },
+    { "name": "yjxkeyboard", "serveClass": "YixKeyboardServe", "kind": "keyboard", "reportId": "0xF0", "query": "0x30", "batteryOffset": "data[0]", "charging": "data[1]==1", "status": "candidate", "runtimeRef": null, "notes": "官方表 2 条；尚未接入" },
+    { "name": "flash75", "serveClass": "SyServe$1", "kind": "keyboard", "reportId": "—", "query": "SDK 封装", "batteryOffset": "—", "charging": "—", "status": "unsupported", "runtimeRef": null, "notes": "依赖第三方 SDK，无直接 HID 协议" },
+    { "name": "flashextreme", "serveClass": "SyServe", "kind": "keyboard", "reportId": "—", "query": "SDK 封装", "batteryOffset": "—", "charging": "—", "status": "unsupported", "runtimeRef": null, "notes": "依赖第三方 SDK，无直接 HID 协议" },
+    { "name": "bykeyboard", "serveClass": "ByKeyboardServe", "kind": "keyboard", "reportId": "0/9（描述符）", "query": "0x87", "batteryOffset": "[6]", "charging": "[7]&0xF0", "status": "candidate", "runtimeRef": null, "notes": "官方表 10 条；尚未接入" },
+    { "name": "cmedia", "serveClass": "HdServe", "kind": "headset", "reportId": "0x55", "query": "0x65", "batteryOffset": "[1]", "charging": "恒 false", "status": "candidate", "runtimeRef": null, "notes": "官方表 1 条；尚未接入" },
+    { "name": "lx", "serveClass": "LxServe", "kind": "headset", "reportId": "0x02", "query": "0x0B", "batteryOffset": "(buf[3]+1)*10", "charging": "有线 [3]!=9", "status": "candidate", "runtimeRef": null, "notes": "官方表 1 条；尚未接入" },
+    { "name": "vgn-v98pro-1a", "serveClass": "project-exception", "kind": "keyboard", "reportId": "0x04", "query": "0x1A", "batteryOffset": "[8]", "charging": "[9]", "status": "runtime-active", "runtimeRef": "protocol:vgn-v98pro-1a", "notes": "当前代码已有运行条目；不在 Issue #125 的 18 类表中" }
+  ],
+  "statusCounts": {
+    "runtime-active": 3,
+    "unsupported": 2,
+    "candidate": 14
+  }
+}

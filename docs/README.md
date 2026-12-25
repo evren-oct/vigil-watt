@@ -25,7 +25,8 @@
 - [capture.md](project/capture.md)：设备诊断（USB/HID 采集）的流程、能力边界、包格式与验证记录。
 - [code-flow.md](project/code-flow.md)：启动、设备发现、轮询和 UI 更新流程。
 - [device-images.md](project/device-images.md)：产品图接入的完整手册（官方源、manifest、匹配、压缩、验证、已知坑）。
-- [device-images-remote.md](project/device-images-remote.md)：产品图远端化与按需下载的**方案**（未实施）。数据流、URL 规则、缓存目录、已拍板决策与明确不做的事。
+- [device-images-remote.md](project/device-images-remote.md)：产品图远端化与按需下载（已实施）。123/R2 双源、缓存、Phase 0 门槛、同步脚本与验收。
+- [device-icons.md](project/device-icons.md)：设备图标选择、固定版本目录、自定义上传、规范化、着色、缓存和资源清理。
 - [pointer-telemetry.md](project/pointer-telemetry.md)：DPI / 回报率遥测模型、来源口径与过期规则（雷柏 VT3 已接入，其余厂商后续）。
 - [experience.md](project/experience.md)：项目经验与后续规划；不维护待办。
 - [changelog.md](project/changelog.md)：按日期记录重要改动及原因。
@@ -38,6 +39,9 @@
 - [protocol-definition-standard.md](architecture/protocol-definition-standard.md)：JSON 与 C# 的高层边界、定义结构、`extends` / `override`、`schemaVersion` 与加载失败原则。
 - [active-query-safety.md](architecture/active-query-safety.md)：主动查询、握手、会话帧的全局/插件/设备/运行时授权层级与测试要求。
 - [device-identity-and-capabilities.md](architecture/device-identity-and-capabilities.md)：设备身份、接口匹配、多接口/接收器、能力声明与证据边界。
+- [vendor-catalog-coverage.md](architecture/vendor-catalog-coverage.md)：厂商目录全量覆盖、运行认领、证据账本与跨品牌接入方案；含迈从 K7 Ultra 复盘。
+- [mchose-vendor-identity-plan.md](architecture/mchose-vendor-identity-plan.md)：迈从设备身份、协议族与严格目录的直接切换方案（A 方案已实施）。
+- [coverage-audit.md](hardware/reference/coverage-audit.md)：雷柏/北通/迈从/ATK-VXE/狼蛛 AULA/VGN 的目录覆盖审计结果；覆盖不是设备验证状态。
 - [protocol-regression-testing.md](architecture/protocol-regression-testing.md)：Golden Frame、测试分层、主动查询授权测试与最小可靠测试集。
 - [protocol-telemetry-integration.md](architecture/protocol-telemetry-integration.md)：厂商协议与统一遥测的职责边界、来源、未知值、过期与重连。
 
@@ -48,10 +52,11 @@
 - [monitor-identity.md](dev/monitor-identity.md)：显示器身份与名称（贴片选屏），三套 API 实测对照与降级链。
 - [logging.md](dev/logging.md)：日志级别、文件位置、保留和排障用法。
 - [comment-style.md](dev/comment-style.md)：代码注释规范。
-- [ui-style.md](dev/ui-style.md)：界面视觉规则——状态色、来源徽标、图标、字号与卡片；颜色只表达电量状态。
+- [ui-style.md](dev/ui-style.md)：界面视觉规则——状态色、来源徽标、图标、字号与卡片；颜色只表达电量状态与可操作。
 - [review-standard.md](dev/review-standard.md)：审查标准、红线和闭环流程。
 - [plugin-standard.md](dev/plugin-standard.md)：厂商插件的职责边界、三种架构、目录/协议 JSON 切分与提交前清单。
 - [vendor-onboarding-process.md](dev/vendor-onboarding-process.md)：新厂商接入流程、实施红线与验证要求。
+- [厂商接入 Skill](../.agents/skills/vigil-watt-vendor-onboarding/SKILL.md)：AI 的接入路由与停止条件；规范仍以 `vendor-onboarding-process.md` 为准。
 - [vendor-plugin-reference-index.md](dev/vendor-plugin-reference-index.md)：四大厂商参考实现索引与模板选择表。
 
 ## 硬件协议与安全
@@ -66,26 +71,27 @@
 - [safety.md](hardware/safety.md)：硬件写入规则与事故复盘；任何写入改动前必读。
 - [debugging.md](hardware/debugging.md)：官方软件抓包、HID 观测和协议验证步骤。
 
-品牌 / 型号 / 逆向资料（41 份 md，按职责分三层）：
+品牌 / 型号 / 逆向资料（42 份 md，按职责分三层）：
 
 | 目录 | 份数 | 内容 |
 |---|---|---|
 | [hardware/brands/](hardware/brands/) | 23 | 一品牌一份，品牌内多套协议同份分节 |
 | [hardware/devices/](hardware/devices/) | 13 | 单型号深挖（耳机、适配器、单型号鼠标） |
-| [hardware/reference/](hardware/reference/) | 5 + 1 份数据 | 厂商软件逆向出的型号表 / 命令表 / 档位表 |
+| [hardware/reference/](hardware/reference/) | 7 份 md + 多份数据 | 厂商软件逆向出的型号表 / 命令表 / 档位表 |
 
 按设备找文档，先查 [support-matrix.md](hardware/support-matrix.md) 的状态与文档入口，再查 [protocols.md](hardware/protocols.md) 的 VID:PID 对照表，比翻目录快。
 
 ## 审查跟踪
 
 - [BACKLOG.md](reviews/BACKLOG.md)：仍未修复的审查项（`open` / `doing`）。
-- [2026-11-23-backlog-triage.md](reviews/2026-11-23-backlog-triage.md)：BACKLOG 全量分诊表（VERIFY / BUG / EVID / WONTFIX / SOMEDAY / REFACTOR）。
+- [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md)：BACKLOG 全量分诊表（VERIFY / BUG / EVID / WONTFIX / SOMEDAY / REFACTOR）。
 - [2026-11-23-active-query-write-audit.md](reviews/2026-11-23-active-query-write-audit.md)：M2 主动查询写入点静态盘点、现有闸门与风险。
 - [2026-11-23-active-query-gate-design.md](reviews/2026-11-23-active-query-gate-design.md)：M2 主动查询门控方案、能力覆盖现状与分步实施顺序。
 - [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md)：Beta 1 发版准备审计、阻塞项与社区验证清单。
-- [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/2026-11-24-test-project-core-logic-extraction-plan.md)：测试工程去 150 条 Core `Compile Include`、抽取 `VigilWatt.Core.Logic` 的待审查方案。
+- [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md)：测试工程去 150 条 Core `Compile Include`、抽取 `VigilWatt.Core.Logic` 的待审查方案。
 - [2026-11-24-active-query-capability-coverage.md](reviews/2026-11-24-active-query-capability-coverage.md)：主动查询能力覆盖与证据盘点（未提交，待审查）。
 - [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md)：手动目标探测的身份、授权、ProbePlan、实例证据与实施阶段。
+- [2026-12-21-protocol-governance-trace.md](reviews/2026-12-21-protocol-governance-trace.md)：本轮 S0–S6 的提交、迁移边界、离线验收与真机待验清单。
 - [archive/BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md)：已关闭审查项及结论。
 - [archive/README.md](reviews/archive/README.md)：审查报告归档索引（历史代码审查、复核、注释审计和内存调查）。
 

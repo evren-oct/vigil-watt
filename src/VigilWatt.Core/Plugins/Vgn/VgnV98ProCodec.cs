@@ -42,7 +42,7 @@ internal static class VgnV98ProCodec
         if (input[0] != ReportId || input[TagIndex] != 0x1A) return false;
 
         byte level = input[LevelIndex];
-        if (level > 100) return false;
+        if (level > 100 || input[ChargingIndex] > 1 || input.AsSpan().SequenceEqual(BuildQueryReport(input.Length))) return false;
 
         percent = level;
         charging = ChargingStateMap.FromChargingFlag(input[ChargingIndex] != 0, level);

@@ -2,6 +2,7 @@
 
 > 从 [protocols.md](../protocols.md) 拆出（2026-10-21）。结论均来自真机验证或官方软件抓包；改协议代码前先读本文。
 > **设备清单、协议族判定、鼠标 DPI/回报率取数口径**见 [mchose-catalog.md](../reference/mchose-catalog.md)（2026-11-01 逆向，静态分析）。
+> 兼容落地先看 [mchose-compatibility-matrix.md](../reference/mchose-compatibility-matrix.md)：按协议族推进，不按型号追加特例。
 
 ## 1. 迈从键盘 G87（dongle VID_41E4&PID_2001）—— ✅ 已打通，应用在用
 
@@ -130,7 +131,7 @@ dongle 的配置会话一次只服务一个客户端。崩溃进程不关会话 
 
 官方 MOUSE_LEGACY 的 WebHID 写法是 `sendFeatureReport(0x11, "06 00×19" ^ 0xFF)`——**`data` 不含 rid**。Windows `WriteOutput` 要求 `buffer[0]` 就是 report ID 且**不取反**，照抄网页版把 rid 一起取反必写失败。
 
-**型号识别**：官方 M HUB WEB 前端 `battery-monitor` 的 `getPassWord` / `KB_PW2MODEL` 把"接收器密码"映射到型号名；密码就是 V1 会话 ACK（`13 05 01 …`，布局见 §1.3）payload 的前 6 字节，即真机 ACK 的 **`[5..10]`**（`13 05 01 00 0A 03 …` 里 `03` 在第 5 字节；早期合成样本多一个字节、密码在 `[6..11]`，`ModelFromSessionAck` 两种偏移都试）。已收录 18 个键（G87 / G87 V2 / K99 / K99 V2 / G98 / G98 Pro / X75 / X75 V2 / G75 Pro / G75 V2 / G98 V2 / UT98 / Z75 / Z75S / KX75 / GX87 / GX87 V2 / K87），全表在 `MchoseMouseCodec.ModelFromPassword`。产品名是泛化的「MCHOSE 2.4G Wireless」时用型号替换，显示成「迈从 xxx」。
+**型号识别**：官方 M HUB WEB 前端 `battery-monitor` 的 `getPassWord` / `KB_PW2MODEL` 把"接收器密码"映射到型号名；密码就是 V1 会话 ACK（`13 05 01 …`，布局见 §1.3）payload 的前 6 字节，即真机 ACK 的 **`[5..10]`**（`13 05 01 00 0A 03 …` 里 `03` 在第 5 字节；早期合成样本多一个字节、密码在 `[6..11]`，`ModelFromSessionAck` 两种偏移都试）。已收录 18 个键（G87 / G87 V2 / K99 / K99 V2 / G98 / G98 Pro / X75 / X75 V2 / G75 Pro / G75 V2 / G98 V2 / UT98 / Z75 / Z75S / KX75 / GX87 / GX87 V2 / K87），全表在 `MchoseMouseCodec.ModelFromPassword`。产品名是泛化的「MCHOSE 2.4G Wireless」时用官方型号替换；显示名不加「迈从 」前缀。
 
 **本机边界**：本机只有 G87 V1（`41E4:2001`），没有 A7 V2 Pro / G87 V2，鼠标链路只有单测与代码审查。贡献者（zi-ha）在 A7 V2 Pro 接收器（`3837:100A`）上抓到了 E2 帧与触发帧；G87 V2 接收器（`3837:201B`）在贡献者机器上走**键盘 V1 会话**（抓到 4A 应答 69%），但会话 ACK 的密码段是全 0，型号表匹配不到，显示名退回产品名。
 
@@ -295,7 +296,7 @@ AA 05 00 xx size offLo offHi 00 <data…>     data 从下标 9 起（含 report 
 `0x0600` 事件里没有连接字段，所以连接方式只能来自 `0x0900`。M4-3B-1 起 `DeviceStatus.Connection` 是
 `TelemetryValue<ConnectionKind>`，这条帧记 `TelemetrySource.DeviceReported`（`0x0900` 是唯一来源）；
 其它协议族（`keyboard-v1` / `cz-block` / `gmouse` / `mouse-v2` / `mouse-a5` / 耳机）没有该字段，保持"未知"
-（见 `project/architecture.md` §6）。
+（见 `project/architecture.md` §6）；K7 Ultra 的 `connectMode` 在 §7。
 
 **身份字段（M2-1 起解析，只用于显示名，不参与认领）**：样本前 4 字节解出 VID `0x3837` / PID `0x4026`，
 按官方型号表 `0x4026` 是 **A5 V3 Ultra+**，不是 K7 V2 Ultra+（`0x4028`）——见 §3.8。
@@ -496,16 +497,20 @@ AA 30 xx xx xx xx xx xx [电量] [充电] …
 接口与 G87 完全同型：`0xFF02/0x0002`、report `0x13`、进出各 20 字节、`0xFF04` feat8 那个"邮箱"也在。
 同一个 VID/PID 还被 AULA F99 Pro 占用，**HID 层分不出品牌**，只能靠会话 ACK 里的型号码（§1.6 的密码表）分流：
 
-- 会话 ACK 的密码落在迈从型号表 → 迈从插件认领，显示「迈从 G75 Pro」；
-- 落不到（如 AULA 的 `030000000158`）→ 迈从放弃，接口留给 AULA 插件。
+- 会话 ACK 的密码落在迈从型号表 → 记录唯一归属并显示「G75 Pro」；
+- 落到 AULA/凌豹型号码 → 只记录归属，迈从不发布电量；正确品牌关闭时该接口保持无人认领。
 
-两端都实现了这条判据：`MchosePlugin.IsSharedWithAula` + `TryKeyboardV1(requireKnownModel: true)`，
-AULA 侧 `Probe` 见到迈从型号直接返回 null。判据只放宽到这条精确指纹，不按 VID 泛化（protocols.md 的共用号段一节）。
+三家共用 `DeviceOwnershipSnapshot` 的单一持有者路由与 `CompxSharedIdentity` ACK 记录；
+`TryKeyboardV1(requireKnownModel: true)` 在 ACK 前不接受电量。判据只放宽到这条精确指纹，不按 VID 泛化。
 
 ### 5.2 会话 ACK 的字节偏移
 
 与 G87 同一套：密码是 ACK 的 `[5..10]`（布局见 §1.3、密码表见 §1.6）。
 `MchoseMouseCodec.ModelFromSessionAck` 依次试 `[5]`、`[6]`——`[6]` 只为兼容多一个填充字节的早期样本，命中即返回。
+
+操作授权与能力分离：`mchose.identities.json` 的 `activeOperations` 逐型号/传输列出已批准操作。
+当前已验证的电量查询保留 `batteryRead`；0x4D 的 DPI（`dpiRead`）与回报率（`rateRead`）没有独立证据许可，
+因此即使电量查询已授权，也不会自动发出这两条查询。Pending 身份查询先过插件开关、熔断和 `CanWrite`。
 
 本机真机 ACK（G75 Pro，2026-10-24）：
 
@@ -532,7 +537,7 @@ AULA 侧 `Probe` 见到迈从型号直接返回 null。判据只放宽到这条�
 ## 6. A5 V2 Ultra 鼠标（接收器 `3837:100C`）—— 贡献者声明，本机未复测
 
 与同品牌 E2 状态帧、0x4D、gmouse 都是**不同链路**：A5 走厂商 Feature 通道（`0xFF01/0x0001`），
-一条反码查询 + 一次读回。插件是独立的 `MchoseA5Plugin`，但 `Name` 同为 `Mchose`、共用品牌开关，
+一条反码查询 + 一次读回。A5 现在作为 `MchosePlugin` 内的 A5 族分流，共用品牌开关，
 设置页按 Name 去重后只出一行（`AGENTS.md` §9）。
 
 ### 6.1 帧
@@ -556,5 +561,121 @@ AULA 侧 `Probe` 见到迈从型号直接返回 null。判据只放宽到这条�
 ### 6.2 边界
 
 - 电量下界放 0：协议会给出真实的 0%（反码 `0xFF`），不能按「0/1 是占位」拒掉。
-- `ProbeCooldown = 60 秒`：不跟着键盘的 15 秒发现节拍增加写入。
+- `ProbeCooldown = 30 秒`：低于 60 秒轮询周期，失败后下一拍仍有机会重试；不跟着键盘的 15 秒发现节拍增加写入。
 - 本机无该设备，未复测；作者真机读数与官方一致。
+
+## 7. K7 Ultra 鼠标（官方 Feature `0x11/0x06`）—— 官方实现支持，待真机复测
+
+> **先纠正旧说法**：K7 Ultra 不是“只有 productKey、没有协议数据”。官方 M HUB WEB 的
+> `mouseDeviceReadOrder` / `mouseDeviceReadParser` 已给出完整的只读电量路径；之前缺的是
+> VigilWatt 的实现，不是厂商数据。K7 V2 Ultra+（`0x4028` / `0x1018` 的 `0x4D` 链路）与
+> K7 Ultra 是两代不同身份，**不能合并**。
+
+### 7.1 身份与接口
+
+官方 `mouseDiffConfig["MCHOSE K7 Ultra"]` 与 productKey 收录四个身份（`5253:1020` 与 A7 共用）：
+
+| VID:PID | 官方 productKey | 说明 |
+|---|---|---|
+| `3837:1001` | `MCHOSE K7 ULTRA$$$14391$$$4097` | 官方新鼠标过滤页 `0xFF01` / `0xFF0B` |
+| `3837:4150` | `MCHOSE K7 Ultra$$$14391$$$16720` | 同上 |
+| `5253:1020` | `MCHOSE K7 Ultra$$$21075$$$4128` | 与 A7 V2 Pro+ / A7 V2 Ultra+ 共用；必须产品串含 K7 Ultra 才认领 |
+| `5253:1021` | `MCHOSE K7 Ultra$$$21075$$$4129` | `0x5253` 第二套 VID；当前仅 K7 登记 |
+
+`0x5253` 已加入 `mchose.protocols.json` 的 vendors；分类器不再放通用 `0x5253` 白名单，
+只认运行目录里的 K7 身份 + `0xFF01/0xFF0B` + Feature 长度；`0x3837` 旧号段不变。
+官方 `newMouseFilters` 只登记 `0xFF01` / `0xFF0B` 两页，Feature 长度至少 21 字节（含 report ID）。
+官方用 `removeRealTek(navigator.device.productName)` 查 `mouseDiffConfig`，productKey 也带型号名；
+因此 `5253:1020` 必须用产品串区分 K7 Ultra 与 A7 V2 Pro+/Ultra+。
+运行目录的 `productContains` 只给这条共享身份使用，值来自官方型号名，不在插件代码里写死。
+官方 `newMouseWirelessPids` 不含这四个 PID，所以连接方式不能按 PID 猜；以回包
+`connectMode` 为准（`0` 有线 / `1` 2.4G）。
+
+### 7.2 查询与回包
+
+查询：Feature report `0x11`，20 字节 payload 为 `F9 FF×19`（`11 06 00×19` 逐字节取反），
+按 21 字节发/读；不要按接口最大长度 65 发，否则同 collection 的长短 report 会错位。
+
+通知：官方 inputreport 先到 raw `1A F9`（逐字节取反后为 `E5 06`）；Windows `ReadInput` 通常多一个
+report ID 前缀（A5 同族样本是 `0x13`），即 `13 ?? F9 …`。收到通知后再 `GetFeature(0x11, 21)`；
+实现里也轮询 Feature 兼容不推通知的接口，通知只作加速信号。
+
+回包：`11 F9` + 反码 payload；取反后按官方 parser：
+
+| 取反后偏移 | 字段 | 含义 |
+|---|---|---|
+| `[0..1]` | `uint16 vid` | 鼠标自报 VID；只记录，不要求等于 USB/dongle 身份 |
+| `[2..3]` | `uint16 pid` | 鼠标自报 PID；`0` = 未连接 |
+| `[4..7]` | `uint32 fwVersion` | 固件版本，仅记录 |
+| `[8]` | bit3 `connectMode` | `0` 有线 / `1` 2.4G；其余不猜 |
+| | bit1 `connectStatus` | 连接状态位，仅记录 |
+| | bit4 `inReserved` | 保留位 |
+| `[9]` | `uint8 batteryLevel` | 1~100；官方把 0 当未连接 |
+| `[10]` | `uint8 chargeStatus` | `0` 放电 / `1` 充电中 / `2` 已充满；其它值保留读数、充电态记未知 |
+
+反码是这条协议唯一的完整性手段（没有校验和），所以自报 PID 非 0、电量 1~100 必须同时
+成立才采信；命令回显会解出全 0，按未连接处理，查询窗口内不能立即采信。官方 `readState` 只把 `pid==0` 或
+`batteryLevel<=0` 判成 `breakConnect`，并不要求自报身份等于 USB 身份——A5 同族就是
+dongle `3837:100C`、回包自报本体 `41E4:1101/1102`。
+
+### 7.3 实现与证据边界
+
+- 代码：`MchoseK7UltraCodec`（纯解析）、`MchoseK7UltraProtocol`（Feature 查询）、
+  `MchosePlugin` 内的 K7 Ultra 族分派；固定帧、偏移、码表与窗口
+  在 `specs/mchose-k7-ultra.protocols.json`，由 `MchoseK7UltraSpec` 加载。
+- 分类器把精确配对的身份 + `0xFF01/0xFF0B` + Feature ≥21 判为 `MouseK7Ultra`；
+  `5253:1020` 与 A7 V2 Pro+/Ultra+ 共用，必须产品串确认；
+  A5 / K7 都在主插件内按族分流，绝不落到 `MouseV2` 的 `0x11/0x06` WriteOutput 兜底。
+- 官方代码已确认：`newMouseFilters` / `ryMouseFilters` 的 usagePage、`readCommandEntrance`
+  的 `0x11` + `F9 FF×19`、600ms 窗口与最多 6 次读回、`readState` 的
+  `pid==0`/`battery<=0` 未连接判据、`resolveHomeCardConnectionMode` 的 `0/1` 连接映射。
+- 查询窗口内的全零回显不会立即采信；`ReadWindowAsync` 在窗口结束后才把 echo 当未连接，
+  单测覆盖“echo → 有效帧”“只有 echo”“没有 Feature 帧”三条路径。
+- 官方 UI 对 `connectMode=0` 会直接画充电图标；VigilWatt 仍以 `chargeStatus` 为准，
+  不因为有线就推断充电（数据原则：不伪造设备状态）。
+- 只剩 Windows/真机层：实际 `FeatureReportLength` 与承载 report `0x11` 的 collection、
+  设备是否接入/唤醒、以及一次真实读数。协议字段和枚举不再需要靠真机猜。
+- 目录条目已按维护者裁定标 `batteryRead = supported`：证据是官方 M HUB WEB 的
+  `mouseDeviceReadOrder` / `mouseDeviceReadParser` / `readCommandEntrance` 完整实现，
+  不是理论规格。真机读数作为回归，不再作为启用门槛；`support-matrix.md` 已记
+  “官方实现支持（待真机复测）”。
+- 真机验证：插上设备后跑 `python scripts/probe-mchose-k7-ultra.py --yes`；默认只列接口，
+  `--yes` 才发一条官方只读查询，输出电量/充电/连接与原始帧。
+- 本机没有 K7 Ultra；官方实现已核对并作为支持证据，但不要写成“本机已验证”，
+  也不恢复未知接口试探测。
+
+## 8. 身份账本与协议族切换（2026-12-13）
+
+> 方案与验收见 [mchose-vendor-identity-plan.md](../../architecture/mchose-vendor-identity-plan.md)；
+> 本轮盘点见 [2026-12-13-mchose-identity-baseline.md](../../reviews/2026-12-13-mchose-identity-baseline.md)。
+
+### 8.1 唯一身份入口
+
+- 运行时只读 `specs/mchose.identities.json`；`MchoseIdentityResolver` 先查共用指纹，再按
+  VID/PID/usagePage/usage/长度/reportId 匹配 identities。
+- `kind=device` 才能直接给型号；`kind=transport` 只给官方型号或官方 HID 产品名，不声称本体已识别。
+- `sharedBy` 多型号且存在 `identityCommand` 的 transport 先进入 `Pending`；`Pending` 只发
+  `0x0900` 身份查询，不声明能力。
+- `Unknown` / `Ambiguous` 不认领、零写入；`ReportedUnresolved` 显示官方 HID 产品名，不再查询能力。
+- `KnownProtocolByPath` 只在 ExactModel / ReportedModel 后写；路径消失即清空。
+
+### 8.2 keyboard-v3（G87 V3 / G98 V3 / K87 V3）
+
+- 共享接收器 `3837:1015`；`0x0900` 自报 `2029/202A`、`2025/2026`、`2023/2024` 才给型号。
+- G87 V3 已用 PR #138 真机帧（`0x2029`、89%、connect=2）升 active，flags=`0x03`；
+  G98 V3 已用 PR #121 真机帧（`0x2025`、92%、connect=2）升 active，flags=`0x01`。
+- K87 V3 仍缺兄弟机 capture，保持 `candidate`；不要按 G87/G98 的样本猜它的 flags。
+- `keyboardV3.flags` 不再全局写死：flags 按型号落在 `mchose.identities.json`；0x4D builder
+  对 flags `1/3` 都写 XOR 校验。`0x1015` 单独出现时按候选 flags `1/3` 依次试 `0x0900`。
+- 充电码集合是 `3/4/0/2`；其中 `2` 的枚举归属未确认，先按 Unknown，不猜。
+- `3837:1017` 只是待确认假设（AA55 后重枚举别名 / 另一枚举形态 / 固件分支）；
+  `0x1015` 上禁止 AA55，也不假定两个 PID 同时存在。
+
+### 8.3 0x4D 与目录清理
+
+- `0x0900` 身份/电量/充电/连接解析已抽到 `Mchose0x4DFrame`；`Mchose0x4DCodec` 只保留鼠标
+  专用的 DPI/性能/状态事件。
+- 0x4D 族**不校验 checksum**：只校验 report ID / version / 声明长度 / 命令字 / 双偏移 / VID-PID 非零。
+- `41E4:2001`、`3837:100C`、`3837:4245` 只作为 transport；`5253:1020` 降为 candidate，
+  产品串只作 `Inferred` 证据，运行目录与代码都不再有 `productContains` 分支。
+- `MchoseA5Codec` 的 VID/PID/reportId/码表已迁入 `specs/mchose.protocols.json` 的 `mouseA5`。

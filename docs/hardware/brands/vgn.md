@@ -1,7 +1,10 @@
-# VGN 蜻蜓（Dragonfly）2.4G
+# VGN 鼠标、键盘与耳机
 
-> 两个世代、两套协议、两个号段：F1 V5 走 VGN 自家 `0x391D` 的 `kc2` 配置帧，F2 大师+ 走 Compx 号段 `0x3554` 的 `y2` 电量查询。
-> 结论来自官方前端 bundle 与真机验证；改协议代码前先读本文。共用号段的陷阱见 [protocols.md](../protocols.md) §2。
+> 2026-12-24 · [双端目录核验](../reference/vgn-r1.md) · [运行目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json) · [支持矩阵](../support-matrix.md)
+>
+> 网页 174 条、桌面 170 条，去重后 171 组 VID:PID，19 个协议族。13 组可在身份匹配且授权后主动查电量，92 组仅接收，66 组只登记。这是接口覆盖，不能换算为已实测产品数。下文第 6 节列出本轮新增查询和验证边界。
+>
+> [原始协议账本](../reference/vgn-protocols.json) 保留 #125 当时的分类。运行范围用双端快照与独立实现重新核对，共用号段另见 [protocols.md](../protocols.md) §2。
 
 ## 1. F1 V5 Turbo+（`kc2`）
 
@@ -44,6 +47,14 @@ B4 06 00 20 20 60 90 01 20 03 40 06 80 0C 00 19 01 06 00 05 A4 50 C3 ...
 同一只鼠标插线后会换 PID（`1A23` → `1026`）并少掉那个 33 字节接口，**两个 PID 都要认**，否则充电期间设备会从列表里消失。
 本机验证到电量与充电位；不同固件、其它蜻蜓型号未验证。
 
+### 1.4 R2 鼠标身份目录与蜻蜓 3 Turbo+
+
+[鼠标目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json) 按 [R1 网页快照](../reference/vgn-web.json) 收录 KC2 23、Y2 29、F1-PM 9 条。鼠标表 query 缺失时不主动查询，另有明确 listen 规则时可只读接收，不按名称或接收器继承能力。五条查询路径仍受插件开关、会话许可和接口判据限制。仅登记的 Y2 / F1-PM 身份若命中 3554、FF02/0002、17/17，也不应由 Pulsar 兜底查询。未覆盖 3554 下的其它产品。
+
+新增 391D:1A21 在桌面与网页表均为 Dragonfly 3 Turbo+，接口 mi_01。与 [PhoneBox 真机记录](https://github.com/ersinkoc/phonebox/blob/f5b32cde5757855e5f9051d9ff01dfa553249e26/agent/PhoneBox.Agent/BatteryMonitor.Vgn.cs) 交叉核对。只接受 FFC1/0001、64/64 的目标集合，已知输出 ID 必须是 B3。只发一次 B3 06，禁用 F1 V5 的备用 ID。仅接受 64 字节 B4 06，整帧偏移 20 取低七位，按上游保守接受 1–100，0 暂无读数。充电状态保持未知。1024 有线身份不继承。所有 VGN 设备不再按连续读失败次数标离线，保留接口拔除处理，静默时旧值可能继续显示。
+
+**指针遥测边界**。网页 KC2 的 06 应答按有线或无线读取载荷 [2] 或 [3] 的高四位，属于回报率编码。E2 事件 [5] 和 [6] 是当前 DPI 索引及回报率码。Y2 / F1-PM 的 updateMouseInfo 读取 flashData 的 CurrentDPI，并对 flashData[0] 做回报率转换，未包含在 BatteryLevel 中。未核实型号码表、会话条件和档位对应值，本轮不增加配置区读取，不把索引当 Hz 或 DPI。
+
 ## 2. F2 大师+（`y2`）
 
 ### 2.1 接口与来源
@@ -53,6 +64,8 @@ B4 06 00 20 20 60 90 01 20 03 40 06 80 0C 00 19 01 06 00 05 A4 50 C3 ...
 
 **这颗 dongle 不是 `0x391D`**——`0x3554` 是 Compx 共用号段，狼蛛 F99 Pro（`3554:FA09`）也在这段里，
 所以不能按 VID 认领，必须带 usage 与长度：`0xFF02 / 0x0002`，17 字节双向，report ID 固定 `0x08`（写别的 ID 会被驱动直接拒）。
+Pulsar 的宽候选会与这条精确身份重叠，因此 Pulsar 侧显式排除 VGN y2；VGN 关闭时该接口保持无人认领，
+不得回退到派世查询。对应离线验收见 `PulsarVgnCandidateConflictTests`。
 
 ### 2.2 帧
 
@@ -87,6 +100,8 @@ payload[15] = (crc - reportId) & 0xFF
 
 ## 3. V98 Pro 键盘（`320F:5088`）—— 贡献者声明，本机未复测
 
+**身份限制**：官方网页表有七个型号共用此接收器和集合。仅当产品串对应 VGN V98 PRO（可带 2.4G Dongle 后缀）、MI_01&Col01、输出 ID 04、输入输出同为 17 或 64 字节时查询。通用产品串可能因此不显示。S99、V98pro V2、Rainy75 与空字符串均不继承。
+
 厂商集合 `0xFF1C / 0x0092`，输出 ≥17 字节；键盘不发心跳，必须主动查。
 
 ```
@@ -94,17 +109,40 @@ payload[15] = (crc - reportId) & 0xFF
 收  04 …  [3]=0x1A（电量帧标志）  [8]=电量%  [9]=充电标志
 ```
 
-回包里 `[3] != 0x1A` 的一律丢弃——命令回显、灯效/键位数据都会落到同一接口。
+运行时要求完整 04 00 00 1A 06 前缀并排除请求回显。参考 MyFinder 的慢响应记录，等待上限调到 2.5 秒。
 会写帧，与蜻蜓共用 `PluginEnabled["Vgn"]`、默认关，只在 60 秒主轮询里查。
 
 ## 4. 插线后的双接口去重
 
-同一只鼠标插线时接收器与本体两条接口同时在场，两条都认领会变成两行互相矛盾的读数（一行充电中、一行还是插线前的旧电量）。
+以下只适用于 F1 V5 和 F2 大师+。同一只鼠标插线时接收器与本体两条接口同时在场，两条都认领会变成两行互相矛盾的读数（一行充电中、一行还是插线前的旧电量）。
 `VgnDevicePairing.WirelessPathsToSkip` 按**序列号**配对（同一只设备的两条接口报同一个 SN），只保留插线那条——只有它带充电状态；
 用户真有两台同型号鼠标时 SN 不同，不会被误合并。基类通过 `SkipPathsForThisPass` 钩子把这些路径从本轮摘掉。
 
 ## 5. 写入与开关
 
-两套协议都要写帧（kc2 发配置帧、y2 发 `BatteryLevel` 查询），所以品牌开关 `PluginEnabled["Vgn"]` **默认关闭**，
-插件开关即写入授权（见 [safety.md](../safety.md) §3.1）。y2 的 15 秒发现节拍由 `ProbeCooldown = 20 秒` 兜住，
-睡着时不会被反复戳；kc2 只走 60 秒主轮询。
+插件默认关闭。启用后，主动路径仅允许 BatteryRead，新路径在发送前再次核对句柄报告类型、ID 与完整位数。Feature 的 Set 和 Get 分别经过会话授权。无自动切换设备模式、写配置、递归重试或蓝牙探测。静默、休眠、错误及授权撤销均不作为离线证据。
+
+被动路径用 OpenRead，探测期最多读取四次，每次 100 ms。收到有效帧才认领，之后由监听线程读取。主轮询不抢读。若设备只应答官方驱动查询，单独运行 VigilWatt 可能一直没有读数。共享型号不继承充电、连接方式、DPI、回报率或其他能力。
+
+## 6. 新增查询与依据
+
+[桌面包](https://cdn.vgnclub.com/vgn/driver/vhub/VGN_VHUB_4.0.11.zip) SHA-256 与 R1 相同。解包读取 dist/renderer/assets/home-BDI0GBuB.js，SHA-256 为 `6f7520672840a854e638b6e37caa21846ad3b443f3fb10839d5237e937fd62c2`。以下下标均含 Windows Report ID。三种 Feature 均为 65 字节、ID 0，命令在 [1]，校验在 [8]，余位补零。未执行安装程序，未在本项目连接真机。
+
+| 型号与 VID:PID | 查询及解析 | 独立证据 |
+|---|---|---|
+| Dragonfly 3 Ultra 391D:1A25、1028 | F7 读接收器 [3]，休眠 [5] 非零时丢弃。8A 读有线 [2]。官方 23474、23591、24455 行 | [Linux 项目实测表](https://github.com/hoangtl2/vgn-hub-linux/blob/2b93e8706c08d1a909a7ed03f47a6b435df7d2e2/README.md)、[解析](https://github.com/hoangtl2/vgn-hub-linux/blob/2b93e8706c08d1a909a7ed03f47a6b435df7d2e2/vgn_hub/protocols/ry_mouse.py)、[X-Battery](https://github.com/youmikk/X-Battery/blob/7eec9f8e0256be766cbb644179c56d3dd5496b42/src/backends/vgn_ry.rs) |
+| Dragonfly 3 Pro Max 391D:1A04 | F7，状态、百分比和休眠按接收器判断 | [MyFinder 贡献者对照 91–92%](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_ry_ms.py) |
+| Neon75 Air 391D:2A05 | F7 读 [2]，要求已配对键盘、在线且不在更新。官方 17328 行 | [BrimDeck 转引实测](https://github.com/MoFeng2223/BrimDeck/blob/5b2deaef870b5387518df7e44d2f7468b61e68f5/src/BrimDeck.Core/Brands/RongyuanStatus.cs)，插线可能跳至 100%，不推断充电 |
+| Falcon 3 Extreme 391D:1A2A | 仅 REV_0129、产品串 Falcon 3 Extreme、MI_00&Col03、FFA0/0002，64 字节 A0 02 25 → A1 02 25 [3]。官方 37611、38406 行 | [#912](https://github.com/wushuai0802/myfinder-device-battery/issues/912) 87% 实测，排除 33 字节变体 |
+| V98 Pro V3 258A:024F | 20 字节 13 4A 01，校验前 19 字节和，[5] 电量，[6] 高半字节 0/1 区分充电。官方 16070、16225 行 | [#190](https://github.com/wushuai0802/myfinder-device-battery/issues/190) 99% 插拔对照，测试含实帧 |
+| V98 Pro V4 391D:2A03 | 64 字节 09 87 直接查询，[7] 电量。官方 35657 行。无 66 分包回退 | [#530](https://github.com/wushuai0802/myfinder-device-battery/issues/530) 57% 反馈、[上游解析](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_v4_keyboard.py) |
+
+[项目 #109](https://github.com/evren-oct/vigil-watt/issues/109) 的 1A25 采集是 MI_01&Col04、FFFF/0001、输入/输出/Feature 为 4/0/0，无法验证电量。目标为 MI_01&Col01、FFFF/0002、Feature 65。采集摘要会提示目标集合，绝不在错误接口发包。未纳入用户原始日志。
+
+## 7. 只接收与仅登记
+
+KC2、Y2、F1-PM 复用前述规则。另核对桌面端 King（21844）、LD（37611）、永嘉信（25551）、N87（41575）、微胜（9179）、ZHOU（22918）、Siren V2（28118）及 V3/V4 接收器。耳机分别为 372E:10BB 和 391D:0010，ZHOU 排除请求回显，Siren V2 按十档显示。详见 [MyFinder 的对应实现](https://github.com/wushuai0802/myfinder-device-battery/tree/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers)。被动规则包含根据官方实现构造的测试样例，不能据此认定所有固件能自发上报。
+
+vgn-byMs、flash75、flashextreme、arbit、vgn-kt 五族全部仅登记。缺少可独立核验的读取路径、SDK 交互或分包响应，未试发。其他族未开放的身份包括共享冲突 3554:FA09、报告编号不一致的 391D:2A06、没有型号级实测的 Feature 接口等。新证据须区分接收器和本体，记录 VID:PID、产品串、MI/Col、Usage、报告类型、ID、长度、固件版本与官方读数。
+
+运行 `python scripts/build-vgn-routes.py --check` 校验目录，`python scripts/check-vendor-coverage.py --all --strict` 对照双端身份与证据。原始表和解析规则变更须一起审查，不能仅凭出现于设备表添加查询。

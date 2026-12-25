@@ -3,16 +3,13 @@
 > 历史报告按日期归档；结论已回写专题文档与 BACKLOG。归档只读，不改旧编号。
 > 未修项在 [../BACKLOG.md](../BACKLOG.md)，已关闭项在 [BACKLOG-CLOSED.md](BACKLOG-CLOSED.md)。
 
-## 现行报告
-
-| 报告 | 主题 |
-|---|---|
-| [2026-11-18-betop-p2-design.md](../2026-11-18-betop-p2-design.md) | 北通 P2 协议 JSON 数据化设计说明（已实现） |
-
 ## 归档报告
 
 | 报告 | 主题 |
 |---|---|
+| [2026-11-24-test-project-core-logic-extraction-plan.md](2026-11-24-test-project-core-logic-extraction-plan.md) | 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic（未实施） |
+| [2026-11-23-backlog-triage.md](2026-11-23-backlog-triage.md) | BACKLOG 全量分诊表（2026-11-23） |
+| [2026-11-18-betop-p2-design.md](2026-11-18-betop-p2-design.md) | 北通 P2 协议 JSON 数据化设计说明（已实现） |
 | [2026-10-25-asus-razer-adaptation-review.md](2026-10-25-asus-razer-adaptation-review.md) | 华硕 / 雷蛇适配审查 |
 | [ajazz-thunderobot-2026-10-19.md](ajazz-thunderobot-2026-10-19.md) | 黑爵 / 雷神电量适配审查 |
 | [akg-n9-2026-10-23.md](akg-n9-2026-10-23.md) | AKG N9 Hybrid 改动审查 |

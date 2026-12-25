@@ -76,7 +76,7 @@ private static readonly string[] FrozenOriginalDevices =
     /// <summary>officialDevices 不参与加载，只能直接读同一份内嵌目录。</summary>
     private static JsonObject Catalog()
     {
-        using var stream = typeof(BetopCatalogTests).Assembly.GetManifestResourceStream(CatalogResource)
+        using var stream = typeof(ProtocolSpecLoader).Assembly.GetManifestResourceStream(CatalogResource)
             ?? throw new InvalidOperationException($"嵌入资源缺失: {CatalogResource}");
         return JsonNode.Parse(stream, documentOptions: new JsonDocumentOptions
         {

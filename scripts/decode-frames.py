@@ -8,7 +8,7 @@
 
 只读解析，不碰设备。
 用法: python decode-frames.py <capture.jsonl> [--device bus:1/device:3] [--all]
-例:   python decode-frames.py captures\\mojhon-vendor-frames.jsonl
+例:   python decode-frames.py docs\\hardware\\reference\\captures\\mojhon-vendor-frames.jsonl
 """
 import json
 import sys

@@ -31,6 +31,9 @@ public class DeviceStatus
 
     public required DeviceSource Source { get; init; }
 
+    /// <summary>产生这条状态的 HID 会话；非 HID 或合成状态为 0。</summary>
+    public long SessionId { get; set; }
+
     /// <summary>设备类型（选图标用）；插件/监视器声明，未知时 UI 退回按名字猜。</summary>
     public DeviceKind Kind { get; set; } = DeviceKind.Unknown;
 
@@ -75,6 +78,7 @@ public class DeviceStatus
         Id = Id,
         Name = Name,
         Source = Source,
+        SessionId = SessionId,
         Kind = Kind,
         BatteryPercent = BatteryPercent,
         Charging = Charging,

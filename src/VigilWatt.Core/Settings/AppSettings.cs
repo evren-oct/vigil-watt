@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VigilWatt.Core.Media;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
@@ -118,7 +119,16 @@ public class AppSettings
     /// 注意：纯 bool，老 settings.json 缺该字段时反序列化直接用属性默认值 false，不需要像 <see cref="PluginEnabled"/> 那样手动补键。</summary>
     public bool MonitorSystemBattery { get; set; } = false;
 
+    /// <summary>是否允许联网下载产品图。关闭后只使用本地用户图与已有缓存，不发任何图片请求。</summary>
+    public bool DeviceImagesOnline { get; set; } = true;
+
+    /// <summary>产品图来源偏好。取值见 <see cref="DeviceImageSourceModes"/>：Auto / Domestic / Overseas；未知值按 Auto。</summary>
+    public string DeviceImageSourceMode { get; set; } = DeviceImageSourceModes.Auto;
+
     public Dictionary<string, DeviceCustomization> DeviceCustomizations { get; set; } = new();
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
     /// <summary>用户"永久移除"的设备（黑名单）：Id → 名称与时间。命中则不认领、不探测、不进列表，只能手动解除。
     /// 与 <see cref="DismissedDevices"/> 是两回事：那个是临时的，设备一上线就失效。
@@ -139,6 +149,12 @@ public class AppSettings
 
     /// <summary>按日日志的保留天数，超期文件在启动/跨天时清理；0 = 不清理。**重启生效**（启动时赋给 Log.RetentionDays）。</summary>
     public int LogRetentionDays { get; set; } = 14;
+
+    /// <summary>默认 true：后台稳态扫描只匹配已登记的 HID 设备；启动首轮、插拔变化与手动刷新时才全量匹配。</summary>
+    public bool OnlyMatchRegisteredDevices { get; set; } = true;
+
+    /// <summary>已登记的 HID 设备（VID:PID → 记录）：设备首次入库时写入，供后台扫描过滤无效匹配。</summary>
+    public ConcurrentDictionary<string, RegisteredHidDevice> RegisteredHidDevices { get; set; } = new();
 
     [JsonIgnore]
     private static readonly string SettingsPath = Path.Combine(AppPaths.RootDir, "settings.json");
@@ -163,6 +179,7 @@ public class AppSettings
             if (_cached != null) return _cached;
 
             AppSettings? loaded = null;
+            LastLoadSucceeded = true;
             try
             {
                 if (File.Exists(SettingsPath))
@@ -170,6 +187,7 @@ public class AppSettings
             }
             catch (Exception ex)
             {
+                LastLoadSucceeded = false;
                 Log.Warn($"settings.json 读取失败，用默认配置: {ex.Message}");
             }
 
@@ -178,6 +196,8 @@ public class AppSettings
             _cached.BlockedDevices ??= new ConcurrentDictionary<string, BlockedDevice>();
             _cached.DismissedDevices ??= new ConcurrentDictionary<string, long>();
             _cached.IgnoredDevices ??= new ConcurrentDictionary<string, IgnoredDevice>();
+            _cached.RegisteredHidDevices ??= new ConcurrentDictionary<string, RegisteredHidDevice>();
+            _cached.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(_cached.DeviceImageSourceMode);
 
             // 老 settings.json 缺新插件的开关键时补默认值：反序列化会用 JSON 里的字典**整体替换**默认字典，
             // 缺键的插件会被 DeviceManager/设置页的 TryGetValue 判成"关闭"，新增插件（如 Betop）装上去默认不工作、用户还以为是功能没实现。
@@ -212,33 +232,143 @@ public class AppSettings
         // 删除设备会在轮询线程上"上线即解除标记"顺带 Save，与 UI 线程撞同一份 .tmp 会互相踩掉
         lock (SaveGate)
         {
-            var tmp = SettingsPath + ".tmp";
-            LastSaveError = "";
-            try
+            return SaveLocked(SettingsPath, this, out _);
+        }
+    }
+
+    /// <summary>
+    /// 功 能： 基于最新有效磁盘配置提交单台设备外观补丁。
+    /// 2026/12/19 18:05:00 20211
+    /// </summary>
+    public bool TryUpdateDeviceCustomization(
+        string deviceId, Func<DeviceCustomization, bool> update, out string error)
+    {
+        lock (SaveGate)
+            return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error);
+    }
+
+    internal static bool SaveAt(string path, AppSettings settings, out string error)
+    {
+        lock (SaveGate)
+            return SaveLocked(path, settings, out error);
+    }
+
+    internal static bool TryUpdateDeviceCustomizationAt(
+        string path, AppSettings live, string deviceId,
+        Func<DeviceCustomization, bool> update, out string error)
+    {
+        lock (SaveGate)
+            return TryUpdateDeviceCustomizationLocked(path, live, deviceId, update, out error);
+    }
+
+    private static bool SaveLocked(string path, AppSettings settings, out string error)
+    {
+        LastSaveError = "";
+        error = "";
+        try
+        {
+            ValidateExistingSnapshot(path);
+            WriteSnapshot(path, settings);
+            lock (CacheGate) _cached = settings;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = $"{ex.GetType().Name}: {ex.Message}";
+            LastSaveError = error;
+            Log.Error("settings.json 保存失败", ex);
+            return false;
+        }
+    }
+
+    private static bool TryUpdateDeviceCustomizationLocked(
+        string path, AppSettings live, string deviceId,
+        Func<DeviceCustomization, bool> update, out string error)
+    {
+        LastSaveError = "";
+        error = "";
+        try
+        {
+            AppSettings candidate;
+            if (File.Exists(path))
+                candidate = ReadSnapshot(path);
+            else
+                candidate = Clone(live);
+            candidate.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
+
+            var target = candidate.DeviceCustomizations.TryGetValue(deviceId, out var existing) && existing != null
+                ? existing
+                : new DeviceCustomization();
+            if (update(target))
+                candidate.DeviceCustomizations[deviceId] = target;
+            else
+                candidate.DeviceCustomizations.Remove(deviceId);
+
+            live.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
+            var next = new Dictionary<string, DeviceCustomization>(
+                live.DeviceCustomizations, StringComparer.Ordinal);
+            if (candidate.DeviceCustomizations.TryGetValue(deviceId, out var committed))
+                next[deviceId] = committed;
+            else
+                next.Remove(deviceId);
+
+            WriteSnapshot(path, candidate);
+            live.DeviceCustomizations = next;
+            lock (CacheGate) _cached = live;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = $"{ex.GetType().Name}: {ex.Message}";
+            LastSaveError = error;
+            Log.Error("设备外观配置保存失败", ex);
+            return false;
+        }
+    }
+
+    private static AppSettings ReadSnapshot(string path)
+    {
+        var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOpts)
+            ?? throw new InvalidDataException("settings.json 内容为空。");
+        loaded.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
+        return loaded;
+    }
+
+    private static AppSettings Clone(AppSettings source)
+    {
+        var json = JsonSerializer.Serialize(source, JsonOpts);
+        return JsonSerializer.Deserialize<AppSettings>(json, JsonOpts)
+            ?? throw new InvalidDataException("当前设置快照无法复制。");
+    }
+
+    private static void ValidateExistingSnapshot(string path)
+    {
+        if (File.Exists(path)) _ = ReadSnapshot(path);
+    }
+
+    private static void WriteSnapshot(string path, AppSettings settings)
+    {
+        var tmp = path + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var bytes = new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(settings, JsonOpts));
+            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                var bytes = new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(this, JsonOpts));
-                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    fs.Write(bytes, 0, bytes.Length);
-                    fs.Flush(flushToDisk: true);
-                }
-                File.Move(tmp, SettingsPath, overwrite: true);
-                lock (CacheGate) _cached = this;
-                return true;
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(flushToDisk: true);
             }
-            catch (Exception ex)
-            {
-                // 日志本身可能就写不进去（同一目录），所以把原因同时留在属性里给 UI 弹窗用
-                LastSaveError = $"{ex.GetType().Name}: {ex.Message}";
-                Log.Error("settings.json 保存失败", ex);
-                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* 清不掉临时文件不致命，忽略 */ }
-                return false;
-            }
+            File.Move(tmp, path, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); }
+            catch { /* 清不掉临时文件不致命，保留原始错误。 */ }
         }
     }
 
     /// <summary>最近一次 <see cref="Save"/> 失败的原因（空串 = 没失败过）。
     /// 存在的理由：失败原因要能显示给用户——只写进日志时，日志本身写不进去就彻底失明了。</summary>
     public static string LastSaveError { get; private set; } = "";
+    public static bool LastLoadSucceeded { get; private set; } = true;
 }

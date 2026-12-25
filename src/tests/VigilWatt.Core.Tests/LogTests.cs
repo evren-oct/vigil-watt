@@ -239,4 +239,41 @@ public sealed class LogTests : IDisposable
 
         Assert.True(File.Exists(Path.Combine(dir, "log-error.txt")), "连续失败应写 log-error.txt");
     }
+
+    [Fact]
+    public void 超过每秒上限时限流并写丢弃摘要()
+    {
+        Log.MinLevel = LogLevel.Info;
+
+        for (int i = 0; i < 600; i++) Log.Info($"限流测试-{i}");
+
+        var lines = ReadEventLines();
+        Assert.True(lines.Length < 600, "超限消息应被丢弃");
+        Assert.Contains(lines, l => l.Contains("已限流") && l.Contains("丢弃"));
+        Assert.DoesNotContain(lines, l => l.Contains("限流测试-599"));
+    }
+
+    [Fact]
+    public void 相同消息一秒内只记一条()
+    {
+        Log.MinLevel = LogLevel.Info;
+
+        for (int i = 0; i < 5; i++) Log.Info("重复异常消息");
+
+        Assert.Equal(1, ReadEventLines().Count(l => l.Contains("重复异常消息")));
+    }
+
+    [Fact]
+    public void 达到单文件上限后停止写入并提示()
+    {
+        Log.MinLevel = LogLevel.Info;
+        Log.ConfigureLimitsForTest(1000, 1000, 512);
+
+        for (int i = 0; i < 50; i++) Log.Info($"文件上限-{i}-" + new string('x', 40));
+
+        var lines = ReadEventLines();
+        Assert.Contains(lines, l => l.Contains("当日日志已达上限"));
+        Assert.DoesNotContain(lines, l => l.Contains("文件上限-49"));
+        Assert.True(new FileInfo(AppLog).Length <= 512 + 512, "日志文件不应明显超过单文件上限");
+    }
 }

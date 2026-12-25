@@ -1,3 +1,5 @@
+using VigilWatt.Core.Plugins.Protocol;
+
 namespace VigilWatt.Core.Plugins.Pulsar;
 
 /// <summary>
@@ -8,33 +10,21 @@ namespace VigilWatt.Core.Plugins.Pulsar;
 internal static class PulsarCodec
 {
     /// <summary>厂商集合 mi_01&amp;col05（usage 0xFF02，17 字节双向）的 report ID。</summary>
-    public const byte ReportId = 0x08;
+    public const byte ReportId = Vendor17Frame.DefaultReportId;
 
-    public const int FrameLength = 17;
+    public const int FrameLength = Vendor17Frame.Length;
 
     public const byte CmdStatus = 0x03;
     public const byte CmdPower = 0x04;
 
     /// <summary>校验种子：应答末字节 = 0x55 减去前 16 字节之和（mod 256）。</summary>
-    public const byte ChecksumSeed = 0x55;
+    public const byte ChecksumSeed = Vendor17Frame.ChecksumSeed;
 
     /// <summary>构造命令帧：载荷全 0，末字节放校验。</summary>
-    public static byte[] BuildFrame(byte command)
-    {
-        var frame = new byte[FrameLength];
-        frame[0] = ReportId;
-        frame[1] = command;
-        frame[^1] = Checksum(frame);
-        return frame;
-    }
+    public static byte[] BuildFrame(byte command) => Vendor17Frame.Build(command);
 
     /// <summary>按驱动同款公式算校验（末字节自身不参与）。</summary>
-    public static byte Checksum(ReadOnlySpan<byte> frame)
-    {
-        int sum = 0;
-        for (int i = 0; i < frame.Length - 1; i++) sum += frame[i];
-        return (byte)((ChecksumSeed - sum) & 0xFF);
-    }
+    public static byte Checksum(ReadOnlySpan<byte> frame) => Vendor17Frame.Checksum(frame);
 
     /// <summary>应答必须是同 ID、同命令、校验正确——鼠标休眠时接口可能吐半截帧。</summary>
     public static bool TryParse(byte[] frame, byte expectedCommand, out byte[] payload)

@@ -3,6 +3,7 @@ using VigilWatt.Core.Ble;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins;
+using VigilWatt.Core.Plugins.Compx;
 using VigilWatt.Core.Power;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Storage;
@@ -38,10 +39,13 @@ public sealed class DeviceManager : IDisposable
     private readonly DeviceClaimRegistry _claims = new();
     private readonly ConcurrentDictionary<string, DeviceStatus> _devices = new();
     private readonly ConcurrentDictionary<string, RemainingTimeEstimateResult> _remainingTimeEstimates = new();
+    /// <summary>估算缓存键 =（历史版本, 电量）。两者都没变就没有新信息，不必重扫 90 天（CR-79）。</summary>
+    private readonly ConcurrentDictionary<string, (long Version, int Percent)> _estimateKeys = new();
 
     /// <summary>每台设备"是否已就低电量提醒过"。电量回到阈值之上（或充电）就复位，下次跌破再提醒一次；
     /// 设备条目被移除时也一并清掉（见 <see cref="ExpireTombstones"/> / <see cref="DropDevicesOf"/>，CR-23）。</summary>
     private readonly ConcurrentDictionary<string, bool> _lowBatteryNotified = new();
+    private readonly DeviceSessionRegistry _sessions = new();
     /// <summary>由历史记录补出的离线占位条目（见 <see cref="RestoreOfflineTombstones"/>）；过期剔除时只能删这些，不能误删"在位但读不到"的真实设备。
     /// 用并发字典是因为删除设备在 UI 线程也会摘它，与轮询线程的增删并发。</summary>
     private readonly ConcurrentDictionary<string, byte> _tombstoneIds = new();
@@ -55,6 +59,12 @@ public sealed class DeviceManager : IDisposable
     private Task _currentPoll = Task.CompletedTask;
     private Task _currentDiscovery = Task.CompletedTask;
     private Task _currentReconcile = Task.CompletedTask;
+    /// <summary>首轮必须全量匹配：把启动前已插着的设备（含关闭期间新插的）登记进 RegisteredHidDevices；由主轮询消费。</summary>
+    private int _fullMatchPending;
+    /// <summary>整轮进行中又收到手动全量刷新请求：避免重复排队。</summary>
+    private int _fullMatchQueued;
+    /// <summary>上一次扫描的 HID 接口集合指纹：变化（插拔新设备）时临时全量匹配一轮，避免新设备被过滤挡住。</summary>
+    private string? _lastHidSignature;
 
     /// <summary>单台设备状态有更新（含低电量提醒触发）。</summary>
     public event Action<DeviceStatus>? DeviceUpdated;
@@ -82,7 +92,7 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>反射发现 Core 程序集里的全部插件。新增品牌 = 加一个 IBatteryPlugin 实现类文件，无需改这里。</summary>
-    private static List<IBatteryPlugin> DiscoverPlugins()
+    internal static List<IBatteryPlugin> DiscoverPlugins()
     {
         var list = new List<IBatteryPlugin>();
         foreach (var type in typeof(IBatteryPlugin).Assembly.GetTypes())
@@ -159,6 +169,7 @@ public sealed class DeviceManager : IDisposable
         _classic.Start();
         if (_settings.MonitorSystemBattery) _system.Start();
         RestoreOfflineTombstones();
+        Interlocked.Exchange(ref _fullMatchPending, 1);
         StartTimers();
         Log.Info("DeviceManager 已启动");
     }
@@ -255,6 +266,7 @@ public sealed class DeviceManager : IDisposable
         _pollTimer?.Dispose();
         _sampleTimer?.Dispose();
         _discoveryTimer?.Dispose();
+        _cleanupTimer?.Dispose();   // 漏了它：每次 ApplySettings 都新建一个，旧的等 GC 终结前还会照跑
         // 首扫尽快跑（探测已是并行/短路，不再需要 2 秒缓冲）
         _pollTimer = new Timer(_ => _ = RequestPollAsync(), null,
             TimeSpan.FromMilliseconds(300), TimeSpan.FromMinutes(1));
@@ -276,11 +288,13 @@ public sealed class DeviceManager : IDisposable
     public void ApplySettings()
     {
         ApplySystemBatterySetting();
+        foreach (var plugin in _plugins)
+            if (!IsPluginEnabled(plugin)) plugin.RevokeWrites();
         StartTimers();
         RefreshPresentation();
         // 立刻跑一轮：否则"关掉插件"要等最多 60 秒的下一个轮询才撤掉设备，
-        // 期间列表/托盘仍显示着它，用户会以为开关没生效。
-        _ = RequestPollAsync();
+        // 期间列表/托盘仍显示着它，用户会以为开关没生效。新开插件也要全量匹配才能认领未登记的设备。
+        _ = RequestPollAsync(fullMatch: true);
     }
 
     /// <summary>同步"监控本机电量"开关：关掉时不只是停止读取，还要撤掉设备条目（理由同 <see cref="DropDevicesOf"/>：留条目会带着旧电量继续显示）。</summary>
@@ -296,6 +310,7 @@ public sealed class DeviceManager : IDisposable
         if (_devices.TryRemove(SystemBatteryWatcher.DeviceId, out _))
         {
             _remainingTimeEstimates.TryRemove(SystemBatteryWatcher.DeviceId, out _);
+            _estimateKeys.TryRemove(SystemBatteryWatcher.DeviceId, out _);
             _tombstoneIds.TryRemove(SystemBatteryWatcher.DeviceId, out _);
             _lowBatteryNotified.TryRemove(SystemBatteryWatcher.DeviceId, out _);
             Log.Info("已关闭本机电量监控，移除系统电量条目");
@@ -303,15 +318,98 @@ public sealed class DeviceManager : IDisposable
         }
     }
 
-    /// <summary>手动触发一轮立即轮询（UI 刷新按钮）。返回的 Task 在整轮结束后完成（含 BLE 异步补读）；已有轮次在跑时复用其 Task，不静默丢弃。</summary>
-    public Task RequestPollAsync()
+    /// <summary>手动触发一轮立即轮询（UI 刷新按钮）。返回的 Task 在整轮结束后完成（含 BLE 异步补读）；已有轮次在跑时复用其 Task，不静默丢弃。
+    /// <paramref name="fullMatch"/> = true 时忽略"只匹配已登记设备"过滤，扫描全部 HID 接口（刷新按钮 / 设置保存 / 解除屏蔽）。</summary>
+    public Task RequestPollAsync(bool fullMatch = false)
     {
         lock (_pollSync)
         {
-            if (!_currentPoll.IsCompleted) return _currentPoll;
-            _currentPoll = RunExclusiveAsync(PollOnceAsync);
+            if (!_currentPoll.IsCompleted)
+            {
+                if (!fullMatch) return _currentPoll;
+                if (Interlocked.Exchange(ref _fullMatchQueued, 1) == 0)
+                    _currentPoll = ChainFullPollAsync(_currentPoll);
+                return _currentPoll;
+            }
+            _currentPoll = RunExclusiveAsync(() => PollOnceAsync(fullMatch));
             return _currentPoll;
         }
+    }
+
+    /// <summary>上一轮还在跑时手动点了刷新：等它收尾后立刻补一轮全量匹配，保证刷新按钮真的扫全部接口。</summary>
+    private async Task ChainFullPollAsync(Task previous)
+    {
+        try { await previous.ConfigureAwait(false); }
+        catch { /* 上一轮的异常已由内部兜底，这里只负责接上全量轮 */ }
+        Interlocked.Exchange(ref _fullMatchQueued, 0);
+        await RunExclusiveAsync(() => PollOnceAsync(fullMatch: true)).ConfigureAwait(false);
+    }
+
+    /// <summary>本轮是否全量匹配：显式请求或启动后首轮（把现有设备补登记）都算。</summary>
+    private bool ConsumeFullMatch(bool requested)
+    {
+        if (requested)
+        {
+            Interlocked.Exchange(ref _fullMatchPending, 0);
+            return true;
+        }
+        return Interlocked.Exchange(ref _fullMatchPending, 0) == 1;
+    }
+
+    /// <summary>HID 接口集合是否较上次扫描发生变化（插拔了新设备）。首轮返回 false，由启动全量匹配负责。</summary>
+    private bool CheckHidSetChanged(IReadOnlyList<HidDeviceInfo> hidDevices)
+    {
+        var signature = HidDeviceScanner.SignatureOf(hidDevices);
+        bool changed = _lastHidSignature != null &&
+                       !string.Equals(_lastHidSignature, signature, StringComparison.Ordinal);
+        _lastHidSignature = signature;
+        return changed;
+    }
+
+    /// <summary>后台默认只把已登记的 VID:PID 交给插件；手动刷新 / 关闭过滤开关时才返回全量列表。</summary>
+    private List<HidDeviceInfo> FilterForMatching(IReadOnlyList<HidDeviceInfo> all, bool fullMatch)
+    {
+        var list = all as List<HidDeviceInfo> ?? all.ToList();
+        if (fullMatch || !_settings.OnlyMatchRegisteredDevices) return list;
+
+        // 正在内存里跟踪的设备也算已登记：即使 settings.json 写失败也不能把它们滤掉而误判拔出
+        foreach (var device in _devices.Values)
+        {
+            if (device.Usb is { IsValid: true } usb) RegisterHidDevice(usb, device.DisplayName);
+        }
+
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in _settings.RegisteredHidDevices.Keys) keys.Add(key);
+        // 当前已被插件认领的接口永远保留：空接收器会话、尚未上报过状态的设备不能因过滤被误判拔出
+        foreach (var info in list)
+        {
+            if (_claims.OwnerOf(info.DevicePath) != null)
+                keys.Add(RegisteredHidFilter.KeyOf(info));
+        }
+        var knownPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var info in list)
+        {
+            if (_plugins.Any(plugin => IsPluginEnabled(plugin) && plugin.IsKnownMatchCandidate(info)))
+                knownPaths.Add(info.DevicePath);
+        }
+        return RegisteredHidFilter.Filter(list, keys, knownPaths);
+    }
+
+    /// <summary>把设备认领的接口 VID:PID 记进 settings.json，供后台扫描只匹配已知设备。</summary>
+    private void RegisterHidDevice(DeviceStatus device)
+    {
+        if (device.Usb is { IsValid: true } usb) RegisterHidDevice(usb, device.DisplayName);
+    }
+
+    private void RegisterHidDevice(UsbIdentity usb, string name)
+    {
+        string key = RegisteredHidFilter.KeyOf(usb.VendorId, usb.ProductId);
+        if (_settings.RegisteredHidDevices.ContainsKey(key)) return;
+        if (!_settings.RegisteredHidDevices.TryAdd(key,
+                new RegisteredHidDevice { Name = name, RegisteredAt = DateTimeOffset.Now }))
+            return;
+        Log.Info($"已登记 HID 设备 {key}（{name}）");
+        _settings.Save();
     }
 
     /// <summary>
@@ -325,7 +423,7 @@ public sealed class DeviceManager : IDisposable
         {
             if (!_currentPoll.IsCompleted) return _currentPoll;
             if (!_currentDiscovery.IsCompleted) return _currentDiscovery;
-            _currentDiscovery = RunExclusiveAsync(DiscoverOnlyAsync);
+            _currentDiscovery = RunExclusiveAsync(() => DiscoverOnlyAsync(fullMatch: false));
             return _currentDiscovery;
         }
     }
@@ -349,7 +447,10 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            ReconcileAllEnabled(HidDeviceScanner.Scan());
+            var scan = HidDeviceScanner.ScanEnumeration();
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(scan.Devices);
         }
         catch (Exception ex)
         {
@@ -361,6 +462,7 @@ public sealed class DeviceManager : IDisposable
     /// <summary>对所有启用的插件跑一遍"消失检测"（零写入），返回是否有设备被拆。</summary>
     private bool ReconcileAllEnabled(IReadOnlyList<HidDeviceInfo> hidDevices)
     {
+        CompxSharedIdentity.PruneHandoffs(hidDevices);
         bool changed = false;
         foreach (var plugin in _plugins)
         {
@@ -379,6 +481,15 @@ public sealed class DeviceManager : IDisposable
             }
         }
         return changed;
+    }
+
+    private void ObserveFullEnumeration(HidEnumeration scan)
+    {
+        foreach (var plugin in _plugins)
+        {
+            if (!IsPluginEnabled(plugin)) continue;
+            plugin.ObserveFullEnumeration(scan.Paths, scan.IsComplete);
+        }
     }
 
     /// <summary>把一段 pass 放到线程池并**串行**执行（闸门保证同一时刻只有一段 pass 在动插件）；用 Task.Run 因调用方可能是 UI 线程而 HID 探测是阻塞 I/O。</summary>
@@ -405,6 +516,36 @@ public sealed class DeviceManager : IDisposable
 
     private bool IsPluginEnabled(IBatteryPlugin plugin)
         => IsPluginEnabledByName(plugin.Name, defaultOn: false);
+
+    private DeviceOwnershipSnapshot ResolveOwnership(IReadOnlyList<HidDeviceInfo> devices)
+    {
+        var enabled = _plugins
+            .Where(IsPluginEnabled)
+            .Select(plugin => plugin.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var candidates = devices
+            .GroupBy(device => device.DevicePath, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<DeviceOwnershipCandidate>)group
+                    .SelectMany(device => _plugins
+                        .OfType<BatteryPluginBase>()
+                        .SelectMany(plugin => plugin.GetOwnershipCandidates(device)))
+                    .ToList(),
+                StringComparer.OrdinalIgnoreCase);
+        var snapshot = DeviceOwnershipSnapshot.Resolve(
+            devices, enabled, CompxSharedIdentity.RoutingSnapshot(), candidates);
+        foreach (var decision in snapshot.Decisions)
+        {
+            if (decision.Outcome is DeviceOwnershipOutcome.Unknown or DeviceOwnershipOutcome.Unique) continue;
+            Log.InfoThrottled($"ownership:{decision.DevicePath}:{decision.Outcome}:{decision.RoutedPlugin}",
+                $"设备归属裁决: {decision.DevicePath} 结果={decision.Outcome} " +
+                $"归属={decision.OwnerPlugin ?? "(未确认)"} 路由={decision.RoutedPlugin ?? "(无)"} " +
+                $"原因={decision.Reason}",
+                TimeSpan.FromMinutes(10));
+        }
+        return snapshot;
+    }
 
     /// <summary>按插件名查开关（大小写不敏感）。<paramref name="defaultOn"/> = 没有该开关时的兜底：插件缺 = 关；蓝牙监视器（ble:/btc:）无开关必须放行，否则墓碑恢复会把蓝牙设备全挡掉。</summary>
     private bool IsPluginEnabledByName(string pluginName, bool defaultOn)
@@ -441,6 +582,7 @@ public sealed class DeviceManager : IDisposable
     {
         _devices.TryRemove(id, out _);
         _remainingTimeEstimates.TryRemove(id, out _);
+        _estimateKeys.TryRemove(id, out _);
         _tombstoneIds.TryRemove(id, out _);
         _lowBatteryNotified.TryRemove(id, out _);
     }
@@ -505,7 +647,7 @@ public sealed class DeviceManager : IDisposable
             return false;
         }
         Log.Info($"已解除屏蔽: {removed.Name} ({id})");
-        _ = RequestPollAsync();
+        _ = RequestPollAsync(fullMatch: true);
         return true;
     }
 
@@ -552,15 +694,25 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>只认领、不读电量（见 RequestDiscoveryAsync）。各插件慢探测并行，Upsert 仍在本线程。</summary>
-    private async Task DiscoverOnlyAsync()
+    private async Task DiscoverOnlyAsync(bool fullMatch)
     {
         try
         {
-            var hidDevices = HidDeviceScanner.Scan();
+            var scan = HidDeviceScanner.ScanEnumeration();
+            var hidDevices = scan.Devices;
+            bool hidSetChanged = scan.IsComplete && CheckHidSetChanged(hidDevices);
 
             // 先对所有启用的插件做"消失检测"（零写入）。不进 15 秒节拍的插件（罗技/北通/AULA/GANSS）
             // 本来要等 60 秒主轮询才拆会话，拔掉后条目一直显示在线。
-            ReconcileAllEnabled(hidDevices);
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(hidDevices);
+
+            // 启动首轮的全量匹配留给主轮询消费：发现节拍只认领快发现插件，不能把主轮询的补登记吃掉
+            var matchDevices = FilterForMatching(hidDevices, fullMatch || hidSetChanged);
+            var ownership = ResolveOwnership(matchDevices);
+            // 接口集合变了（新插设备）：立刻让主轮询补一轮全量，非快发现插件才能认领到新设备
+            if (hidSetChanged) _ = RequestPollAsync(fullMatch: true);
 
             var tasks = new List<Task<IReadOnlyList<DeviceStatus>>>();
             foreach (var plugin in _plugins)
@@ -569,7 +721,9 @@ public sealed class DeviceManager : IDisposable
                 // 其余会写帧的插件仍只吃 60 秒主轮询，避免成倍抬高写入频率。
                 if (!plugin.SupportsFastDiscovery && !plugin.SupportsDiscoveryProbe) continue;
                 if (!IsPluginEnabled(plugin)) continue;
-                tasks.Add(AttachSafeAsync(plugin, hidDevices, "快速发现"));
+                if (!scan.IsComplete || scan.Paths.Count == 0) continue;
+                tasks.Add(AttachSafeAsync(
+                    plugin, ownership.ForPlugin(matchDevices, plugin.Name), "快速发现"));
             }
 
             var results = await Task.WhenAll(tasks).ConfigureAwait(false);
@@ -602,11 +756,21 @@ public sealed class DeviceManager : IDisposable
         }
     }
 
-    private async Task PollOnceAsync()
+    private async Task PollOnceAsync(bool fullMatch)
     {
         try
         {
-            var hidDevices = HidDeviceScanner.Scan();
+            var scan = HidDeviceScanner.ScanEnumeration();
+            var hidDevices = scan.Devices;
+            bool hidSetChanged = scan.IsComplete && CheckHidSetChanged(hidDevices);
+
+            // 消失检测用全量列表：过滤后的列表可能为空，不能把"没登记"误当成"全拔了"
+            ObserveFullEnumeration(scan);
+            if (scan.IsComplete)
+                ReconcileAllEnabled(hidDevices);
+            bool matchAll = ConsumeFullMatch(fullMatch) || hidSetChanged;
+            var matchDevices = FilterForMatching(hidDevices, matchAll);
+            var ownership = ResolveOwnership(matchDevices);
 
             var attachTasks = new List<Task<(IBatteryPlugin Plugin, IReadOnlyList<DeviceStatus> Claimed)>>();
             foreach (var plugin in _plugins)
@@ -621,7 +785,9 @@ public sealed class DeviceManager : IDisposable
                         DropDevicesOf(plugin.Name);
                         continue;
                     }
-                    attachTasks.Add(AttachLabeledAsync(plugin, hidDevices));
+                    if (scan.IsComplete && scan.Paths.Count > 0)
+                        attachTasks.Add(AttachLabeledAsync(
+                            plugin, ownership.ForPlugin(matchDevices, plugin.Name)));
                 }
                 catch (Exception ex)
                 {
@@ -663,7 +829,7 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
-            return await plugin.AttachAsync(hidDevices, _claims).ConfigureAwait(false);
+            return await plugin.AttachAsync(hidDevices, _claims, reconcile: false).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -714,6 +880,10 @@ public sealed class DeviceManager : IDisposable
 
     private void Upsert(DeviceStatus incoming)
     {
+        string owner = OwnerOf(incoming.Id);
+        if (owner.Length > 0 && !IsPluginEnabledByName(owner, defaultOn: true)) return;
+        if (incoming.SessionId != 0 && !_sessions.Accept(incoming.Id, incoming.SessionId)) return;
+
         // 同一台设备的经典/LE 端点会各报一次（手机最明显），先收敛成一条再走后面的流程
         if (AbsorbDualChannel(ref incoming)) return;
 
@@ -731,26 +901,25 @@ public sealed class DeviceManager : IDisposable
         // 后续再比较就变成"同一对象和自己比"，changed 恒为假（历史即写 / DeviceUpdated / 骤降保护全失效）。
         // 所以先快照 incoming 当"新值"，库里存的始终是独立副本当"旧值"——详见 docs/project/architecture.md §6。
         var snapshot = incoming.Clone();
+        RegisterHidDevice(snapshot);
         var status = _devices.GetOrAdd(incoming.Id, snapshot);
         bool isNew = ReferenceEquals(status, snapshot);
 
-        // 新设备立即通知 UI（watcher/插件首轮上报不等下一分钟轮询）
-        if (isNew)
+        int? previousPercent;
+        bool changed, presentationChanged;
+        // 旧任务可能在入口检查后被挂起，必须与同一设备的状态合并一起复核。
+        lock (status)
         {
-            DevicesChanged?.Invoke();
-            DeviceUpdated?.Invoke(status);
+            if (!_sessions.Accept(snapshot.Id, snapshot.SessionId)) return;
+            previousPercent = isNew ? null : status.BatteryPercent;
+            changed = isNew || DeviceChangeDetector.HasChanged(status, snapshot);
+            presentationChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot)
+                || DeviceChangeDetector.HasConnectionChanged(status, snapshot)
+                || DeviceStatusMerger.IdentityChanged(status, snapshot)
+                || (snapshot.Kind != DeviceKind.Unknown && status.Kind != snapshot.Kind);
+            DeviceStatusMerger.Apply(status, snapshot);
         }
-
-        int? previousPercent = isNew ? null : status.BatteryPercent;
-        var previousKind = status.Kind;
-
-        bool changed = DeviceChangeDetector.HasChanged(status, snapshot);
-        // 指针遥测只影响 UI 刷新，**不参与** changed：否则 DPI 一变就写出一条电量采样
-        bool pointerChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot);
-        // 连接方式同理：插拔线只该刷新徽标，不该写采样
-        bool connectionChanged = DeviceChangeDetector.HasConnectionChanged(status, snapshot);
-        // 原地同步（Kind/Protocol 的"声明覆盖猜测"规则见 DeviceStatusMerger）
-        DeviceStatusMerger.Apply(status, snapshot);
+        if (isNew) DevicesChanged?.Invoke();
 
         // 占位条目一旦被真实来源接管（重新上线），就不再按占位规则过期剔除
         if (status.IsOnline) _tombstoneIds.TryRemove(status.Id, out _);
@@ -765,7 +934,7 @@ public sealed class DeviceManager : IDisposable
                 _history.Insert(DeviceCustomizationResolver.ApplyName(status, _settings.DeviceCustomizations));
             DeviceUpdated?.Invoke(status);
         }
-        else if (pointerChanged || connectionChanged || status.Kind != previousKind)
+        else if (presentationChanged)
         {
             // 类型后解析出来（Unknown → Mouse）、或只有指针遥测/连接方式变了：换图标/刷新读数，但不写历史
             DeviceUpdated?.Invoke(status);
@@ -810,6 +979,7 @@ public sealed class DeviceManager : IDisposable
         {
             _tombstoneIds.TryRemove(ble.Id, out _);
             _remainingTimeEstimates.TryRemove(ble.Id, out _);
+            _estimateKeys.TryRemove(ble.Id, out _);
             _lowBatteryNotified.TryRemove(ble.Id, out _);
             Log.Info($"蓝牙双通道合并: {incoming.DisplayName}（丢弃 LE 端点）");
             DevicesChanged?.Invoke();
@@ -831,23 +1001,42 @@ public sealed class DeviceManager : IDisposable
     {
         try
         {
+            // 开关只管过显示，后台照样每台每分钟扫一遍 90 天历史；关掉就必须一次都不查（CR-79）
+            if (!_settings.RemainingTimeEstimateEnabled)
+            {
+                _estimateKeys.TryRemove(device.Id, out _);   // 重新打开时立刻重算，不留旧值
+                return;
+            }
+
+            // 先判后查：墓碑与无读数设备查了也是 MissingReading
+            if (device.BatteryPercent is not { } percent)
+            {
+                _estimateKeys.TryRemove(device.Id, out _);
+                PublishEstimate(device, new(null, RemainingTimeUnavailableReason.MissingReading), notify);
+                return;
+            }
+
+            var key = (_history.VersionOf(device.Id), percent);
+            if (_estimateKeys.TryGetValue(device.Id, out var priorKey) && priorKey == key) return;
+            _estimateKeys[device.Id] = key;
+
             var now = DateTimeOffset.UtcNow;
-            var samples = _history.Query(device.Id, now - RemainingTimeEstimator.Window, now);
-            var result = device.BatteryPercent is { } percent
-                ? RemainingTimeEstimator.Evaluate(samples, percent, now)
-                : new(null, RemainingTimeUnavailableReason.MissingReading);
-            bool changed = !_remainingTimeEstimates.TryGetValue(device.Id, out var prior) || prior != result;
-            _remainingTimeEstimates[device.Id] = result;
-            if (notify && changed) DeviceUpdated?.Invoke(device);
+            var scan = _history.ScanDischarge(device.Id, now - RemainingTimeEstimator.Window, now);
+            PublishEstimate(device, RemainingTimeEstimator.Evaluate(scan, percent), notify);
         }
         catch (Exception ex)
         {
             Log.Error($"剩余时间估算失败: {device.DisplayName}", ex);
-            var failure = new RemainingTimeEstimateResult(null, RemainingTimeUnavailableReason.InvalidHistory);
-            bool changed = !_remainingTimeEstimates.TryGetValue(device.Id, out var prior) || prior != failure;
-            _remainingTimeEstimates[device.Id] = failure;
-            if (notify && changed) DeviceUpdated?.Invoke(device);
+            PublishEstimate(device, new(null, RemainingTimeUnavailableReason.InvalidHistory), notify);
         }
+    }
+
+    /// <summary>写入估算结果；结果变了才通知 UI（同一轮 N 台设备各发一次会把界面刷爆）。</summary>
+    private void PublishEstimate(DeviceStatus device, RemainingTimeEstimateResult result, bool notify)
+    {
+        bool changed = !_remainingTimeEstimates.TryGetValue(device.Id, out var prior) || prior != result;
+        _remainingTimeEstimates[device.Id] = result;
+        if (notify && changed) DeviceUpdated?.Invoke(device);
     }
 
     /// <summary>低电量提醒的骤降保护阈值（百分点）：降幅超过它先暂缓提醒，等下次读数确认。</summary>

@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using VigilWatt.Core.Plugins;
 
 namespace VigilWatt.Core.Hid;
 
@@ -60,6 +62,8 @@ public sealed class HidDeviceInfo
 
     private HidDeviceHandle OpenCore(uint access)
     {
+        if (HidDeviceHandle.IsWritePending(DevicePath))
+            throw new IOException("同一路径的上次 HID 写入尚未结束");
         var handle = NativeHid.CreateFileW(
             DevicePath,
             access,
@@ -97,10 +101,31 @@ public sealed class HidDeviceInfo
 /// <summary>已打开的 HID 设备句柄，封装 feature/input/output 报文读写。</summary>
 public sealed class HidDeviceHandle : IDisposable
 {
-    private readonly FileStream? _stream;
-    private readonly SafeFileHandle _handle;
+    private static long _nextSessionId;
+    // 释放句柄并不证明在途请求已经完成，跨插件和重开都要等原任务结束。
+    private static readonly ConcurrentDictionary<string, long> PendingWrites = new(StringComparer.OrdinalIgnoreCase);
+    internal static bool IsWritePending(string path) => PendingWrites.ContainsKey(path);
+    private readonly Stream? _stream;
+    private readonly SafeFileHandle? _handle;
+    private readonly byte? _outputReportIdOverride;
+    private readonly bool _hasOutputReportIdOverride;
+    private readonly object _ioSync = new();
+    private Func<ActiveOperation, bool>? _operationPolicy;
+    private Task? _inflightWrite;
+    private int _sessionState;
+    private int _disposed;
 
     public HidDeviceInfo Info { get; }
+    public long SessionId { get; } = Interlocked.Increment(ref _nextSessionId);
+    public bool IsDisposed => Volatile.Read(ref _disposed) != 0;
+    public bool IsQuarantined
+    {
+        get { lock (_ioSync) return _sessionState == 2; }
+    }
+    public bool HasInflightWrite
+    {
+        get { lock (_ioSync) return _inflightWrite is not null; }
+    }
 
     internal HidDeviceHandle(HidDeviceInfo info, FileStream stream)
     {
@@ -109,45 +134,124 @@ public sealed class HidDeviceHandle : IDisposable
         _handle = stream.SafeFileHandle;
     }
 
+    internal HidDeviceHandle(HidDeviceInfo info, Stream stream)
+    {
+        Info = info;
+        _stream = stream;
+    }
+
+    internal HidDeviceHandle(HidDeviceInfo info, Stream stream, SafeFileHandle handle)
+        : this(info, stream)
+    {
+        _handle = handle;
+    }
+
+    internal HidDeviceHandle(HidDeviceInfo info, Stream stream, byte? outputReportId)
+        : this(info, stream)
+    {
+        _outputReportIdOverride = outputReportId;
+        _hasOutputReportIdOverride = true;
+    }
+
     internal HidDeviceHandle(HidDeviceInfo info, SafeFileHandle handle)
     {
         Info = info;
         _handle = handle;
     }
 
+    /// <summary>授权只对当前句柄有效。</summary>
+    public void Authorize(Func<ActiveOperation, bool> policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        lock (_ioSync)
+        {
+            if (IsDisposed) throw new ObjectDisposedException(nameof(HidDeviceHandle));
+            _operationPolicy = policy;
+        }
+    }
+
+    /// <summary>撤销后续主机发起操作；已经在提交的一帧先线性化完成。</summary>
+    public void RevokeAuthorization()
+    {
+        Interlocked.Exchange(ref _operationPolicy, null);
+    }
+
+    /// <summary>该操作此刻是否仍允许在当前有效会话提交。</summary>
+    public bool IsOperationAllowed(ActiveOperation operation)
+    {
+        lock (_ioSync) return CanStart(operation);
+    }
+
+    /// <summary>从当前句柄重新读取描述符。编号和报文长度必须同时成立，不能用输入 ID 推测输出。</summary>
+    internal bool HasReport(NativeHid.HIDP_REPORT_TYPE type, byte reportId, int bytes)
+    {
+        lock (_ioSync)
+        {
+            if (IsDisposed || _handle is null || !NativeHid.HidD_GetPreparsedData(_handle, out var data))
+                return false;
+            try
+            {
+                var caps = new NativeHid.HIDP_CAPS();
+                if (NativeHid.HidP_GetCaps(data, ref caps) != NativeHid.HIDP_STATUS_SUCCESS ||
+                    caps.UsagePage != Info.UsagePage || caps.Usage != Info.Usage) return false;
+                int length = type switch
+                {
+                    NativeHid.HIDP_REPORT_TYPE.HidP_Feature => caps.FeatureReportByteLength,
+                    NativeHid.HIDP_REPORT_TYPE.HidP_Output => caps.OutputReportByteLength,
+                    _ => caps.InputReportByteLength,
+                };
+                if (length != bytes) return false;
+                var fields = NativeHid.ReadFields(data, type);
+                return fields.Count > 0 && fields.All(f => f.ReportId == reportId) &&
+                    fields.Sum(f => (long)f.BitSize * f.ReportCount) == (bytes - 1) * 8;
+            }
+            finally { NativeHid.HidD_FreePreparsedData(data); }
+        }
+    }
+
     /// <summary>读 feature report（HidD 同步调用，自带设备层超时）；buffer[0] 是 report ID。</summary>
-    public byte[]? GetFeature(byte reportId, int? reportLength = null)
-        => GetFeature(reportId, out _, reportLength);
+    public byte[]? GetFeature(byte reportId, ActiveOperation operation, int? reportLength = null)
+        => GetFeature(reportId, operation, out _, reportLength);
 
     /// <summary>
     /// 同上，失败时给出 Win32 错误码。<paramref name="reportLength"/> 指定单条报文长度（默认接口最大长度）：
     /// 同一 collection 里常混着长短不同的 report，按最大长度读会拿到错位的数据。
     /// </summary>
-    public byte[]? GetFeature(byte reportId, out int error, int? reportLength = null)
+    public byte[]? GetFeature(
+        byte reportId, ActiveOperation operation, out int error, int? reportLength = null)
     {
         error = 0;
+        if (_handle is null) return null;
         ushort len = (ushort)(reportLength ?? Info.FeatureReportLength);
         if (len == 0) return null;
         if (len > Info.FeatureReportLength) throw new ArgumentOutOfRangeException(nameof(reportLength));
 
-        var buffer = new byte[len];
-        buffer[0] = reportId;
-        if (!NativeHid.HidD_GetFeature(_handle, buffer, len))
+        lock (_ioSync)
         {
-            error = Marshal.GetLastWin32Error();
-            return null;
+            if (!CanStart(operation)) return null;
+            var buffer = new byte[len];
+            buffer[0] = reportId;
+            if (!NativeHid.HidD_GetFeature(_handle, buffer, len))
+            {
+                error = Marshal.GetLastWin32Error();
+                return null;
+            }
+            return buffer;
         }
-        return buffer;
     }
 
     /// <summary>通过控制传输读取指定输入报告；部分设备不向中断输入端点推送状态。</summary>
-    public byte[]? GetInputReport(byte reportId)
+    public byte[]? GetInputReport(byte reportId, ActiveOperation operation)
     {
         ushort length = Info.InputReportLength;
-        if (_stream == null || length == 0) return null;
-        var buffer = new byte[length];
-        buffer[0] = reportId;
-        return NativeHid.HidD_GetInputReport(_handle, buffer, length) ? buffer : null;
+        if (_stream == null || _handle is null || length == 0) return null;
+        lock (_ioSync)
+        {
+            if (!CanStart(operation)) return null;
+            var buffer = new byte[length];
+            buffer[0] = reportId;
+            return NativeHid.HidD_GetInputReport(_handle, buffer, length) ? buffer : null;
+        }
     }
 
     /// <summary>
@@ -157,6 +261,8 @@ public sealed class HidDeviceHandle : IDisposable
     /// </summary>
     public byte? GetOutputReportId()
     {
+        if (_hasOutputReportIdOverride) return _outputReportIdOverride;
+        if (_handle is null) return null;
         if (!NativeHid.HidD_GetPreparsedData(_handle, out var preparsed)) return null;
         try
         {
@@ -183,25 +289,78 @@ public sealed class HidDeviceHandle : IDisposable
     /// 但索尼 INZONE 这类只认控制传输——写中断端点时设备会把报文**原样回显**，
     /// 看上去像"有应答"，实际是假阳性（2026-10-24 H9 II 实测，见 docs/hardware/devices/inzone-h9.md）。
     /// </summary>
-    public bool SendOutputReport(byte[] report)
+    public bool SendOutputReport(byte[] report, ActiveOperation operation)
+        => SendOutputReportDetailed(report, operation) == HidWriteOutcome.Completed;
+
+    /// <summary>同步 SET_REPORT 的显式终态；false 不得在未确认未发送时转走备用通道。</summary>
+    public HidWriteOutcome SendOutputReportDetailed(byte[] report, ActiveOperation operation)
     {
-        if (_stream == null || Info.OutputReportLength == 0) return false;
-        var buffer = new byte[Info.OutputReportLength];
-        Array.Copy(report, 0, buffer, 0, Math.Min(report.Length, buffer.Length));
-        return NativeHid.HidD_SetOutputReport(_handle, buffer, (uint)buffer.Length);
+        lock (_ioSync)
+        {
+            if (_stream == null || _handle is null || Info.OutputReportLength == 0)
+                return HidWriteOutcome.NotAttempted;
+            if (!CanStart(operation))
+                return _sessionState == 0 ? HidWriteOutcome.NotAttempted : HidWriteOutcome.Quarantined;
+
+            _sessionState = 1;
+            var buffer = new byte[Info.OutputReportLength];
+            Array.Copy(report, 0, buffer, 0, Math.Min(report.Length, buffer.Length));
+            try
+            {
+                if (NativeHid.HidD_SetOutputReport(_handle, buffer, (uint)buffer.Length))
+                {
+                    _sessionState = 0;
+                    return HidWriteOutcome.Completed;
+                }
+            }
+            catch (Exception ex)
+            {
+                Utils.Log.Warn($"SendOutputReport 异常: {ex.Message}");
+            }
+
+            _sessionState = 2;
+            return HidWriteOutcome.InFlightUnknown;
+        }
     }
 
     /// <summary>发 feature report；<paramref name="reportLength"/> 含 report ID，默认接口最大长度。</summary>
-    public bool SetFeature(byte reportId, byte[] payload, int? reportLength = null)
+    public bool SetFeature(
+        byte reportId, byte[] payload, ActiveOperation operation, int? reportLength = null)
+        => SetFeatureDetailed(reportId, payload, operation, reportLength) == HidWriteOutcome.Completed;
+
+    public HidWriteOutcome SetFeatureDetailed(
+        byte reportId, byte[] payload, ActiveOperation operation, int? reportLength = null)
     {
+        if (_handle is null) return HidWriteOutcome.NotAttempted;
         ushort len = (ushort)(reportLength ?? Info.FeatureReportLength);
-        if (len == 0) return false;
+        if (len == 0) return HidWriteOutcome.NotAttempted;
         if (len > Info.FeatureReportLength) throw new ArgumentOutOfRangeException(nameof(reportLength));
 
-        var buffer = new byte[len];
-        buffer[0] = reportId;
-        Array.Copy(payload, 0, buffer, 1, Math.Min(payload.Length, len - 1));
-        return NativeHid.HidD_SetFeature(_handle, buffer, len);
+        lock (_ioSync)
+        {
+            if (!CanStart(operation))
+                return _sessionState == 0 ? HidWriteOutcome.NotAttempted : HidWriteOutcome.Quarantined;
+
+            _sessionState = 1;
+            var buffer = new byte[len];
+            buffer[0] = reportId;
+            Array.Copy(payload, 0, buffer, 1, Math.Min(payload.Length, len - 1));
+            try
+            {
+                if (NativeHid.HidD_SetFeature(_handle, buffer, len))
+                {
+                    _sessionState = 0;
+                    return HidWriteOutcome.Completed;
+                }
+            }
+            catch (Exception ex)
+            {
+                Utils.Log.Warn($"SetFeature 异常: {ex.Message}");
+            }
+
+            _sessionState = 2;
+            return HidWriteOutcome.InFlightUnknown;
+        }
     }
 
     /// <summary>
@@ -209,24 +368,98 @@ public sealed class HidDeviceHandle : IDisposable
     /// <paramref name="quiet"/> = true 时不把失败记成 WARN——调用方已知该失败是**预期结果**（如探测不属于本协议的通道，写失败正是"不是这条通道"的判据）。
     /// **别用它掩盖真正的写入故障。**
     /// </summary>
-    public bool WriteOutput(byte[] report, TimeSpan timeout, bool quiet = false)
+    public bool WriteOutput(
+        byte[] report, TimeSpan timeout, ActiveOperation operation, bool quiet = false)
+        => WriteOutputDetailed(report, timeout, operation, quiet).Completed;
+
+    /// <summary>异步 OUTPUT 写终态；未知终态隔离到新会话，旧任务未结束不得重建。</summary>
+    public HidWriteResult WriteOutputDetailed(
+        byte[] report, TimeSpan timeout, ActiveOperation operation, bool quiet = false)
     {
-        if (_stream == null) return false;
-        try
+        Task writeTask;
+        lock (_ioSync)
         {
-            var writeTask = _stream.WriteAsync(report, 0, report.Length);
-            writeTask.Wait(timeout);
-            if (!writeTask.IsCompletedSuccessfully)
+            if (_stream == null) return new HidWriteResult(HidWriteOutcome.NotAttempted);
+            if (!CanStart(operation))
             {
-                int err = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
-                if (!quiet) Utils.Log.Warn($"WriteOutput 失败 len={report.Length} lastWin32Err={err}");
-                return false;
+                return new HidWriteResult(_sessionState == 0
+                    ? HidWriteOutcome.NotAttempted
+                    : HidWriteOutcome.Quarantined);
             }
-            return true;
+
+            if (!_stream.CanWrite) return new HidWriteResult(HidWriteOutcome.FailedBeforeSend);
+            if (!PendingWrites.TryAdd(Info.DevicePath, SessionId))
+                return new HidWriteResult(HidWriteOutcome.Quarantined);
+            _sessionState = 1;
+            try
+            {
+                writeTask = _stream.WriteAsync(report, 0, report.Length);
+            }
+            catch (Exception ex)
+            {
+                PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId));
+                _sessionState = 2;
+                if (!quiet) Utils.Log.Warn($"WriteOutput 提交异常 len={report.Length}: {ex.Message}");
+                return new HidWriteResult(HidWriteOutcome.InFlightUnknown);
+            }
+
+            _inflightWrite = writeTask;
+            if (writeTask.IsCompletedSuccessfully)
+            {
+                FinishWrite(writeTask);
+                _sessionState = 0;
+                return new HidWriteResult(HidWriteOutcome.Completed);
+            }
+            if (writeTask.IsCompleted)
+            {
+                FinishWrite(writeTask);
+                _sessionState = 2;
+                return new HidWriteResult(HidWriteOutcome.InFlightUnknown);
+            }
         }
+
+        bool finished;
+        try { finished = writeTask.Wait(timeout); }
+        catch (AggregateException) { finished = true; }
+
+        lock (_ioSync)
+        {
+            if (finished && writeTask.IsCompletedSuccessfully)
+            {
+                FinishWrite(writeTask);
+                if (!IsDisposed) _sessionState = 0;
+                return new HidWriteResult(HidWriteOutcome.Completed);
+            }
+
+            _sessionState = 2;
+            if (writeTask.IsCompleted) FinishWrite(writeTask);
+            else _ = writeTask.ContinueWith(FinishWrite, CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            if (!quiet) Utils.Log.Warn($"WriteOutput 等待超时 len={report.Length}");
+            return new HidWriteResult(HidWriteOutcome.InFlightUnknown);
+        }
+    }
+
+    private void FinishWrite(Task completed)
+    {
+        lock (_ioSync)
+        {
+            if (!ReferenceEquals(_inflightWrite, completed)) return;
+            _ = completed.Exception;
+            PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId));
+            _inflightWrite = null;
+        }
+    }
+
+    private bool CanStart(ActiveOperation operation)
+    {
+        var policy = Volatile.Read(ref _operationPolicy);
+        if (IsDisposed || _sessionState != 0 || policy is null || IsWritePending(Info.DevicePath)) return false;
+        try { return policy(operation) && ReferenceEquals(policy, Volatile.Read(ref _operationPolicy)); }
         catch (Exception ex)
         {
-            if (!quiet) Utils.Log.Warn($"WriteOutput 异常 len={report.Length}: {ex.Message}");
+            Utils.Log.Warn($"HID 操作许可检查异常: {ex.Message}");
+            _operationPolicy = null;
             return false;
         }
     }
@@ -244,7 +477,7 @@ public sealed class HidDeviceHandle : IDisposable
     public async Task<byte[]?> ReadInputAsync(TimeSpan timeout)
     {
         ushort len = Info.InputReportLength;
-        if (_stream == null || len == 0) return null;
+        if (_stream == null || len == 0 || IsDisposed) return null;
         try
         {
             if (_pendingRead == null)
@@ -274,7 +507,15 @@ public sealed class HidDeviceHandle : IDisposable
 
     public void Dispose()
     {
+        lock (_ioSync)
+        {
+            if (IsDisposed) return;
+            _operationPolicy = null;
+            _sessionState = 2;
+            Interlocked.Exchange(ref _disposed, 1);
+        }
+        // 驱动关闭可能触发在途任务完成，回调需要重新取得 _ioSync。
         if (_stream != null) _stream.Dispose();
-        else _handle.Dispose();
+        else _handle?.Dispose();
     }
 }

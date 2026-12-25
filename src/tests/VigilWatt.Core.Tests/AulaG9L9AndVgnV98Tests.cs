@@ -13,19 +13,22 @@ namespace VigilWatt.Core.Tests;
 public class AulaG9L9AndVgnV98Tests
 {
     [Fact]
-    public void G9_ParsesLevelAndCharging()
+    public void G9_AudioEffectIsNotCharging()
     {
         var frame = new byte[64];
         frame[0] = 0xAB;
         frame[1] = 0x47;
         frame[2] = 0x4D;
         frame[3] = 0x86;
+        frame[4] = 4;
+        frame[5] = 1;
         frame[6] = 76;
+        frame[8] = 1;
         frame[7] = 0x02;
 
         Assert.True(AulaG9Codec.TryParse(frame, out int? percent, out var charging));
         Assert.Equal(76, percent);
-        Assert.Equal(ChargingState.Charging, charging);
+        Assert.Equal(ChargingState.Unknown, charging);
     }
 
     [Fact]

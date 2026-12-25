@@ -1,0 +1,412 @@
+{
+  "rules": {
+    "ryMouse": {
+      "header": "0000",
+      "minSize": 65,
+      "maxSize": 65,
+      "level": 3,
+      "checks": [
+        [
+          5,
+          0,
+          0
+        ]
+      ],
+      "feature": true,
+      "request": "00F700000000000008"
+    },
+    "ryCable": {
+      "header": "00",
+      "minSize": 65,
+      "maxSize": 65,
+      "level": 2,
+      "checks": [
+        [
+          1,
+          0,
+          138,
+          0,
+          138
+        ]
+      ],
+      "feature": true,
+      "request": "008A00000000000075"
+    },
+    "ryKeyboard": {
+      "header": "00",
+      "minSize": 65,
+      "maxSize": 65,
+      "level": 2,
+      "checks": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          7,
+          1,
+          3,
+          1,
+          3
+        ],
+        [
+          9,
+          0,
+          0
+        ]
+      ],
+      "feature": true,
+      "kind": "Keyboard",
+      "request": "00F700000000000008"
+    },
+    "falcon": {
+      "header": "A10225",
+      "minSize": 64,
+      "maxSize": 64,
+      "level": 3,
+      "checks": [],
+      "request": "A00225"
+    },
+    "v3": {
+      "header": "134A0100",
+      "minSize": 20,
+      "maxSize": 20,
+      "level": 5,
+      "checks": [],
+      "checksum": "sum",
+      "charge": 6,
+      "mask": 240,
+      "charging": 16,
+      "kind": "Keyboard",
+      "request": "134A01",
+      "requestChecksum": "sum"
+    },
+    "v4": {
+      "header": "098700",
+      "minSize": 64,
+      "maxSize": 64,
+      "level": 7,
+      "checks": [
+        [
+          4,
+          1,
+          1
+        ],
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          2,
+          56
+        ]
+      ],
+      "kind": "Keyboard",
+      "requestChecksum": "complement",
+      "request": "0987000001"
+    },
+    "kc2": {
+      "header": "B406",
+      "minSize": 64,
+      "maxSize": 64,
+      "level": 20,
+      "checks": [],
+      "levelMask": 127
+    },
+    "compx": {
+      "header": "080400",
+      "minSize": 17,
+      "maxSize": 17,
+      "level": 6,
+      "checks": [],
+      "checksum": "vendor17",
+      "outputSize": 17
+    },
+    "yjx": {
+      "header": "005530",
+      "minSize": 65,
+      "maxSize": 65,
+      "level": 9,
+      "checks": [
+        [
+          10,
+          0,
+          0
+        ]
+      ]
+    },
+    "ld": {
+      "header": "A00225",
+      "minSize": 33,
+      "maxSize": 33,
+      "level": 3,
+      "checks": [],
+      "alternate": "falcon"
+    },
+    "king": {
+      "header": "201100",
+      "minSize": 64,
+      "maxSize": 64,
+      "level": 17,
+      "checks": [
+        [
+          8,
+          8,
+          8
+        ]
+      ]
+    },
+    "n87": {
+      "header": "F03002",
+      "minSize": 64,
+      "maxSize": 64,
+      "level": 8,
+      "checks": [
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          9,
+          0,
+          1
+        ]
+      ],
+      "checksum": "tail",
+      "checksumAt": 3,
+      "kind": "Keyboard"
+    },
+    "ws": {
+      "header": "0400001A06",
+      "minSize": 17,
+      "maxSize": 64,
+      "level": 8,
+      "checks": [
+        [
+          9,
+          0,
+          1
+        ]
+      ],
+      "sizes": [
+        17,
+        64
+      ],
+      "kind": "Keyboard"
+    },
+    "siren": {
+      "header": "020B01",
+      "minSize": 13,
+      "maxSize": 13,
+      "level": 4,
+      "checks": [],
+      "levels": {
+        "0": 10,
+        "1": 20,
+        "2": 30,
+        "3": 40,
+        "4": 50,
+        "5": 60,
+        "6": 70,
+        "7": 80,
+        "8": 90,
+        "9": 100,
+        "255": 10
+      },
+      "kind": "Headset",
+      "outputSize": 65
+    },
+    "zhou": {
+      "header": "5565",
+      "minSize": 3,
+      "maxSize": 64,
+      "level": 2,
+      "checks": [],
+      "rejectEcho": 1,
+      "kind": "Headset",
+      "outputSize": 64
+    }
+  },
+  "devices": [
+    {"id": "040B:F779", "family": "lx", "models": ["VGN Siren V2"], "path": "mi_03&col01", "page": null, "usage": null, "web": [], "desktop": [165]},
+    {"id": "1CA6:0103", "family": "flashextreme", "models": ["VGN Flash Extreme", "VGN Flash75 keyboard"], "path": "mi_02", "page": 65456, "usage": 1, "web": [28], "desktop": [28]},
+    {"id": "1CA6:0104", "family": "flashextreme", "models": ["VGN Neon75 Keyboard"], "path": "mi_02", "page": 65456, "usage": 1, "web": [26], "desktop": [26]},
+    {"id": "1CA6:0105", "family": "flashextreme", "models": ["VGN Neon75 Extreme", "VGN Neon75 Extreme Keyboard"], "path": "mi_02", "page": 65456, "usage": 1, "web": [27], "desktop": [27]},
+    {"id": "258A:010C", "family": "beiying", "models": ["VXE V87pro", "VXE V87pro Keyboard"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [54], "desktop": [54]},
+    {"id": "258A:024E", "family": "beiying", "models": ["VGN V98pro V3"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [46], "desktop": [46]},
+    {"id": "258A:024F", "family": "beiying", "models": ["VGN V98pro V3", "VGN V98pro V3 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [47], "desktop": [47], "query": "v3", "batteryRead": "supported", "evidence": "myfinder#190"},
+    {"id": "258A:026A", "family": "beiying", "models": ["VGN V87 V2"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [57], "desktop": [57]},
+    {"id": "258A:027B", "family": "beiying", "models": ["VGN V87 V2", "VXE V87 V2 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [58], "desktop": [58], "listen": "v3"},
+    {"id": "258A:027E", "family": "beiying", "models": ["VGN V98pro V3"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [48], "desktop": [48]},
+    {"id": "258A:027F", "family": "beiying", "models": ["VGN V98pro V3", "VGN V98pro V3 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [49], "desktop": [49], "listen": "v3"},
+    {"id": "25AA:1001", "family": "flash75", "models": ["VGN Flash75 keyboard"], "path": "mi_02", "page": 65440, "usage": 1, "web": [25], "desktop": [25]},
+    {"id": "3151:502D", "family": "rongyuan", "models": ["VGN Neon75 He"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [56], "desktop": [56]},
+    {"id": "3151:502F", "family": "rongyuan", "models": ["VGN Neon75"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [50], "desktop": [50]},
+    {"id": "3151:5038", "family": "rongyuan", "models": ["VGN Neon75 Dongle"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [51], "desktop": [51]},
+    {"id": "3151:5054", "family": "rongyuan", "models": ["VGN Neon75 Extreme Tri-mode Keyboard"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [52], "desktop": [52]},
+    {"id": "3151:5055", "family": "rongyuan", "models": ["VGN Neon75 Extreme 2.4G Dongle"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [53], "desktop": [53]},
+    {"id": "320F:5055", "family": "weisheng", "models": ["VGN S99", "VGN V98pro V2", "VGN V98pro", "VGN N75 PRO", "VGN VXE75 V2", "VGN VXE75", "VXE V87", "VXE V87 RGB"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [29, 31, 33, 35, 37, 39, 41, 43], "desktop": [29, 31, 33, 35, 37, 39, 41, 43]},
+    {"id": "320F:5088", "family": "weisheng", "models": ["VGN S99 2.4G Dongle", "VGN V98pro V2 2.4G Dongle", "VGN V98 PRO 2.4G Dongle", "VGN N75 PRO 2.4G Dongle", "VGN VXE75 V2 2.4G Dongle", "VGN VXE75 2.4G Dongle", "VXE V87 2.4G dongle"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [30, 32, 34, 36, 38, 40, 42], "desktop": [30, 32, 34, 36, 38, 40, 42], "legacy": "vgn-v98pro-1a", "product": "VGN V98 PRO"},
+    {"id": "3554:F502", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [19], "desktop": [19], "listen": "compx"},
+    {"id": "3554:F503", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [22], "desktop": [22], "listen": "compx"},
+    {"id": "3554:F505", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [23], "desktop": [23], "listen": "compx"},
+    {"id": "3554:F506", "family": "vgn-f1-pm", "models": ["VGN F1 MOBA"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [24], "desktop": [24], "listen": "compx"},
+    {"id": "3554:F50A", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [20], "desktop": [20], "listen": "compx"},
+    {"id": "3554:F50B", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [21], "desktop": [21], "listen": "compx"},
+    {"id": "3554:F511", "family": "vgn-f1-pm", "models": ["VGN F1 SE"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [5], "desktop": [5], "listen": "compx"},
+    {"id": "3554:FA09", "family": "beiying", "models": ["VXE V87pro", "VXE V87pro 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [55], "desktop": [55]},
+    {"id": "3554:FB3D", "family": "vgn-y2", "models": ["VGN Y2 Ultra", "VGN Gaming Mouse Y2 Ultra"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [8], "desktop": [8], "listen": "compx"},
+    {"id": "3554:FB3E", "family": "vgn-y2", "models": ["VGN Y2 Ultra", "VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [9], "desktop": [9], "listen": "compx"},
+    {"id": "3554:FB49", "family": "vgn-y2", "models": ["VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [10], "desktop": [10], "listen": "compx"},
+    {"id": "3554:FB4A", "family": "vgn-y2", "models": ["UFO Pro"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [11], "desktop": [11], "listen": "compx"},
+    {"id": "3554:FB4B", "family": "vgn-y2", "models": ["UFO Ultra"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [12], "desktop": [12], "listen": "compx"},
+    {"id": "3554:FB50", "family": "vgn-f1-pm", "models": ["VGN F1 SE"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [7], "desktop": [7], "listen": "compx"},
+    {"id": "3554:FB51", "family": "vgn-f1-pm", "models": ["VGN F1 SE"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [6], "desktop": [6], "listen": "compx"},
+    {"id": "3554:FB52", "family": "vgn-y2", "models": ["VGN Y2 Master", "VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [14], "desktop": [14], "listen": "compx"},
+    {"id": "3554:FB53", "family": "vgn-y2", "models": ["VGN Y2 Master", "VGN Gaming Mouse Y2 Master"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [13], "desktop": [13], "listen": "compx"},
+    {"id": "3554:FB54", "family": "vgn-y2", "models": ["VGN Y2 Pro Max", "VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [16], "desktop": [16], "listen": "compx"},
+    {"id": "3554:FB55", "family": "vgn-y2", "models": ["VGN Y2 Pro Max", "VGN Gaming Mouse Y2 Pro Max"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [15], "desktop": [15], "listen": "compx"},
+    {"id": "3554:FB56", "family": "vgn-y2", "models": ["VGN F2 Master", "VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [18], "desktop": [18], "legacy": "vgn-y2"},
+    {"id": "3554:FB57", "family": "vgn-y2", "models": ["VGN F2 Master"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [17], "desktop": [17], "legacy": "vgn-y2"},
+    {"id": "3554:FB58", "family": "vgn-y2", "models": ["VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [67], "desktop": [67], "listen": "compx"},
+    {"id": "3554:FB59", "family": "vgn-y2", "models": ["Dragonfly 3 Master"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [66], "desktop": [66], "listen": "compx"},
+    {"id": "372E:10AC", "family": "vgn-king", "models": ["VGN Dragonfly King"], "path": "mi_02&col01", "page": 65296, "usage": 16, "web": [3], "desktop": [3], "listen": "king"},
+    {"id": "372E:10AD", "family": "vgn-king", "models": ["VGN Dragonfly King"], "path": "mi_02&col01", "page": 65296, "usage": 16, "web": [4], "desktop": [4], "listen": "king"},
+    {"id": "372E:10BB", "family": "cmedia", "models": ["VGN ZHOU"], "path": "mi_03&col01", "page": 12, "usage": 1, "web": [], "desktop": [163], "listen": "zhou"},
+    {"id": "372E:10BD", "family": "cmedia", "models": ["VGN ZHOU"], "path": "mi_03", "page": null, "usage": null, "web": [], "desktop": [164]},
+    {"id": "373B:1028", "family": "weisheng", "models": ["VGN S87"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [44], "desktop": [44]},
+    {"id": "373B:1029", "family": "weisheng", "models": ["VGN S87 Dongle"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [45], "desktop": [45], "listen": "ws"},
+    {"id": "3837:4042", "family": "yongjiaxin", "models": ["VGN Dragonfly3 SE"], "path": "mi_02", "page": 65281, "usage": 16, "web": [59], "desktop": [59], "listen": "yjx"},
+    {"id": "391D:0003", "family": "lx", "models": ["VGN Siren V2"], "path": "mi_03&col01", "page": null, "usage": null, "web": [], "desktop": [167]},
+    {"id": "391D:0004", "family": "vgn-kt", "models": ["VGN Mo"], "path": "", "page": 12, "usage": 1, "web": [174], "desktop": []},
+    {"id": "391D:0005", "family": "lx", "models": ["VGN Siren V2"], "path": "mi_03&col01", "page": null, "usage": null, "web": [], "desktop": [169]},
+    {"id": "391D:0006", "family": "lx", "models": ["VGN Siren V2"], "path": "mi_03&col01", "page": null, "usage": null, "web": [], "desktop": [166]},
+    {"id": "391D:0010", "family": "lx", "models": ["VGN Siren V2"], "path": "mi_03&col01", "page": 140, "usage": 1, "web": [], "desktop": [168], "listen": "siren", "product": "VGN Siren V2 Mixer"},
+    {"id": "391D:0011", "family": "cmedia", "models": ["VGN ZHOU Turbo"], "path": "mi_03&col01", "page": null, "usage": null, "web": [], "desktop": [170]},
+    {"id": "391D:1001", "family": "yongjiaxin", "models": ["VGN Dragonfly3 SE"], "path": "mi_02", "page": 65281, "usage": 16, "web": [60], "desktop": [60], "listen": "yjx"},
+    {"id": "391D:1003", "family": "yongjiaxin", "models": ["VGN Dragonfly3 Pro"], "path": "mi_02", "page": 65281, "usage": 16, "web": [62], "desktop": [62], "listen": "yjx"},
+    {"id": "391D:1004", "family": "vgn-ry-mouse", "models": ["Dragonfly3 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [64], "desktop": [64]},
+    {"id": "391D:1005", "family": "vgn-y2", "models": ["Dragonfly 3 Master"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [68], "desktop": [68], "listen": "compx"},
+    {"id": "391D:1008", "family": "vgn-ry-mouse", "models": ["Dragonfly Y2 V2 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [72], "desktop": [72]},
+    {"id": "391D:100A", "family": "yongjiaxin", "models": ["Dragonfly Y2 V2 Pro"], "path": "mi_02", "page": 65281, "usage": 16, "web": [80], "desktop": [80], "listen": "yjx"},
+    {"id": "391D:100B", "family": "yongjiaxin", "models": ["Dragonfly Y2 V2 Plus"], "path": "mi_02", "page": 65281, "usage": 16, "web": [82], "desktop": [82], "listen": "yjx"},
+    {"id": "391D:1015", "family": "vgn-ry-mouse", "models": ["Dragonfly F1 V2 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [150], "desktop": [150]},
+    {"id": "391D:1017", "family": "yongjiaxin", "models": ["Dragonfly F1 V2 Pro"], "path": "mi_02", "page": 65281, "usage": 16, "web": [84], "desktop": [84], "listen": "yjx"},
+    {"id": "391D:1018", "family": "yongjiaxin", "models": ["Dragonfly F1 V2 Plus"], "path": "mi_02", "page": 65281, "usage": 16, "web": [], "desktop": [88], "listen": "yjx"},
+    {"id": "391D:1019", "family": "yongjiaxin", "models": ["Dragonfly F1 V2 SE"], "path": "mi_02", "page": 65281, "usage": 16, "web": [86], "desktop": [86], "listen": "yjx"},
+    {"id": "391D:101B", "family": "vgn-ldMs", "models": ["Dragonfly F1 V2 Extreme"], "path": "mi_01&col01", "page": 65440, "usage": 2, "web": [91], "desktop": [93], "listen": "ld"},
+    {"id": "391D:101D", "family": "vgn-y2", "models": ["Dragonfly 3 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [97], "desktop": [99], "listen": "compx"},
+    {"id": "391D:1023", "family": "vgn-kc2", "models": ["Dragonfly 3 Turbo"], "path": "mi_02", "page": 65473, "usage": 1, "web": [138], "desktop": [140], "listen": "kc2"},
+    {"id": "391D:1024", "family": "vgn-kc2", "models": ["Dragonfly 3 Turbo+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [140], "desktop": [142], "listen": "kc2"},
+    {"id": "391D:1025", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Turbo"], "path": "mi_02", "page": 65473, "usage": 1, "web": [116], "desktop": [118], "listen": "kc2"},
+    {"id": "391D:1026", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Turbo+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [118], "desktop": [120], "legacy": "vgn-kc2"},
+    {"id": "391D:1028", "family": "vgn-ry-mouse", "models": ["Dragonfly 3 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [112], "desktop": [114], "query": "ryCable", "batteryRead": "supported", "evidence": "vgn-hub-linux:2b93e87"},
+    {"id": "391D:102D", "family": "vgn-y2", "models": ["Dragonfly F2 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [108], "desktop": [110], "listen": "compx"},
+    {"id": "391D:102E", "family": "vgn-ldMs", "models": ["Falcon3 Extreme", "Falcon 3 Extreme"], "path": "mi_01&col01", "page": 65440, "usage": 2, "web": [93], "desktop": [95], "listen": "ld"},
+    {"id": "391D:102F", "family": "vgn-ry-mouse", "models": ["Dragonfly F1 V5 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [114], "desktop": [116]},
+    {"id": "391D:1032", "family": "vgn-y2", "models": ["Dragonfly F2 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [107], "desktop": [109], "listen": "compx"},
+    {"id": "391D:1033", "family": "vgn-byMs", "models": ["Dragonfly F1 V2 SE+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [128], "desktop": [130]},
+    {"id": "391D:1034", "family": "vgn-y2", "models": ["Dragonfly Y2 V2 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [105], "desktop": [107], "listen": "compx"},
+    {"id": "391D:1035", "family": "vgn-y2", "models": ["Dragonfly F2 Turbo"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [124], "desktop": [126], "listen": "compx"},
+    {"id": "391D:1036", "family": "vgn-y2", "models": ["Dragonfly F2 Turbo+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [122], "desktop": [124], "listen": "compx"},
+    {"id": "391D:1037", "family": "vgn-ldMs", "models": ["Falcon3 Extreme+", "Falcon 3 Extreme+"], "path": "mi_01&col01", "page": 65440, "usage": 2, "web": [95], "desktop": [97], "listen": "ld"},
+    {"id": "391D:1038", "family": "vgn-y2", "models": ["Dragonfly F1 V2 SE+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [120], "desktop": [122], "listen": "compx"},
+    {"id": "391D:1039", "family": "vgn-y2", "models": ["Dragonfly 3 MINI SE+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [131], "desktop": [133], "listen": "compx"},
+    {"id": "391D:103C", "family": "vgn-kc2", "models": ["Dragonfly 3 MINI Turbo"], "path": "mi_02", "page": 65473, "usage": 1, "web": [134], "desktop": [136], "listen": "kc2"},
+    {"id": "391D:103D", "family": "vgn-kc2", "models": ["Dragonfly 3 MINI Turbo+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [136], "desktop": [138], "listen": "kc2"},
+    {"id": "391D:103E", "family": "vgn-byMs", "models": ["Dragonfly F1 V2 Pro+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [130], "desktop": [132]},
+    {"id": "391D:1042", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Air Turbo"], "path": "mi_02", "page": 65473, "usage": 1, "web": [144], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1043", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Air Turbo+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [146], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1045", "family": "vgn-kc2", "models": ["Dragonfly 3 RT+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [156], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1046", "family": "vgn-kc2", "models": ["Dragonfly F2 V2 Turbo"], "path": "mi_02", "page": 65473, "usage": 1, "web": [165], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1047", "family": "vgn-kc2", "models": ["Dragonfly F2 V2 Turbo+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [167], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1048", "family": "vgn-ry-mouse", "models": ["Dragonfly F2 V2 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [158], "desktop": [154]},
+    {"id": "391D:1053", "family": "vgn-byMs", "models": ["Dragonfly M3 SE+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [142], "desktop": [148]},
+    {"id": "391D:1058", "family": "vgn-byMs", "models": ["Dragonfly 3 S"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [172], "desktop": []},
+    {"id": "391D:1059", "family": "vgn-byMs", "models": ["Dragonfly 3 Plus"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [160], "desktop": [156]},
+    {"id": "391D:105E", "family": "vgn-ry-mouse", "models": ["Dragonfly F2 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [170], "desktop": [158]},
+    {"id": "391D:1A01", "family": "yongjiaxin", "models": ["VGN Dragonfly3 SE", "2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [61], "desktop": [61], "listen": "yjx"},
+    {"id": "391D:1A03", "family": "yongjiaxin", "models": ["VGN Dragonfly3 Pro", "2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [63], "desktop": [63], "listen": "yjx"},
+    {"id": "391D:1A04", "family": "vgn-ry-mouse", "models": ["Dragonfly3 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [65], "desktop": [65], "query": "ryMouse", "batteryRead": "supported", "evidence": "myfinder:43ea590"},
+    {"id": "391D:1A05", "family": "vgn-y2", "models": ["VGN USB Receiver"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [69], "desktop": [69], "listen": "compx"},
+    {"id": "391D:1A08", "family": "vgn-ry-mouse", "models": ["Dragonfly Y2 V2 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [73], "desktop": [73]},
+    {"id": "391D:1A09", "family": "yongjiaxin", "models": ["2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [81], "desktop": [81], "listen": "yjx"},
+    {"id": "391D:1A0A", "family": "yongjiaxin", "models": ["2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [83], "desktop": [83], "listen": "yjx"},
+    {"id": "391D:1A13", "family": "vgn-ry-mouse", "models": ["Dragonfly F1 V2 Pro Max"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [151], "desktop": [151]},
+    {"id": "391D:1A14", "family": "yongjiaxin", "models": ["2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [85], "desktop": [85], "listen": "yjx"},
+    {"id": "391D:1A15", "family": "yongjiaxin", "models": ["2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [], "desktop": [89], "listen": "yjx"},
+    {"id": "391D:1A16", "family": "yongjiaxin", "models": ["2.4G Wireless Mouse"], "path": "mi_02", "page": 65281, "usage": 16, "web": [87], "desktop": [87], "listen": "yjx"},
+    {"id": "391D:1A18", "family": "vgn-ldMs", "models": ["Dragonfly F1 V2 Extreme 2.4G"], "path": "mi_01&col01", "page": 65440, "usage": 2, "web": [92], "desktop": [94], "listen": "ld"},
+    {"id": "391D:1A1A", "family": "vgn-y2", "models": ["Dragonfly 3 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [98], "desktop": [100], "listen": "compx"},
+    {"id": "391D:1A20", "family": "vgn-kc2", "models": ["Dragonfly 3 Turbo"], "path": "mi_01", "page": 65473, "usage": 1, "web": [139], "desktop": [141], "listen": "kc2"},
+    {"id": "391D:1A21", "family": "vgn-kc2", "models": ["Dragonfly 3 Turbo+"], "path": "mi_01", "page": 65473, "usage": 1, "web": [141], "desktop": [143], "legacy": "vgn-kc2"},
+    {"id": "391D:1A22", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Turbo 2.4G", "Dragonfly F1 V5 Turbo"], "path": "mi_01", "page": 65473, "usage": 1, "web": [117], "desktop": [119], "listen": "kc2"},
+    {"id": "391D:1A23", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Turbo+ 2.4G", "Dragonfly F1 V5 Turbo+"], "path": "mi_01", "page": 65473, "usage": 1, "web": [119], "desktop": [121], "legacy": "vgn-kc2"},
+    {"id": "391D:1A25", "family": "vgn-ry-mouse", "models": ["Dragonfly 3 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [113], "desktop": [115], "query": "ryMouse", "batteryRead": "supported", "evidence": "vgn-hub-linux:2b93e87"},
+    {"id": "391D:1A29", "family": "vgn-ldMs", "models": ["Falcon3 Extreme+ 2.4G", "Falcon 3 Extreme+ 2.4G"], "path": "mi_01&col01", "page": 65440, "usage": 2, "web": [96], "desktop": [98], "listen": "ld"},
+    {"id": "391D:1A2A", "family": "vgn-ldMs", "models": ["Falcon3 Extreme 2.4G", "Falcon 3 Extreme 2.4G"], "path": "mi_00&col03", "page": 65440, "usage": 2, "web": [94], "desktop": [96], "query": "falcon", "batteryRead": "supported", "evidence": "myfinder#912", "product": "Falcon 3 Extreme", "version": 297},
+    {"id": "391D:1A2B", "family": "vgn-ry-mouse", "models": ["Dragonfly F1 V5 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [115], "desktop": [117]},
+    {"id": "391D:1A2E", "family": "vgn-byMs", "models": ["Dragonfly F1 V2 SE+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [129], "desktop": [131]},
+    {"id": "391D:1A2F", "family": "vgn-y2", "models": ["Dragonfly Y2 V2 MasterGT"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [106], "desktop": [108], "listen": "compx"},
+    {"id": "391D:1A30", "family": "vgn-y2", "models": ["Dragonfly F2 Turbo"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [125], "desktop": [127], "listen": "compx"},
+    {"id": "391D:1A31", "family": "vgn-y2", "models": ["Dragonfly F2 Turbo+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [123], "desktop": [125], "listen": "compx"},
+    {"id": "391D:1A32", "family": "vgn-y2", "models": ["Dragonfly F1 V2 SE+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [121], "desktop": [123], "listen": "compx"},
+    {"id": "391D:1A33", "family": "vgn-y2", "models": ["Dragonfly 3 MINI SE+"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [133], "desktop": [135], "listen": "compx"},
+    {"id": "391D:1A35", "family": "vgn-kc2", "models": ["Dragonfly 3 MINI Turbo"], "path": "mi_01", "page": 65473, "usage": 1, "web": [135], "desktop": [137], "listen": "kc2"},
+    {"id": "391D:1A36", "family": "vgn-kc2", "models": ["Dragonfly 3 MINI Turbo+"], "path": "mi_01", "page": 65473, "usage": 1, "web": [137], "desktop": [139], "listen": "kc2"},
+    {"id": "391D:1A37", "family": "vgn-byMs", "models": ["Dragonfly F1 V2 Pro+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [132], "desktop": [134]},
+    {"id": "391D:1A3B", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Air Turbo 2.4G"], "path": "mi_01", "page": 65473, "usage": 1, "web": [145], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1A3C", "family": "vgn-kc2", "models": ["Dragonfly F1 V5 Air Turbo+ 2.4G"], "path": "mi_01", "page": 65473, "usage": 1, "web": [147], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1A3E", "family": "vgn-kc2", "models": ["Dragonfly 3 RT+"], "path": "mi_02", "page": 65473, "usage": 1, "web": [157], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1A3F", "family": "vgn-kc2", "models": ["Dragonfly F2 V2 Turbo"], "path": "mi_01", "page": 65473, "usage": 1, "web": [166], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1A40", "family": "vgn-kc2", "models": ["Dragonfly F2 V2 Turbo+"], "path": "mi_01", "page": 65473, "usage": 1, "web": [168], "desktop": [], "listen": "kc2"},
+    {"id": "391D:1A41", "family": "vgn-ry-mouse", "models": ["Dragonfly F2 V2 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [159], "desktop": [155]},
+    {"id": "391D:1A44", "family": "vgn-byMs", "models": ["Dragonfly M3 SE+"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [143], "desktop": [149]},
+    {"id": "391D:1A49", "family": "vgn-byMs", "models": ["Dragonfly 3 S"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [173], "desktop": []},
+    {"id": "391D:1A4A", "family": "vgn-byMs", "models": ["Dragonfly 3 Plus"], "path": "mi_01&col01", "page": 65284, "usage": 1, "web": [161], "desktop": [157]},
+    {"id": "391D:1A4E", "family": "vgn-ry-mouse", "models": ["Dragonfly F2 Ultra"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [171], "desktop": [159]},
+    {"id": "391D:1A4F", "family": "vgn-kc2", "models": ["Dragonfly F2 V2 Turbo+ UFO"], "path": "mi_01", "page": 65473, "usage": 1, "web": [169], "desktop": [], "listen": "kc2"},
+    {"id": "391D:2001", "family": "rongyuan", "models": ["VGN Neon68 Extreme"], "path": "mi_02", "page": 65535, "usage": 2, "web": [71], "desktop": [71]},
+    {"id": "391D:2002", "family": "flashextreme", "models": ["VGN Neon68 Extreme+"], "path": "mi_02", "page": 65456, "usage": 1, "web": [70], "desktop": [70]},
+    {"id": "391D:2003", "family": "beiying", "models": ["VGN N75 V2"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [74], "desktop": [74]},
+    {"id": "391D:2004", "family": "beiying", "models": ["VGN N75 V2"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [76], "desktop": [76]},
+    {"id": "391D:2005", "family": "beiying", "models": ["VGN V108"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [77], "desktop": [77]},
+    {"id": "391D:2006", "family": "beiying", "models": ["VGN V108"], "path": "mi_01&col01", "page": 65280, "usage": 1, "web": [78], "desktop": [78]},
+    {"id": "391D:2007", "family": "arbit", "models": ["VGN FLASH68"], "path": "mi_01", "page": 1, "usage": 0, "web": [88], "desktop": [90]},
+    {"id": "391D:2009", "family": "arbit", "models": ["VGN FLASH68+"], "path": "mi_01", "page": 1, "usage": 0, "web": [90], "desktop": [92]},
+    {"id": "391D:200B", "family": "bykeyboard", "models": ["VGN V98Pro V4", "VGN V98Pro V4 8K"], "path": "mi_03&col01", "page": 65376, "usage": 97, "web": [99], "desktop": [101]},
+    {"id": "391D:200C", "family": "bykeyboard", "models": ["VGN V98Pro V4", "VGN V98Pro V4 1K"], "path": "mi_02&col01", "page": 65376, "usage": 97, "web": [103], "desktop": [105]},
+    {"id": "391D:200D", "family": "rongyuan", "models": ["VGN Neon75 Air"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [109], "desktop": [111]},
+    {"id": "391D:200F", "family": "rongyuan", "models": ["VGN Neon75 Air"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [111], "desktop": [113]},
+    {"id": "391D:2011", "family": "arbit", "models": ["VGN FLASH68"], "path": "mi_02", "page": 1, "usage": 0, "web": [89], "desktop": [91]},
+    {"id": "391D:2015", "family": "bykeyboard", "models": ["VGN V87Pro V2"], "path": "mi_03&col01", "page": 65376, "usage": 97, "web": [148], "desktop": [146]},
+    {"id": "391D:2016", "family": "rongyuan", "models": ["VGN Neon75 Turbo"], "path": "mi_02", "page": 65535, "usage": 2, "web": [126], "desktop": [128]},
+    {"id": "391D:2018", "family": "bykeyboard", "models": ["VGN V108Pro"], "path": "mi_03&col01", "page": 65376, "usage": 97, "web": [154], "desktop": [152]},
+    {"id": "391D:201C", "family": "bykeyboard", "models": ["VGN V98Pro V4 TIMI", "VGN V98Pro V4 8K TIMI"], "path": "mi_03&col01", "page": 65376, "usage": 97, "web": [101], "desktop": [103]},
+    {"id": "391D:201F", "family": "rongyuan", "models": ["VGN Neon68 Turbo"], "path": "mi_02", "page": 65535, "usage": 2, "web": [162], "desktop": [160]},
+    {"id": "391D:2023", "family": "rongyuan", "models": ["VGN Neon75 Turbo TIMI"], "path": "mi_02", "page": 65535, "usage": 2, "web": [163], "desktop": [161]},
+    {"id": "391D:2A01", "family": "beiying", "models": ["VGN N75 V2", "VGN N75 V2 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [75], "desktop": [75], "listen": "v3"},
+    {"id": "391D:2A02", "family": "beiying", "models": ["VGN V108", "VGN V108 2.4G Dongle"], "path": "mi_01&col01", "page": 65282, "usage": 2, "web": [79], "desktop": [79], "listen": "v3"},
+    {"id": "391D:2A03", "family": "bykeyboard", "models": ["VGN V98Pro V4", "VGN V98Pro V4 8K 2.4G Dongle"], "path": "mi_03", "page": 65376, "usage": 97, "web": [100], "desktop": [102], "query": "v4", "batteryRead": "supported", "evidence": "myfinder#530"},
+    {"id": "391D:2A04", "family": "bykeyboard", "models": ["VGN V98Pro V4", "VGN V98Pro V4 1K 2.4G Dongle"], "path": "mi_01&col02", "page": 65376, "usage": 97, "web": [104], "desktop": [106], "listen": "v4"},
+    {"id": "391D:2A05", "family": "rongyuan", "models": ["VGN Neon75 Air 2.4G"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [110], "desktop": [112], "query": "ryKeyboard", "batteryRead": "supported", "evidence": "BrimDeck:5b2deaef"},
+    {"id": "391D:2A06", "family": "bykeyboard", "models": ["VGN V87Pro V2"], "path": "mi_03", "page": 65376, "usage": 97, "web": [149], "desktop": [147]},
+    {"id": "391D:2A07", "family": "rongyuan", "models": ["VGN Neon75 Turbo2.4G"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [127], "desktop": [129]},
+    {"id": "391D:2A08", "family": "bykeyboard", "models": ["VGN V108Pro"], "path": "mi_03", "page": 65376, "usage": 97, "web": [155], "desktop": [153], "listen": "v4"},
+    {"id": "391D:2A0A", "family": "bykeyboard", "models": ["VGN V98Pro V4 TIMI", "VGN V98Pro V4 8K TIMI"], "path": "mi_03", "page": 65376, "usage": 97, "web": [102], "desktop": [104], "listen": "v4"},
+    {"id": "391D:2A0F", "family": "rongyuan", "models": ["VGN Neon75 Turbo TIMI 2.4G"], "path": "mi_01&col01", "page": 65535, "usage": 2, "web": [164], "desktop": [162]},
+    {"id": "9981:6002", "family": "vgn-king", "models": ["VGN Dragonfly King"], "path": "mi_02&col01", "page": 65296, "usage": 16, "web": [1], "desktop": [1], "listen": "king"},
+    {"id": "9981:7002", "family": "vgn-king", "models": ["VGN Dragonfly King"], "path": "mi_02&col01", "page": 65296, "usage": 16, "web": [2], "desktop": [2], "listen": "king"},
+    {"id": "A8A4:2355", "family": "yjxkeyboard", "models": ["VGN N87"], "path": "mi_02&col06", "page": 65281, "usage": 16, "web": [152], "desktop": [144], "listen": "n87"},
+    {"id": "A8A5:2255", "family": "yjxkeyboard", "models": ["VGN N87"], "path": "mi_02&col06", "page": 65281, "usage": 16, "web": [153], "desktop": [145], "listen": "n87"}
+  ]
+}

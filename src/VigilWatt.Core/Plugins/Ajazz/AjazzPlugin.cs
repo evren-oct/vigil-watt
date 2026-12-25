@@ -41,9 +41,10 @@ public sealed class AjazzPlugin : BatteryPluginBase
 
     private (int Percent, bool Online)? Query(HidDeviceHandle handle)
     {
-        if (!WritesEnabled || !handle.SetFeature(0, AjazzCodec.CreateStatusQuery())) return null;
+        if (!WritesEnabled || !handle.SetFeature(0, AjazzCodec.CreateStatusQuery(),
+                ActiveOperation.BatteryRead)) return null;
         Thread.Sleep(100);
-        var report = handle.GetFeature(0);
+        var report = handle.GetFeature(0, ActiveOperation.BatteryRead);
         return report != null && AjazzCodec.TryParse(report, out int percent, out bool online)
             ? (percent, online) : null;
     }

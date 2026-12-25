@@ -13,6 +13,17 @@ namespace VigilWatt.Core.Plugins.Lingbao;
 /// </summary>
 public sealed class LingbaoPlugin : BatteryPluginBase
 {
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
+        HidDeviceInfo info)
+        => CompxSharedIdentity.IsSharedFingerprint(info) && IsCandidate(info)
+            ? [new DeviceOwnershipCandidate(
+                Name, CompxSharedIdentity.KeyOf(info), OwnershipMatchKind.SharedSession,
+                "compx-shared", 1)]
+            : base.CreateOwnershipCandidates(info);
+
     /// <summary>2.4G 接收器（本机实测 VID_3151&amp;PID_402D）。有线形态 4026 只回显命令、不返回状态，故不认领。</summary>
     public const ushort LingbaoVid = 0x3151;
 
@@ -29,7 +40,7 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     public const ushort K98Pid = 0xFA09;
 
     /// <summary>K98 的型号码（ACK 第 9/10 字节）；AULA F99 Pro 是 0x0158。</summary>
-    public const ushort K98ModelCode = 0x0212;
+    public static ushort K98ModelCode => CompxSharedIdentity.LingbaoK98ModelCode;
 
     private const string SettingsKey = "Lingbao";
 
@@ -74,18 +85,6 @@ public sealed class LingbaoPlugin : BatteryPluginBase
            && info.InputReportLength >= MchoseV1Codec.FrameLength
            && info.OutputReportLength >= MchoseV1Codec.FrameLength;
 
-    /// <summary>
-    /// 3554:FA09 与 AULA 共用：插件并行认领，AULA 排序在前会先占住路径，型号不符释放后本轮不再轮到本插件。
-    /// 有这条争议接口时等 AULA 先探完，K98 才认领得到。
-    /// </summary>
-    public override async Task<IReadOnlyList<DeviceStatus>> AttachAsync(
-        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims)
-    {
-        bool contested = availableDevices.Any(info => IsK98Interface(info) && !claims.IsClaimedBy(info.DevicePath, Name));
-        if (contested) await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
-        return await base.AttachAsync(availableDevices, claims).ConfigureAwait(false);
-    }
-
     /// <summary>探测：M5PRO Max 发一条状态查询读 feature 响应，K98 开会话验型号后等 0A 推送。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
@@ -117,14 +116,15 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     private static (int? Percent, ChargingState Charging)? Query(HidDeviceHandle handle)
     {
         if (handle.Info.FeatureReportLength < LingbaoCodec.ReportLength) return null;
-        if (!handle.SetFeature(LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery()))
+        if (!handle.SetFeature(
+                LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery(), ActiveOperation.BatteryRead))
         {
             Log.Once(LogLevel.Debug, LogKey(handle, "fea"), $"凌豹 状态查询写入失败: {handle.Info.DevicePath}");
             return null;
         }
 
         Thread.Sleep(20);
-        var report = handle.GetFeature(LingbaoCodec.ReportId);
+        var report = handle.GetFeature(LingbaoCodec.ReportId, ActiveOperation.BatteryRead);
         if (report == null || !LingbaoCodec.TryParseStatus(report, out int percent, out bool charging))
         {
             // 只记一次：发现节拍每 15 秒重探，鼠标睡着时逐次记会把日志刷满
@@ -142,7 +142,7 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     {
         if (handle.Info.OutputReportLength < MchoseV1Codec.FrameLength) return null;
         if (!handle.WriteOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 0x01),
-                TimeSpan.FromMilliseconds(500)))
+                TimeSpan.FromMilliseconds(500), ActiveOperation.IdentityQuery))
             return null;
 
         bool modelVerified = false;
@@ -154,6 +154,7 @@ public sealed class LingbaoPlugin : BatteryPluginBase
 
             if (CompxSessionAck.TryGetModelCode(input, out ushort model))
             {
+                CompxSharedIdentity.Record(handle, CompxSharedIdentity.Classify(model));
                 if (model != K98ModelCode)
                 {
                     Log.Debug($"凌豹 会话ACK型号=0x{model:X4}，不是 K98，放弃认领");

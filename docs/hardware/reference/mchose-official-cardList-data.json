@@ -1,0 +1,994 @@
+{
+  "schemaVersion": 1,
+  "brand": "MCHOSE",
+  "source": {
+    "product": "M HUB WEB cardList.json",
+    "url": "https://cdn.mchose.com.cn/configCenter/custom/cardList.json?hash=8689c3cace",
+    "version": "8689c3cace",
+    "capturedAt": "2026-12-03",
+    "sha256": "54eb036f91cafae59082a8cfbe3b4950e2123379472beaafbb0911738e6d7ddf"
+  },
+  "records": [
+    {
+      "officialKey": "mchose:cardList:Ace 60 配置",
+      "model": "Ace 60 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2101",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2102",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc30",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff1b",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 60 Pro 配置",
+      "model": "Ace 60 Pro ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2103",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2104",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xfc31",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x19f5",
+          "pid": "0xff0f",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 60 Pro ISO FR 配置",
+      "model": "Ace 60 Pro ISO FR ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3040",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3041",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 60 Pro Nordic 配置",
+      "model": "Ace 60 Pro Nordic ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3002",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3022",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 60X I 配置",
+      "model": "Ace 60X I ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2126",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2127",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 60X II 配置",
+      "model": "Ace 60X II ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2112",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2113",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 I 配置",
+      "model": "Ace 68 I ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2114",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2115",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Pro 配置",
+      "model": "Ace 68 Pro ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2116",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2117",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 III 配置",
+      "model": "Ace 68 III ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3003",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302a",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Air II 配置",
+      "model": "Ace 68 Air II ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2120",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2121",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Air III 配置",
+      "model": "Ace 68 Air III ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2132",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2133",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Air 2 配置",
+      "model": "Ace 68 Air 2 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x300a",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x300b",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 GT 配置",
+      "model": "Ace 68 GT ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3007",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3009",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Turbo 16K 配置",
+      "model": "Ace 68 Turbo 16K ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3026",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3027",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 Turbo 8K 配置",
+      "model": "Ace 68 Turbo 8K ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3028",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3029",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 68 V2 III 配置",
+      "model": "Ace 68 V2 III ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3024",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3025",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Ace 75 8K 配置",
+      "model": "Ace 75 8K ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x303c",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x303d",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:G75 V2 配置",
+      "model": "G75 V2 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2021",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2022",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:G87 V2 配置",
+      "model": "G87 V2 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2015",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2019",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:G87 V3 配置",
+      "model": "G87 V3 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2029",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x202A",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:G98 V3 配置",
+      "model": "G98 V3 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2025",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2026",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:God 60 配置",
+      "model": "God 60 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x3020",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x301a",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:GT 75 配置",
+      "model": "GT 75 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x302D",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302F",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Jet 75 I 配置",
+      "model": "Jet 75 I ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2118",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2119",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Jet 75 II 配置",
+      "model": "Jet 75 II ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x211a",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211b",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:K87 V3 配置",
+      "model": "K87 V3 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2023",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2024",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1015",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x1017",
+          "usagePage": "0xff80",
+          "usage": "0x01",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:K87S 配置",
+      "model": "K87S ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x200e",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x200f",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:K99 V3 配置",
+      "model": "K99 V3 ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x2020",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x201f",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x3033",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 0,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x2010",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Mix 87 I 配置",
+      "model": "Mix 87 I ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x2122",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x2123",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Mix 87 III 配置",
+      "model": "Mix 87 III ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x3837",
+          "pid": "0x300d",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x3837",
+          "pid": "0x302c",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    },
+    {
+      "officialKey": "mchose:cardList:Zero75X 配置",
+      "model": "Zero75X ",
+      "kind": "keyboard",
+      "identities": [
+        {
+          "vid": "0x41e4",
+          "pid": "0x211c",
+          "usagePage": "0x0001",
+          "usage": "0x0000",
+          "priority": 1,
+          "role": "unknown"
+        },
+        {
+          "vid": "0x41e4",
+          "pid": "0x211d",
+          "usagePage": "0xff00",
+          "usage": "0x0001",
+          "priority": 2,
+          "role": "unknown"
+        }
+      ],
+      "coverage": "candidate",
+      "runtimeRef": null,
+      "evidence": [],
+      "notes": "官方 cardList 条目；尚未逐条映射到运行目录"
+    }
+  ]
+}

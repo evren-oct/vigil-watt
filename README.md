@@ -10,7 +10,9 @@
 
 设备列表与电量：
 
-![设备电量](assets/screenshot-devices.png)
+![设备列表](assets/screenshot-devices.png)
+
+![设备详情](assets/screenshot-detail.png)
 
 统计、历史和设置：
 
@@ -79,10 +81,12 @@
 | 罗技 Bolt（C548 + MX Master 3S）· HID++ | 本机已验证 |
 | 罗技 PRO X 2 LIGHTSPEED | 本机已验证（USB 有线未验） |
 | 雷柏 VT3 二代 · 被动 `status-report7` | 本机已验证 |
+| 雷柏 VT2S Air Max V2 · 被动 `status-report7` | 本机已验证（其余型号未逐台复测） |
 | 北通 T9 · 被动流 | 本机已验证 |
 | 英菲克 ZHEN / IN9 | 本机已验证 |
 | HECATE G3M Pro 升级版 | 本机已验证（充电位未验） |
 | ATK F1 Pro Max | 本机已验证 |
+| VXE R1 Nearlink · `FF02` 17 字节 | 本机已验证 |
 | EDIFIER W820NB · HFP 网关 | 本机已验证 |
 | 本机电池 | 本机已验证（可选） |
 

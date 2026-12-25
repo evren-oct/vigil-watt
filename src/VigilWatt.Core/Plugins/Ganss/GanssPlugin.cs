@@ -61,7 +61,8 @@ public sealed class GanssPlugin : BatteryPluginBase
     {
         // 写点再次校验开关和完整接口，禁止把同 VID/PID 的其它集合当作厂商通道。
         if (!WritesEnabled || !IsCandidate(handle.Info)) return null;
-        if (!handle.WriteOutput(GanssCodec.CreateQuery(), TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(GanssCodec.CreateQuery(), TimeSpan.FromMilliseconds(500),
+                ActiveOperation.BatteryRead))
             return null;
         var elapsed = Stopwatch.StartNew();
         var window = TimeSpan.FromMilliseconds(750);

@@ -6,7 +6,7 @@
 
 ## 1. 总览
 
-两个项目、一条依赖方向：`VigilWatt.App → VigilWatt.Core`。Core 不依赖任何 UI（WinRT 例外：BLE 用 WinRT API，属平台能力不算 UI），App 不写协议、只消费 Core 的事件。
+两个生产项目、一条生产依赖方向：`VigilWatt.App → VigilWatt.Core`；测试工程 `VigilWatt.Core.Tests → VigilWatt.Core` 只消费正式程序集，Core 不反向引用 App/Tests。Core 不依赖任何 UI（WinRT 例外：BLE 用 WinRT API，属平台能力不算 UI），App 不写协议、只消费 Core 的事件。
 
 ```
 VigilWatt.sln
@@ -39,7 +39,8 @@ VigilWatt.sln
 │   │   └── Sony/                      # DualSense 蓝牙 HID 只读电量
 │   ├── Models/DeviceStatus            # 统一设备状态快照（Id/电量/充电/在线）
 │   ├── Models/PointerTelemetry        # 指针遥测（DPI/回报率）模型；见 project/pointer-telemetry.md
-│   ├── Media/DeviceImageCatalog       # 本地产品图清单（型号匹配；见 project/device-images.md）
+│   ├── Media/DeviceImageCatalog       # 产品图清单与远端相对路径（型号匹配；见 project/device-images.md）
+│   ├── Media/DeviceImageDownloader    # 123/R2 双源下载、魔数校验与超时回退
 │   ├── Settings/AppSettings           # settings.json 读写
 │   ├── Storage/HistoryStore           # SQLite（Microsoft.Data.Sqlite）：写入/查询/按设备删除/VACUUM
 │   ├── Capture/                       # 设备诊断：USB/HID 只读采集（模型/分析/报告/打包/存储 + Hid 采集层）
@@ -59,7 +60,7 @@ VigilWatt.sln
     └── Services/
         ├── TrayService                # 托盘（纯 Win32 Shell_NotifyIcon）+ 全应用唯一退出通道
         ├── WidgetDisplayMode          # 小组件层级取值（Topmost/Normal/Desktop）+ 条数上限范围
-        ├── DeviceImageService         # 产品图包解析与位图缓存（只给详情页用）
+        ├── DeviceImageService         # 用户图/版本缓存/远端三层读取与位图缓存（只给详情页用）
         ├── LogLevelOptions            # 设置页日志级别下拉框的档位（关闭/详细/信息/警告/错误）
         ├── Native                     # App 侧 Win32 声明（托盘/菜单/光标/窗口属性/Z 序）
         └── AutostartService           # HKCU\...\Run 注册表自启
@@ -67,7 +68,7 @@ VigilWatt.sln
 
 产物：`publish\VigilWatt.App.exe`（self-contained 单目录发布，102MB，已 gitignore）。
 
-配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，`<Compile Include>` 链接 Core 的纯逻辑真源文件）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
+配套目录：`src/tests/VigilWatt.Core.Tests/`（xUnit 单测，通过 ProjectReference 使用正式 Core 程序集；仅保留 App 6 条与 ProtocolCapture 3 条纯逻辑源码链接，Core 类型与生产资源不再复制编译）、`src/tests/VigilWatt.BleScan/`（蓝牙诊断小工具）、`src/tests/VigilWatt.ProtocolCapture/`（USBPcap / WebHID / BLE 被动协议采集 CLI）、`scripts/`（临时调试脚本，用完即删）。
 
 ## 2. 关键类型与关系
 
@@ -104,7 +105,7 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 ## 4. 线程模型
 
 - **定时器线程**（`System.Threading.Timer` ×3）：主轮询 1 分钟（首扫 300ms 起跑）、快速发现 15 秒（`FastDiscoveryInterval`）、采样 `SampleIntervalMinutes`（首拍 1 分钟）。全部硬件 I/O 都在这几个线程上。
-- **设备拔出**：托盘窗口的 `WM_DEVICECHANGE` 立刻跑一次 `RequestReconcileAsync`（只做消失检测，不认领不写帧），15 秒节拍兜底。插入不做即时检测，靠原节拍或主界面「刷新」（`code-flow.md` §2.3）。
+- **设备拔出**：托盘窗口的 `WM_DEVICECHANGE` 立刻跑一次 `RequestReconcileAsync`（只做消失检测，不认领不写帧），15 秒节拍兜底。插入不做即时检测，靠原节拍或主界面「刷新」（`code-flow.md` §2.3）；后台定时扫描默认只匹配已登记的 `VID:PID`，全量匹配见 `code-flow.md` §2.4。
 - **轮次不并发、也不静默丢弃**：`RequestPollAsync()` / `RequestDiscoveryAsync()` 在 `_pollSync` 下复用进行中的 Task（`_currentPoll` / `_currentDiscovery`）；所有 pass 由 `SemaphoreSlim _passGate` 串行执行（插件内部字典不是线程安全的）。
 - **UI 线程**：只收事件（DispatcherQueue.TryEnqueue）和发起手动刷新（`await RequestPollAsync()`，返回的 Task 在整轮结束后完成，含 BLE 异步补读）。
 - **BLE**：DeviceWatcher 回调线程 + GATT 异步（SemaphoreSlim 限流，8 秒超时）。
@@ -114,12 +115,14 @@ DeviceManager.Upsert() 是唯一的状态汇聚点（BLE 和插件都汇到它�
 
 | 位置 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\VigilWatt\settings.json` | AppSettings（阈值/采样/保留天数/自启/小组件（开关/位置/显示方式/最多显示数）/插件开关（**即写入授权**）/MonitorSystemBattery/**LogLevel**/**LogRetentionDays**/按设备 ID 保存的名称、图标与产品图配色覆盖） |
+| `%LOCALAPPDATA%\VigilWatt\settings.json` | AppSettings（阈值/采样/保留天数/自启/小组件（开关/位置/显示方式/最多显示数）/插件开关（**即写入授权**）/MonitorSystemBattery/**OnlyMatchRegisteredDevices**/**RegisteredHidDevices**/**LogLevel**/**LogRetentionDays**/**DeviceImagesOnline**/**DeviceImageSourceMode**/按设备 ID 保存的名称、图标与产品图配色覆盖） |
 | `%LOCALAPPDATA%\VigilWatt\history.db` | SQLite `samples(device_id, name, percent, charging, ts)`，索引 (device_id, ts)。**ts = UTC 毫秒**（`DateTimeOffset.ToUnixTimeMilliseconds`） |
 | `%LOCALAPPDATA%\VigilWatt\logs\app-yyyy-MM-dd.log` | **按本地日期每天一个文件**的运行日志（协议原始报文也在）。行首为**本地时间**；文件首行是"时间基准"声明，用于与 history.db 的 UTC 时间对齐 |
 | `%LOCALAPPDATA%\VigilWatt\logs\log-error.txt` | 兜底文件：连续写日志失败时记录（带节流与上限），正常运行时不产生 |
-| `src/VigilWatt.App/Assets/device-images/` | 内置产品图缩略图（随包分发；详情页 Hero 用；不联网） |
+| `src/VigilWatt.App/Assets/device-images/` | 产品图 manifest（随包分发）；PNG 需 `-p:DeviceImagesLocal=true` 才复制，默认与 Release 都走远端 |
 | `%LOCALAPPDATA%\VigilWatt\device-images\` | 用户产品图覆盖包（可选整机图；Debug 在 exe 旁 `data\device-images\`） |
+| `%LOCALAPPDATA%\VigilWatt\device-images-cache\<版本>\` | 远端产品图按需下载缓存（可清空；Debug 在 exe 旁 `data\device-images-cache\`） |
+| `%LOCALAPPDATA%\VigilWatt\device-icons\<SHA-256>.png\` | 用户上传并规范化的设备图标；按设置中的实际引用清理，Debug 同样落在 `data\` |
 
 > 日志按日分文件，跨天自动切换；默认保留最近 **14 天**（`LogRetentionDays`，`0` = 不清理），超期文件在启动/跨天时清理。
 > 日志分级：`Debug < Info < Warn < Error`，外加 `Off`（全关）；默认 `Info`，在设置页选，**改后需重启应用生效**。

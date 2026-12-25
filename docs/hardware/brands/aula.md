@@ -1,6 +1,8 @@
-# AULA 键盘电量协议
+# AULA 狼蛛键盘、鼠标与耳机电量协议
 
-> 从 [protocols.md](../protocols.md) 拆出（2026-10-21）。结论均来自真机验证或官方软件抓包；改协议代码前先读本文。
+> 2026-12-25 · [运行目录](../../../src/VigilWatt.Core/Plugins/Aula/aula-catalog.json) · [官方来源快照](../reference/aula-sources.json) · [支持矩阵](../support-matrix.md)
+>
+> 本轮新增 6 条有条件查询，5 条仅接收。SC360 沿用英菲克插件，F108 Pro 沿用高斯插件。G9 独立被动监听。均未在本项目进行新的 Windows 真机验收。设备目录、开源实现、真机帧分开核对。
 
 ## 1. AULA F99 Pro（接收器 VID_3554&PID_FA09）—— 贡献者真机声明，本机未复测
 
@@ -19,9 +21,9 @@
 | `0x0212` | 凌豹 K98（`LingbaoPlugin`，见 [lingbao.md](lingbao.md) §2） |
 | 命中迈从型号密码表 | 迈从 G75（`MchosePlugin`，见 [mchose.md](mchose.md) §5） |
 
-- 迈从插件不再整段排除 `3554`，只放行这条精确指纹，并在探测阶段要求 ACK 密码命中迈从型号表；
-- 本插件在 `TryRead` 里看到型号不是 `0x0158` / `0x00A4` 就返回 null，把接口留给另外两家——**与对方开关是否打开无关**，因为设备本身不是狼蛛的；
-- 凌豹插件排在 AULA 之后，共用路径上会等 AULA 先探完再认领（`LingbaoPlugin.AttachAsync` 里的 2 秒等待）。
+- 纯归属裁决在 `DeviceOwnershipSnapshot` 里只给这条精确指纹选一个持有者（顺序固定为 AULA → 凌豹 → 迈从，取首个已启用者），不再靠插件顺序、2 秒等待或谁先响应；
+- 持有者只发既有 `13 05 01` 会话帧，ACK 型号码写入 `CompxSharedIdentity`；确认归属后后续只路由给正确品牌，正确品牌关闭时保持无人认领；
+- 三个插件都要求 ACK 后才接受电量，ACK 前到达的电量帧丢弃；ACK 缺失、未知或错误时不得发布读数。
 
 AULA 自己的真机 ACK 密码是 `03 00 00 00 01 58`（型号码 `0x0158`），不会被误判（`AulaProtocolTests` 有回归）。
 
@@ -39,7 +41,7 @@ ACK     13 05 01 00 0A 03 00 00 00 00 A4 01 … CB     # 型号码 0x00A4
 
 - 30/30 帧校验和通过（Σ`[0..18]` & 0xFF）；`[6]` 电量 73~81，`[7]` 的 `0x10` 只在插电区间置位、拔掉后归 `0x00`，与 §1 一致。
 - ACK 与推送的间隔是 15.0 / 4.3 / 10.6 秒三拍循环（采样期内重复两遍），像是固件自己的节奏。**不能据此改成纯被动**：无法排除采集时官方驱动在跑，需一次关掉官方软件的对照采集才能定。
-- 显示名仍沿用「AULA F99 Pro」：`BuildDisplayName` 只拿得到接口信息，要按型号码区分得改基类签名，2026-11-01 决定不动基类。型号只在日志里区分。
+- 显示名随当前句柄的 ACK 区分 F99 和 F99 Pro。新句柄不继承旧型号，同一会话出现不同型号码时拒绝发布。
 
 ## 2. HERO 68 Air（8K 接收器 372E:106C）
 
@@ -100,18 +102,18 @@ UUID       82 01 00 01 00 06 12 00 00 00 00 0A … 50
 - 待复测：满电和中间电量、实际休眠/唤醒恢复时长、接收器拔插、不同固件。USB 与蓝牙暂不接入。
 - 验证前退出其他持有设备会话的软件；保持 2.4G 并唤醒键盘。只启用「狼蛛 / AULA」，核对列表名称、原始帧和电量；接充电线时保持 2.4G，确认状态切换。不做命令枚举或报告 ID 扫描。
 
-## 3. G9 耳机（接收器 `38A6:0030`）—— 贡献者声明，本机未复测
+## 3. G9 耳机
 
-**纯被动、零写入**，可换电池机型。厂商集合 `0xFFAB`（64 字节双向），耳机每秒推一条状态帧：
+[官方耳机驱动](https://cdn2.aulacn.com/apps/head/AULA_Driver_v0.9.45.exe) 只解包，不安装。AULA Driver.exe 的 0x1400a74d0 至 0x1400a7733 解析状态帧，0x140574148 明确指向音效与空间音频，0x1405741f0 标注 12 秒推送超时。另核对 [MyFinder G9](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/families/builtin/aula_g9.json)。下标包含报告 ID。
 
-```
-AB 47 4D 86 …  [6]=电量%  [7]=充电标志（0x02 = 充电中）
-```
+| 64 字节输入前缀 | 连接字节 | 电量 | 充电 |
+|---|---|---|---|
+| AB 47 4D 86 03 01 | [6] | [7] | 未知 |
+| AB 47 4D 86 04 | [5] | [6] | 未知，[7] 与 [8] 为音效相关字段 |
 
-- 固件 V0.0.4 的签名：电量 `0` + 标志 `0` = **没在报数**，不是真空电，此时只报"在线无读数"。
-- 换电池会跳几十个点，所以本插件把单步变化上限放到 100（不拦跳变）。
-- 状态帧每秒一条，10 秒静音判离线；没有查询命令，轮询返回 null 不算失联。
-- 参与 15 秒发现节拍（零写入），`ProbeCooldown = 5 秒`。
+- 仅以只读权限打开 FFAB/0000，保留 38A6:0030；38A6:0021 还要求产品串 AULA G9。没有主机命令。禁止用音效命令探测电量。
+- 连接字节 0 明确断连，1 才取电量。电量 0 及旧固件全零状态保留无读数语义。未知格式、非法状态和超范围不发布。首次探测只接受在线帧。
+- 基类静默窗口按接口输入计时，调整到 12 秒；杂帧也可能推迟超时。G9 可换电池，允许跨大步长变化。
 
 **为什么它是独立插件类**：`SupportsPassiveListen` / `SupportsFastDiscovery` / `Offline.Silence` / `MaxPlausibleStepPercent`
 都是**插件级**配置，而 AULA 的会话型协议（F99 Pro / HERO 68）恰恰需要相反取值（不被动听、不进 15 秒档、沉默不判离线、单步 20）。
@@ -130,3 +132,38 @@ AB 47 4D 86 …  [6]=电量%  [7]=充电标志（0x02 = 充电中）
 
 电量在 `0x81` 回包而非 `0x85`（官方 JS 的命令表与实际协议不一致，见 `protocols.md` 的教训）。
 会写帧，故与 F99 Pro 共用 `PluginEnabled["Aula"]`、默认关；只在 60 秒主轮询里查，不进 15 秒发现。
+
+## 5. 新增接口和型号证据
+
+品牌开关默认关闭。主动查询必须匹配设备身份、集合、收发长度及当前句柄的报告描述符；每次实际发送均经过 BatteryRead 会话授权，不试其他 ID，不切换模式，不唤醒，不写参数。接收器型号切换时重新认领。新查询读不到有效值时不以失败次数判离线。未增加蓝牙、DPI、档位或回报率读取。
+
+| 条件查询 | 身份及 Windows 指纹 | 电量证据与边界 |
+|---|---|---|
+| SC580 | 089D:062F，MI_02，FF02/0000，33 B | 两版 MS.ini 与 [#115](https://github.com/evren-oct/vigil-watt/issues/115) 接口一致。该采集仅有 5 条 D1 通知，不能证明查询。依 [实测协议](https://github.com/noonomyen/aula-sc580-cli/blob/4820c99b38b1a1288784842b64fcd4a59f09db9d/PROTOCOL.md) 和 [独立实现](https://github.com/ferloom/Wireless-Device-Battery-Monitor/blob/df4e4e315826c49ac5dd5ad359afecbfd3801c19/src/drivers/aula_sc580.rs) 使用 30，要求 M137、在线、校验和有效。不放行有线 088D:062E。 |
+| SC580 SE | 248D:5B5F，REV_0212，MI_01&Col04，FF00/0001，Feature 0C 33 B | GamingMS.exe 的 0x434a66、0x439eee、0x43a1f7、0x43a481 与 [#133 实测 76%](https://github.com/evren-oct/vigil-watt/issues/133) 和 [MyFinder](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_sc580se.py) 交叉验证。按句柄递增序号，验证回显、M057 和链路。充电时 100% 仅报充电。未放行 5B5E 或 M137。 |
+| V9 Pro+ | 320F:22BA，MI_01，FF1C/0092，04 64 B | AULA 8K 官方客户端包含产品串和 PID，按 [27 次样本记录](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_mouse.py) 仅发 1A，排除回显。 |
+| F87 Pro V2C | 0C45:FEFC，MI_02 或 MI_03，FF80/0001，33 B | [上游硬件样本](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_f87v2c.py) 与官方设备表一致。页 00，内层身份限定 38A6 的 2712、2738、2747。 |
+| F87 Pro V2D | 0C45:FEFE，MI_03，FF60/0061，33 B | [上游 USBPcap](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_keyboard.py)，限定 AULA F87ProV2D Dongle，拒绝页 18 的残留响应。 |
+| F99 MAX | 05AC:024F，MI_03，FF60/0061，33 B | 官方 GET_DEVICE_INFO 取 48 字节数据，剔除 8 字节头后偏移 17。对照 [双页读取](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_f99max.py)，只在第一页内层标识正确时允许第二页，页尾确认后才发布。三款键盘充电均未知。 |
+
+**只接收**。SC360 SE 的 249A:5C2F 与其他品牌共用，按官方 config.xml 及 [独立实现](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/aula_sc360se.py) 仅接收 C0 01，显示通用名称。320F:22A0 仅接收 [AULA 8K](https://github.com/ferloom/Wireless-Device-Battery-Monitor/blob/df4e4e315826c49ac5dd5ad359afecbfd3801c19/src/drivers/aula_mouse.rs) 状态，不执行会话开始和结束。NOVA98、MINI60HE MAX、MINI 60 HE PRO 仅接收符合相应产品串和接口的页 00。探测期没有输入就不显示，未证明都能脱离官方驱动推送。
+
+**跨品牌**。SC360 与英菲克 IN9 共享 248A:5B2F，官方 GamingMS.exe 的 0x435289、0x435295、0x43a591 可核对身份和查询头。[#134 附件](https://github.com/evren-oct/vigil-watt/issues/134) 的两帧均为 4D 33 36 30 32，即 M3602，文字误写成 M602。仅按原始字节命名，M9094 保留英菲克 IN9，不在狼蛛插件重复查询。继续隐藏充电时的占位百分比。FEFE 和 024F 的已知专用产品串不再由前行者或高斯宽匹配接管，即使狼蛛关闭也不跨品牌试发。
+
+## 6. 来源复核
+
+[官网驱动下载](https://www.aulacn.com/index/index/driverdownload.html) 的 ds 列表有 174 条、197 个下载链接。只静态提取下表所列安装包，未执行厂商程序。F99 MAX 安装包内 app-64.7z → resources/app.asar → dist/assets/layout-classic-CEADbNlA.js 中提取 95 条 supplierName 为 aula 的定义（51 USB、44 无线），合计 52 个 VID:PID。该表包含共用方案和其他商标，不能当成全品牌支持清单。原始产品串保留空格，匹配时 trim。未把网页混淆代码中无法确认的部分作为依据。
+
+| 安装包 | SHA-256 |
+|---|---|
+| AULASC360 | `a4ae7640b0c1183de34b85f992ce44a2fdbdc4bc99333d3faccf37fb730a8341` |
+| AULA SC360SE-1.0.0.2 | `04631222a3fa6d4658195550b85c9db923b81bc5d4d8894080a370e8b52f2381` |
+| AULASC580SE | `300d07d8e2a271ae5d1798a66228f4c9d5545c5994de788890dd343e6fcce1f9` |
+| AULASC580Setupv1.0.320250409 | `df8c469cd7ce09f8ff8be7358142de013a04d0e5db69bd01f38d5f290e29a9d3` |
+| AULASC580Setupv1.0.320260918 | `eed1f20ceadd275f173f7f2b489485e7d7877ac31cb5f49b0050c94963919794` |
+| AULA V9 8K Gaming Mouse | `c5b500d3d86cc4d73ef9ae03c645963f1cdcabb73e75939f9499ce139e3efb77` |
+| AULA F99 Setup v2.0 20240531 | `2dbe21d63defc8d62c0f12b7de5f42f10ef0dc99cb0f773f371a79da9f4cfabd` |
+| AULA F99MAX Setup 1.0.5 | `5ff53cf4cdf6c55295af9891d28164340a4cb63ca254c2c4835c702fd7ab6d1d` |
+| AULA_Driver_v0.9.45 | `470baf931ec7d542390c18ed9a6d61f4fd0d9cf7fcbeec93d483965784098d51` |
+
+执行 `python scripts/audit-aula.py` 做离线核验；加 `--page 下载页路径 --renderer JS路径` 重新比较来源。仅在审核快照变化后使用 `--write`。厂商覆盖脚本中 AULA 统计范围限定在 F99 MAX 软件所带键盘表，其他产品见[支持矩阵](../support-matrix.md)。

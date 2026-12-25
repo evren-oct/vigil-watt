@@ -1,5 +1,6 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.Vgn;
 using VigilWatt.Core.Utils;
 
 namespace VigilWatt.Core.Plugins.Pulsar;
@@ -40,9 +41,13 @@ public sealed class PulsarPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId != PulsarVid) return false;
+        if (VgnMouseCatalog.UsesSharedChannel(info))
+            return false;
         if (info.UsagePage != VendorUsagePage && info.Usage != VendorUsagePage) return false;
         return info.InputReportLength == VendorReportLength && info.OutputReportLength == VendorReportLength;
     }
+
+    internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
 
     /// <summary>先 STATUS 确认设备在线，再 POWER 取电量；设备没连上（dongle 在位）时不进设备列表。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
@@ -89,32 +94,7 @@ public sealed class PulsarPlugin : BatteryPluginBase
 
     /// <summary>发一条命令并等对应应答。先排空迟到的旧帧，避免拿上一条应答当本轮结果。</summary>
     private static byte[]? Query(HidDeviceHandle handle, byte command)
-    {
-        Drain(handle);
-        if (!handle.WriteOutput(PulsarCodec.BuildFrame(command), TimeSpan.FromMilliseconds(500))) return null;
-
-        var deadline = DateTime.UtcNow + ReplyWindow;
-        while (DateTime.UtcNow < deadline)
-        {
-            var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
-            if (input == null) continue;
-            if (PulsarCodec.TryParse(input, command, out var payload)) return payload;
-            if (Log.IsEnabled(LogLevel.Debug)) Log.Debug($"派世 无关帧: {Log.Hex(input)}");
-        }
-        return null;
-    }
-
-    /// <summary>最多丢 4 条残留帧；单悬空读实现下，超时读会被下一次调用取走，不会堆积。</summary>
-    private static void Drain(HidDeviceHandle handle)
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            if (handle.ReadInput(TimeSpan.FromMilliseconds(1)) == null) return;
-        }
-    }
-
-    /// <summary>应答窗口 1.2 秒：实测往返 &lt;30ms，鼠标从休眠唤醒时要更久。</summary>
-    private static readonly TimeSpan ReplyWindow = TimeSpan.FromMilliseconds(1200);
+        => Pulsar17Query.Run(handle, command, "派世", ActiveOperation.BatteryRead);
 
     private static string LogKey(HidDeviceHandle handle) => handle.Info.DevicePath;
 }

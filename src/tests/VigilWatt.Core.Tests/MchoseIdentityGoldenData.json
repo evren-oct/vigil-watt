@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "G87 V1 dongle",
+      "vid": "0x41e4", "pid": "0x2001",
+      "usagePage": "0xff02", "usage": "0x0002",
+      "inputLength": 20, "outputLength": 20, "featureLength": 0, "reportId": "0x13",
+      "state": "ExactTransport", "model": "", "protocol": "keyboard-v1", "claimable": true,
+      "source": "support-matrix:41E4:2001"
+    },
+    {
+      "name": "G87 V2 dongle",
+      "vid": "0x3837", "pid": "0x201b",
+      "usagePage": "0xff02", "usage": "0x0002",
+      "inputLength": 20, "outputLength": 20, "featureLength": 0, "reportId": "0x13",
+      "state": "ExactTransport", "model": "", "protocol": "keyboard-v1", "claimable": true,
+      "source": "support-matrix:3837:201B"
+    },
+    {
+      "name": "CZ shared dongle",
+      "vid": "0x3837", "pid": "0x3033",
+      "usagePage": "0xff31", "usage": "0x0074",
+      "inputLength": 65, "outputLength": 65, "featureLength": 0, "reportId": "0x00",
+      "state": "ExactTransport", "model": "", "protocol": "cz-block", "claimable": true,
+      "source": "support-matrix:3837:3033"
+    },
+    {
+      "name": "A7 V2 Pro dongle",
+      "vid": "0x3837", "pid": "0x100a",
+      "usagePage": "0xff00", "usage": "0x0002",
+      "inputLength": 65, "outputLength": 65, "featureLength": 0, "reportId": "0x11",
+      "state": "ExactTransport", "model": "", "protocol": "mouse-v2", "claimable": true,
+      "source": "support-matrix:3837:100A"
+    },
+    {
+      "name": "0x4D shared dongle alone",
+      "vid": "0x3837", "pid": "0x1018",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "Pending", "model": "", "protocol": "mchose-0x4d", "claimable": true,
+      "source": "support-matrix:3837:1018"
+    },
+    {
+      "name": "0x4D dongle reports A5 V3 Ultra+",
+      "vid": "0x3837", "pid": "0x1018",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "reportedVid": "0x3837", "reportedPid": "0x4026",
+      "state": "ReportedModel", "model": "A5 V3 Ultra+", "protocol": "mchose-0x4d", "claimable": true,
+      "source": "capture:3837:1018 0x0900 sample"
+    },
+    {
+      "name": "0x4D dongle reports unknown PID",
+      "vid": "0x3837", "pid": "0x1018",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "reportedVid": "0x3837", "reportedPid": "0x9999",
+      "state": "ReportedUnresolved", "model": "", "protocol": "mchose-0x4d", "claimable": true,
+      "source": "capture:negative unknown reported PID"
+    },
+    {
+      "name": "0x1015 shared keyboard dongle alone",
+      "vid": "0x3837", "pid": "0x1015",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "Pending", "model": "", "protocol": "keyboard-v3", "claimable": true,
+      "source": "capture:PR #121 3837:1015"
+    },
+    {
+      "name": "0x1015 reports G87 V3",
+      "vid": "0x3837", "pid": "0x1015",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "reportedVid": "0x3837", "reportedPid": "0x2029",
+      "state": "ReportedModel", "model": "G87 V3", "protocol": "keyboard-v3", "claimable": true,
+      "source": "cardList:mchose:cardList:G87 V3 配置"
+    },
+    {
+      "name": "0x1015 reports G98 V3",
+      "vid": "0x3837", "pid": "0x1015",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "reportedVid": "0x3837", "reportedPid": "0x2025",
+      "state": "ReportedModel", "model": "G98 V3", "protocol": "keyboard-v3", "claimable": true,
+      "source": "cardList:mchose:cardList:G98 V3 配置"
+    },
+    {
+      "name": "0x1015 reports K87 V3",
+      "vid": "0x3837", "pid": "0x1015",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "reportedVid": "0x3837", "reportedPid": "0x2023",
+      "state": "ReportedModel", "model": "K87 V3", "protocol": "keyboard-v3", "claimable": true,
+      "source": "cardList:mchose:cardList:K87 V3 配置"
+    },
+    {
+      "name": "G87 V3 wired (PR #138)",
+      "vid": "0x3837", "pid": "0x2029",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "ExactModel", "model": "G87 V3", "protocol": "keyboard-v3", "claimable": true,
+      "source": "capture:PR #138 G87 V3 0x0900"
+    },
+    {
+      "name": "G98 V3 wired (PR #121)",
+      "vid": "0x3837", "pid": "0x2025",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "ExactModel", "model": "G98 V3", "protocol": "keyboard-v3", "claimable": true,
+      "source": "capture:PR #121 G98 V3 0x0900"
+    },
+    {
+      "name": "K87 V3 wired candidate",
+      "vid": "0x3837", "pid": "0x2023",
+      "usagePage": "0xff80", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "ExactModel", "model": "K87 V3", "protocol": "keyboard-v3", "claimable": false,
+      "source": "cardList:mchose:cardList:K87 V3 配置"
+    },
+    {
+      "name": "K7 Ultra FF01",
+      "vid": "0x3837", "pid": "0x1001",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "featureLength": 21,
+      "state": "ExactModel", "model": "K7 Ultra", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "official:mouseDeviceReadOrder"
+    },
+    {
+      "name": "K7 Ultra 5253:1021 FF0B",
+      "vid": "0x5253", "pid": "0x1021",
+      "usagePage": "0xff0b", "usage": "0x00c4",
+      "featureLength": 21,
+      "state": "ExactModel", "model": "K7 Ultra", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "official:mouseDeviceReadOrder"
+    },
+    {
+      "name": "K7 Ultra shared 5253:1020 is candidate only",
+      "vid": "0x5253", "pid": "0x1020",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "featureLength": 21,
+      "state": "Unknown", "model": "", "protocol": "", "claimable": false,
+      "source": "plan:5253:1020 product string only"
+    },
+    {
+      "name": "A5 V3 Ultra+ device",
+      "vid": "0x3837", "pid": "0x4026",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x4d",
+      "state": "ExactModel", "model": "A5 V3 Ultra+", "protocol": "mchose-0x4d", "claimable": true,
+      "source": "capture:3837:1018 0x0900 sample"
+    },
+    {
+      "name": "A5 V2 Ultra dongle",
+      "vid": "0x3837", "pid": "0x100c",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 0, "outputLength": 0, "featureLength": 21,
+      "state": "ExactTransport", "model": "", "protocol": "mouse-a5", "claimable": true,
+      "source": "support-matrix:3837:100C"
+    },
+    {
+      "name": "G3 V2 dongle",
+      "vid": "0x3837", "pid": "0x4245",
+      "usagePage": "0xff01", "usage": "0x0010",
+      "inputLength": 65, "outputLength": 65, "featureLength": 0,
+      "state": "ExactTransport", "model": "", "protocol": "gmouse", "claimable": true,
+      "source": "support-matrix:3837:4245"
+    },
+    {
+      "name": "V9 Pro",
+      "vid": "0x291d", "pid": "0x385d",
+      "usagePage": "0xff90", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x55",
+      "path": "\\\\?\\hid#vid_291d&pid_385d&mi_00&col05#test",
+      "state": "ExactModel", "model": "V9 Pro", "protocol": "headset-v9", "claimable": true,
+      "source": "support-matrix:291D:385D"
+    },
+    {
+      "name": "X9",
+      "vid": "0x3837", "pid": "0x6045",
+      "usagePage": "0xff90", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0, "reportId": "0x55",
+      "path": "\\\\?\\hid#vid_3837&pid_6045&mi_00&col05#test",
+      "state": "ExactModel", "model": "X9", "protocol": "headset-x9", "claimable": true,
+      "source": "support-matrix:3837:6045"
+    },
+    {
+      "name": "G75 Pro shared fingerprint",
+      "vid": "0x3554", "pid": "0xfa09",
+      "usagePage": "0xff02", "usage": "0x0002",
+      "inputLength": 20, "outputLength": 20, "featureLength": 0, "reportId": "0x13",
+      "state": "SharedFingerprint", "model": "G75 Pro", "protocol": "keyboard-v1", "claimable": true,
+      "source": "support-matrix:3554:FA09"
+    },
+    {
+      "name": "G3 V2 bypass interface",
+      "vid": "0x3837", "pid": "0x4245",
+      "usagePage": "0xff06", "usage": "0x0002",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0,
+      "state": "Unknown", "model": "", "protocol": "", "claimable": false,
+      "source": "negative:CR-94 bypass"
+    },
+    {
+      "name": "0x1018 61-byte bypass interface",
+      "vid": "0x3837", "pid": "0x1018",
+      "usagePage": "0xff0b", "usage": "0x00c4",
+      "inputLength": 61, "outputLength": 61, "featureLength": 0,
+      "state": "Unknown", "model": "", "protocol": "", "claimable": false,
+      "source": "negative:0x1018 sibling interface"
+    },
+    {
+      "name": "random HID",
+      "vid": "0x1234", "pid": "0x5678",
+      "usagePage": "0xff00", "usage": "0x0001",
+      "inputLength": 64, "outputLength": 64, "featureLength": 0,
+      "state": "Unknown", "model": "", "protocol": "", "claimable": false,
+      "source": "negative:random HID"
+    }
+  ]
+}

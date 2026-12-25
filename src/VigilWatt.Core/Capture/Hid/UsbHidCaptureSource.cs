@@ -1,4 +1,5 @@
 using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 
 namespace VigilWatt.Core.Capture.Hid;
 /// <summary>
@@ -46,7 +47,7 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
             return false;
         }
 
-        if (!handle.WriteOutput(report, TimeSpan.FromSeconds(1)))
+        if (!handle.WriteOutput(report, TimeSpan.FromSeconds(1), ActiveOperation.ManualDiagnostic))
         {
             error = "WriteFile 失败，设备可能不接受这一帧";
             return false;
@@ -79,6 +80,7 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
 
         using (handle)
         {
+            handle.Authorize(operation => operation == ActiveOperation.ManualDiagnostic);
             _handle = handle;
             try
             {
@@ -129,7 +131,7 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
     {
         foreach (var reportId in _featureReportIds)
         {
-            var data = handle.GetFeature(reportId);
+            var data = handle.GetFeature(reportId, ActiveOperation.ManualDiagnostic);
             if (data is { Length: > 0 })
             {
                 _consecutiveFeatureFailures = 0;

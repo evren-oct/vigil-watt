@@ -9,8 +9,11 @@ namespace VigilWatt.Core.Plugins.Protocol;
 internal enum PollAttempt
 {
     NotAttempted,
+    FailedBeforeSend,
     Answered,
-    Failed,
+    NoResponse,
+    TransportUnknown,
+    Quarantined,
 }
 
 /// <summary>一次轮询的结果。</summary>
@@ -62,9 +65,12 @@ internal sealed class ProtocolEngine
     /// <summary>已注册的协议条数（单测用）。</summary>
     public int ProtocolCount => _bundle.Protocols.Count;
 
+    /// <summary>目录未命中时是否按协议形态兜底；品牌启用严格目录后关闭。</summary>
+    public bool AllowShapeFallback { get; set; } = true;
+
     /// <summary>
     /// 认领判据。<b>目录优先</b>：收录过的设备先由目录定协议，再校验接口形态——
-    /// 底座与旁路接口在第一步就被挡掉；未收录设备才按注册顺序取第一个形态相符的协议。
+    /// 底座与旁路接口在第一步就被挡掉；未收录设备仅在 <see cref="AllowShapeFallback"/> 时按形态兜底。
     /// </summary>
     public ProtocolSpec? Resolve(HidDeviceInfo info)
     {
@@ -75,6 +81,7 @@ internal sealed class ProtocolEngine
         }
 
         if (!_bundle.Vendors.Contains(info.VendorId)) return null;
+        if (!AllowShapeFallback) return null;
         foreach (var spec in _bundle.Ordered)
         {
             if (spec.Implementation == SpecImplementation.None) continue;
@@ -103,6 +110,11 @@ internal sealed class ProtocolEngine
     /// <summary>整块能力：认领时落到 <see cref="DeviceStatus"/>，UI 靠它区分"能读但还没读到"与"不支持"。</summary>
     public CapabilitySet CapabilitiesOf(HidDeviceInfo info) => DeclaredCapabilities(info);
 
+    /// <summary>该接口是否获得某项主动操作的显式许可；能力状态不参与授权。</summary>
+    public bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => Resolve(info) is not null
+           && DeviceOf(info)?.ActiveOperations.Contains(operation) == true;
+
     /// <summary>目录按 VID/PID 索引，但同一台设备的鼠标集合、底座集合不参与认领，不能借用目录里的声明。</summary>
     private CapabilitySet DeclaredCapabilities(HidDeviceInfo info)
         => Resolve(info) is null
@@ -122,9 +134,16 @@ internal sealed class ProtocolEngine
     /// <summary>首次探测：先被动听一个窗口，听不到再按 active 规格主动问（零写入协议只有前半段）。</summary>
     /// <param name="activeAllowed">false 时只监听、不主动查询；被动结果仍照常返回。</param>
     public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
-        HidDeviceHandle handle, bool writesEnabled, bool activeAllowed = true)
+        HidDeviceHandle handle, bool writesEnabled, bool activeAllowed = false)
     {
         var spec = Resolve(handle.Info);
+        return await ProbeAsync(handle, spec, writesEnabled, activeAllowed).ConfigureAwait(false);
+    }
+
+    /// <summary>按已知 spec 探测；供已由身份账本定协议、但不走目录 devices 的通道使用。</summary>
+    public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
+        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = false)
+    {
         if (spec is null || spec.Implementation != SpecImplementation.Data) return null;
 
         // 每次探测先清掉上一条：这次读不到就该是 Unknown，不能拿上一次的旧值冒充
@@ -142,11 +161,15 @@ internal sealed class ProtocolEngine
             return (spec.Name, listened.Percent, listened.Charging);
         }
 
-        if (spec.Active is { } active && writesEnabled && activeAllowed
-            && await QueryRunner.RunAsync(handle, active).ConfigureAwait(false) is { } answered)
+        if (spec.Active is { } active && writesEnabled && activeAllowed)
         {
-            _probeLink[handle.Info.DevicePath] = answered.Link;
-            return (spec.Name, answered.Percent, answered.Charging);
+            var query = await QueryRunner.RunAsync(handle, active, ActiveOperation.BatteryRead)
+                .ConfigureAwait(false);
+            if (query.Attempt == QueryAttempt.Answered && query.Reading is { } answered)
+            {
+                _probeLink[handle.Info.DevicePath] = answered.Link;
+                return (spec.Name, answered.Percent, answered.Charging);
+            }
         }
 
         return null;
@@ -164,7 +187,7 @@ internal sealed class ProtocolEngine
     /// <param name="activeAllowed">false 时禁止主动查询；没发帧返回 NotAttempted，不返回 Failed。</param>
     public PollOutcome Poll(
         HidDeviceHandle handle, DeviceRef dev, string protocol, bool writesEnabled, int? windowMs = null,
-        bool activeAllowed = true)
+        bool activeAllowed = false)
     {
         var spec = SpecFor(dev, protocol);
         if (spec is null || spec.Implementation != SpecImplementation.Data || !spec.Pollable)
@@ -172,9 +195,18 @@ internal sealed class ProtocolEngine
         if (spec.Active is not { } active || !writesEnabled || !activeAllowed)
             return new PollOutcome(PollAttempt.NotAttempted, null, ChargingState.Unknown);
 
-        return QueryRunner.Run(handle, active, windowMs) is { } reading
-            ? new PollOutcome(PollAttempt.Answered, reading.Percent, ApplyDebounce(spec, dev, reading))
-            : new PollOutcome(PollAttempt.Failed, null, ChargingState.Unknown);
+        var query = QueryRunner.Run(handle, active, ActiveOperation.BatteryRead, windowMs);
+        if (query.Attempt == QueryAttempt.Answered && query.Reading is { } reading)
+            return new PollOutcome(PollAttempt.Answered, reading.Percent, ApplyDebounce(spec, dev, reading));
+        var attempt = query.Attempt switch
+        {
+            QueryAttempt.FailedBeforeSend => PollAttempt.FailedBeforeSend,
+            QueryAttempt.NoResponse => PollAttempt.NoResponse,
+            QueryAttempt.TransportUnknown => PollAttempt.TransportUnknown,
+            QueryAttempt.Quarantined => PollAttempt.Quarantined,
+            _ => PollAttempt.NotAttempted,
+        };
+        return new PollOutcome(attempt, null, ChargingState.Unknown);
     }
 
     /// <summary>被动帧解析。帧结构不匹配返回 null；电量越界的帧返回 Percent=null 但保留链路位与遥测。</summary>

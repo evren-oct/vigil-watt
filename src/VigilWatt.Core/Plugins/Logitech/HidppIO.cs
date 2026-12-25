@@ -53,11 +53,20 @@ internal sealed class HidppIO : IDisposable
         _handle = handle;
         _reportId = HidppCodec.SelectReportId(handle.Info.OutputReportLength, handle.Info.OutputReportId);
         _longMessage = HidppCodec.IsLongMessage(_reportId);
+        _handle.Authorize(operation =>
+            (operation is ActiveOperation.BatteryRead
+                or ActiveOperation.ChargingRead
+                or ActiveOperation.IdentityQuery
+                or ActiveOperation.DpiRead
+                or ActiveOperation.RateRead
+                or ActiveOperation.ConnectionRead
+                or ActiveOperation.DiscoveryProbe)
+            && WritesAllowed?.Invoke() == true);
     }
 
     /// <summary>发送一条 HID++ 请求并等待匹配的响应（返回响应 data 部分，不含 report id 和 devIdx）；等待期间穿插的设备通知经 <see cref="NotificationReceived"/> 抛出。</summary>
     public byte[]? Request(byte devIndex, ushort featureIdAndFunc, ReadOnlySpan<byte> args,
-        bool patchSw = true, TimeSpan? timeout = null)
+        ActiveOperation operation, bool patchSw = true, TimeSpan? timeout = null)
     {
         ushort requestId = patchSw
             ? (ushort)((featureIdAndFunc & 0xFFF0) | SwId)   // (feature<<8)|(func<<4)|sw
@@ -89,7 +98,8 @@ internal sealed class HidppIO : IDisposable
             }
             else if (DateTimeOffset.UtcNow >= _writeBrokenUntil)
             {
-                if (!_handle.WriteOutput(packet, TimeSpan.FromMilliseconds(500)))
+                if (!_handle.WriteOutput(
+                        packet, TimeSpan.FromMilliseconds(500), operation))
                 {
                     // 写不进去说明这条接口本身不通（G102 的有线 HID++ 通道实测如此）：
                     // 不停一会儿的话，每条通知都会再触发一轮"写→等→超时"。

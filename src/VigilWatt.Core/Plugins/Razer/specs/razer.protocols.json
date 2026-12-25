@@ -1,0 +1,1938 @@
+{
+  "version": "2026-12-23",
+  "vendors": [
+    "1532"
+  ],
+  "protocols": {
+    "razer-hid": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "featureLength": 91
+      }
+    },
+    "razer-90b": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 1,
+        "usage": 2,
+        "featureLength": 91,
+        "pathContains": "&mi_00#"
+      }
+    },
+    "razer-pa": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_03&col02#"
+      }
+    },
+    "razer-kraken-v4-report2": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2
+      }
+    },
+    "razer-feature-peripheral": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "featureLength": 91
+      }
+    },
+    "razer-mouse-mi0-ff-1ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-3f-1ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-1f-400ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-1f-31ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-3f-31ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-ff-60ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-3f-60ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-ff-31ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-1f-1ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi0-1f-60ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-mouse-mi3-1f-31ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_03",
+        "usagePage": 12,
+        "usage": 1
+      }
+    },
+    "razer-mouse-mi3-1f-100ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "mouse",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_03",
+        "usagePage": 12,
+        "usage": 1
+      }
+    },
+    "razer-keyboard-mi3-1f-1ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "keyboard",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_03"
+      }
+    },
+    "razer-keyboard-mi3-9f-5ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "keyboard",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_03"
+      }
+    },
+    "razer-keyboard-mi2-3f-1ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "keyboard",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_02"
+      }
+    },
+    "razer-keyboard-mi2-9f-5ms": {
+      "extends": "razer-feature-peripheral",
+      "kind": "keyboard",
+      "interface": {
+        "featureLength": 91,
+        "pathContains": "&mi_02"
+      }
+    },
+    "razer-dock-pro": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 1,
+        "usage": 2,
+        "featureLength": 91
+      }
+    },
+    "razer-hyperpolling-dongle": {
+      "kind": "mouse",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "pathContains": "&mi_00",
+        "featureLength": 91
+      }
+    },
+    "razer-avnera-ff": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 1,
+        "featureLength": 64
+      }
+    },
+    "razer-avnera-nari": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 1,
+        "featureLength": 64,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-pa-xbox": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_03"
+      }
+    },
+    "razer-pa-barracuda": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 0,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 1
+      }
+    },
+    "razer-mtk-hyperspeed": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2
+      }
+    },
+    "razer-mtk-cable": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2
+      }
+    },
+    "razer-mtk-chroma": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_03"
+      }
+    },
+    "razer-blackshark-v3": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-blackshark-v3-pro": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-blackshark-v3-cable": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-blackshark-v3-xbox": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-feature07-v3x": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65410,
+        "usage": 1,
+        "featureLength": 64,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-feature07-v3x-receiver": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65410,
+        "usage": 1,
+        "featureLength": 64,
+        "pathContains": "&mi_00"
+      }
+    },
+    "razer-race-ys": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2
+      }
+    },
+    "razer-race-mac": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65280,
+        "usage": 0,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 1
+      }
+    },
+    "razer-blackshark-v3-pro-cable": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    },
+    "razer-blackshark-v3-xbox-cable": {
+      "kind": "headset",
+      "implementation": "code",
+      "codeFamily": "RazerSession",
+      "pollable": true,
+      "interface": {
+        "usagePage": 65300,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64,
+        "reportId": 2,
+        "pathContains": "&mi_05"
+      }
+    }
+  },
+  "wireProfiles": {
+    "razer-hid": {
+      "transport": "feature",
+      "fastDiscovery": true,
+      "featureOnly": false,
+      "alternate": false,
+      "minPercent": 2,
+      "scale": "floor255",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": true,
+      "featureReportId": 0,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 0,
+      "responseWindowMs": 500,
+      "readSliceMs": 25,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 90,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 31,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 7,
+          "89": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 88,
+          "start": 2,
+          "endExclusive": 88
+        }
+      },
+      "response": {
+        "length": 91,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 0,
+          "1": 2,
+          "2": 31,
+          "7": 7
+        },
+        "valueOffset": 10
+      },
+      "preferHidProduct": true
+    },
+    "razer-90b": {
+      "transport": "feature",
+      "fastDiscovery": true,
+      "featureOnly": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "round255",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 60,
+      "responseWindowMs": 500,
+      "readSliceMs": 100,
+      "maxReads": 1,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 90,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 31,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 7,
+          "89": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 88,
+          "start": 2,
+          "endExclusive": 88
+        }
+      },
+      "response": {
+        "length": 91,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 0,
+          "1": 2,
+          "2": 31,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 2,
+          "7": 7,
+          "90": 0
+        },
+        "valueOffset": 10,
+        "checksum": {
+          "offset": 89,
+          "start": 3,
+          "endExclusive": 89
+        }
+      }
+    },
+    "razer-pa": {
+      "transport": "sessionOutput",
+      "fastDiscovery": true,
+      "featureOnly": false,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": true,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 700,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 128,
+          "2": 8,
+          "5": 80,
+          "6": 65,
+          "7": 8,
+          "9": 3
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 12,
+        "fixedBytes": {
+          "0": 2,
+          "2": 80,
+          "3": 73,
+          "13": 1,
+          "14": 1
+        },
+        "valueOffset": 15
+      },
+      "remoteMode": {
+        "length": 64,
+        "commandOffset": 11,
+        "fixedBytes": {
+          "0": 2,
+          "1": 128,
+          "2": 7,
+          "5": 80,
+          "6": 65,
+          "7": 14,
+          "9": 2,
+          "10": 225
+        },
+        "valueOffset": -1
+      },
+      "wakeCount": 2,
+      "wakeGapMs": 35,
+      "drainReads": 8,
+      "drainSliceMs": 1
+    },
+    "razer-kraken-v4-report2": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": true,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 1200,
+      "readSliceMs": 200,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128,
+          "11": 0,
+          "12": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "2": 96,
+          "11": 1,
+          "12": 1
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "cablePeerPid": 1387
+    },
+    "razer-feature-peripheral": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "alternate": false,
+      "minPercent": 1,
+      "scale": "round255",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 1,
+      "responseWindowMs": 500,
+      "readSliceMs": 25,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 90,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 31,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 7,
+          "89": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 88,
+          "start": 2,
+          "endExclusive": 88
+        }
+      },
+      "response": {
+        "length": 91,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 0,
+          "1": 2,
+          "2": 31,
+          "7": 7
+        },
+        "valueOffset": 10
+      },
+      "preferHidProduct": false,
+      "requireUniqueCollection": true,
+      "requestTransactionOffset": 1,
+      "responseTransactionOffset": 2,
+      "rejectBelowMinimum": true
+    },
+    "razer-dock-pro": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "alternate": true,
+      "minPercent": 1,
+      "scale": "round255",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 60,
+      "responseWindowMs": 500,
+      "readSliceMs": 25,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 90,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 31,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 7,
+          "89": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 88,
+          "start": 2,
+          "endExclusive": 88
+        }
+      },
+      "response": {
+        "length": 91,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 0,
+          "1": 2,
+          "2": 31,
+          "7": 7
+        },
+        "valueOffset": 10
+      },
+      "preferHidProduct": false,
+      "requireUniqueCollection": true,
+      "requestTransactionOffset": 1,
+      "responseTransactionOffset": 2,
+      "rejectBelowMinimum": true,
+      "minPollIntervalMs": 60000
+    },
+    "razer-hyperpolling-dongle": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "alternate": true,
+      "minPercent": 1,
+      "scale": "round255",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 60,
+      "responseWindowMs": 500,
+      "readSliceMs": 25,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 90,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 31,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 7,
+          "89": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 88,
+          "start": 2,
+          "endExclusive": 88
+        }
+      },
+      "response": {
+        "length": 91,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 0,
+          "1": 2,
+          "2": 31,
+          "7": 7
+        },
+        "valueOffset": 10
+      },
+      "preferHidProduct": false,
+      "requireUniqueCollection": true,
+      "requestTransactionOffset": 1,
+      "responseTransactionOffset": 2,
+      "rejectBelowMinimum": true,
+      "minPollIntervalMs": 60000
+    },
+    "razer-avnera-ff": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 255,
+      "batteryCommand": 5,
+      "chargingCommand": 5,
+      "initialDelayMs": 100,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "advanced": "avnera",
+      "request": {
+        "length": 63,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 10,
+          "1": 0,
+          "2": 253,
+          "3": 4,
+          "4": 18,
+          "5": 241,
+          "6": 2
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 255,
+          "1": 15,
+          "2": 5,
+          "3": 254,
+          "4": 18,
+          "5": 4,
+          "6": 31,
+          "7": 8
+        },
+        "valueOffset": 14
+      }
+    },
+    "razer-avnera-nari": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 255,
+      "batteryCommand": 5,
+      "chargingCommand": 5,
+      "initialDelayMs": 100,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 5,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "advanced": "avnera",
+      "request": {
+        "length": 63,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 10,
+          "1": 0,
+          "2": 253,
+          "3": 4,
+          "4": 18,
+          "5": 241,
+          "6": 2
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 255,
+          "1": 15,
+          "2": 5,
+          "3": 254,
+          "4": 18,
+          "5": 4,
+          "6": 31,
+          "7": 8
+        },
+        "valueOffset": 14
+      }
+    },
+    "razer-pa-xbox": {
+      "transport": "sessionOutput",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "repeatBatteryAfterProbe": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 700,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 128,
+          "2": 8,
+          "5": 80,
+          "6": 65,
+          "7": 8,
+          "9": 3
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 12,
+        "fixedBytes": {
+          "0": 2,
+          "2": 80,
+          "3": 73,
+          "13": 1,
+          "14": 1
+        },
+        "valueOffset": 15
+      },
+      "remoteMode": {
+        "length": 64,
+        "commandOffset": 11,
+        "fixedBytes": {
+          "0": 2,
+          "1": 128,
+          "2": 7,
+          "5": 80,
+          "6": 65,
+          "7": 14,
+          "9": 2,
+          "10": 225
+        },
+        "valueOffset": -1
+      },
+      "wakeCount": 1,
+      "wakeGapMs": 35,
+      "drainReads": 8,
+      "drainSliceMs": 1,
+      "requireUniqueCollection": true,
+      "minPollIntervalMs": 60000
+    },
+    "razer-pa-barracuda": {
+      "transport": "sessionOutput",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "wakeCount": 1,
+      "wakeGapMs": 50,
+      "drainReads": 8,
+      "drainSliceMs": 1,
+      "countOffset": 15,
+      "maxCount": 32,
+      "request": {
+        "length": 64,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 1,
+          "1": 128,
+          "2": 8,
+          "3": 80,
+          "4": 65,
+          "5": 8,
+          "6": 8,
+          "7": 3
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 13,
+        "fixedBytes": {
+          "0": 1,
+          "3": 80,
+          "4": 73,
+          "14": 1
+        },
+        "valueOffset": 16
+      },
+      "remoteMode": {
+        "length": 64,
+        "commandOffset": 9,
+        "fixedBytes": {
+          "0": 1,
+          "1": 128,
+          "2": 7,
+          "3": 80,
+          "4": 65,
+          "5": 14,
+          "6": 8,
+          "7": 2,
+          "8": 225
+        },
+        "valueOffset": -1
+      }
+    },
+    "razer-mtk-hyperspeed": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "sequence": "mediaTek",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "cablePeerPid": 1390,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "8": 128,
+          "9": 128,
+          "11": 1
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      }
+    },
+    "razer-mtk-cable": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "sequence": "mediaTek",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 0
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "8": 128,
+          "9": 0,
+          "11": 1
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "alternateReplyDomain": 128
+    },
+    "razer-mtk-chroma": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": false,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "8": 128,
+          "9": 128,
+          "11": 1,
+          "2": 96,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 5,
+          "7": 0,
+          "12": 1
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "queryDrainReads": 8
+    },
+    "razer-blackshark-v3": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 0,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "cablePeerPid": 1401,
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3",
+      "queryDrainReads": 8
+    },
+    "razer-blackshark-v3-pro": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 1,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "cablePeerPid": 1398,
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3pro",
+      "queryDrainReads": 8
+    },
+    "razer-blackshark-v3-cable": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 0,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3",
+      "queryDrainReads": 8
+    },
+    "razer-blackshark-v3-xbox": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 0,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "cablePeerPid": 2638,
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3xbox",
+      "queryDrainReads": 8
+    },
+    "razer-feature07-v3x": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 7,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 50,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "sequence": "feature07",
+      "countOffset": 6,
+      "maxCount": 52,
+      "request": {
+        "length": 63,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 3,
+          "5": 2,
+          "6": 7
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 61,
+          "start": 2,
+          "endExclusive": 60
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 7,
+          "1": 2,
+          "7": 7
+        },
+        "valueOffset": 10,
+        "checksum": {
+          "offset": 62,
+          "start": 3,
+          "endExclusive": 61
+        }
+      }
+    },
+    "razer-feature07-v3x-receiver": {
+      "transport": "feature",
+      "fastDiscovery": false,
+      "featureOnly": true,
+      "requireUniqueCollection": true,
+      "alternate": true,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 7,
+      "batteryCommand": 128,
+      "chargingCommand": 132,
+      "initialDelayMs": 50,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "sequence": "feature07",
+      "countOffset": 6,
+      "maxCount": 52,
+      "request": {
+        "length": 63,
+        "commandOffset": 7,
+        "fixedBytes": {
+          "0": 0,
+          "1": 3,
+          "5": 2,
+          "6": 7
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 61,
+          "start": 2,
+          "endExclusive": 60
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 8,
+        "fixedBytes": {
+          "0": 7,
+          "1": 2,
+          "7": 7
+        },
+        "valueOffset": 10,
+        "checksum": {
+          "offset": 62,
+          "start": 3,
+          "endExclusive": 61
+        }
+      },
+      "cablePeerPid": 1404
+    },
+    "razer-race-ys": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "advanced": "raceYs",
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 128,
+          "2": 8,
+          "5": 80,
+          "6": 65,
+          "7": 8,
+          "9": 3
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 12,
+        "fixedBytes": {
+          "0": 2
+        },
+        "valueOffset": 15
+      }
+    },
+    "razer-race-mac": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 49,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 60000,
+      "advanced": "raceMac",
+      "request": {
+        "length": 64,
+        "commandOffset": 9,
+        "fixedBytes": {
+          "0": 1,
+          "1": 128,
+          "2": 7,
+          "3": 80,
+          "4": 65,
+          "5": 6,
+          "7": 1
+        },
+        "valueOffset": -1
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 13,
+        "fixedBytes": {
+          "0": 1
+        },
+        "valueOffset": 16
+      }
+    },
+    "razer-blackshark-v3-pro-cable": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 0,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3pro",
+      "queryDrainReads": 8
+    },
+    "razer-blackshark-v3-xbox-cable": {
+      "transport": "output",
+      "fastDiscovery": false,
+      "featureOnly": false,
+      "requireUniqueCollection": true,
+      "alternate": false,
+      "minPercent": 0,
+      "scale": "direct",
+      "chargeNonzero": false,
+      "fullOnlyWhenCharging": false,
+      "featureReportId": 0,
+      "batteryCommand": 33,
+      "chargingCommand": 42,
+      "initialDelayMs": 0,
+      "responseWindowMs": 800,
+      "readSliceMs": 100,
+      "maxReads": 12,
+      "writeTimeoutMs": 500,
+      "minPollIntervalMs": 300000,
+      "sequence": "none",
+      "countOffset": 12,
+      "requireMediaTekCount": true,
+      "alternateChecksumWithReportId": true,
+      "advanced": "v3",
+      "batteryPadding": 0,
+      "request": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "2": 96,
+          "6": 4,
+          "9": 128
+        },
+        "valueOffset": -1,
+        "checksum": {
+          "offset": 62,
+          "start": 0,
+          "endExclusive": 62
+        }
+      },
+      "response": {
+        "length": 64,
+        "commandOffset": 10,
+        "fixedBytes": {
+          "0": 2,
+          "1": 2,
+          "9": 128,
+          "11": 1,
+          "2": 96
+        },
+        "valueOffset": 13,
+        "checksum": {
+          "offset": 62,
+          "start": 1,
+          "endExclusive": 62
+        }
+      },
+      "v3WakeCommands": [
+        2,
+        42
+      ],
+      "v3WakeDomain": 0,
+      "wakeGapMs": 3,
+      "radioGroup": "v3xbox",
+      "queryDrainReads": 8
+    }
+  },
+  "featureVariants": {
+    "razer-mouse-mi0-ff-1ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 255,
+      "waitMs": 1
+    },
+    "razer-mouse-mi0-3f-1ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 63,
+      "waitMs": 1
+    },
+    "razer-mouse-mi0-1f-400ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 400
+    },
+    "razer-mouse-mi0-1f-31ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 31
+    },
+    "razer-mouse-mi0-3f-31ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 63,
+      "waitMs": 31
+    },
+    "razer-mouse-mi0-ff-60ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 255,
+      "waitMs": 60
+    },
+    "razer-mouse-mi0-3f-60ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 63,
+      "waitMs": 60
+    },
+    "razer-mouse-mi0-ff-31ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 255,
+      "waitMs": 31
+    },
+    "razer-mouse-mi0-1f-1ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 1
+    },
+    "razer-mouse-mi0-1f-60ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 60
+    },
+    "razer-mouse-mi3-1f-31ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 31
+    },
+    "razer-mouse-mi3-1f-100ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 100
+    },
+    "razer-keyboard-mi3-1f-1ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 31,
+      "waitMs": 1
+    },
+    "razer-keyboard-mi3-9f-5ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 159,
+      "waitMs": 5
+    },
+    "razer-keyboard-mi2-3f-1ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 63,
+      "waitMs": 1
+    },
+    "razer-keyboard-mi2-9f-5ms": {
+      "template": "razer-feature-peripheral",
+      "transactionId": 159,
+      "waitMs": 5
+    }
+  }
+}

@@ -106,7 +106,7 @@ public sealed class GameSirPlugin : BatteryPluginBase
         int length = info.OutputReportLength >= 3 ? info.OutputReportLength : 64;
         var frame = GameSirCodec.BuildHeartbeat(length);
 
-        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500)))
+        if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
             Log.Info($"盖世小鸡 心跳写失败（len={length}）: {info.DevicePath}");
             return null;

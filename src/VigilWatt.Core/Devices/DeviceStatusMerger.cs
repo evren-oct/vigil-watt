@@ -14,7 +14,17 @@ public static class DeviceStatusMerger
     /// </summary>
     public static void Apply(DeviceStatus status, DeviceStatus incoming)
     {
+        if (incoming.SessionId > 0 && incoming.SessionId < status.SessionId) return;
+        if (IdentityChanged(status, incoming))
+        {
+            status.Protocol = "";
+            status.Capabilities = CapabilitySet.Empty;
+            status.Pointer = PointerTelemetry.Empty;
+            status.Reported = null;
+            status.Connection = TelemetryValue<ConnectionKind>.Unknown;
+        }
         status.Name = incoming.Name;
+        if (incoming.SessionId != 0) status.SessionId = incoming.SessionId;
         if (incoming.Kind != DeviceKind.Unknown) status.Kind = incoming.Kind;
         status.BatteryPercent = incoming.BatteryPercent;
         status.Charging = incoming.Charging;
@@ -43,4 +53,11 @@ public static class DeviceStatusMerger
             incoming = TelemetryValue<ConnectionKind>.Unknown;
         return TelemetryValue<ConnectionKind>.MergePreferTrusted(stored, incoming);
     }
+
+    internal static bool IdentityChanged(DeviceStatus stored, DeviceStatus incoming)
+        => (incoming.SessionId > 0 && stored.SessionId > 0 && incoming.SessionId != stored.SessionId)
+           || (incoming.Reported is { IsValid: true } next
+               && (stored.Reported is { IsValid: true } old
+                   ? !old.SameDevice(next)
+                   : incoming.SessionId > 0 && !next.HasModel && incoming.Protocol.Length == 0));
 }

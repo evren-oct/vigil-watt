@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
 using Windows.UI;
 using XamlPath = Microsoft.UI.Xaml.Shapes.Path;
@@ -29,7 +28,9 @@ public sealed class BatteryRing : ContentControl
     public static readonly DependencyProperty DiameterProperty = DependencyProperty.Register(
         nameof(Diameter), typeof(double), typeof(BatteryRing), new PropertyMetadata(76d, OnVisualChanged));
 
-    private const double StrokeWidth = 6.5;
+    /// <summary>线宽：详情页 96px 用默认 6.5；列表 60px 用 4.5，按直径等比收细。</summary>
+    public static readonly DependencyProperty StrokeWidthProperty = DependencyProperty.Register(
+        nameof(StrokeWidth), typeof(double), typeof(BatteryRing), new PropertyMetadata(6.5d, OnVisualChanged));
 
     public double Percent
     {
@@ -55,6 +56,12 @@ public sealed class BatteryRing : ContentControl
         set => SetValue(DiameterProperty, value);
     }
 
+    public double StrokeWidth
+    {
+        get => (double)GetValue(StrokeWidthProperty);
+        set => SetValue(StrokeWidthProperty, value);
+    }
+
     public BatteryRing()
     {
         IsTabStop = false;
@@ -70,50 +77,43 @@ public sealed class BatteryRing : ContentControl
     private void Rebuild()
     {
         double size = Diameter;
+        double stroke = Math.Clamp(StrokeWidth, 1d, size / 2d);
         Width = size;
         Height = size;
 
-        double radius = (size - StrokeWidth) / 2;
+        double radius = (size - stroke) / 2;
         double center = size / 2;
         var grid = new Grid { Width = size, Height = size };
 
         // 轨道用同色压淡：换成灰色会和"离线"撞色，同色轨道才读得出"这是同一条尺子"
-        grid.Children.Add(new Ellipse
-        {
-            Width = radius * 2,
-            Height = radius * 2,
-            Stroke = new SolidColorBrush(Color.FromArgb(0x33, RingColor.R, RingColor.G, RingColor.B)),
-            StrokeThickness = StrokeWidth,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        });
+        grid.Children.Add(BuildCircle(center, radius, stroke,
+            new SolidColorBrush(Color.FromArgb(0x33, RingColor.R, RingColor.G, RingColor.B))));
 
         double fraction = IsKnown ? Math.Clamp(Percent / 100d, 0d, 1d) : 0d;
         var brush = new SolidColorBrush(RingColor);
 
-        if (fraction >= 0.9999)
-        {
-            // 满格：起终点重合的 ArcSegment 画不出来，直接画整圆
-            grid.Children.Add(new Ellipse
-            {
-                Width = radius * 2,
-                Height = radius * 2,
-                Stroke = brush,
-                StrokeThickness = StrokeWidth,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
-        }
-        else if (fraction > 0)
-        {
-            grid.Children.Add(BuildArc(center, radius, fraction, brush));
-        }
+        // 满格：起终点重合的 ArcSegment 画不出来，直接画整圆
+        if (fraction >= 0.9999) grid.Children.Add(BuildCircle(center, radius, stroke, brush));
+        else if (fraction > 0) grid.Children.Add(BuildArc(center, radius, stroke, fraction, brush));
 
         Content = grid;
     }
 
+    /// <summary>整圆也走 Path：Ellipse 的描边画在边界内，与圆弧（描边居中）不同心，会差半个线宽。</summary>
+    private static XamlPath BuildCircle(double center, double radius, double stroke, Brush brush) => new()
+    {
+        Data = new EllipseGeometry
+        {
+            Center = new Point(center, center),
+            RadiusX = radius,
+            RadiusY = radius,
+        },
+        Stroke = brush,
+        StrokeThickness = stroke,
+    };
+
     /// <summary>从 12 点方向顺时针扫 fraction 圈。</summary>
-    private static XamlPath BuildArc(double center, double radius, double fraction, Brush brush)
+    private static XamlPath BuildArc(double center, double radius, double stroke, double fraction, Brush brush)
     {
         double sweep = fraction * 360d;
         var figure = new PathFigure
@@ -137,7 +137,7 @@ public sealed class BatteryRing : ContentControl
         {
             Data = geometry,
             Stroke = brush,
-            StrokeThickness = StrokeWidth,
+            StrokeThickness = stroke,
             StrokeStartLineCap = PenLineCap.Round,
             StrokeEndLineCap = PenLineCap.Round,
         };

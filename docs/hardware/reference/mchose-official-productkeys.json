@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "brand": "MCHOSE",
+  "source": {
+    "product": "M HUB WEB runtime JS",
+    "sha256": "032ae99f4305223a36793963d7d7f1714d0eff94c47676bdeed4a5d6ddb3fcad",
+    "capturedAt": "2026-12-03",
+    "license": "厂商运行时资源，仅抽取 productKey 事实；不复制实现代码"
+  },
+  "records": [
+    {
+      "productKey": "MCHOSE 2.4G Wireless-G87_V2$$$14391$$$8219",
+      "model": "MCHOSE 2.4G Wireless-G87_V2",
+      "vid": "0x3837",
+      "pid": "0x201b",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+$$$14391$$$16422",
+      "model": "MCHOSE A5 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x4026",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+$$$14391$$$4116",
+      "model": "MCHOSE A5 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+$$$14391$$$4120",
+      "model": "MCHOSE A5 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+(3955)$$$14391$$$16436",
+      "model": "MCHOSE A5 V3 Ultra+(3955)",
+      "vid": "0x3837",
+      "pid": "0x4034",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+(3955)$$$14391$$$4116",
+      "model": "MCHOSE A5 V3 Ultra+(3955)",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A5 V3 Ultra+(3955)$$$14391$$$4120",
+      "model": "MCHOSE A5 V3 Ultra+(3955)",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Pro+$$$14391$$$16419",
+      "model": "MCHOSE A7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x4023",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Pro+$$$14391$$$4106",
+      "model": "MCHOSE A7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x100a",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Pro+$$$14391$$$4107",
+      "model": "MCHOSE A7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x100b",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Pro+$$$21075$$$4128",
+      "model": "MCHOSE A7 V2 Pro+",
+      "vid": "0x5253",
+      "pid": "0x1020",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Ultra+$$$14391$$$16417",
+      "model": "MCHOSE A7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x4021",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Ultra+$$$14391$$$4106",
+      "model": "MCHOSE A7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x100a",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Ultra+$$$14391$$$4107",
+      "model": "MCHOSE A7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x100b",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V2 Ultra+$$$21075$$$4128",
+      "model": "MCHOSE A7 V2 Ultra+",
+      "vid": "0x5253",
+      "pid": "0x1020",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Pro+$$$14391$$$16434",
+      "model": "MCHOSE A7 V3 Pro+",
+      "vid": "0x3837",
+      "pid": "0x4032",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Pro+$$$14391$$$4116",
+      "model": "MCHOSE A7 V3 Pro+",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Pro+$$$14391$$$4120",
+      "model": "MCHOSE A7 V3 Pro+",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Ultra+$$$14391$$$16435",
+      "model": "MCHOSE A7 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x4033",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Ultra+$$$14391$$$4116",
+      "model": "MCHOSE A7 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3 Ultra+$$$14391$$$4120",
+      "model": "MCHOSE A7 V3 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3-X$$$14391$$$16442",
+      "model": "MCHOSE A7 V3-X",
+      "vid": "0x3837",
+      "pid": "0x403a",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3-X$$$14391$$$4116",
+      "model": "MCHOSE A7 V3-X",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE A7 V3-X$$$14391$$$4120",
+      "model": "MCHOSE A7 V3-X",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE G20 PRO$$$3690$$$273",
+      "model": "MCHOSE G20 PRO",
+      "vid": "0x0e6a",
+      "pid": "0x0111",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE G20$$$3690$$$273",
+      "model": "MCHOSE G20",
+      "vid": "0x0e6a",
+      "pid": "0x0111",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE G87 V2 (1K)$$$14391$$$8218",
+      "model": "MCHOSE G87 V2 (1K)",
+      "vid": "0x3837",
+      "pid": "0x201a",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE G9 PRO$$$10525$$$14429",
+      "model": "MCHOSE G9 PRO",
+      "vid": "0x291d",
+      "pid": "0x385d",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K20 GT$$$14391$$$24774",
+      "model": "MCHOSE K20 GT",
+      "vid": "0x3837",
+      "pid": "0x60c6",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K20 PRO$$$14391$$$24579",
+      "model": "MCHOSE K20 PRO",
+      "vid": "0x3837",
+      "pid": "0x6003",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K20$$$14391$$$24772",
+      "model": "MCHOSE K20",
+      "vid": "0x3837",
+      "pid": "0x60c4",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 ULTRA$$$14391$$$4097",
+      "model": "MCHOSE K7 ULTRA",
+      "vid": "0x3837",
+      "pid": "0x1001",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 Ultra$$$14391$$$16720",
+      "model": "MCHOSE K7 Ultra",
+      "vid": "0x3837",
+      "pid": "0x4150",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 Ultra$$$14391$$$4097",
+      "model": "MCHOSE K7 Ultra",
+      "vid": "0x3837",
+      "pid": "0x1001",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 Ultra$$$21075$$$4128",
+      "model": "MCHOSE K7 Ultra",
+      "vid": "0x5253",
+      "pid": "0x1020",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 Ultra$$$21075$$$4129",
+      "model": "MCHOSE K7 Ultra",
+      "vid": "0x5253",
+      "pid": "0x1021",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Pro+$$$14391$$$16423",
+      "model": "MCHOSE K7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x4027",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Pro+$$$14391$$$4116",
+      "model": "MCHOSE K7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Pro+$$$14391$$$4120",
+      "model": "MCHOSE K7 V2 Pro+",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Ultra+$$$14391$$$16424",
+      "model": "MCHOSE K7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x4028",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Ultra+$$$14391$$$4116",
+      "model": "MCHOSE K7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1014",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE K7 V2 Ultra+$$$14391$$$4120",
+      "model": "MCHOSE K7 V2 Ultra+",
+      "vid": "0x3837",
+      "pid": "0x1018",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE MAGDOCK$$$14391$$$4114",
+      "model": "MCHOSE MAGDOCK",
+      "vid": "0x3837",
+      "pid": "0x1012",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE MagDock$$$14391$$$4114",
+      "model": "MCHOSE MagDock",
+      "vid": "0x3837",
+      "pid": "0x1012",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE S9 PRO$$$10525$$$14429",
+      "model": "MCHOSE S9 PRO",
+      "vid": "0x291d",
+      "pid": "0x385d",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE S9 PRO$$$16868$$$13314",
+      "model": "MCHOSE S9 PRO",
+      "vid": "0x41e4",
+      "pid": "0x3402",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    },
+    {
+      "productKey": "MCHOSE X9$$$14391$$$24645",
+      "model": "MCHOSE X9",
+      "vid": "0x3837",
+      "pid": "0x6045",
+      "coverage": "candidate",
+      "notes": "从官方运行时 JS 抽取；身份角色与运行映射待核对"
+    }
+  ],
+  "runtimeProductKeys": [
+    ",ur||localStorage.getItem(",
+    "MCHOSE G9 PRO",
+    "MCHOSE G9 PRO PID14429",
+    "MCHOSE G9 V2",
+    "MCHOSE K9",
+    "MCHOSE MagDock$$$14391$$$4114",
+    "MCHOSE R9",
+    "MCHOSE V9 PRO",
+    "MCHOSE V9 PRO PID14429",
+    "MCHOSE V9 Pro 2",
+    "MCHOSE V9 TURBO",
+    "MCHOSE V9 TURBO+",
+    "MCHOSE V9 TURBO+ HEADSET",
+    "MCHOSE X9",
+    "V9 Turbo$$$14391$$$24584"
+  ]
+}

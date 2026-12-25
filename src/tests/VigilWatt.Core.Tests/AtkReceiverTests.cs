@@ -15,7 +15,7 @@ public class AtkReceiverTests
         => new()
         {
             DevicePath = $@"\\?\hid#vid_373b&pid_{pid:x4}&mi_01&col05#test",
-            VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2,
+            VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2, OutputReportId = 8,
             InputReportLength = input, OutputReportLength = output,
             Product = "NK mouse NANO dongle",
         };

@@ -19,6 +19,7 @@ public static class GanssCodec
            && usagePage == 0xFF60 && usage == 0x0061
            && inputLength == HidReportLength && outputLength == HidReportLength
            && reportId == 0
+           && !Aula.AulaCatalog.Reserved(vendorId, productId, product)
            && (IsCapturedInterfaceIndex(path) || LooksLikeGanss(product) || LooksLikeAulaF108(product));
 
     /// <summary>贡献者机器上电量集合固定在 mi_03；换固件或批次可能变，所以只当证据之一，不当唯一依据。</summary>

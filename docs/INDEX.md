@@ -62,7 +62,7 @@
 |---|---|---|---|
 | [asus-rog.md](hardware/brands/asus-rog.md) | ROG Strix Scope II 96 Wireless / Omni | — | 2026-11-11 |
 | [atk.md](hardware/brands/atk.md) | ATK / VXE 2.4G 电量（接收器 VID_373B） | — | 2026-11-23 |
-| [aula.md](hardware/brands/aula.md) | AULA 键盘电量协议 | — | 2026-11-11 |
+| [aula.md](hardware/brands/aula.md) | AULA 狼蛛键盘、鼠标与耳机电量协议 | — | 2026-12-25 |
 | [betop.md](hardware/brands/betop.md) | 北通手柄 BETOP（接收器 20BC / 20DD） | — | 2026-11-23 |
 | [cherry.md](hardware/brands/cherry.md) | CHERRY PIXIU75（dongle 046A:01E4 / 有线 046A:01E2） | — | 2026-11-11 |
 | [darkrim.md](hardware/brands/darkrim.md) | 寸渊影弑 DARKRIM SHADOW（dongle 3654:6901） | — | 2026-11-11 |
@@ -82,7 +82,7 @@
 | [rapoo.md](hardware/brands/rapoo.md) | 雷柏 Rapoo (VID_24AE) —— V2 世代 status-report7 协议 —— ✅ 插件已落地（纯被动） | — | 2026-12-13 |
 | [razer.md](hardware/brands/razer.md) | 雷蛇 Razer (VID_1532) —— 经典 90 字节 feature 协议 —— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-11-11 |
 | [rose.md](hardware/brands/rose.md) | 弱水时砂 ROSE FIRST ANGEL（2.4G dongle = 38FF:0001）—— ❌ 2.4G 无电量通道（2026-10-05 完整勘察） | — | 2026-11-11 |
-| [vgn.md](hardware/brands/vgn.md) | VGN 蜻蜓（Dragonfly）2.4G | — | 2026-12-13 |
+| [vgn.md](hardware/brands/vgn.md) | VGN 鼠标、键盘与耳机 | — | 2026-12-24 |
 
 ## hardware/devices
 

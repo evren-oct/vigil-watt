@@ -1,4 +1,5 @@
 using System.Text;
+using VigilWatt.Core.Plugins.Vgn;
 
 namespace VigilWatt.Core.Capture;
 /// <summary>
@@ -25,6 +26,13 @@ public static class IssueSummaryBuilder
             sb.AppendLine($"- 厂商：{OrUnknown(device.Manufacturer)}");
             sb.AppendLine($"- VID/PID：{device.VidPid}（版本 0x{device.VersionNumber:X4}）");
             sb.AppendLine($"- 接口：{device.InterfaceKey}  usage 0x{device.UsagePage:X4}/0x{device.Usage:X4}");
+            if (VgnRoutes.Find(device.VendorId, device.ProductId) is { Query: not null } route)
+            {
+                bool matches = VgnRoutes.MatchesPath(route, device.InterfacePath) &&
+                    route.Page == device.UsagePage && route.Usage == device.Usage;
+                string hint = matches ? "集合相符，仍需核对报告描述符" : "当前集合不符";
+                sb.AppendLine($"- VGN 候选接口：{route.Path} {route.Page:X4}/{route.Usage:X4}，{hint}。");
+            }
             sb.AppendLine($"- 序列号：{(string.IsNullOrEmpty(device.SerialNumber) ? "设备未提供" : device.SerialNumber)}");
         }
 

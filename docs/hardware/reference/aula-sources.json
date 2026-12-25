@@ -1,0 +1,1723 @@
+{
+  "rendererSha256": "64292bd5030feb2619680f7082eb7e060b65dd2347d1a957d7ec5bba85b64ac3",
+  "downloads": [
+    {
+      "id": 322,
+      "name": "狼蛛F2090矮轴机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA_2090_KB_Setup_V1.0.5 20211104.exe"
+      ]
+    },
+    {
+      "id": 321,
+      "name": "狼蛛F3068客制化机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3068_SETUP_20210524-1.exe"
+      ]
+    },
+    {
+      "id": 320,
+      "name": "狼蛛S2056键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S2056 Keyboard setup v2019.08.29.01.exe"
+      ]
+    },
+    {
+      "id": 319,
+      "name": "狼蛛S2022键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S2022 setup v1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 318,
+      "name": "狼蛛F3087 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3087 Device setup v1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 317,
+      "name": "狼蛛F3030键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3030 Driver setup v0.0.1.4.exe"
+      ]
+    },
+    {
+      "id": 316,
+      "name": "狼蛛F3010键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3010 Keyboard setup v0.0.1.3.exe"
+      ]
+    },
+    {
+      "id": 315,
+      "name": "狼蛛F2099 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2099 Driver setup v0.0.1.9.exe"
+      ]
+    },
+    {
+      "id": 314,
+      "name": "狼蛛F2098 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2098  Driver-1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 313,
+      "name": "狼蛛F2088 / F2058 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2088 Driver setup v1.0.5.7.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA_F2088_Setup_v1.1.11.2.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA_F2058_Setup_v1.1.exe"
+      ]
+    },
+    {
+      "id": 312,
+      "name": "狼蛛SC400无线2.4G鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC400双模驱动.exe"
+      ]
+    },
+    {
+      "id": 311,
+      "name": "狼蛛S60鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛S60.[20200921].exe"
+      ]
+    },
+    {
+      "id": 310,
+      "name": "狼蛛S50鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/S50.[202000806].exe"
+      ]
+    },
+    {
+      "id": 309,
+      "name": "狼蛛S22鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/S22.704E[20190701].exe"
+      ]
+    },
+    {
+      "id": 308,
+      "name": "狼蛛S20鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  S20升级版.[20200706].exe",
+        "https://cdn2.aulacn.com/apps/mouse/S20风火轮.704E[20190624].exe"
+      ]
+    },
+    {
+      "id": 307,
+      "name": "狼蛛H512鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/H512 V1.0.5.exe"
+      ]
+    },
+    {
+      "id": 306,
+      "name": "狼蛛H510鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA_H510_Setup_V1.0.5.exe"
+      ]
+    },
+    {
+      "id": 305,
+      "name": "狼蛛H508鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA H508.exe"
+      ]
+    },
+    {
+      "id": 304,
+      "name": "狼蛛H506鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛游戏鼠标（H506）.exe"
+      ]
+    },
+    {
+      "id": 303,
+      "name": "狼蛛F810鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/F810.exe"
+      ]
+    },
+    {
+      "id": 302,
+      "name": "狼蛛F809鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/F809 N5312 software.exe"
+      ]
+    },
+    {
+      "id": 301,
+      "name": "狼蛛F808鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA F808 Gaming Mouse_20200803.zip"
+      ]
+    },
+    {
+      "id": 300,
+      "name": "狼蛛F805鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA_F805_Gaming_Mouse.exe"
+      ]
+    },
+    {
+      "id": 299,
+      "name": "狼蛛F802鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/F802.704C[20190701].exe",
+        "https://cdn2.aulacn.com/apps/mouse/F802.704E[20190701].exe"
+      ]
+    },
+    {
+      "id": 298,
+      "name": "狼蛛928S 鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/si-928s-a704e-a5050.zip"
+      ]
+    },
+    {
+      "id": 296,
+      "name": "狼蛛T500 键鼠套装",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/T500.[20200806].exe"
+      ]
+    },
+    {
+      "id": 295,
+      "name": "狼蛛F2066键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA_F2066-I_Setup_v1.1.exe"
+      ]
+    },
+    {
+      "id": 294,
+      "name": "狼蛛F2028键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2028 Keyboard setup v0.0.1.4.exe"
+      ]
+    },
+    {
+      "id": 293,
+      "name": "狼蛛S2018 自由之翼 键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA_S2018_RGB_Setup_V1.0.exe"
+      ]
+    },
+    {
+      "id": 292,
+      "name": "狼蛛S2096 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S2096 Driver setup v0.0.1.2.exe"
+      ]
+    },
+    {
+      "id": 291,
+      "name": "狼蛛F805天脊鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/天脊-f805-驱动.exe"
+      ]
+    },
+    {
+      "id": 290,
+      "name": "狼蛛S40鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/s40-20190611-驱动.exe"
+      ]
+    },
+    {
+      "id": 289,
+      "name": "狼蛛S30鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/S30.704E[20190620].exe"
+      ]
+    },
+    {
+      "id": 288,
+      "name": "狼蛛960S幻影鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/幻影驱动.exe"
+      ]
+    },
+    {
+      "id": 287,
+      "name": "狼蛛9022先锋二代鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/先锋驱动.exe"
+      ]
+    },
+    {
+      "id": 286,
+      "name": "狼蛛战魂鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/战魂驱动.exe"
+      ]
+    },
+    {
+      "id": 285,
+      "name": "狼蛛F2067 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/F2067 English Version.exe"
+      ]
+    },
+    {
+      "id": 297,
+      "name": "狼蛛S12弑魂二代 鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA S12.[20230612].exe"
+      ]
+    },
+    {
+      "id": 283,
+      "name": "狼蛛9006死亡缠绕鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/9006-9800死亡缠绕pro驱动压枪-高级压枪-20180913-带x轴.zip"
+      ]
+    },
+    {
+      "id": 282,
+      "name": "狼蛛S600 电竞游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/狼蛛s600_71声道单usb版音效调节驱动.zip"
+      ]
+    },
+    {
+      "id": 281,
+      "name": "狼蛛9002S游牧者 鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA Nomad.exe"
+      ]
+    },
+    {
+      "id": 280,
+      "name": "狼蛛9007判官鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA G7.exe"
+      ]
+    },
+    {
+      "id": 279,
+      "name": "狼蛛情蛊鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/The Witch Love Driver(CHS)_20161117.zip"
+      ]
+    },
+    {
+      "id": 278,
+      "name": "狼蛛G502 鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛G502-XY轴版-7月13日更新.exe"
+      ]
+    },
+    {
+      "id": 277,
+      "name": "狼蛛881单手键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA-CMS4.2.1.26.exe"
+      ]
+    },
+    {
+      "id": 276,
+      "name": "狼蛛F3018 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3018 setup v1.0.1.1.exe"
+      ]
+    },
+    {
+      "id": 275,
+      "name": "狼蛛F3287 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3287 Setup v1.0 20220817.exe"
+      ]
+    },
+    {
+      "id": 274,
+      "name": "狼蛛K2 单手键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/K2驱动包(含教程)20180702.rar"
+      ]
+    },
+    {
+      "id": 273,
+      "name": "狼蛛2009收割者升级版 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA 收割者升级版 setup v1.0.2.1.exe"
+      ]
+    },
+    {
+      "id": 272,
+      "name": "狼蛛T101 键鼠套装",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3010 Keyboard setup v0.0.1.3.exe",
+        "https://cdn2.aulacn.com/apps/mouse/S50.[202000806].exe"
+      ]
+    },
+    {
+      "id": 271,
+      "name": "狼蛛F818 鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛F818.[20201028].exe"
+      ]
+    },
+    {
+      "id": 270,
+      "name": "狼蛛F3168 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3168 Keyboard Setup V1.0 20211207.exe"
+      ]
+    },
+    {
+      "id": 269,
+      "name": "狼蛛F830 坦克专家 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/F830_SETUP20220302PM2.exe"
+      ]
+    },
+    {
+      "id": 268,
+      "name": "狼蛛G97泰坦X7 电竞游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/X7.rar"
+      ]
+    },
+    {
+      "id": 267,
+      "name": "狼蛛F820 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛F820游戏鼠标驱动20220125.exe"
+      ]
+    },
+    {
+      "id": 266,
+      "name": "狼蛛S33 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛S33游戏宏驱动.[20220722].exe"
+      ]
+    },
+    {
+      "id": 265,
+      "name": "狼蛛F850 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA F850.exe"
+      ]
+    },
+    {
+      "id": 264,
+      "name": "狼蛛F860 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA F860 Setup V1.0.5 20220816.exe"
+      ]
+    },
+    {
+      "id": 263,
+      "name": "狼蛛F880 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA F880 Setup V1.0.5 20220816.exe"
+      ]
+    },
+    {
+      "id": 262,
+      "name": "狼蛛F3020 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3020 setup v1.0.2.1.exe"
+      ]
+    },
+    {
+      "id": 261,
+      "name": "狼蛛H505 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/H505.exe"
+      ]
+    },
+    {
+      "id": 260,
+      "name": "狼蛛F3060 热插拔机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3060 Setup v1.0 20220822.exe"
+      ]
+    },
+    {
+      "id": 259,
+      "name": "狼蛛F3032 混光 | RGB有线 | RGB三模 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3032 混光有线 setup v1.0.2.1.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3032（有线RGB） Keyboard Setup V1.0 20221129.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3032(三模RGB) Setup V1.0 20221129.exe"
+      ]
+    },
+    {
+      "id": 258,
+      "name": "狼蛛F3033 混光 | RGB有线 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3033 混光有线 setup v1.0.2.1.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3033 RGB有线Setup V1.0 20220928.exe"
+      ]
+    },
+    {
+      "id": 257,
+      "name": "狼蛛F3174 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3174 Setup V1.0 20220705.exe"
+      ]
+    },
+    {
+      "id": 256,
+      "name": "狼蛛F3267 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3267 Setup V1.0 20220716.exe"
+      ]
+    },
+    {
+      "id": 255,
+      "name": "狼蛛F3268 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3268 Setup V1.0 20220914.exe"
+      ]
+    },
+    {
+      "id": 254,
+      "name": "狼蛛F3368 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3368 Setup V1.0 20220705.exe"
+      ]
+    },
+    {
+      "id": 253,
+      "name": "狼蛛F3009 电竞游戏三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3009三模 setup v1.0.2.1.exe"
+      ]
+    },
+    {
+      "id": 252,
+      "name": "狼蛛F3080 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3080 Setup v1.0 20220823.exe"
+      ]
+    },
+    {
+      "id": 251,
+      "name": "狼蛛F21 三模透明客制化数字小键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F21三模-Beta 1.0.3.2.exe"
+      ]
+    },
+    {
+      "id": 250,
+      "name": "狼蛛F3108 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3108 有线 Setup V1.0 20221201.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3108三模(去掉驱动的踏雪无痕) Setup V1.0 20221201.exe"
+      ]
+    },
+    {
+      "id": 249,
+      "name": "狼蛛F68 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F68三模.exe"
+      ]
+    },
+    {
+      "id": 248,
+      "name": "狼蛛F98 三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F98 Driver V1.2 20230403.exe"
+      ]
+    },
+    {
+      "id": 247,
+      "name": "狼蛛F3050 机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3050.exe"
+      ]
+    },
+    {
+      "id": 246,
+      "name": "狼蛛SC520 无线双模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC520.exe"
+      ]
+    },
+    {
+      "id": 245,
+      "name": "狼蛛SC550 无线双模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC550 Setup.exe"
+      ]
+    },
+    {
+      "id": 244,
+      "name": "狼蛛F87 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F87 三模RGB版 Setup v2.1 20230726.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F87有线版 setup 1.0.3.2.exe"
+      ]
+    },
+    {
+      "id": 243,
+      "name": "狼蛛H68 矮轴机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA H68_中英文_V0108_20231102.exe"
+      ]
+    },
+    {
+      "id": 242,
+      "name": "狼蛛SC830 无线电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/SC830驱动V1.1.8.exe"
+      ]
+    },
+    {
+      "id": 241,
+      "name": "狼蛛F99 / F99Pro 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F99 Setup v2.0 20240531（F99 F99Pro共用驱动。）.exe"
+      ]
+    },
+    {
+      "id": 240,
+      "name": "狼蛛F98PRO 智能屏电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F98Pro RGB Driver V1.1.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F98Pro RGB Driver-1.0.0.0（F98 Pro 新蓝牙驱动）.exe"
+      ]
+    },
+    {
+      "id": 172,
+      "name": "狼蛛S21 有线鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  S21.[20260512].exe"
+      ]
+    },
+    {
+      "id": 239,
+      "name": "狼蛛SC560 轻量化三模无线办公游戏电竞鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  SC560 三模 V1.1.2.exe"
+      ]
+    },
+    {
+      "id": 237,
+      "name": "狼蛛F75 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F75 Setup v2.0 20240520.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F75有线单色光 setup 1.0.3.4.exe"
+      ]
+    },
+    {
+      "id": 236,
+      "name": "狼蛛S80 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA S80.[20230615].exe"
+      ]
+    },
+    {
+      "id": 235,
+      "name": "狼蛛F3387 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3387有线版 1.0.3.1.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3387 三模 setup 1.0.3.2.exe"
+      ]
+    },
+    {
+      "id": 234,
+      "name": "狼蛛F87PRO 电竞三模游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F87 PRO Setup v2.1 20240514新板.exe"
+      ]
+    },
+    {
+      "id": 233,
+      "name": "狼蛛S99 三模电竞机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S99 三模RGB版 setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 193,
+      "name": "狼蛛S98 三模版电竞游戏键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S98 三模版 setup 1.0.3.5.exe"
+      ]
+    },
+    {
+      "id": 194,
+      "name": "狼蛛S98 单模有线版电竞游戏键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S98有线版 setup 1.0.3.4.exe"
+      ]
+    },
+    {
+      "id": 232,
+      "name": "狼蛛F3261 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3261 USB Setup V1.0 20221126.exe"
+      ]
+    },
+    {
+      "id": 231,
+      "name": "狼蛛F81 三模客制化机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F81 RGB发光 三模机械键盘.exe"
+      ]
+    },
+    {
+      "id": 230,
+      "name": "狼蛛S26 有线游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  S26有线游戏鼠标.[20240102].exe"
+      ]
+    },
+    {
+      "id": 229,
+      "name": "狼蛛S28 有线有线鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  S28有线鼠标.[20240125].exe"
+      ]
+    },
+    {
+      "id": 228,
+      "name": "狼蛛F3587 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3587有线版 1.0.3.1.exe"
+      ]
+    },
+    {
+      "id": 227,
+      "name": "狼蛛SC660 三模透明游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC660 Setup 20231220.exe"
+      ]
+    },
+    {
+      "id": 226,
+      "name": "狼蛛F3161 电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F3161 Setup V1.0 20220715.exe"
+      ]
+    },
+    {
+      "id": 225,
+      "name": "狼蛛S12PRO 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA S12PRO 有线鼠标.[20230927].exe"
+      ]
+    },
+    {
+      "id": 224,
+      "name": "狼蛛SC680 三模轻量化鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC680 8K 三模.exe"
+      ]
+    },
+    {
+      "id": 223,
+      "name": "狼蛛SC580X 办公电竞游戏三模鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580X Setup v1.0.3 20241017-3.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580X Setup v1.0.3 20260918.exe"
+      ]
+    },
+    {
+      "id": 222,
+      "name": "狼蛛F-NB98 电竞三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F-NB98三模机械键盘-1.0.0.3.exe"
+      ]
+    },
+    {
+      "id": 221,
+      "name": "狼蛛F98 V2 侧刻三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F98 V2 Driver-1.0.0.0.exe"
+      ]
+    },
+    {
+      "id": 220,
+      "name": "狼蛛旗舰新品F98pro V2 下灯位 智能屏电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA-F98Pro V2-1.0.0.0.exe"
+      ]
+    },
+    {
+      "id": 219,
+      "name": "狼蛛M75 三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA M75 Setup v2.1 20240614.exe"
+      ]
+    },
+    {
+      "id": 167,
+      "name": "狼蛛L87 三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA L87 Setup v2.1 20240429.exe"
+      ]
+    },
+    {
+      "id": 195,
+      "name": "狼蛛S98PRO 三模电竞游戏键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S98Pro三模机械键盘-1.0.0.4.exe"
+      ]
+    },
+    {
+      "id": 218,
+      "name": "狼蛛SC580SE 三模无线鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  SC580SE.exe"
+      ]
+    },
+    {
+      "id": 217,
+      "name": "狼蛛F98X 磁轴三模电竞游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F98X  RGB发光 三模机械键盘 Driver-1.0.0.5.exe"
+      ]
+    },
+    {
+      "id": 216,
+      "name": "狼蛛F2098PRO 三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2098Pro RGB发光.exe"
+      ]
+    },
+    {
+      "id": 215,
+      "name": "狼蛛S87 / S87PRO 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S87 Setup v2.0 20240814.exe",
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S87Pro RGB发光 Driver-1.0.0.2.exe"
+      ]
+    },
+    {
+      "id": 214,
+      "name": "狼蛛SC800 无孔轻量化游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA_SC800_device_Setup.exe"
+      ]
+    },
+    {
+      "id": 213,
+      "name": "狼蛛SC360 / SC360SE 无线三模电竞鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  SC360.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC360SE-1.0.0.2.exe"
+      ]
+    },
+    {
+      "id": 212,
+      "name": "狼蛛F2087Pro 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F2087Pro RGB发光 Driver-1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 211,
+      "name": "狼蛛FIRE-75 全铝机身客制化机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA FIRE-75 Setup v2.1 20250514.exe"
+      ]
+    },
+    {
+      "id": 210,
+      "name": "狼蛛SC580PRO 三模无线电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580PRO Setup v1.0.3 20241118.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580PRO Setup v1.0.3 20260918.exe"
+      ]
+    },
+    {
+      "id": 209,
+      "name": "狼蛛F65 电竞三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F65 Setup v2.0 20240709.exe"
+      ]
+    },
+    {
+      "id": 208,
+      "name": "狼蛛F108 电竞三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F108 Setup v2.0 20241008.exe"
+      ]
+    },
+    {
+      "id": 207,
+      "name": "狼蛛F108PRO 电竞三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F108Pro Driver-1.0.0.3.exe"
+      ]
+    },
+    {
+      "id": 206,
+      "name": "狼蛛F3099 三模游戏键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3099  三模 setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 205,
+      "name": "狼蛛S3187 三模游戏键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  S3187  三模 setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 204,
+      "name": "狼蛛S35 有线鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  S35.[20241220].exe"
+      ]
+    },
+    {
+      "id": 203,
+      "name": "狼蛛SC380 三模鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC380 Setup v1.0.3 20241118.exe"
+      ]
+    },
+    {
+      "id": 202,
+      "name": "狼蛛S55 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA-S55 GamingMouse.[20250107].exe"
+      ]
+    },
+    {
+      "id": 201,
+      "name": "狼蛛G7PRO 电竞三模无线音乐游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/AULA USB Gaming Headset_Setup_1.0.4.exe"
+      ]
+    },
+    {
+      "id": 200,
+      "name": "狼蛛SC590 / SC590PRO 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC590 Gaming Mouse_V1.0.3.exe"
+      ]
+    },
+    {
+      "id": 199,
+      "name": "狼蛛SC390 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC390 三模_V1.0.2.exe"
+      ]
+    },
+    {
+      "id": 198,
+      "name": "狼蛛SC620 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC620-V2.1.2.exe",
+        "https://cdn2.aulacn.com/apps/mouse/V3-AULA SC620支持火力健升级包250418.zip"
+      ]
+    },
+    {
+      "id": 197,
+      "name": "狼蛛SC900/SC900Pro/SC900Max 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/Aula SC900 GAMING MOUSE.exe"
+      ]
+    },
+    {
+      "id": 196,
+      "name": "狼蛛S35PRO 三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛AULA-S35PRO_V1.0.2.exe"
+      ]
+    },
+    {
+      "id": 190,
+      "name": "狼蛛S75PRO 电竞三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/S75Pro Driver-1.0.0.2.exe"
+      ]
+    },
+    {
+      "id": 191,
+      "name": "狼蛛GS8 电竞游戏电脑音响",
+      "links": [
+        "https://cdn2.aulacn.com/apps/audio/AULA Gaming_Speaker_Setup_V1.0.0.8.exe"
+      ]
+    },
+    {
+      "id": 192,
+      "name": "狼蛛SC580EVO 三模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580EVO-1.6.4-setup.exe"
+      ]
+    },
+    {
+      "id": 164,
+      "name": "狼蛛L99 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA L99-EN Driver-1.0.1.6.exe"
+      ]
+    },
+    {
+      "id": 189,
+      "name": "狼蛛SC650 电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA-SC650 Setup.exe"
+      ]
+    },
+    {
+      "id": 188,
+      "name": "狼蛛F3361 有线机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F3361 有线 setup 1.0.4.5.exe"
+      ]
+    },
+    {
+      "id": 187,
+      "name": "狼蛛V9/V9+ V9Pro/V9Pro+ V9Ultra/V9Ultra+ 三模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA V9 8K Gaming Mouse.exe"
+      ]
+    },
+    {
+      "id": 186,
+      "name": "狼蛛SC630PRO 三模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA-SC630Pro Gaming Mouse_V1.0.5.exe"
+      ]
+    },
+    {
+      "id": 185,
+      "name": "狼蛛SC516 三模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC516 V1.0.0.exe"
+      ]
+    },
+    {
+      "id": 184,
+      "name": "狼蛛FIRE-100 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA FIRE-100 Driver-1.0.0.0.exe"
+      ]
+    },
+    {
+      "id": 183,
+      "name": "狼蛛NOVA75 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA NOVA75 三模 Driver-1.0.0.3.exe"
+      ]
+    },
+    {
+      "id": 182,
+      "name": "狼蛛A7 / A7PRO 电竞四模游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/AULA A7_Setup_1.0.0.2.exe",
+        "https://cdn2.aulacn.com/apps/head/AULA A7Pro_Setup_1.0.0.3.exe"
+      ]
+    },
+    {
+      "id": 181,
+      "name": "狼蛛SC610 / SC610PRO 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC610-V2.0.1.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC610 PRO.exe"
+      ]
+    },
+    {
+      "id": 180,
+      "name": "狼蛛F98PRO V3 三模智能屏客制化键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F98Pro V3 Driver-1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 179,
+      "name": "狼蛛GS6 / GS6Pro 桌面电竞游戏蓝牙音响",
+      "links": [
+        "https://cdn2.aulacn.com/apps/audio/AULA GS6_Setup_1.0.0.3.2.exe"
+      ]
+    },
+    {
+      "id": 178,
+      "name": "狼蛛SC311 职业级三模电竞鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA-SC311-V1.2.3.exe"
+      ]
+    },
+    {
+      "id": 177,
+      "name": "狼蛛SC525 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC525三模鼠标_setupV1.0.1.exe"
+      ]
+    },
+    {
+      "id": 176,
+      "name": "狼蛛S84 三模客制化游戏电竞办公键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S84 setup 1.0.4.3.exe"
+      ]
+    },
+    {
+      "id": 175,
+      "name": "狼蛛F2088Air 三模电竞游戏办公机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  F2088Air setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 174,
+      "name": "狼蛛S100 无线蓝牙三模机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S100-S100Pro  Mechanical Keyboard setup 1.0.4.9.exe"
+      ]
+    },
+    {
+      "id": 284,
+      "name": "狼蛛989S鬼鲛二代鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/鬼鲛二代吃鸡升级包以及驱动.zip"
+      ]
+    },
+    {
+      "id": 173,
+      "name": "狼蛛V3 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  V3_v1.0.2.0_2026.02.04_setup.exe"
+      ]
+    },
+    {
+      "id": 161,
+      "name": "狼蛛SC680MINI 轻量化电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  SC680MINI_v1.0.2.0_2026.01.31_setup.exe"
+      ]
+    },
+    {
+      "id": 162,
+      "name": "狼蛛S99PRO 三模键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA S99 PRO三模RGB版 setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 163,
+      "name": "狼蛛F75MAX 电竞三模游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F75 Max Gasket Mechanical Keyboard Driver-1.0.0.5.exe"
+      ]
+    },
+    {
+      "id": 171,
+      "name": "狼蛛V5 / V5PRO 轻量化无线三模鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA V5.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA V5Pro.exe"
+      ]
+    },
+    {
+      "id": 165,
+      "name": "狼蛛V1 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  V1_v1.0.2.0_2026.02.02_setup.exe"
+      ]
+    },
+    {
+      "id": 166,
+      "name": "狼蛛SC580MAX 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580Max 三模-1.0.0.2.exe"
+      ]
+    },
+    {
+      "id": 168,
+      "name": "狼蛛SC636 三模轻量化设计电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC636-V2.0.1.exe"
+      ]
+    },
+    {
+      "id": 169,
+      "name": "狼蛛A8 电竞游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/AULA_A8_Gaming_Headset_Setup_1.0.0.5.exe"
+      ]
+    },
+    {
+      "id": 170,
+      "name": "狼蛛F99MAX 电竞三模游戏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA F99MAX Setup 1.0.5.exe"
+      ]
+    },
+    {
+      "id": 323,
+      "name": "狼蛛SC580 三模无线电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580 Setup v1.0.3 20250409.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC580 Setup v1.0.3 20260918.exe"
+      ]
+    },
+    {
+      "id": 324,
+      "name": "狼蛛G7 V2 / G7Pro V2 / G7L / G7Max / A7Max / G9 电竞头戴耳机 全能进化 FPS顺风耳",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/AULA_Driver_v0.9.45.exe"
+      ]
+    },
+    {
+      "id": 325,
+      "name": "狼蛛NOVA98 三模智能屏机械键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA NOVA98 Keyboard Setup 1.0.2.exe"
+      ]
+    },
+    {
+      "id": 327,
+      "name": "狼蛛K98 三模硅胶键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA  K98 三模硅胶键盘 setup 1.0.4.1.exe"
+      ]
+    },
+    {
+      "id": 328,
+      "name": "狼蛛L1 / L1SE 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA-L1.exe",
+        "https://cdn2.aulacn.com/apps/mouse/AULA-L1SE_setup_v1.0.0.1.exe"
+      ]
+    },
+    {
+      "id": 329,
+      "name": "狼蛛L3 / L3SE 镂空三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA L3-L3SE V2.1.2.exe"
+      ]
+    },
+    {
+      "id": 336,
+      "name": "狼蛛长空R1 入耳式有线游戏耳机",
+      "links": [
+        "https://cdn2.aulacn.com/apps/head/AULA R1-1.0.5-1211-1628.apk.1"
+      ]
+    },
+    {
+      "id": 330,
+      "name": "狼蛛SC651 无线三模电竞游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/狼蛛SC651 Mouse_SetupV1.0.1.zip"
+      ]
+    },
+    {
+      "id": 331,
+      "name": "狼蛛SC300PRO 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC300Pro Gaming Mouse_SetupV1.0.0.exe"
+      ]
+    },
+    {
+      "id": 332,
+      "name": "狼蛛V98 有线硅胶键盘",
+      "links": [
+        "https://cdn2.aulacn.com/apps/keyboard/AULA V98 有线硅胶.exe"
+      ]
+    },
+    {
+      "id": 333,
+      "name": "狼蛛SC180 磁吸充电三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA_SC180_setup_v1.0.0.2.exe"
+      ]
+    },
+    {
+      "id": 334,
+      "name": "狼蛛V3SE 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA  V3SE_v1.0.2.0_2026.10.14_setup.exe"
+      ]
+    },
+    {
+      "id": 335,
+      "name": "狼蛛SC880 电竞三模游戏鼠标",
+      "links": [
+        "https://cdn2.aulacn.com/apps/mouse/AULA SC880 8K 三模.exe"
+      ]
+    }
+  ],
+  "keyboards": [
+    {
+      "id": "38A6:2710",
+      "product": "AULA F87ProV2Z",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2711",
+      "product": "AULA F87ProV2D",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2711",
+      "product": "Archon AK47",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2712",
+      "product": "AULA F87ProV2C",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:271A",
+      "product": "AULA F108Pro V2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:271B",
+      "product": "AULA F108ProV2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:271C",
+      "product": "AULA F104ProV2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:271F",
+      "product": "AULA F108V2C",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2722",
+      "product": "MINI 68 HE",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2723",
+      "product": "MINI 68 HE PRO",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2724",
+      "product": "MINI68 HE MAX",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2728",
+      "product": "YZ-63",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2734",
+      "product": "AULA F108ProV2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2736",
+      "product": "AULA F87ProV2Z",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2737",
+      "product": "AULA F87ProV2D",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2738",
+      "product": "AULA F87ProV2C",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:273B",
+      "product": "AULA NOVA98",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:273E",
+      "product": "AULA F75V2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2741",
+      "product": "AULA NOVA99",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2746",
+      "product": "AULA F87ProV2D",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2747",
+      "product": "AULA F87ProV2C",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2748",
+      "product": "AULA F87ProV2Z",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2749",
+      "product": "AULA F108ProV2C",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:274A",
+      "product": "AULA F108ProV2",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2755",
+      "product": "AULA NOVA99",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2757",
+      "product": "AULA NOVA98",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2759",
+      "product": "GK10RT60",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:275A",
+      "product": "AULA NOVA87",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:275C",
+      "product": "AULA NOVA75 Pro",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:275D",
+      "product": "AULA NOVA98",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:275E",
+      "product": "AULA NOVA87",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2762",
+      "product": "AULA NOVA75 8K",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2908",
+      "product": "AULA F87S 8K",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:290B",
+      "product": "AULA F87 HS",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:290C",
+      "product": "AULA F99 1K",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:290C",
+      "product": "AULA F99 HS",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:290F",
+      "product": "AULA AMG65",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:290F",
+      "product": "AULA F87",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:80A1",
+      "product": "AULA F75 Max",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:232C",
+      "product": "Lenovo GK97",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:232F",
+      "product": "AULA Hi97 Pro",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2330",
+      "product": "AULA Hi97 Pro",
+      "link": "USB"
+    },
+    {
+      "id": "38A6:2331",
+      "product": "LB Hi97C Pro",
+      "link": "USB"
+    },
+    {
+      "id": "05AC:024F",
+      "product": "AMG65 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "05AC:024F",
+      "product": "F99 MAX Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:800A",
+      "product": "AULA F99 MAX",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:8031",
+      "product": "AULA F65M",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:8032",
+      "product": "AULA F65",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:8032",
+      "product": "MINI 60 HE",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:80A1",
+      "product": "MINI60HE MAX",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:80A2",
+      "product": "MINI 60 HE PRO",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:80B1",
+      "product": "MINI60HE MAX",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:80B2",
+      "product": "MINI 60 HE PRO",
+      "link": "USB"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "8K Wireless Receiver",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "AULA F75V2 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "AULA F99 HS 2.4G",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEF9",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFA",
+      "product": "AULA F87 HS 2.4G",
+      "link": "2.4G"
+    },
+    {
+      "id": "38A6:290C",
+      "product": "AULA F99 1K 2.4G",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA F108ProV2 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA F108ProV2 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA F108ProV2C Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA F87ProV2C Dongle  ",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA F87ProV2C Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA Hi97 Pro",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA75 Pro",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA87 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA87 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA98 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA98 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "AULA NOVA98 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "Archon AK74 PRO Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "HS USB Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "MINI60HE MAX Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFC",
+      "product": "MINI68 HE MAX Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "2.4G Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "2.4G Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "2.4G Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "AULA F104ProV2 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "AULA F108Pro V2 Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "AULA F75 Max Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "AULA F87ProV2D Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "AULA F87ProV2Z Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "MINI 60 HE Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "MINI 60 HE PRO Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "MINI 68 HE Dongle",
+      "link": "2.4G"
+    },
+    {
+      "id": "0C45:FEFE",
+      "product": "MINI 68 HE PRO Dongle",
+      "link": "2.4G"
+    }
+  ]
+}

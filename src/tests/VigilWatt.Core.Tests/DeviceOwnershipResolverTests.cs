@@ -168,6 +168,22 @@ public sealed class DeviceOwnershipResolverTests
         Assert.Equal("Mchose", CompxSharedIdentity.Snapshot()[CompxSharedIdentity.KeyOf(info)]);
     }
 
+    [Theory]
+    [InlineData("130501000a0300000000a40100000000000000cb", "AULA F99")]
+    [InlineData("130501000a030000000158010000000000000080", "AULA F99 Pro")]
+    public void AulaModelIsScopedToAcknowledgedHandle(string ack, string expected)
+    {
+        var info = Info(0xFA09);
+        var plugin = new AulaPlugin();
+        using var stream = new DuplexStream(Convert.FromHexString(ack), Battery90);
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => true);
+        Assert.Equal(90, plugin.ProbeForTest(handle)?.Percent);
+        Assert.Equal(expected, plugin.SessionModel(handle));
+        using var other = new HidDeviceHandle(info, new MemoryStream());
+        Assert.Null(plugin.SessionModel(other));
+    }
+
     [Fact]
     public void AulaBatteryBeforeAck_IsIgnoredUntilFreshFrameAfterAck()
     {

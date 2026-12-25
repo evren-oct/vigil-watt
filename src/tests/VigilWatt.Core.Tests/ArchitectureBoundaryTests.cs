@@ -17,6 +17,10 @@ public sealed class ArchitectureBoundaryTests
     private static readonly string[] RequiredCoreResources =
     [
         "VigilWatt.Core.DeviceIcons.device-icons.json",
+        "VigilWatt.Core.Plugins.Vgn.vgn-mice.json",
+        "VigilWatt.Core.Plugins.Atk.atk-catalog.json",
+        "VigilWatt.Core.Plugins.Aula.aula-catalog.json",
+        "VigilWatt.Core.Plugins.Vgn.vgn-catalog.json",
         "VigilWatt.Core.Plugins.Betop.betop-catalog.json",
         "VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json",
         "VigilWatt.Core.Plugins.Compx.specs.compx-shared.identities.json",

@@ -115,21 +115,34 @@
       }
     },
     {
+      "id": "Atk",
+      "display": "ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro）",
+      "catalog": "src/VigilWatt.Core/Plugins/Atk/atk-catalog.json",
+      "officialSource": "docs/hardware/reference/atk-hub.csv",
+      "auditStatus": "ready",
+      "note": "按 VID/PID 去重，跨协议重号须人工核对。仅统计所列来源。"
+    },
+    {
+      "id": "Aula",
+      "display": "狼蛛 AULA（F99 MAX 软件键盘表）",
+      "catalog": "src/VigilWatt.Core/Plugins/Aula/aula-catalog.json",
+      "officialSource": "docs/hardware/reference/aula-sources.json",
+      "auditStatus": "ready",
+      "note": "仅统计这份键盘表中有主动查询的身份，不外推共享 PID 或其他系列"
+    },
+    {
       "id": "Vgn",
       "display": "VGN",
       "catalog": null,
       "protocols": null,
       "officialSource": "issue-125",
       "runtimeSource": "code",
+      "routeCatalog": "src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json",
+      "mouseCatalog": "src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json",
       "officialLedger": "docs/hardware/reference/vgn-official.json",
       "protocolLedger": "docs/hardware/reference/vgn-protocols.json",
       "auditStatus": "ready",
-      "runtimeProtocols": [
-        "vgn-kc2",
-        "vgn-y2",
-        "vgn-v98pro-1a"
-      ],
-      "note": "Issue #125 的 155 条官方设备表已导入；5 条运行态、151 条 candidate"
+      "note": "双端去重，运行身份仅统计有条件主动查询"
     }
   ]
 }

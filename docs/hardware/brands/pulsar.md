@@ -51,6 +51,6 @@ POWER  应答  08 04 00 00 00 02 14 00 0d f2 00 00 00 00 00 00 34   ← 20%、�
 ### 1.6 安全与开关
 
 - `PluginEnabled["Pulsar"]` **默认关闭**；只发 STATUS / POWER 只读查询，不写配置、不改 DPI。
-- 宽候选仍按 VID `0x3554`、17 字节双向与 `0xFF02` 收窄；VGN y2 的明确身份/接口
-  （`FB56` / `FB57` + `0xFF02/0x0002` + 17/17）由现有 `VgnY2Codec.IsMatch` 精确排除，
+- 宽候选仍按 VID `0x3554`、17 字节双向与 `0xFF02` 收窄；VGN y2 与 F1-PM 的已登记身份和接口
+  （`0xFF02/0x0002` + 17/17）由 `VgnMouseCatalog.UsesSharedChannel` 精确排除，包括仅登记的候选，
   即使 VGN 开关关闭也不会回退给 Pulsar。`FA09` 共享身份留待统一归属裁决，不在本规则里硬判。

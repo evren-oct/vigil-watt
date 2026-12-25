@@ -1,6 +1,6 @@
 # 厂商目录覆盖审计
 
-> 生成：2026-12-14；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
+> 生成：2026-12-25；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
 > 覆盖是目录与证据的核对，不是设备验证状态；逐台状态仍看 `docs/hardware/support-matrix.md`。
 > `PARTIAL` = 未实现/候选已记账；`WARN` = 有未归属身份或缺证据；`BLOCKED` = 缺官方账本。
 
@@ -11,7 +11,9 @@
 | 雷柏 | PARTIAL | 195 | 195 | 195 | 195 | 195 | 0 | 目录本身来自官方 AHUB 2.0；只能证明目录内账目一致，不能独立证明厂商目录无漏项 |
 | 北通 | PARTIAL | 66 | 118 | 110 | 110 | 110 | 8 | 官方账本已存在；按 officialDevices 与 devices 的身份差集报告未接入项 |
 | 迈从 | PARTIAL | 100 | 129 | 132 | 132 | 128 | 1 | 2026-12-13 身份账本切换：cardList 已并入；运行态按 identities 账本重算，candidate 不进入运行时；K7 Ultra 与 0x1018 0x0900 真机样本保留 supported |
-| VGN | PARTIAL | 155 | 142 | 5 | 5 | 5 | 0 | Issue #125 的 155 条官方设备表已导入；5 条运行态、151 条 candidate |
+| ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro） | PARTIAL | 288 | 287 | 15 | 15 | 15 | 272 | 按 VID/PID 去重，跨协议重号须人工核对。仅统计所列来源。 |
+| 狼蛛 AULA（F99 MAX 软件键盘表） | PARTIAL | 95 | 52 | 3 | 3 | 3 | 49 | 仅统计这份键盘表中有主动查询的身份，不外推共享 PID 或其他系列 |
+| VGN | PARTIAL | 344 | 171 | 13 | 13 | 13 | 158 | 双端去重，运行身份仅统计有条件主动查询 |
 
 ## 雷柏
 - 官方口径按目录计：195 个 VID:PID / 109 台型号。
@@ -37,11 +39,20 @@
 - K7 Ultra：已按官方实现证据标 `supported`（`device:0x3837:0x1001`），处于 `runtime-active`；`0x5253:1020` 与 A7 V2 Pro+/Ultra+ 共用，需产品串确认；真机复测待做。
 - `supported` 能力：14 项；缺证据 0 项。
 
+## ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro）
+- 运行目录按协议统计为 `{'Mouse': 12, 'Register': 2, 'Via': 1}`。
+- 官方过滤器重号为 `['373B:12AF']`。未登记身份不发查询，详见 ATK 品牌文档 §11。
+
+## 狼蛛 AULA（F99 MAX 软件键盘表）
+- 官方下载页 174 条是软件条目，不能按设备计数。
+- 本轮新增键鼠规则分布为 `{'output': 5, 'feature': 1, 'listen': 5}`，不含原有路径、SC360 别名和 G9 监听。
+- 共享接收器按产品串和集合分流。未匹配身份含有线键盘和只登记型号。
+
 ## VGN
-- Issue #125 官方设备表：155 条记录 / 142 个唯一 VID:PID。
-- 运行态：5 条（含 1 条代码例外）；其余状态：`{'candidate': 151, 'runtime-active': 4}`。
-- 协议族：19 类，状态 `{'candidate': 14, 'runtime-active': 3, 'unsupported': 2}`。
-- 官方表只解决“厂商有哪些 VID:PID”，不证明接口指纹或电量帧已接入。
+- V HUB 网页和桌面端共 344 条，去重后 171 组 VID:PID。
+- 按身份统计：`{'reference': 66, 'active': 13, 'passive': 92}`。仅主动查询计入上表运行身份，未匹配数含被动和仅登记。
+- 按每族可用的最高读取方式统计：19 类，`{'passive': 6, 'reference': 5, 'active': 8}`。
+- 共享接收器仍需产品串、集合等条件。仅接收不保证有帧，详见 VGN 品牌文档。
 
 ## 使用方式
 

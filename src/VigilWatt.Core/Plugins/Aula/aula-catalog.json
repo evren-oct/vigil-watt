@@ -1,0 +1,87 @@
+{
+  "sharedIn9": { "name": "AULA SC360", "prefixes": ["0C012000", "0C012002"], "tagOffset": 8, "tag": "4D33363032", "originalTag": "4D39303934", "originalName": "英菲克 IN9", "statusOffset": 5, "status": "011000", "evidence": "#134 attachment" },
+  "headset": {
+    "id": "38A6:0030", "alternateId": "38A6:0021", "alternateProduct": "AULA G9",
+    "page": 65451, "usage": 0, "size": 64, "header": "AB474D86", "silenceSeconds": 12,
+    "layouts": [
+      { "prefix": "AB474D860301", "link": 6, "level": 7 },
+      { "prefix": "AB474D8604", "link": 5, "level": 6 }
+    ]
+  },
+  "reserved": {"0C45:FEFE": ["AULA F104ProV2 Dongle", "AULA F108Pro V2 Dongle", "AULA F75 Max Dongle", "AULA F87ProV2D Dongle", "AULA F87ProV2Z Dongle", "MINI 60 HE Dongle", "MINI 60 HE PRO Dongle", "MINI 68 HE Dongle", "MINI 68 HE PRO Dongle"], "05AC:024F": ["AMG65 Dongle", "F99 MAX Dongle"]},
+  "routes": [
+    {
+      "key": "aula-sc580", "name": "AULA SC580", "kind": "Mouse", "id": "089D:062F",
+      "interfaces": ["mi_02"], "page": 65282, "usage": 0, "product": "Wireless-Receiver",
+      "transport": "output", "size": 33, "request": "00300001", "header": "003000010B4D313337",
+      "level": 14, "charge": 13, "full": 2, "online": 15, "checksumStart": 5,
+      "evidence": "SC580 MS.ini / noonomyen 4820c99 / #115 interface only"
+    },
+    {
+      "key": "aula-sc580se", "name": "AULA SC580 SE", "kind": "Mouse", "id": "248D:5B5F",
+      "interfaces": ["mi_01&col04"], "page": 65280, "usage": 1, "product": "Wireless-Receiver",
+      "manufacturer": "XC TECH", "version": 530,
+      "transport": "feature", "size": 33, "request": "0C012000", "sequence": 4,
+      "header": "0C012000", "tagOffset": 5, "tags": ["0110004D303537"],
+      "level": 18, "charge": 19, "online": 21, "full": 2, "suppressCharging100": true,
+      "evidence": "GamingMS / #133 / MyFinder #2152"
+    },
+    {
+      "key": "aula-v9pro-plus", "name": "AULA V9 Pro+", "kind": "Mouse", "id": "320F:22BA",
+      "interfaces": ["mi_01"], "page": 65308, "usage": 146, "product": "AULA-V9Pro+",
+      "transport": "output", "size": 64, "request": "0400001A", "header": "0400001A",
+      "level": 8, "charge": 9, "evidence": "AULA 8K / MyFinder aula_mouse 27 samples"
+    },
+    {
+      "key": "aula-f87-v2c", "name": "AULA F87 Pro V2C", "kind": "Keyboard", "id": "0C45:FEFC",
+      "interfaces": ["mi_02", "mi_03"], "page": 65408, "usage": 1, "product": "AULA F87ProV2C Dongle",
+      "transport": "output", "size": 33, "request": "00AA101800", "header": "0055101800",
+      "tagOffset": 13, "tags": ["A6381227","A6383827","A6384727"], "level": 26,
+      "evidence": "F99MAX renderer / MyFinder #1325 #2478 #3412"
+    },
+    {
+      "key": "aula-f87-v2d", "name": "AULA F87 Pro V2D", "kind": "Keyboard", "id": "0C45:FEFE",
+      "interfaces": ["mi_03"], "page": 65376, "usage": 97, "product": "AULA F87ProV2D Dongle",
+      "transport": "output", "size": 33, "request": "00AA101800", "header": "0055101800",
+      "level": 26, "evidence": "F99MAX renderer / MyFinder aula_keyboard USBPcap"
+    },
+    {
+      "key": "aula-f99max", "name": "AULA F99 MAX", "kind": "Keyboard", "id": "05AC:024F",
+      "interfaces": ["mi_03"], "page": 65376, "usage": 97, "product": "F99 MAX Dongle",
+      "transport": "output", "size": 33, "request": "00AA101800", "header": "0055101800",
+      "tagOffset": 13, "tags": ["450C0A80"], "level": 26, "flag": 27,
+      "nextRequest": "00AA101818000001", "nextHeader": "0055101818000001",
+      "evidence": "F99MAX GET_DEVICE_INFO / MyFinder aula_f99max"
+    },
+    {
+      "key": "aula-sc360se", "name": "无线鼠标（共享接收器）", "kind": "Mouse", "id": "249A:5C2F",
+      "interfaces": ["mi_02"], "page": 65281, "usage": 16,
+      "transport": "listen", "size": 33, "header": "00C001", "level": 3, "flag": 4,
+      "evidence": "SC360SE config.xml / MyFinder #1385 shared identity"
+    },
+    {
+      "key": "aula-8k", "name": "AULA 8K 鼠标", "kind": "Mouse", "id": "320F:22A0",
+      "interfaces": ["mi_01"], "page": 65308, "usage": 146, "product": "AULA-8K Dongle",
+      "transport": "listen", "size": 64, "header": "0400001A00000000", "level": 8, "flag": 9,
+      "evidence": "AULA 8K / ferloom aula_mouse"
+    },
+    {
+      "key": "aula-nova98", "name": "AULA NOVA98", "kind": "Keyboard", "id": "0C45:FEFC",
+      "interfaces": ["mi_03"], "page": 65408, "usage": 1, "product": "AULA NOVA98 Dongle",
+      "transport": "listen", "size": 33, "header": "0055101800", "level": 26,
+      "evidence": "F99MAX renderer / MyFinder aula_f87v2c"
+    },
+    {
+      "key": "aula-mini60-max", "name": "AULA MINI60HE MAX", "kind": "Keyboard", "id": "0C45:FEFC",
+      "interfaces": ["mi_02","mi_03"], "page": 65408, "usage": 1, "product": "MINI60HE MAX Dongle",
+      "transport": "listen", "size": 33, "header": "0055101800", "level": 26,
+      "evidence": "F99MAX renderer / MyFinder #3894"
+    },
+    {
+      "key": "aula-mini60-pro", "name": "AULA MINI 60 HE PRO", "kind": "Keyboard", "id": "0C45:FEFE",
+      "interfaces": ["mi_03"], "page": 65376, "usage": 97, "product": "MINI 60 HE PRO Dongle",
+      "transport": "listen", "size": 33, "header": "0055101800", "level": 26,
+      "evidence": "F99MAX renderer / MyFinder aula_keyboard"
+    }
+  ]
+}

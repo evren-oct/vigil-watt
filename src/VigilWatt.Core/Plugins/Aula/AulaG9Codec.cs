@@ -3,7 +3,7 @@ using VigilWatt.Core.Models;
 namespace VigilWatt.Core.Plugins.Aula;
 
 /// <summary>
-/// 功 能： 解析狼蛛 G9 耳机 AB 47 4D 0x86 状态帧里的电量（纯函数，零 I/O）。
+/// 功 能： 解析狼蛛 G9 耳机 AB 47 4D 0x86 状态帧里的电量及连接状态。
 /// 2026/10/19 23:50:00 contributor
 /// 帧布局与固件前置条件见 docs/hardware/brands/aula.md §3。
 /// </summary>
@@ -12,35 +12,30 @@ internal static class AulaG9Codec
     /// <summary>该通道的 report ID。</summary>
     public const byte ReportId = 0xAB;
 
-    /// <summary>周期状态帧命令（每秒一条）。</summary>
-    private const byte CmdStatus = 0x86;
-
-    /// <summary>报文含 reportId，故电量在下标 6、充电标志在下标 7。</summary>
-    private const int LevelIndex = 6;
-    private const int ChargingIndex = 7;
-
-    /// <summary>
-    /// 解析一条状态帧。返回 false = 不是本协议帧。
-    /// <paramref name="percent"/> 为 null 表示"帧在但没读数"（旧固件电量字段恒 0）。
-    /// </summary>
     public static bool TryParse(byte[] input, out int? percent, out ChargingState charging)
+        => TryParse(input, out percent, out charging, out _);
+
+    internal static bool TryParse(byte[] input, out int? percent, out ChargingState charging, out bool offline)
     {
         percent = null;
         charging = ChargingState.Unknown;
-
-        if (input.Length <= ChargingIndex) return false;
-        if (input[0] != ReportId || input[1] != 0x47 || input[2] != 0x4D || input[3] != CmdStatus)
-            return false;
-
-        byte level = input[LevelIndex];
-        if (level > 100) return false;
-
-        byte flag = input[ChargingIndex];
-        // 固件 V0.0.4 的签名：电量 0 + 标志 0 = 没在报数，不是真空电
-        if (level == 0 && flag == 0) return true;
-
-        percent = level;
-        charging = ChargingStateMap.FromChargingFlag(flag == 0x02, level);
-        return true;
+        offline = false;
+        var spec = AulaCatalog.G9;
+        if (input.Length < 8 || !input.AsSpan().StartsWith(spec.Signature)) return false;
+        // 旧固件全零状态只说明无读数。不可把未知长度误解为旧固件。
+        if (!input.AsSpan(spec.Signature.Length).ContainsAnyExcept((byte)0)) return true;
+        if (input.Length != spec.Size) return false;
+        foreach (var layout in spec.Layouts)
+        {
+            if (!input.AsSpan().StartsWith(layout.Signature)) continue;
+            if (input[layout.Link] > 1) return false;
+            offline = input[layout.Link] == 0;
+            if (offline) return true;
+            var level = input[layout.Level];
+            if (level > 100) return false;
+            if (level > 0) percent = level;
+            return true;
+        }
+        return false;
     }
 }

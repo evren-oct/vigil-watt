@@ -26,6 +26,15 @@
 | 英菲克 IN9 | 接收器 | `248A:5B2F` | [inphic.md](brands/inphic.md) §2 | 2026-10-31 维护者真机抓包 |
 | HECATE | G5M Pro | `35BB:D00B` | [hecate.md](brands/hecate.md) | 贡献者真机 |
 | DELUX | M900 Pro | `1D57:FA65` | [delux.md](brands/delux.md) | 贡献者真机 |
+| AULA | SC580（30 查询、M137） | `089D:062F` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
+| AULA | SC580 SE（0C Feature、M057） | `248D:5B5F` | [aula.md](brands/aula.md) §5 | 贡献者真机 76% |
+| AULA | SC360（英菲克插件、M3602） | `248A:5B2F` | [aula.md](brands/aula.md) §5 | 贡献者真机 17% |
+| AULA | V9 Pro+（04 / 1A） | `320F:22BA` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
+| AULA | F87 Pro V2C（AA 10 页 00，核对内层型号） | `0C45:FEFC` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
+| AULA | F87 Pro V2D（AA 10 页 00） | `0C45:FEFE` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
+| AULA | F99 MAX（AA 10 双页确认） | `05AC:024F` | [aula.md](brands/aula.md) §5 | 仅实现待验 |
+| AULA | SC360 SE、AULA 8K（仅监听，型号不确定） | `249A:5C2F / 320F:22A0` | [aula.md](brands/aula.md) §5 | 仅实现待验 |
+| AULA | NOVA98、MINI60HE MAX、MINI 60 HE PRO（仅监听页面 00） | `0C45:FEFC / FEFE` | [aula.md](brands/aula.md) §5 | 仅实现待验 |
 | AULA | F99 Pro | `3554:FA09` | [aula.md](brands/aula.md) | 贡献者真机 |
 | AULA | HERO 68 Air（2.4G） | `372E:106C` + UUID `12000000000A` | [aula.md](brands/aula.md) §2 | 贡献者真机 10% 放电/充电 |
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
@@ -39,7 +48,7 @@
 | VGN 蜻蜓 | F1 V5 Turbo+（2.4G / 有线） | `391D:1A23` / `1026` | [vgn.md](brands/vgn.md) §1 | 贡献者真机 |
 | VGN 蜻蜓 | F2 大师+（接收器 / 有线） | `3554:FB56` / `FB57` | [vgn.md](brands/vgn.md) §2 | 贡献者真机 80% |
 | 狼蛛 AULA | F108 Pro（与 GANSS 同指纹，按产品名分品牌） | `05AC:024F` | [ganss.md](brands/ganss.md) §7 | 贡献者真机 |
-| 狼蛛 AULA | G9 耳机（被动状态帧） | `38A6:0030` | [aula.md](brands/aula.md) §3 | 贡献者声明 |
+| 狼蛛 AULA | G9 耳机（被动状态帧） | `38A6:0030 / 0021` | [aula.md](brands/aula.md) §3 | 贡献者声明 |
 | 狼蛛 AULA | L9 Ultra 鼠标（`0x81` 查询） | `38A6:28FD` | [aula.md](brands/aula.md) §4 | 贡献者声明 |
 | VGN | V98 Pro 键盘（`0x1A` 查询） | `320F:5088` | [vgn.md](brands/vgn.md) §3 | 贡献者声明 |
 | 索尼 | DualSense 蓝牙 | `054C:0CE6` | [dualsense.md](devices/dualsense.md) | 贡献者真机 |

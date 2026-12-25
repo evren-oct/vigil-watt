@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using VigilWatt.Core.Plugins.Aula;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
@@ -39,6 +41,7 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
 
     /// <summary>刷新帧序号区（inphic.md §2.2）：重复值会被设备丢弃。</summary>
     private int _commandSeq;
+    private readonly ConditionalWeakTable<HidDeviceHandle, string> _names = new();
 
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == InphicIn9Codec.VendorId && info.ProductId == InphicIn9Codec.DonglePid
@@ -103,6 +106,7 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
             return (InphicIn9Codec.Protocol, null, ChargingState.Unknown);
         }
 
+        if (AulaCatalog.SharedName(frame) is string alias) _names.AddOrUpdate(handle, alias);
         var probeCharging = ResolveCharging(InphicIn9Codec.IsCharging(frame), flag, WiredBodyInPlace());
         return (InphicIn9Codec.Protocol,
             probeCharging == ChargingState.Charging ? null : percent,
@@ -133,6 +137,7 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
 
         ReportPollAnswered(dev);
 
+        if (AulaCatalog.SharedName(frame) is string alias) dev.Status.Name = alias;
         bool pluggedIn = InphicIn9Codec.IsCharging(frame);
         bool wired = WiredBodyInPlace();
         var charging = ResolveCharging(pluggedIn, flag, wired);
@@ -242,6 +247,9 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
             return null;
         }
     }
+
+    protected override string BuildDisplayName(HidDeviceHandle handle)
+        => _names.TryGetValue(handle, out var alias) ? alias : BuildDisplayName(handle.Info);
 
     protected override string BuildDisplayName(HidDeviceInfo info) => "英菲克 IN9";
 }

@@ -370,7 +370,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
             if (_devices.TryGetValue(info.DevicePath, out var known) && !known.NeedsReprobe)
             {
-                if (known.HandleStale || !SameEnumerationIdentity(known.Info, info))
+                if (known.HandleStale || !SameEnumerationIdentity(known.Info, info) ||
+                    !CanReuseRoute(known.Handle.Info, info))
                 {
                     if (known.Handle.HasInflightWrite)
                     {
@@ -1191,6 +1192,9 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
     protected IReadOnlyCollection<long> ActiveSessionIds
         => _activeSessions.Keys.ToArray();
+
+    // 共享接收器可能只换产品串，VID、PID 及报告长度均不变。
+    protected virtual bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current) => true;
 
     protected static bool SameEnumerationIdentity(HidDeviceInfo left, HidDeviceInfo right)
         => left.VendorId == right.VendorId

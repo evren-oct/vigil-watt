@@ -21,6 +21,7 @@
 | `check-protocol-hardcode.py` | **协议硬编码门禁**（纯标准库，只读）：扫描本次改动/新增的插件 `.cs`，在 `Plugins/Protocol/` 之外发现 VID/PID、report ID、帧偏移、码表等数字常量即失败；例外必须写 `// protocol-data-exception: 理由`。新增/修改插件后必须跑 |
 | `check-test-architecture.py` | **测试工程架构门禁**（纯标准库，只读）：验证 `VigilWatt.Core.Tests` 通过 ProjectReference 消费正式 Core、Windows/x64 目标一致、Core Compile Include 与重复资源均为 0、保留 App 6 条与 ProtocolCapture 3 条链接、solution 的 Debug/Release x64 映射完整，并拒绝 `VigilWatt.Core.Logic` |
 | `build-vgn-routes.py` | 从两份固定快照生成 VGN 目录，`--check` 离线核验。调查、只接收、主动查询各自独立。 |
+| `audit-aula.py` | 核对官方驱动下载表、F99 MAX 内置键盘表与狼蛛运行目录，见 [AULA](../docs/hardware/brands/aula.md)。 |
 | `audit-vgn-vhub.py` | 离线提取固定版本 V HUB 网页与桌面设备表，与 #125 原始目录逐行比对。加 `--check` 只核对快照，见 [VGN 核验记录](../docs/hardware/reference/vgn-r1.md)。 |
 | `import-vgn-official.py` | **VGN 官方设备表导入**（纯标准库）：解析 Issue #125 的 `_device_table.txt`，生成 `vgn-official.json`；只把当前代码已支持的 F1 V5 / F2 标运行态，其余保持 candidate。 |
 | `import-mchose-official.py` | **MCHOSE 官方源导入**（纯标准库）：解压官方 `cardList.json` 的压缩载荷，并从官方运行时 JS 抽取 productKey；生成 cardList 与 productKey 两份只读源数据。 |

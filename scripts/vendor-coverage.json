@@ -115,6 +115,14 @@
       }
     },
     {
+      "id": "Aula",
+      "display": "狼蛛 AULA（F99 MAX 软件键盘表）",
+      "catalog": "src/VigilWatt.Core/Plugins/Aula/aula-catalog.json",
+      "officialSource": "docs/hardware/reference/aula-sources.json",
+      "auditStatus": "ready",
+      "note": "仅统计这份键盘表中有主动查询的身份，不外推共享 PID 或其他系列"
+    },
+    {
       "id": "Vgn",
       "display": "VGN",
       "catalog": null,

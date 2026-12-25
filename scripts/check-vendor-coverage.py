@@ -282,6 +282,35 @@ def collect_code_only(brand: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def collect_aula(brand: dict[str, Any]) -> dict[str, Any]:
+    snapshot = load_json(ROOT / brand["officialSource"])
+    catalog = load_json(ROOT / brand["catalog"])
+    definitions = snapshot["keyboards"]
+    ids = {item["id"] for item in definitions}
+    products = {(item["id"], item["product"].strip()) for item in definitions if item["link"] == "2.4G"}
+    routes = catalog["routes"]
+    counts = Counter(row["key"] for row in routes)
+    missing = [r["key"] for r in routes if not r.get("evidence") or not r.get("interfaces")
+               or (r["transport"] == "listen") != ("request" not in r)]
+    keyboards = [r for r in routes if r["kind"] == "Keyboard"]
+    unaccounted = [r["key"] for r in keyboards if (r["id"], r["product"]) not in products]
+    for key, names in catalog["reserved"].items():
+        if set(names) != {name for identity, name in products if identity == key and name != "2.4G Dongle"}:
+            unaccounted.append(key)
+    active = [r for r in keyboards if r["transport"] != "listen"]
+    active_ids = {r["id"] for r in active}
+    return {
+        "id": brand["id"], "display": brand["display"], "auditStatus": brand["auditStatus"],
+        "officialRecords": len(definitions), "officialIdentities": len(ids),
+        "runtimeEntries": len(active), "runtimeIdentities": len(active_ids),
+        "matched": len(ids & active_ids), "unmapped": len(ids - active_ids),
+        "runtimeExtra": len(active_ids - ids), "missingEvidence": missing,
+        "unaccounted": unaccounted, "duplicateKeys": [k for k, n in counts.items() if n > 1],
+        "statusCounts": dict(Counter(r["transport"] for r in routes)),
+        "downloadEntries": len(snapshot["downloads"]), "note": brand["note"],
+    }
+
+
 def collect_vgn(brand: dict[str, Any]) -> dict[str, Any]:
     # 两套快照中的同一 USB 身份只算一次，第三方历史账本不参与授权。
     catalog = load_json(ROOT / brand["routeCatalog"])
@@ -441,6 +470,8 @@ def collect_official_ledger(brand: dict[str, Any]) -> dict[str, Any]:
 def summarize(brand: dict[str, Any]) -> dict[str, Any]:
     if brand.get("auditStatus") == "blocked" and not brand.get("catalog"):
         return collect_code_only(brand)
+    if brand["id"] == "Aula":
+        return collect_aula(brand)
     if brand.get("routeCatalog"):
         return collect_vgn(brand)
     if brand.get("officialLedger"):
@@ -577,6 +608,12 @@ def render_report(results: list[dict[str, Any]]) -> str:
                 lines.append(f"- 未匹配列表：{', '.join(f'`{item}`' for item in result['missing'])}。")
             if result.get("extra"):
                 lines.append(f"- 运行目录额外身份：{', '.join(f'`{item}`' for item in result['extra'])}。")
+        elif result["id"] == "Aula":
+            lines.extend([
+                f"- 官方下载页 {result['downloadEntries']} 条是软件条目，不能按设备计数。",
+                f"- 本轮新增键鼠规则分布为 `{result['statusCounts']}`，不含原有路径、SC360 别名和 G9 监听。",
+                "- 共享接收器按产品串和集合分流。未匹配身份含有线键盘和只登记型号。",
+            ])
         elif result["id"] == "Vgn":
             lines.extend(
                 [

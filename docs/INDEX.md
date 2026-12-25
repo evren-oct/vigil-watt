@@ -62,7 +62,7 @@
 |---|---|---|---|
 | [asus-rog.md](hardware/brands/asus-rog.md) | ROG Strix Scope II 96 Wireless / Omni | — | 2026-11-11 |
 | [atk.md](hardware/brands/atk.md) | ATK / VXE 2.4G 电量（接收器 VID_373B） | — | 2026-11-23 |
-| [aula.md](hardware/brands/aula.md) | AULA 键盘电量协议 | — | 2026-11-11 |
+| [aula.md](hardware/brands/aula.md) | AULA 狼蛛键盘、鼠标与耳机电量协议 | — | 2026-12-25 |
 | [betop.md](hardware/brands/betop.md) | 北通手柄 BETOP（接收器 20BC / 20DD） | — | 2026-11-23 |
 | [cherry.md](hardware/brands/cherry.md) | CHERRY PIXIU75（dongle 046A:01E4 / 有线 046A:01E2） | — | 2026-11-11 |
 | [darkrim.md](hardware/brands/darkrim.md) | 寸渊影弑 DARKRIM SHADOW（dongle 3654:6901） | — | 2026-11-11 |

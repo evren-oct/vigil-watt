@@ -267,26 +267,29 @@ public sealed class MchosePlugin : BatteryPluginBase
             : null;
 
     protected override string BuildDisplayName(HidDeviceInfo info)
+        => DisplayNameFor(Resolve(info), info, ackModel: null);
+
+    protected override string BuildDisplayName(HidDeviceHandle handle)
     {
-        var resolution = Resolve(info);
-        if (resolution.State == MchoseResolutionState.ReportedUnresolved)
-            return OfficialProductName(info);
-        if (resolution.State == MchoseResolutionState.SharedFingerprint)
-            return OfficialProductName(info);
+        var resolution = Resolve(handle);
+        string? ackModel = resolution.State == MchoseResolutionState.SharedFingerprint
+            && _cache.TryGetModel(handle, out var cached)
+            ? cached
+            : null;
+        return DisplayNameFor(resolution, handle.Info, ackModel);
+    }
+
+    /// <summary>两个重载共用，避免只改一处让显示名漂移；ExactTransport 用 transport 的官方显示名。</summary>
+    private static string DisplayNameFor(MchoseResolution resolution, HidDeviceInfo info, string? ackModel)
+    {
+        if (resolution.State is MchoseResolutionState.ReportedUnresolved
+            or MchoseResolutionState.SharedFingerprint)
+            return ackModel ?? OfficialProductName(info);
         if (resolution.Model.Length > 0) return resolution.Model;
         if (resolution.State == MchoseResolutionState.ExactTransport
             && resolution.TransportDisplayName.Length > 0)
             return resolution.TransportDisplayName;
         return OfficialProductName(info);
-    }
-
-    protected override string BuildDisplayName(HidDeviceHandle handle)
-    {
-        var resolution = Resolve(handle);
-        if (resolution.State == MchoseResolutionState.SharedFingerprint)
-            return _cache.TryGetModel(handle, out var ackModel)
-                ? ackModel : OfficialProductName(handle.Info);
-        return resolution.Model.Length > 0 ? resolution.Model : OfficialProductName(handle.Info);
     }
 
     private static string OfficialProductName(HidDeviceInfo info)

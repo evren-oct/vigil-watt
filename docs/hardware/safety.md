@@ -79,14 +79,14 @@
 | HECATE Wireless Receiver | `PluginEnabled["HecateWireless"]` | **false** | 35BB:D3FB 走独立的 17 字节 `0xFF02` 协议，只发 STATUS `08 03` / POWER `08 04` 两条只读查询；走 15 秒发现节拍，见 `hecate.md` §2 |
 | HECATE G5M Pro | `PluginEnabled["Hecate"]` | **false** | 35BB:D00B 走 64 字节 `0xFF1C/0x0092` 协议：开启后可被动读 report `0x04`，并会主动写 `04 00 00 1A` 查询帧；`ProbeWrites = true`，见 `hecate.md` §1、§3。不得与 D3FB 的 17 字节协议或开关混同 |
 | DELUX | 无（纯被动） | **false** | 与英菲克同 VID/PID，只读 `0x000A`；本机未扫到接收器，故默认关 |
-| AULA | `PluginEnabled["Aula"]` | **false** | F99 Pro 发 `13 05 01`、HERO 68 Air 发固定 UUID 查询与分片 ACK、L9 发 `0B 81`；G9 耳机是同一开关下的纯被动插件（零写入）。见 `aula.md` §2 §3 §4 |
+| AULA | `PluginEnabled["Aula"]` | **false** | F99 Pro 发 `13 05 01`、HERO 68 Air 发固定 UUID 查询与分片 ACK、L9 发 `0B 81`；SC580 / SC580 SE / V9 Pro+ / F87 Pro V2C / V2D / F99 MAX 按身份与接口指纹查询（SC360 SE、AULA 8K、NOVA98、MINI60HE 只接收）；G9 耳机是同一开关下的纯被动插件（零写入）。见 `aula.md` §2 §3 §4 §5 |
 | AKG | `PluginEnabled["Akg"]` | **false** | N9 Hybrid 接收器只发固定 `0CD6` 电量查询，控制输入读取结果，不重发；见 `akg.md` |
-| VGN | `PluginEnabled["Vgn"]` | **false** | 蜻蜓 F1 发配置帧 `0x06`（report ID `0xB3`/`0xB5`）、F2 发 `BatteryLevel` 查询、V98 Pro 发 7 字节 `0x1A` 查询；y2 靠 `ProbeCooldown` 兜住发现节拍，见 `vgn.md` §5 |
+| VGN | `PluginEnabled["Vgn"]` | **false** | 蜻蜓 F1 发配置帧 `0x06`（report ID `0xB3`/`0xB5`）、F2 发 `BatteryLevel` 查询、V98 Pro 发 7 字节 `0x1A` 查询；目录查询路由（ryMouse / ryCable / ryKeyboard / v3 / v4 / falcon）只在启用后按身份与接口发帧，被动路径用 OpenRead；y2 靠 `ProbeCooldown` 兜住发现节拍，见 `vgn.md` §5 §6 |
 | 凌豹 | `PluginEnabled["Lingbao"]` | **false** | M5PRO Max 发官方驱动同款 `F7` feature 查询；K98 只发 `13 05 01` 会话帧，按型号码 `0x0212` 与 AULA 区分。**参与 15 秒发现节拍**（`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，插件级、两条链路都算），见 `lingbao.md` §2.2 |
 | GANSS / 狼蛛 F108 | `PluginEnabled["Ganss"]` | **false** | 发固定查询帧才能读电量；两个品牌同指纹共用这一行开关；不进 15 秒发现，见 `ganss.md` §7 |
 | DualSense | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读蓝牙 HID `054C:0CE6` |
 | Haute42 | `PluginEnabled["Haute42Gaming"]` | **false** | 只发 `HidD_GetFeature`（`0xF8` 固件串 / `0xFA` 芯片 ID / `0xF9` 电量），零写入；与 DualSense 插件按「USB / 蓝牙」互斥，见 `haute42.md` §5 |
-| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`；两条链路共用一个开关，见 `atk.md` §5 §7。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
+| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧、键盘发 VIA `02 96 24`、A9 2.0 NK 发 FF05 寄存器读（`1223` 本体 / `1216` 接收器，只读两条路由）；各链路共用一个开关，见 `atk.md` §5 §7 §11。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
 | HyperX | 无（纯被动） | **true** | `WritesEnabled => false` + `ProbeWrites => false`；dongle 固件只实现 interrupt OUT，写帧一律 `ERROR_INVALID_FUNCTION`，只读 `FF90` 推送帧 |
 | 墨将 | `PluginEnabled["Mojhon"]` | **false** | `E2B7:122C` 厂商页 `0xFFAB` 只发官方助手实录里的只读帧 `A5 04 04`（电量+充电标志）与认领时一次的 `A5 04 E2`（型号标识）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，见 `mojhon.md` §7 |
 | 飞智 | `PluginEnabled["Flydigi"]` | **false** | `37D7:2501` 厂商口 `0xFFA0/0x0001` 发官方同款心跳（帧出自官方 `service_log`）；见 `flydigi.md` §2 |

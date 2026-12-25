@@ -82,6 +82,19 @@ public sealed class MchoseDisplayNameTests
     }
 
     [Fact]
+    public void HandleOverloadUsesTransportDisplayNameForExactTransport()
+    {
+        var plugin = new MchosePlugin();
+        var g87 = Info(0x41E4, 0x2001, 0xFF02, 0x0002, 20, 20, 0, 0x13, "MCHOSE 2.4G Wireless");
+        using var g87Handle = new HidDeviceHandle(g87, new MemoryStream());
+        Assert.Equal("G87", plugin.DisplayNameForTest(g87Handle));
+
+        var g87v2 = Info(0x3837, 0x201B, 0xFF02, 0x0002, 20, 20, 0, 0x13, "MCHOSE 2.4G Wireless");
+        using var g87v2Handle = new HidDeviceHandle(g87v2, new MemoryStream());
+        Assert.Equal("G87 V2", plugin.DisplayNameForTest(g87v2Handle));
+    }
+
+    [Fact]
     public void ReportedUnresolvedUsesOfficialProductName()
     {
         var plugin = new MchosePlugin();

@@ -47,6 +47,7 @@
 | VGN | V98 Pro V4（09 87） | `391D:2A03` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN 蜻蜓 | F1 V5 Turbo+（2.4G / 有线） | `391D:1A23` / `1026` | [vgn.md](brands/vgn.md) §1 | 贡献者真机 |
 | VGN 蜻蜓 | F2 大师+（接收器 / 有线） | `3554:FB56` / `FB57` | [vgn.md](brands/vgn.md) §2 | 贡献者真机 80% |
+| VGN 蜻蜓 | 3 Turbo+（kc2 仅电量） | `391D:1A21` | [vgn.md](brands/vgn.md) §1.4 | 仅实现待验 |
 | 狼蛛 AULA | F108 Pro（与 GANSS 同指纹，按产品名分品牌） | `05AC:024F` | [ganss.md](brands/ganss.md) §7 | 贡献者真机 |
 | 狼蛛 AULA | G9 耳机（被动状态帧） | `38A6:0030 / 0021` | [aula.md](brands/aula.md) §3 | 贡献者声明 |
 | 狼蛛 AULA | L9 Ultra 鼠标（`0x81` 查询） | `38A6:28FD` | [aula.md](brands/aula.md) §4 | 贡献者声明 |

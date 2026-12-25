@@ -2,7 +2,7 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-12-23。改状态时同时改这一行。
+> 最后核对：2026-12-25。改状态时同时改这一行。
 
 ## 状态口径
 
@@ -172,6 +172,7 @@
 | 雷蛇 RAZER | BlackShark V3 Pro Xbox | `1532:0A4E / 1532:0A55` | MediaTek report 02；五分钟限频 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 雷蛇 RAZER | BlackShark V3 X / Xbox | `1532:057C / 1532:057D / 1532:0A5B` | Feature 07；电量＋充电 | 已适配、待验证（参考开源协议） | 关 | [razer.md](brands/razer.md) §8.6 |
 | 华硕 ASUS ROG | Strix Scope II 96 | `0B05:1ACE` | 接收器分组 + 通道 2 查询 | 贡献者真机 | 关 | [asus-rog.md](brands/asus-rog.md) |
+| 华硕 ASUS ROG | ROG 棱镜2 / Delta II 耳机 | `0B05:1AFA` | `0xCC` 报告 + group `0x12`（`12 07` 电量 + `12 08` 充电） | 贡献者真机（89~99%，维护者未复测） | 关 | [asus-rog.md](brands/asus-rog.md) §5 |
 | 索尼 SONY | INZONE H9 II | `054C:0FA8` | `0xFF04` SET_REPORT | 贡献者真机 | 关 | [inzone-h9.md](devices/inzone-h9.md) |
 | 墨将 MOJHON | 烈风2 GALE2 | `E2B7:122C` | 厂商页 `A5 04 04` | 贡献者真机 | 关 | [mojhon.md](brands/mojhon.md) §7.4 |
 | 飞智 FLYDIGI | APEX5 | `37D7:2501` | NewXInput 心跳 | 贡献者真机 | 关 | [flydigi.md](brands/flydigi.md) |

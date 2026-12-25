@@ -1,12 +1,12 @@
 # 会话交接（给下一个 AI / 未来的自己）
 
-> 快照时间：2026-12-14。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
+> 快照时间：2026-12-25。**先读本文，再按需查其他文档**；内容冲突时以专题文档为准（本文是快照）。
 > 逐轮原因在 **[changelog.md](changelog.md)**。本文只留当前状态、环境、未完成的待办、注意事项、文件速查。
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
 ## 1. 当前状态
 
-- 当前正式安装包 **1.3.1**（`dist/`，本机试装；尚未上传正式 Release）；Beta **1.4.0-beta.1** 已本机打包到 `dist-beta/`（`beta` 通道，未上传）。发版规则见 `dev/build.md` §8；更新源 GitHub 优先、8 秒不通回退 Gitee。**上传由维护者手动完成（GitHub 主下载、Gitee 镜像），AI 只做本机打包。**
+- 当前 `<Version>` 已改 **1.4.0**（待维护者构建、打包到 `dist/` 并手动上传）；上一正式版 1.3.1；Beta 1.4.0-beta.1 在 `dist-beta/`。发版规则见 `dev/build.md` §8；更新源 GitHub 优先、8 秒不通回退 Gitee。**上传由维护者手动完成（GitHub 主下载、Gitee 镜像），AI 只做本机打包。**
 - **本机已验证**：迈从 G87、迈从通用 dongle `3837:3033`、罗技 Bolt + MX Master 3S、罗技 PRO X 2、雷柏 VT3 / VT2S Air Max、北通 T9、英菲克 ZHEN / IN9、HECATE G3M Pro 升级版、ATK F1 Pro Max、VXE R1、EDIFIER W820NB、本机电池。逐台状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。
 - 其余机型均为贡献者真机或仅实现待验，本机未复测；不要把贡献者读数当成维护者结论。协议与验证边界见各品牌文档。
 - 任务栏贴片是原生子窗口 `Services/TaskbarPillWindow.cs`（`SetParent` 进 `Shell_TrayWnd`），拖动走 16ms 轮询；默认位会避让任务栏上的第三方窗口（`dev/runtime-pitfalls.md` §16.13），贴片/托盘按变化刷新（§16.14），任务按钮区仍未避让（CR-39）。小组件仍用 `TransparentWindowSurface`，Win10 上因此没有 DWM 投影（CR-57）。选屏见 `dev/monitor-identity.md`。
@@ -19,13 +19,13 @@
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。
 - 本机是 Win11 25H2（`10.0.26200.9445`）；基于 Win10 的判断要按新系统重判。
-- **厂商覆盖审计（2026-12-05）**：`scripts/check-vendor-coverage.py --all --strict` 已通过；Rapoo/Betop 严格目录开关已加但暂未启用，北通 6 PID / 8 身份、雷柏 11 台未实现已记状态；Mchose 合并账本 99 条（5 运行态/56 被动/38 candidate，另有 7 条运行目录例外；K7 Ultra 已按官方实现标 `batteryRead=supported`）；VGN 155 条官方账本（5 运行态/151 candidate）与 18 类官方协议族账本 + 1 条项目例外（3 运行态/2 SDK-only/14 candidate，共 19 条记录）。见 `docs/hardware/reference/coverage-audit.md`。
+- **厂商覆盖审计（2026-12-25）**：`scripts/check-vendor-coverage.py --all --strict` 已通过（雷柏 / 北通 / 迈从 / ATK-VXE / 狼蛛 AULA / VGN 六家）；迈从账本 100 条 / 129 身份（运行态 11 + 被动 4，另 4 条运行目录例外），VGN 双端 344 条 / 171 组（active 13 / passive 92 / reference 66），ATK 15 身份、AULA 3 身份。逐品牌账目见 `docs/hardware/reference/coverage-audit.md`。
 - **K7 Ultra 官方 Feature 路径（2026-12-05）**：新增 `MchoseK7UltraCodec` / `MchoseK7UltraProtocol` 与 `specs/mchose-k7-ultra.protocols.json`，按官方 `0x11/0x06` 读四个身份（`3837:1001` / `4150`、`5253:1020` / `1021`）；K7 已作为 `MchosePlugin` 内的协议族分派，不再单独成插件。官方客户端完整实现经维护者认可作为 S3 支持证据，`batteryRead` 已标 `supported`，真机复测待做；不恢复 `MouseV2 >= 60` 或未知接口 `0x4D` 兜底。见 `hardware/brands/mchose.md` §7。
 - **迈从协议族兼容矩阵（2026-12-08）**：新增 `hardware/reference/mchose-compatibility-matrix.md`，并落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试；后续按 BY/CZ/0x4D/V2/Gmouse/A5/K7/V9/X9/WCH/音频族推进，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。
 - **迈从收尾（2026-12-08）**：A5/K7 `ProbeCooldown` 改 30 秒；K7 `ReadWindowAsync` 覆盖 echo→有效帧/只有 echo/无帧；probe 脚本同步窗口；`DeviceCapability` 证据口径对齐 S1/S2/S3。构建/目标单测未跑。
 - **迈从单插件收口（2026-12-08）**：A5 / K7 都并入 `MchosePlugin`，删除 `MchoseA5Plugin` / `MchoseK7UltraPlugin`；同品牌不再按型号拆分插件类。
 - **迈从身份账本切换（2026-12-13/15）**：新增 `specs/mchose.identities.json`、`MchoseIdentityResolver`、`MchoseProtocolRegistry`、`Mchose0x4DFrame`；`41E4:2001` / `3837:100C` / `3837:4245` 只作 transport，`5253:1020` 降 candidate。PR #138 的 G87 V3（`0x2029`/flags `0x03`）与 PR #121 的 G98 V3（`0x2025`/flags `0x01`）已升 active；K87 V3 仍 candidate。显示名只取官方型号或 HID `Product`，不加前缀或接收器后缀。见 [基线报告](../reviews/2026-12-13-mchose-identity-baseline.md) §5。
-- **协议治理 S0–S6（2026-12-21）**：按 [执行追踪](../reviews/2026-12-21-protocol-governance-trace.md) 完成操作许可分离、通用候选归属、句柄级授权/写终态、会话代次与迈从能力清理；直接 HID 生产入口已迁到显式操作许可，最终构建/测试与真机待验清单以该追踪为准，不宣称 Beta 可发布。
+- **协议治理 S0–S6（2026-12-21）**：按 [执行追踪](../reviews/2026-12-21-protocol-governance-trace.md) 完成操作许可分离、通用候选归属、句柄级授权/写终态、会话代次与迈从能力清理；直接 HID 生产入口已迁到显式操作许可，最终构建/测试与真机待验清单以该追踪为准，正式版发布前仍需维护者本机构建与测试确认。
 
 - **雷蛇厂商治理（2026-12-23）**：独立目录、协议族、会话实现，原实现留测试对照；R4 收敛完整枚举阻断解除、V3 协议组限频、旧接口离线、首次休眠重试、查询终态和电量/充电分离；0552 估算电压暂停运行，当前 119 条运行身份、7 条 pending。维护者构建/单测与真机待验，最新统计见 [support-matrix.md](../hardware/support-matrix.md)，证据账本见 [razer.md](../hardware/brands/razer.md) §8。
 

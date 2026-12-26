@@ -28,6 +28,7 @@
 | DELUX | M900 Pro | `1D57:FA65` | [delux.md](brands/delux.md) | 贡献者真机 |
 | AULA | SC580（30 查询、M137） | `089D:062F` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
 | AULA | SC580 SE（0C Feature、M057） | `248D:5B5F` | [aula.md](brands/aula.md) §5 | 贡献者真机 76% |
+| 鲨鱼 AttackShark | X11 | `1D57:FA60` | [attackshark.md](brands/attackshark.md) | x11-status |
 | AULA | SC360（英菲克插件、M3602） | `248A:5B2F` | [aula.md](brands/aula.md) §5 | 贡献者真机 17% |
 | AULA | V9 Pro+（04 / 1A） | `320F:22BA` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
 | AULA | F87 Pro V2C（AA 10 页 00，核对内层型号） | `0C45:FEFC` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |

@@ -1,0 +1,59 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0x1D57"
+  ],
+  "protocols": {
+    "x11-status": {
+      "kind": "mouse",
+      "pollable": false,
+      "probeWindowMs": 1200,
+      "interface": {
+        "usagePage": 12,
+        "usage": 1,
+        "inputLength": 5
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          3
+        ],
+        "length": 5,
+        "requirePercent": true,
+        "validPercent": {
+          "min": 0,
+          "max": 100
+        },
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 85
+          },
+          {
+            "offset": 2,
+            "value": 64
+          }
+        ],
+        "fields": {
+          "percent": {
+            "offset": 4,
+            "type": "u8",
+            "mask": 255
+          },
+          "charge": {
+            "offset": 3,
+            "type": "u8",
+            "mask": 255,
+            "map": {
+              "1": "discharging",
+              "3": "charging"
+            },
+            "onMiss": "unknown"
+          }
+        }
+      }
+    }
+  }
+}

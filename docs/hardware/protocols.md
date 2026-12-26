@@ -31,6 +31,7 @@
 | AULA | SC360（英菲克插件、M3602） | `248A:5B2F` | [aula.md](brands/aula.md) §5 | 贡献者真机 17% |
 | AULA | V9 Pro+（04 / 1A） | `320F:22BA` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
 | AULA | F87 Pro V2C（AA 10 页 00，核对内层型号） | `0C45:FEFC` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
+| 渴创 Keychron | M6 | `3434:D060` | [keychron.md](brands/keychron.md) | launcher-m6 |
 | AULA | F87 Pro V2D（AA 10 页 00） | `0C45:FEFE` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
 | AULA | F99 MAX（AA 10 双页确认） | `05AC:024F` | [aula.md](brands/aula.md) §5 | 仅实现待验 |
 | AULA | SC360 SE、AULA 8K（仅监听，型号不确定） | `249A:5C2F / 320F:22A0` | [aula.md](brands/aula.md) §5 | 仅实现待验 |

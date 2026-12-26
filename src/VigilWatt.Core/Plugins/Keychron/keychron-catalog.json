@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-26",
+  "brand": "Keychron",
+  "devices": [
+    {
+      "vid": "0x3434",
+      "pid": "0xD060",
+      "model": "M6",
+      "kind": "mouse",
+      "protocol": "launcher-m6"
+    }
+  ]
+}

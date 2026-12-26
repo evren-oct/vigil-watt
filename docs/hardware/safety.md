@@ -83,6 +83,9 @@
 | AKG | `PluginEnabled["Akg"]` | **false** | N9 Hybrid 接收器只发固定 `0CD6` 电量查询，控制输入读取结果，不重发；见 `akg.md` |
 | VGN | `PluginEnabled["Vgn"]` | **false** | 蜻蜓 F1 发配置帧 `0x06`（report ID `0xB3`/`0xB5`）、F2 与 F1 Pro（F503）发 `BatteryLevel` 查询、V98 Pro 发 7 字节 `0x1A` 查询；目录查询路由（ryMouse / ryCable / ryKeyboard / v3 / v4 / falcon）只在启用后按身份与接口发帧，被动路径用 OpenRead；y2 靠 `ProbeCooldown` 兜住发现节拍，见 `vgn.md` §5 §6 |
 | 凌豹 | `PluginEnabled["Lingbao"]` | **false** | M5PRO Max 发官方驱动同款 `F7` feature 查询；K98 只发 `13 05 01` 会话帧，按型号码 `0x0212` 与 AULA 区分。**参与 15 秒发现节拍**（`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，插件级、两条链路都算），见 `lingbao.md` §2.2 |
+| 阿斯盾 | `PluginEnabled["Ausdom"]` | **false** | 只读句柄接收 G04 报告，不发起查询 |
+| 瓦尔基里 | `PluginEnabled["Valkyrie"]` | **false** | VK99 只读句柄，GANSS 排除 VK99 / VALKYRIE |
+| 蝰蛇 | `PluginEnabled["Ksnake"]` | **false** | X11 只在已核对的 MI_02 上单次读取电量，不继承迈从开关 |
 | GANSS / 狼蛛 F108 | `PluginEnabled["Ganss"]` | **false** | 发固定查询帧才能读电量；两个品牌同指纹共用这一行开关；不进 15 秒发现，见 `ganss.md` §7 |
 | DualSense | 无（纯被动） | — | `WritesEnabled => false` + `ProbeWrites => false`；只读蓝牙 HID `054C:0CE6` |
 | Haute42 | `PluginEnabled["Haute42Gaming"]` | **false** | 只发 `HidD_GetFeature`（`0xF8` 固件串 / `0xFA` 芯片 ID / `0xF9` 电量），零写入；与 DualSense 插件按「USB / 蓝牙」互斥，见 `haute42.md` §5 |

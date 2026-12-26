@@ -2,7 +2,7 @@
 
 > 本文件由 `python scripts/gen-doc-index.py` 生成，不要手改。
 > 新增/移动文档后重跑；`--check` 会在过期时退出码 1。日期取 git 最后提交，未入库文件用文件时间。
-> 共 114 份 Markdown；最后生成：2026-12-25。
+> 共 117 份 Markdown；最后生成：2026-12-26。
 
 ## architecture
 
@@ -49,40 +49,43 @@
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [debugging.md](hardware/debugging.md) | 调试手法手册 | — | 2026-11-08 |
-| [protocols.md](hardware/protocols.md) | 2.4G 协议手册（索引） | — | 2026-12-25 |
 | [README.md](hardware/README.md) | 硬件协议文档 | — | 2026-11-23 |
-| [safety.md](hardware/safety.md) | 硬件安全规则（必读） | — | 2026-12-23 |
+| [debugging.md](hardware/debugging.md) | 调试手法手册 | — | 2026-11-08 |
+| [protocols.md](hardware/protocols.md) | 2.4G 协议手册（索引） | — | 2026-12-26 |
+| [safety.md](hardware/safety.md) | 硬件安全规则（必读） | — | 2026-12-26 |
 | [sources.md](hardware/sources.md) | 协议与实现来源索引 | — | 2026-12-23 |
-| [support-matrix.md](hardware/support-matrix.md) | 设备支持矩阵 | — | 2026-12-25 |
+| [support-matrix.md](hardware/support-matrix.md) | 设备支持矩阵 | — | 2026-12-26 |
 
 ## hardware/brands
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
 | [asus-rog.md](hardware/brands/asus-rog.md) | ROG Strix Scope II 96 Wireless / Omni | — | 2026-11-11 |
-| [atk.md](hardware/brands/atk.md) | ATK / VXE 电量（VID 373B） | — | 2026-12-25 |
+| [atk.md](hardware/brands/atk.md) | ATK / VXE 电量（VID 373B） | — | 2026-12-26 |
 | [aula.md](hardware/brands/aula.md) | AULA 狼蛛键盘、鼠标与耳机电量协议 | — | 2026-12-25 |
+| [ausdom.md](hardware/brands/ausdom.md) | 阿斯盾 AUSDOM G04 系列 | — | 2026-12-26 |
 | [betop.md](hardware/brands/betop.md) | 北通手柄 BETOP（接收器 20BC / 20DD） | — | 2026-12-21 |
 | [cherry.md](hardware/brands/cherry.md) | CHERRY PIXIU75（dongle 046A:01E4 / 有线 046A:01E2） | — | 2026-11-11 |
 | [darkrim.md](hardware/brands/darkrim.md) | 寸渊影弑 DARKRIM SHADOW（dongle 3654:6901） | — | 2026-11-11 |
 | [delux.md](hardware/brands/delux.md) | DELUX M900 Pro（接收器 1D57:FA65） | — | 2026-11-11 |
-| [eweadn.md](hardware/brands/eweadn.md) | 前行者 EWEADN X87 键盘 / S9 鼠标 | — | 2026-11-11 |
-| [flydigi.md](hardware/brands/flydigi.md) | 飞智 FLYDIGI APEX5 2.4G 电量 | — | 2026-11-11 |
+| [eweadn.md](hardware/brands/eweadn.md) | 前行者 EWEADN X87 键盘 / S9 鼠标 | — | 2026-12-26 |
+| [flydigi.md](hardware/brands/flydigi.md) | 飞智 FLYDIGI APEX5 / APEX6 电量 | — | 2026-12-26 |
 | [gamesir.md](hardware/brands/gamesir.md) | 盖世小鸡 GameSir G7 Pro CE（dongle 3537） | — | 2026-11-11 |
-| [ganss.md](hardware/brands/ganss.md) | GANSS GS3104T-Pro / 狼蛛 F108 Pro 2.4G 电量 | — | 2026-11-11 |
-| [hecate.md](hardware/brands/hecate.md) | HECATE 漫步者电竞（接收器 35BB:D00B） | — | 2026-11-11 |
+| [ganss.md](hardware/brands/ganss.md) | GANSS GS3104T-Pro / 狼蛛 F108 Pro 2.4G 电量 | — | 2026-12-26 |
+| [hecate.md](hardware/brands/hecate.md) | HECATE 漫步者电竞（接收器 35BB:D00B） | — | 2026-12-26 |
 | [hyperx-cf2.md](hardware/brands/hyperx-cf2.md) | HyperX Cloud Flight 2 飓风炫彩版（dongle VID_03F0&PID_0AC1） | — | 2026-11-11 |
 | [inphic.md](hardware/brands/inphic.md) | 英菲克（ZHEN 1D57:FA65 / IN9 248A:5B2F） | — | 2026-11-11 |
+| [ksnake.md](hardware/brands/ksnake.md) | 蝰蛇 K-snake X11 电量与充电状态 | — | 2026-12-26 |
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-12-21 |
 | [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-11-23 |
-| [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-21 |
+| [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-26 |
 | [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-30 |
 | [pulsar.md](hardware/brands/pulsar.md) | 派世 Pulsar X2 V2（dongle 3554:F508） | — | 2026-12-25 |
 | [rapoo.md](hardware/brands/rapoo.md) | 雷柏 Rapoo (VID_24AE) —— V2 世代 status-report7 协议 —— ✅ 插件已落地（纯被动） | — | 2026-12-13 |
 | [razer.md](hardware/brands/razer.md) | 雷蛇 Razer (VID_1532) —— 经典 90 字节 feature 协议 —— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-12-23 |
 | [rose.md](hardware/brands/rose.md) | 弱水时砂 ROSE FIRST ANGEL（2.4G dongle = 38FF:0001）—— ❌ 2.4G 无电量通道（2026-10-05 完整勘察） | — | 2026-11-11 |
-| [vgn.md](hardware/brands/vgn.md) | VGN 鼠标、键盘与耳机 | — | 2026-12-25 |
+| [valkyrie.md](hardware/brands/valkyrie.md) | 瓦尔基里 VALKYRIE VK99 接收器 | — | 2026-12-26 |
+| [vgn.md](hardware/brands/vgn.md) | VGN 鼠标、键盘与耳机 | — | 2026-12-26 |
 
 ## hardware/devices
 
@@ -95,7 +98,7 @@
 | [haute42.md](hardware/devices/haute42.md) | Haute42 Adapter 4DS（DualSense 适配器） | — | 2026-11-11 |
 | [ilovbee.md](hardware/devices/ilovbee.md) | ilovbee b98 键盘（`258A:01BB`） | — | 2026-11-11 |
 | [inzone-h9.md](hardware/devices/inzone-h9.md) | 索尼 INZONE H9 II（WH-G900N2，`054C:0FA8`）—— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-11-11 |
-| [langtu.md](hardware/devices/langtu.md) | 狼途 LANGTU T98（`1A2C:8FFF`） | — | 2026-11-11 |
+| [langtu.md](hardware/devices/langtu.md) | 狼途 LANGTU T98 / T87 | — | 2026-12-26 |
 | [mchose-v9-pro.md](hardware/devices/mchose-v9-pro.md) | MCHOSE V9 Pro 耳机 2.4G 电量 | — | 2026-12-15 |
 | [mchose-x9.md](hardware/devices/mchose-x9.md) | MCHOSE X9 耳机 2.4G 电量 | — | 2026-12-15 |
 | [razer-headset.md](hardware/devices/razer-headset.md) | Razer BlackShark V2 Pro (2023) | — | 2026-12-23 |
@@ -108,7 +111,7 @@
 |---|---|---|---|
 | [betop-catalog.md](hardware/reference/betop-catalog.md) | 北通设备目录（2026-11-16） | — | 2026-12-13 |
 | [betop-official-client.md](hardware/reference/betop-official-client.md) | 北通（BETOP）智控客户端协议逆向报告 | — | 2026-11-18 |
-| [coverage-audit.md](hardware/reference/coverage-audit.md) | 厂商目录覆盖审计 | — | 2026-12-25 |
+| [coverage-audit.md](hardware/reference/coverage-audit.md) | 厂商目录覆盖审计 | — | 2026-12-26 |
 | [mchose-catalog.md](hardware/reference/mchose-catalog.md) | 迈从设备目录与鼠标 0x4D 规格（2026-11-01 逆向；2026-12-03 补 K7 Ultra Feature） | — | 2026-12-13 |
 | [mchose-compatibility-matrix.md](hardware/reference/mchose-compatibility-matrix.md) | 迈从 MCHOSE 协议族兼容矩阵（方案） | 已实施（2026-12-14） | 2026-12-15 |
 | [mchose-dpi-report-rate-audit.md](hardware/reference/mchose-dpi-report-rate-audit.md) | MCHOSE 0x4D：DPI / 回报率只读协议证据审计（M2-4A） | — | 2026-11-11 |
@@ -121,9 +124,9 @@
 |---|---|---|---|
 | [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-12-24 |
 | [capture.md](project/capture.md) | 设备诊断（USB/HID 采集） | — | 2026-11-23 |
-| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-25 |
+| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-26 |
 | [code-flow.md](project/code-flow.md) | 代码流程 | — | 2026-12-20 |
-| [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-11-30 |
+| [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-12-26 |
 | [device-icons.md](project/device-icons.md) | 设备图标选择 | — | 2026-12-20 |
 | [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-12-01 |
 | [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-11-30 |
@@ -149,7 +152,7 @@
 | [2026-11-24-manual-target-probing-design.md](reviews/2026-11-24-manual-target-probing-design.md) | 手动目标探测设计（2026-11-24） | 设计稿，待审查；未实施 | 2026-11-24 |
 | [2026-12-13-mchose-identity-baseline.md](reviews/2026-12-13-mchose-identity-baseline.md) | 迈从身份与协议族切换基线（2026-12-13） | Phase 0 只读盘点已完成；Phase 1–3 代码/数据同轮落地 | 2026-12-15 |
 | [2026-12-21-protocol-governance-trace.md](reviews/2026-12-21-protocol-governance-trace.md) | 协议治理执行追踪（S0–S6） | — | 2026-12-22 |
-| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-12-25 |
+| [BACKLOG.md](reviews/BACKLOG.md) | 审查发现 BACKLOG | — | 2026-12-26 |
 | [beta-1-release-readiness-audit.md](reviews/beta-1-release-readiness-audit.md) | VigilWatt Beta 1 发版准备审计 | 审计完成，结论 B（需要处理少量阻塞项后进入 Beta） | 2026-12-13 |
 
 ## reviews/archive
@@ -160,16 +163,16 @@
 | [2026-11-18-betop-p2-design.md](reviews/archive/2026-11-18-betop-p2-design.md) | BETOP 厂商级支持 · 第一批（协议 JSON 数据化）设计说明 | **已实现（2026-11-18）** | 2026-11-30 |
 | [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md) | BACKLOG 分诊表（2026-11-23） | — | 2026-11-30 |
 | [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md) | 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic | 已被 2026-12-23 T1 测试工程架构决策替代（历史方案，仅保留正文） | 2026-12-23 |
+| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-11-30 |
+| [README.md](reviews/archive/README.md) | 审查报告归档 | — | 2026-11-30 |
 | [ajazz-thunderobot-2026-10-19.md](reviews/archive/ajazz-thunderobot-2026-10-19.md) | 黑爵 / 雷神电量适配审查 | — | 2026-11-11 |
 | [akg-n9-2026-10-23.md](reviews/archive/akg-n9-2026-10-23.md) | AKG N9 Hybrid 改动审查 | — | 2026-10-24 |
 | [aula-hero68-air-2026-10-23.md](reviews/archive/aula-hero68-air-2026-10-23.md) | HERO 68 Air 适配审查 | — | 2026-10-23 |
-| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-11-30 |
 | [code-review-2026-10-06.md](reviews/archive/code-review-2026-10-06.md) | 全仓代码与架构审查（2026-10-06） | — | 2026-10-11 |
 | [code-review-followup-2026-10-06.md](reviews/archive/code-review-followup-2026-10-06.md) | 审查报告复核与优化路线图（2026-10-06） | — | 2026-11-11 |
 | [comment-audit-2026-10-09.md](reviews/archive/comment-audit-2026-10-09.md) | VigilWatt 注释精简审计与 docs 归并映射（2026-10-09） | — | 2026-11-11 |
 | [fix-round-2026-10-10.md](reviews/archive/fix-round-2026-10-10.md) | 修复轮 L2 轻审查（2026-10-10） | — | 2026-10-11 |
 | [memory-growth-2026-10-12.md](reviews/archive/memory-growth-2026-10-12.md) | 主窗口显示后私有字节爬升 · 分析报告（2026-10-12） | — | 2026-10-21 |
-| [README.md](reviews/archive/README.md) | 审查报告归档 | — | 2026-11-30 |
 
 ## user
 

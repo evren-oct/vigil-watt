@@ -1084,6 +1084,10 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     /// 未开写入 / 熔断中 / 纯推送的分支提前 return 即可。
     /// </summary>
     protected void ReportPollFailure(TrackedDevice dev)
+        => ReportQueryFailure(dev, requestOffline: true);
+
+    /// <summary>无应答可以触发停写。只有协议能据此确认离线时才请求离线。</summary>
+    protected void ReportQueryFailure(TrackedDevice dev, bool requestOffline)
     {
         // 半开探活失败是**预期结果**（设备在睡），一记账就会每探活一次升一档，退避一路爬到 5 分钟，
         // 设备真醒了还要干等——这正是 2026-10-27 用户复报的"唤醒后电量不刷新"。
@@ -1091,7 +1095,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         if (++dev.ConsecutiveFailures < Offline.MaxFailures) return;
         // 每次都重新起算退避并升档（含"熔断期内半开重试又失败"）：否则退避会永远停在首次的 30 秒，等于没有递增。
         TripBreaker(dev);
-        RequestOffline(dev);
+        if (requestOffline) RequestOffline(dev);
     }
 
     /// <summary>

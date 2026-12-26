@@ -5,6 +5,9 @@
 
 ## 2026-12-26
 
+- **Yunak**（[#93](https://github.com/evren-oct/vigil-watt/pull/93)）采用 G04 目录、被动样本和回归用例。以有效读数确认上线，未引入主动查询或旧版测试工程源码链接。维护者未复测。
+- **CCUTlsj**（[#108](https://github.com/evren-oct/vigil-watt/pull/108)）复用 Gmouse，X11 单独开关与应答头校验。不含全局防抖、诊断脚本或对其它型号的修改。维护者未复测。
+- **annakeliang-cell**（[#143](https://github.com/evren-oct/vigil-watt/pull/143)）仅接入 VK99 接收器的只读监听与校验。未纳入乌龟海岸、底层控制传输、任务栏及有线模式。维护者未复测。
 - **XiaChuerwu**（[#103](https://github.com/evren-oct/vigil-watt/pull/103)）提供 F503 接口、查询及 95% 实帧。接入 VGN 路由生成器，未扩展旧 Y2 白名单，未引入独立探针。维护者未复测。
 - **luqin2007**（[#120](https://github.com/evren-oct/vigil-watt/pull/120)）提供 R1SE+ 查询帧和 GS3108T-PRO 产品串、读数。F58E 与 HUB 目录分列，GS3108 显示实际型号。未引入独立探针或有线配对。维护者未复测。
 - **muzhikid0MSK**（[#124](https://github.com/evren-oct/vigil-watt/pull/124)）提供 T87 单包查询、插线充电序列和 APEX6 型号 150 心跳。保留 T98 被动路径、APEX5 充电哨兵。未接受连接推断、同系列型号放宽及按路径复用旧报告参数。维护者未复测。

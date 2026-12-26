@@ -18,6 +18,8 @@ public sealed class ArchitectureBoundaryTests
     [
         "VigilWatt.Core.DeviceIcons.device-icons.json",
         "VigilWatt.Core.Plugins.Vgn.vgn-mice.json",
+        "VigilWatt.Core.Plugins.Ausdom.ausdom-catalog.json",
+        "VigilWatt.Core.Plugins.Ksnake.ksnake-catalog.json",
         "VigilWatt.Core.Plugins.Langtu.langtu-catalog.json",
         "VigilWatt.Core.Plugins.Flydigi.flydigi-catalog.json",
         "VigilWatt.Core.Plugins.Atk.atk-catalog.json",

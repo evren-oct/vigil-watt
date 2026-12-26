@@ -3,6 +3,8 @@
 > 接收器 `VID_05AC&PID_024F`。帧样本来自贡献者 luze258 的抓包（PR #15），**本仓库维护者没有这台设备，未复测**。
 > 狼蛛 F108 Pro 于 2026-10-21 由 PR #34 作者真机复核为同一硅方案，见 §7。索引与其它设备见 [protocols.md](../protocols.md)。
 
+> [瓦尔基里 VK99](valkyrie.md) 也使用相同接口。产品名包含 VK99 或 VALKYRIE 时，优先排除 GANSS 查询，不受 MI_03 兜底和瓦尔基里开关影响。
+
 ## 1. 实测身份
 
 接收器枚举出多个 HID collection，电量只在厂商自定义集合上，且该集合**不是** `mi_00`。认领必须同时满足下表全部条件（`GanssCodec.IsSupportedInterface`）：

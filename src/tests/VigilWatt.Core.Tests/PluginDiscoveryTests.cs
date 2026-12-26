@@ -48,6 +48,9 @@ public sealed class PluginDiscoveryTests
         "RazerMainPollPlugin",
         "RazerPlugin",
         "ThunderobotPlugin",
+        "AusdomPlugin",
+        "KsnakePlugin",
+        "ValkyriePlugin",
         "VgnPlugin",
     ];
 

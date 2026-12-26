@@ -46,6 +46,7 @@
 | 罗技 Logitech | PRO X 2 LIGHTSPEED | `046D:0AF7` | LIGHTSPEED / Centurion；蓝牙走 HFP | 本机已验证（USB 有线未验） | 关 | [logitech.md](brands/logitech.md) §2 |
 | 雷柏 Rapoo | VT3 二代 | `24AE:1412` | `status-report7` 被动心跳 | 本机已验证 | 开 | [rapoo.md](brands/rapoo.md) |
 | 雷柏 Rapoo | VT2S Air Max V2 及同族 | 见目录 | `status-report7` 被动心跳 | 本机已验证（其余型号未逐台复测） | 开 | [rapoo-catalog.md](reference/rapoo-catalog.md) |
+| 渴创 Keychron | M6 | `3434:D060` | launcher-m6 | 电量、充电及配对帧指针数据待验证 | 关 | [keychron.md](brands/keychron.md) |
 | 北通 BETOP | T9 | `20BC:5073` | Col04 被动流 | 本机已验证 | 开 | [betop.md](brands/betop.md) §1.4 |
 | 北通 BETOP | 鲲鹏20 2.4G | `20BC:5159` | 杂项页广播 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 鲲鹏20 有线 | `20BC:5158` | `02 15` 查询 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |

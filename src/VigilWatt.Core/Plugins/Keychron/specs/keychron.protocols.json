@@ -1,0 +1,58 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0x3434"
+  ],
+  "protocols": {
+    "launcher-m6": {
+      "kind": "mouse",
+      "pollable": false,
+      "probeWindowMs": 1200,
+      "interface": {
+        "usagePage": 65473,
+        "usage": 1,
+        "inputLength": 64,
+        "outputLength": 64
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          180
+        ],
+        "length": 64,
+        "requirePercent": true,
+        "validPercent": {
+          "min": 0,
+          "max": 100
+        },
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 6
+          }
+        ],
+        "fields": {
+          "percent": {
+            "offset": 20,
+            "type": "u8",
+            "mask": 127
+          },
+          "charge": {
+            "offset": 20,
+            "type": "u8",
+            "mask": 128,
+            "map": {
+              "0": "discharging",
+              "128": "charging"
+            },
+            "onMiss": "unknown"
+          }
+        }
+      },
+      "implementation": "code",
+      "codeFamily": "LauncherSession"
+    }
+  }
+}

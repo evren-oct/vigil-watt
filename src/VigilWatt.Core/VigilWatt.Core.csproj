@@ -26,6 +26,8 @@
     <EmbeddedResource Include="Plugins\Aula\aula-catalog.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\betop-catalog.json" />
+    <EmbeddedResource Include="Plugins\Ajazz\ajazz-catalog.json" />
+    <EmbeddedResource Include="Plugins\Ajazz\specs\ajazz.protocols.json" />
     <EmbeddedResource Include="Plugins\Betop\specs\betop.protocols.json" />
     <EmbeddedResource Include="Plugins\Compx\specs\compx-shared.identities.json" />
     <EmbeddedResource Include="Plugins\Logitech\logitech-hidpp.json" />

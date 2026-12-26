@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-26",
+  "brand": "Ajazz",
+  "devices": [
+    {
+      "vid": "0xA8A4",
+      "pid": "0x2167",
+      "model": "NJ07 MC",
+      "kind": "mouse",
+      "protocol": "nj07-v1"
+    }
+  ]
+}

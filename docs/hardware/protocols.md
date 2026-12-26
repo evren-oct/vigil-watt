@@ -25,6 +25,7 @@
 | 英菲克 ZHEN | 接收器 | `1D57:FA65` | [inphic.md](brands/inphic.md) | 本机验证 |
 | 英菲克 IN9 | 接收器 | `248A:5B2F` | [inphic.md](brands/inphic.md) §2 | 2026-10-31 维护者真机抓包 |
 | HECATE | G5M Pro | `35BB:D00B` | [hecate.md](brands/hecate.md) | 贡献者真机 |
+| 黑爵 Ajazz | NJ07 MC | `A8A4:2167` | [ajazz.md](brands/ajazz.md) | nj07-v1 |
 | DELUX | M900 Pro | `1D57:FA65` | [delux.md](brands/delux.md) | 贡献者真机 |
 | AULA | SC580（30 查询、M137） | `089D:062F` | [aula.md](brands/aula.md) §5 | 外部真机，项目待验 |
 | AULA | SC580 SE（0C Feature、M057） | `248D:5B5F` | [aula.md](brands/aula.md) §5 | 贡献者真机 76% |

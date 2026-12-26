@@ -1,0 +1,56 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0xA8A4"
+  ],
+  "protocols": {
+    "nj07-v1": {
+      "kind": "mouse",
+      "pollable": false,
+      "probeWindowMs": 1200,
+      "interface": {
+        "usagePage": 65281,
+        "usage": 16,
+        "inputLength": 64,
+        "outputLength": 64
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          240
+        ],
+        "length": 64,
+        "requirePercent": true,
+        "validPercent": {
+          "min": 0,
+          "max": 100
+        },
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 48
+          }
+        ],
+        "fields": {
+          "percent": {
+            "offset": 8,
+            "type": "u8",
+            "mask": 255
+          },
+          "charge": {
+            "offset": 9,
+            "type": "u8",
+            "mask": 255,
+            "map": {
+              "0": "discharging",
+              "1": "charging"
+            },
+            "onMiss": "unknown"
+          }
+        }
+      }
+    }
+  }
+}

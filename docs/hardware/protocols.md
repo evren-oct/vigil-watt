@@ -13,6 +13,7 @@
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | [mchose.md](brands/mchose.md) §2.4 | 本机验证（走 CZ 分块读 `cz-block`；不认 0x4D） |
 | 迈从 MCHOSE | 0x4D 鼠标通道（`3837:1018` 通用 8K dongle，协议名 `mchose-0x4d`） | `3837:1018` | [mchose.md](brands/mchose.md) §3 | 贡献者真机；**配对型号身份待复核**，另有 4 颗传输 PID 未验证 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | [mchose-v9-pro.md](devices/mchose-v9-pro.md) | 贡献者真机 |
+| 美商海盗船 Corsair | SCIMITAR ELITE WIRELESS SE | `1B1C:2B22` | [corsair.md](brands/corsair.md) | Bragi GET |
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | [mchose-x9.md](devices/mchose-x9.md) | 贡献者声明 |
 | 迈从 MCHOSE | A5 V2 Ultra 鼠标（反码 Feature） | `3837:100C` | [mchose.md](brands/mchose.md) §6 | 贡献者声明 |
 | 迈从 MCHOSE | K7 Ultra 鼠标（官方 Feature `0x11/0x06`） | `3837:1001` / `4150`、`5253:1021`；`5253:1020` 需产品串确认 | [mchose.md](brands/mchose.md) §7 | 状态见 [support-matrix.md](support-matrix.md) |

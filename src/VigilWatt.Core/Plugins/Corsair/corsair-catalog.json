@@ -1,0 +1,25 @@
+{
+  "brand": "Corsair",
+  "devices": [
+    {
+      "vid": "0x1B1C",
+      "pid": "0x2B22",
+      "kind": "mouse",
+      "model": "SCIMITAR ELITE WIRELESS SE",
+      "protocol": "bragi-get"
+    }
+  ],
+  "recording": {
+    "size": 64,
+    "levelRequest": "08020F",
+    "stateRequest": "080210",
+    "replyPrefix": "000200",
+    "valueOffset": 3,
+    "scale": 10,
+    "states": {
+      "1": "Charging",
+      "2": "Discharging",
+      "3": "Full"
+    }
+  }
+}

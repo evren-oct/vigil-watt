@@ -10,6 +10,7 @@
 | 品牌 | 型号 | VID:PID | 文档 | 验证备注 |
 |---|---|---|---|---|
 | 迈从 MCHOSE | G87 键盘 | `41E4:2001` | [mchose.md](brands/mchose.md) | 本机验证 |
+| 赛睿 SteelSeries | Aerox 3 Wireless | `1038:183A/1838` | [steelseries.md](brands/steelseries.md) | aerox3-gen1 |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | [mchose.md](brands/mchose.md) §2.4 | 本机验证（走 CZ 分块读 `cz-block`；不认 0x4D） |
 | 迈从 MCHOSE | 0x4D 鼠标通道（`3837:1018` 通用 8K dongle，协议名 `mchose-0x4d`） | `3837:1018` | [mchose.md](brands/mchose.md) §3 | 贡献者真机；**配对型号身份待复核**，另有 4 颗传输 PID 未验证 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | [mchose-v9-pro.md](devices/mchose-v9-pro.md) | 贡献者真机 |

@@ -16,6 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Plugins\SteelSeries\steelseries-catalog.json" />
+    <EmbeddedResource Include="Plugins\SteelSeries\specs\steelseries.protocols.json" />
     <EmbeddedResource Include="DeviceIcons\device-icons.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-mice.json" />
     <EmbeddedResource Include="Plugins\Ausdom\ausdom-catalog.json" />

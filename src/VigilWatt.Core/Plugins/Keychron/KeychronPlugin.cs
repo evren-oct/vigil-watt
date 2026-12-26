@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using VigilWatt.Core.Utils;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Protocol;
@@ -37,13 +39,22 @@ public sealed class KeychronPlugin : BatteryPluginBase
         info.DevicePath.StartsWith(@"\\?\hid#vid_", StringComparison.OrdinalIgnoreCase)
         && _mouse.Matches(info);
 
-    private (int? Percent, ChargingState Charging, bool Offline)? ReadMouse(TrackedDevice dev, byte[] input)
+    // 同一路径重新枚举时必须从空上下文开始，不能沿用上一句柄的工作模式。
+    private readonly ConditionalWeakTable<HidDeviceHandle, LauncherSession> _sessions = new();
+
+    protected override void FillIdentitySnapshot(DeviceStatus status, HidDeviceHandle handle)
     {
-        var id = new DeviceRef(dev.Status.Id, dev.Info.DevicePath, dev.Info.VendorId, dev.Info.ProductId);
-        if (_mouse.Parse(id, dev.Protocol, input) is not { Percent: int level } value) return null;
-        if (VigilWatt.Core.Utils.Log.IsEnabled(VigilWatt.Core.Utils.LogLevel.Debug))
-            VigilWatt.Core.Utils.Log.Debug($"{Name} 电量 {level}% 原始={VigilWatt.Core.Utils.Log.Hex(input)}");
-        return (level, value.Charging, false);
+        if (!WritesRevoked && !handle.IsDisposed && status.SessionId == handle.SessionId
+            && _sessions.TryGetValue(handle, out var session))
+            status.Pointer = session.InitialPointer;
+    }
+
+    private static FrameReading? Receive(LauncherSession session, byte[] input, bool probing)
+    {
+        var reading = session.Accept(input, Environment.TickCount64, DateTimeOffset.Now, probing);
+        if (reading.HasValue && Log.IsEnabled(LogLevel.Debug))
+            Log.Debug($"Keychron M6 被动报告 原始={Log.Hex(input)}");
+        return reading;
     }
 
     protected override bool IsCandidate(HidDeviceInfo info) => MatchesMouse(info);
@@ -53,11 +64,51 @@ public sealed class KeychronPlugin : BatteryPluginBase
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
 
-    protected override Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(HidDeviceHandle handle)
-        => _mouse.ProbeAsync(handle, writesEnabled: false);
+    protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
+        HidDeviceHandle handle)
+    {
+        if (!MatchesMouse(handle.Info) || _mouse.Resolve(handle.Info) is not { } spec
+            || spec.CodeFamily != nameof(LauncherSession)) return null;
+        var session = new LauncherSession(handle.Info, spec);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!WritesRevoked && !handle.IsDisposed)
+        {
+            var remaining = TimeSpan.FromMilliseconds(spec.ProbeWindowMs) - clock.Elapsed;
+            if (remaining <= TimeSpan.Zero) return null;
+            var input = await handle.ReadInputAsync(remaining).ConfigureAwait(false);
+            if (input is null || WritesRevoked || handle.IsDisposed) return null;
+            var reading = Receive(session, input, true);
+            if (session.IdentityChanged) return null;
+            if (reading is not { } value) continue;
+            _sessions.Add(handle, session);
+            return (spec.Name, value.Percent, value.Charging);
+        }
+        return null;
+    }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev) => null;
 
     protected override (int? Percent, ChargingState Charging, bool Offline)? TryParsePassiveInput(
-        TrackedDevice dev, byte[] input) => ReadMouse(dev, input);
+        TrackedDevice dev, byte[] input)
+    {
+        if (WritesRevoked || dev.NeedsReprobe || dev.Handle.IsDisposed || !IsCurrentStatus(dev.Status)
+            || !_sessions.TryGetValue(dev.Handle, out var session)) return null;
+        var reading = Receive(session, input, false);
+        if (session.IdentityChanged)
+        {
+            RequestReprobe(dev);
+            return null;
+        }
+        if (reading is not { } value || WritesRevoked || !IsCurrentStatus(dev.Status)) return null;
+        if (SetPointerTelemetry(dev, value.Pointer))
+            Log.Info($"Keychron M6 档位 {value.Pointer.DpiLevel.Value} DPI {value.Pointer.DpiX.Value} " +
+                $"回报率设置 {value.Pointer.ReportRateSettingHz.Value} Hz 原始={Log.Hex(input)}");
+        return (value.Percent, value.Charging, false);
+    }
+
+    public override void Detach()
+    {
+        base.Detach();
+        _sessions.Clear();
+    }
 }

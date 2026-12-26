@@ -50,7 +50,9 @@
             "onMiss": "unknown"
           }
         }
-      }
+      },
+      "implementation": "code",
+      "codeFamily": "LauncherSession"
     }
   }
 }

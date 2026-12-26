@@ -13,6 +13,7 @@ namespace VigilWatt.App;
 /// <summary>应用级服务容器。</summary>
 public sealed class AppServices : IDisposable
 {
+    public SystemTelemetryService Telemetry { get; } = new();
     public AppSettings Settings { get; }
     public HistoryStore History { get; }
     public DeviceManager Manager { get; }
@@ -53,6 +54,7 @@ public sealed class AppServices : IDisposable
         if (_disposed) return;
         _disposed = true;
         // 逐个兜底：释放 HID 句柄 / Timer / SQLite 连接。任一项失败不能连累其余（CR-07）。
+        try { Telemetry.Dispose(); } catch (Exception ex) { Log.Warn(ex.Message); }
         try { DeviceImages.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceImageService 释放失败: {ex.Message}"); }
         try { Views.CapturePage.DisposeActive(); } catch (Exception ex) { Log.Warn($"采集会话释放失败: {ex.Message}"); }
         try { Manager.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceManager 释放失败: {ex.Message}"); }
@@ -133,13 +135,11 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += (s, e) => ShutdownLogging();
     }
 
-        /// <summary>
-        /// 退出收尾：先放掉单实例互斥量（让新实例能立刻启动），再刷盘并释放 app.log 句柄。
-        /// **幂等**——托盘退出与 ProcessExit 兜底会各调一次。必须挂在真实退出路径上
-        /// （AppServices.Dispose 全仓无人调用）。
-        /// </summary>
+    /// <summary>托盘退出已调用 AppServices.Dispose。其他退出路径在释放互斥量前补刷流量。</summary>
     internal static void ShutdownLogging()
     {
+        try { Services?.Telemetry.FinishRecording(); }
+        catch (Exception ex) { Log.Warn($"退出时流量保存失败: {ex.Message}"); }
         var mutex = Interlocked.Exchange(ref _singleInstanceMutex, null);
         if (mutex != null)
         {
@@ -215,7 +215,8 @@ public partial class App : Application
             Services.Widget.Activate();
         }
 
-        if (Services.Settings.TaskbarBatteryEnabled)
+        Services.Telemetry.Apply();
+        if (Services.Settings.ShowTaskbarPill)
         {
             Services.TaskbarBattery = new TaskbarPillManager();
         }

@@ -1,0 +1,25 @@
+name: System telemetry
+on:
+  push:
+    branches: [feat/system-telemetry]
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: "1"
+jobs:
+  check:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build VigilWatt.sln -c Debug -p:Platform=x64
+      - run: dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build
+      - run: dotnet build VigilWatt.sln -c Release -p:Platform=x64
+      - run: python scripts/check-test-architecture.py
+      - run: python scripts/check-doc-links.py
+      - run: python scripts/check-doc-health.py

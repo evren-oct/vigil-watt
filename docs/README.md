@@ -2,6 +2,8 @@
 
 按当前问题进入对应专题。协议事实、安全边界与排查步骤以专题文档为准；项目当前状态见 [handoff.md](project/handoff.md)，设备验证状态见 [support-matrix.md](hardware/support-matrix.md)，完整文件清单见 [INDEX.md](INDEX.md)。
 
+[系统监控设计和开发进度](project/system-telemetry-progress.md)
+
 ## 新开发者从这里开始
 
 不必读完所有文档，按这个顺序四份就够上手；碰通用协议引擎再加读 [protocol-engine-roadmap.md](architecture/protocol-engine-roadmap.md)。

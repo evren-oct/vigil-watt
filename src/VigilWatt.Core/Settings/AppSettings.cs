@@ -14,6 +14,24 @@ namespace VigilWatt.Core.Settings;
 
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    public bool SystemMonitorEnabled { get; set; }
+    public bool NvidiaQuery { get; set; }
+    public bool SensorsEnabled { get; set; }
+    public bool RecordTraffic { get; set; }
+    public string? PillGpuPath { get; set; }
+    public string? TrafficAdapter { get; set; }
+    public int[]? PillOrder { get; set; }
+    public int MonitorItems { get; set; }
+    [JsonIgnore]
+    public int ActiveMetrics => SystemMonitorEnabled ?
+        MonitorItems & (31 | (RecordTraffic ? 32 : 0) | (SensorsEnabled ? 960 : 0)) : 0;
+
+    [JsonIgnore]
+    public bool ShowTaskbarPill => TaskbarBatteryEnabled || ActiveMetrics != 0;
+
+    public IEnumerable<int> OrderedMetrics() => (PillOrder ?? []).Concat(Enumerable.Range(0, 10))
+        .Where(i => i is >= 0 and < 10).Distinct();
+
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;
 

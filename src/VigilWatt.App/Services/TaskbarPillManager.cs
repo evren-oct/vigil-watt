@@ -84,7 +84,7 @@ public sealed class TaskbarPillManager : IDisposable
         if (_disposed) return;
 
         var settings = App.Services.Settings;
-        if (!settings.TaskbarBatteryEnabled)
+        if (!settings.ShowTaskbarPill)
         {
             Detach();
             return;
@@ -149,6 +149,7 @@ public sealed class TaskbarPillManager : IDisposable
             _cachedTaskbar == taskbar &&
             _cachedDpi == dpi)
         {
+            if (immediate) _pill.RefreshFromSettings();
             _pendingTicks = 0;
             return;
         }

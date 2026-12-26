@@ -81,11 +81,13 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>从其它页面跳设置页：走 NavigationView 选中项，左侧高亮才不会和内容对不上。</summary>
-    public void ShowSettings()
+    public void ShowSettings() => SelectMenu("settings");
+
+    public void SelectMenu(string destination)
     {
         foreach (var item in Nav.MenuItems)
         {
-            if (item is NavigationViewItem { Tag: "settings" } target)
+            if (item is NavigationViewItem { Tag: string tag } target && tag == destination)
             {
                 Nav.SelectedItem = target;
                 return;
@@ -181,6 +183,7 @@ public sealed partial class MainWindow : Window
         var page = tag switch
         {
             "devices" => typeof(DevicesPage),
+            "system" => typeof(SystemMonitorPage),
             "stats" => typeof(StatsPage),
             "history" => typeof(HistoryPage),
             "capture" => typeof(CapturePage),

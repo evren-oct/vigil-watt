@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-26",
+  "brand": "SteelSeries",
+  "devices": [
+    {
+      "vid": "0x1038",
+      "pid": "0x183A",
+      "model": "Aerox 3 Wireless",
+      "kind": "mouse",
+      "protocol": "aerox3-gen1-1"
+    },
+    {
+      "vid": "0x1038",
+      "pid": "0x1838",
+      "model": "Aerox 3 Wireless",
+      "kind": "mouse",
+      "protocol": "aerox3-gen1-2"
+    }
+  ]
+}

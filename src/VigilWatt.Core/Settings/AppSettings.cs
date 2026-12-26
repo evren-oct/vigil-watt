@@ -100,6 +100,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// 不再有独立的"写入许可"开关（CR-37）。会写帧的插件默认关闭（见各项注释）。</summary>
     public Dictionary<string, bool> PluginEnabled { get; set; } = new()
     {
+        ["SteelSeries"] = false,
         ["Asus"] = false,      // Omni 配对身份与键盘电量需要查询，默认关闭
         ["Logitech"] = false,   // 罗技 HID++ 的发现与读数全靠写帧（自建闸门见 CR-01）
         ["Mchose"] = false,   // 迈从 dongle 协议未破解，探测写入可能干扰设备

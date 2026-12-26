@@ -25,6 +25,7 @@
 | 品牌 | 型号 / 设备 | VID:PID | 通道 / 协议 | 状态 | 默认 | 文档 |
 |---|---|---|---|---|---|---|
 | 迈从 MCHOSE | G87 | `41E4:2001` | transport / `keyboard-v1` | 本机已验证 | 关 | [mchose.md](brands/mchose.md) §1 |
+| 赛睿 SteelSeries | Aerox 3 Wireless | `1038:183A/1838` | aerox3-gen1 | 已适配、待验证 | 关 | [steelseries.md](brands/steelseries.md) |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | transport / `cz-block` | 本机已验证；接收器通道 | 关 | [mchose.md](brands/mchose.md) §2.4 |
 | 迈从 MCHOSE | G87 V2 | `3837:201B` | transport / `keyboard-v1` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §1.6 |
 | 迈从 MCHOSE | A7 V2 Pro | `3837:100A` | transport / `mouse-v2` | 贡献者真机；唯一性待证 | 关 | [mchose.md](brands/mchose.md) §1.6 |

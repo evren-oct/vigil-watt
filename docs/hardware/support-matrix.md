@@ -31,6 +31,7 @@
 | 迈从 MCHOSE | 0x4D 鼠标通道（K7 V2 Ultra+ 等） | `3837:1018` | shared transport + `0x0900` | 贡献者真机；Pending → ReportedModel | 关 | [mchose.md](brands/mchose.md) §3 |
 | 迈从 MCHOSE | 0x4D 通用 dongle | `3837:1014` / `1016` / `101C` / `101D` | shared transport + `0x0900` | 仅官方 PID 列表；Pending、零能力 | 关 | [mchose.md](brands/mchose.md) §3.8 |
 | 迈从 MCHOSE | K7 Ultra | `3837:1001` / `4150`、`5253:1021`；`5253:1020` candidate | 官方 Feature `0x11/0x06` | 官方实现支持（待真机复测） | 关 | [mchose.md](brands/mchose.md) §7 |
+| 极度未知 HyperX | Pulsefire Haste 2 S | `03F0:0BB8` | haste-universal | 电量及充电待验证，指针仅离线 | 开（仅被动） | [hyperx.md](brands/hyperx.md) |
 | 迈从 MCHOSE | G3 V2 | `3837:4245` | transport / `gmouse` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §4 |
 | 迈从 MCHOSE | A5 V2 Ultra | `3837:100C` | transport / `mouse-a5` | 仅实现待验 | 关 | [mchose.md](brands/mchose.md) §6 |
 | 迈从 MCHOSE | G75 Pro | `3554:FA09` | shared fingerprint / `keyboard-v1` | 贡献者真机；ACK 前用官方 HID 产品名 | 关 | [mchose.md](brands/mchose.md) §5 |

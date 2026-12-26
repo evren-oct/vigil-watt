@@ -20,6 +20,8 @@
     <EmbeddedResource Include="Plugins\Vgn\vgn-mice.json" />
     <EmbeddedResource Include="Plugins\Ausdom\ausdom-catalog.json" />
     <EmbeddedResource Include="Plugins\Ksnake\ksnake-catalog.json" />
+    <EmbeddedResource Include="Plugins\HyperX\hyperx-catalog.json" />
+    <EmbeddedResource Include="Plugins\HyperX\specs\hyperx.protocols.json" />
     <EmbeddedResource Include="Plugins\Langtu\langtu-catalog.json" />
     <EmbeddedResource Include="Plugins\Flydigi\flydigi-catalog.json" />
     <EmbeddedResource Include="Plugins\Atk\atk-catalog.json" />

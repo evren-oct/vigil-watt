@@ -16,6 +16,7 @@
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | [mchose-x9.md](devices/mchose-x9.md) | 贡献者声明 |
 | 迈从 MCHOSE | A5 V2 Ultra 鼠标（反码 Feature） | `3837:100C` | [mchose.md](brands/mchose.md) §6 | 贡献者声明 |
 | 迈从 MCHOSE | K7 Ultra 鼠标（官方 Feature `0x11/0x06`） | `3837:1001` / `4150`、`5253:1021`；`5253:1020` 需产品串确认 | [mchose.md](brands/mchose.md) §7 | 状态见 [support-matrix.md](support-matrix.md) |
+| 极度未知 HyperX | Pulsefire Haste 2 S | `03F0:0BB8` | [hyperx.md](brands/hyperx.md) | haste-universal |
 | 迈从 MCHOSE | G75 Pro 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [mchose.md](brands/mchose.md) §5 | 贡献者真机 36% |
 | 凌豹 LINGBAO | M5PRO Max 鼠标 | `3151:402D` | [lingbao.md](brands/lingbao.md) | 贡献者真机 88%/95%，充电位已校准 |
 | 罗技 Logitech | Bolt C548 + MX Master 3S | `046D` | [logitech.md](brands/logitech.md) | 本机验证 |

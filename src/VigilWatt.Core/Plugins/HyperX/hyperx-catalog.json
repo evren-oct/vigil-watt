@@ -1,0 +1,32 @@
+{
+  "version": "2026-12-26",
+  "brand": "HyperX",
+  "devices": [
+    {
+      "vid": "0x03F0",
+      "pid": "0x0BB8",
+      "model": "Pulsefire Haste 2 S Receiver",
+      "kind": "mouse",
+      "protocol": "haste-universal"
+    }
+  ],
+  "liveTableRecording": {
+    "size": 64,
+    "requestPrefix": "320200",
+    "replyPrefix": "3302",
+    "rateOffset": 2,
+    "rates": {
+      "64": 125,
+      "32": 250,
+      "16": 500,
+      "8": 1000
+    },
+    "maskOffset": 3,
+    "activeOffset": 4,
+    "firstCode": 5,
+    "stride": 5,
+    "slots": 5,
+    "step": 50,
+    "maxDpi": 26000
+  }
+}

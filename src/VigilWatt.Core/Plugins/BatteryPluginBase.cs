@@ -723,12 +723,16 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         MarkOffline(dev, $"被动离线候选持续 {Offline.Confirm.TotalSeconds:0}s，标记离线");
     }
 
+    // 同一品牌的心跳设备和仅有查询应答的设备不能共用静默超时。
+    protected virtual TimeSpan PassiveSilenceFor(HidDeviceInfo info) => Offline.Silence;
+
     /// <summary>被动监听空闲节拍检查静默离线，避免等待 60 秒主轮询造成最多一整轮的额外延迟。</summary>
     private void CheckPassiveSilence(TrackedDevice dev)
     {
-        if (Offline.Silence <= TimeSpan.Zero || dev.LastPassiveAt == default) return;
-        if (DateTimeOffset.Now - dev.LastPassiveAt <= Offline.Silence) return;
-        MarkOffline(dev, $"被动沉默超过 {Offline.Silence.TotalSeconds:0}s，标记离线");
+        var silence = PassiveSilenceFor(dev.Info);
+        if (silence <= TimeSpan.Zero || dev.LastPassiveAt == default) return;
+        if (DateTimeOffset.Now - dev.LastPassiveAt <= silence) return;
+        MarkOffline(dev, $"被动沉默超过 {silence.TotalSeconds:0}s，标记离线");
     }
 
     /// <summary>
@@ -879,11 +883,12 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 else
                 {
                     // 判据一：沉默兜底。心跳类协议（雷柏）接口彻底静音过久 → 离线（正常停手不算）。
-                    if (Offline.Silence > TimeSpan.Zero &&
+                    var silence = PassiveSilenceFor(dev.Info);
+                    if (silence > TimeSpan.Zero &&
                         dev.LastPassiveAt != default &&
-                        DateTimeOffset.Now - dev.LastPassiveAt > Offline.Silence)
+                        DateTimeOffset.Now - dev.LastPassiveAt > silence)
                     {
-                        if (MarkOffline(dev, $"被动沉默超过 {Offline.Silence.TotalSeconds:0}s，标记离线"))
+                        if (MarkOffline(dev, $"被动沉默超过 {silence.TotalSeconds:0}s，标记离线"))
                             updated.Add(dev.Status);
                     }
 

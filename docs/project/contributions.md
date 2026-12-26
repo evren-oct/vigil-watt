@@ -3,6 +3,11 @@
 > 社区改动收进本仓库时记一笔：谁、哪个 PR、收了什么、没收什么。协议细节留在专题文档。
 > **面向用户的名单在根目录 [CONTRIBUTORS.md](../../CONTRIBUTORS.md)**（只写"谁做了什么"）；本文只记收了什么、没收到什么、是否本机复测，两处不重复。
 
+## 2026-12-26
+
+- **dotisland**（[#98](https://github.com/evren-oct/vigil-watt/pull/98)）缩短 HECATE G5M Pro 的轮询等待时间，提供查询次数策略、测试及真机耗时数据。集成时按 [安全规则](../hardware/safety.md) §3 将重试间隔改为 500 ms，保留当前句柄授权，未引入旧测试工程的 Core 源码链接。维护者尚未复测。
+- **Leejangh**（[#137](https://github.com/evren-oct/vigil-watt/pull/137)）为产品图下载增加失败分类和双源诊断。保留原有四参数结果构造方式，另加 `Failure` 属性，补充调用方取消的回归用例。未改下载源或重试配置，维护者尚未复测。
+
 ## 2026-12-13
 
 - **Leejangh / wwz003**（[#138](https://github.com/evren-oct/vigil-watt/pull/138)、[#121](https://github.com/evren-oct/vigil-watt/pull/121)）：迈从身份账本与协议族切换时纳入两台键盘的 0x4D 真机证据（提交 `c4de4d4`）。收：G87 V3（`3837:1015`，自报 `0x2029`，89%，flags `0x03`）与 G98 V3（`0x2025`，92%，flags `0x01`）两份真机帧，分别升为 keyboard-v3 active；帧结构与官方 qhw 路径对照并入 `MchoseKeyboardV3Handler` / `MchoseKeyboardV3Spec`，未保留 PR 原样的独立 `MchoseG87V3Codec` / `KeyboardCz` 分支。**未纳入**：K87 V3（`2023/2024`）仍缺自报样本，保持 candidate；PR #121 提到的 AA55 握手不在 `0x1015` 上发。**本机未真机复测**（真机证据来自贡献者）。

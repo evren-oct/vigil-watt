@@ -33,11 +33,7 @@ public sealed class HecatePlugin : BatteryPluginBase
     /// 主动查询模式下下一轮轮询会自动重试，不再需要用户打开 Connect 唤醒。</summary>
     public const string DormantProtocol = "2.4G（未收到应答：设备可能关机或休眠，恢复后自动更新）";
 
-    /// <summary>主动查询模式离线判定（GANSS 同款）：Silence = Zero——查询帧就是存活探针，
-    /// 不再用沉默判定（Connect 关闭时查询周期 60s ≈ 沉默阈值会造成在线/离线横跳；
-    /// Connect 开启时心跳又会污染沉默判定）。离线 = 连续 3 次查询无应答（MaxFailures=3），
-    /// 约 3 个主轮询周期（≈3 分钟），行为确定、零横跳。深度休眠的鼠标也会在约 3 分钟后
-    /// 显示离线，动一下鼠标即恢复——查询无应答与真实离线不可区分，固有限制取中庸。</summary>
+    // 只有已发出查询但整轮无有效应答时才记一次失败。
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
     protected override bool IsCandidate(HidDeviceInfo info)
@@ -64,37 +60,50 @@ public sealed class HecatePlugin : BatteryPluginBase
         return (DormantProtocol, null, ChargingState.Unknown);
     }
 
-    /// <summary>主动查询：连问 3 次（间隔 300ms）排除瞬态，仍无应答计一次轮询失败
-    /// （鼠标关机/深度休眠/不在 2.4G）。</summary>
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
         if (!CanWrite(dev)) return null;
-        for (int attempt = 1; attempt <= 3; attempt++)
+        int attempts = HecateQueryBudget.Attempts(dev.HalfOpenProbe, dev.BypassActive, dev.ConsecutiveFailures);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var result = QueryWithRetry(attempts, () => QueryOnce(dev), Thread.Sleep);
+        if (result is not { } reading) return null;
+
+        if (Log.IsEnabled(LogLevel.Debug))
+            Log.Debug($"HECATE 本轮查询耗时 {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0}ms，有效电量={reading.Percent.HasValue}");
+        if (reading.Percent.HasValue)
         {
-            var result = QueryAsync(dev.Handle).GetAwaiter().GetResult();
-            if (result.HasValue)
-            {
-                if (attempt > 1) Log.Info($"HECATE 第 {attempt} 次查询成功");
-                ReportPollAnswered(dev);
-                return result;
-            }
-            if (attempt < 3) Thread.Sleep(300);
+            ReportPollAnswered(dev);
+            return reading;
         }
-        Log.Warn("HECATE 连续 3 次查询无应答（鼠标关机/深度休眠/不在 2.4G）");
+
+        Log.Warn($"HECATE 本轮未收到有效电量应答（{attempts} 次查询）");
         ReportPollFailure(dev);
         return null;
     }
 
-    private async Task<(int? Percent, ChargingState Charging)?> QueryAsync(HidDeviceHandle handle)
+    // null 表示未确认发送成功，不能重试或记为设备无应答。只有已发送且电量为空才允许重试。
+    internal static (int? Percent, ChargingState Charging)? QueryWithRetry(int attempts,
+        Func<(int? Percent, ChargingState Charging)?> query, Action<TimeSpan> wait)
     {
-        if (!WritesEnabled || !IsCandidate(handle.Info)) return null;
-        if (!handle.WriteOutput(HecateCodec.CreateQuery(), TimeSpan.FromMilliseconds(500),
+        for (int attempt = 1; ; attempt++)
+        {
+            var result = query();
+            if (result is not { } reading || reading.Percent.HasValue || attempt >= attempts)
+                return result;
+            wait(HecateQueryBudget.RetryGap);
+        }
+    }
+
+    private (int? Percent, ChargingState Charging)? QueryOnce(TrackedDevice dev)
+    {
+        var handle = dev.Handle;
+        if (!CanWrite(dev) || !IsCandidate(handle.Info)) return null;
+        if (!handle.WriteOutput(HecateCodec.CreateQuery(), HecateQueryBudget.WriteTimeout,
                 ActiveOperation.BatteryRead))
             return null;
-        var heard = await ListenAsync(handle, TimeSpan.FromMilliseconds(750)).ConfigureAwait(false);
-        if (heard.Percent.HasValue) return (heard.Percent, heard.Charging);
-        Log.Warn("HECATE 电量查询未收到有效响应（鼠标可能关机/休眠，动一下鼠标再试）");
-        return null;
+
+        var heard = ListenAsync(handle, HecateQueryBudget.ListenWindow).GetAwaiter().GetResult();
+        return (heard.Percent, heard.Charging);
     }
 
     protected override (int? Percent, ChargingState Charging, bool Offline)? TryParsePassiveInput(

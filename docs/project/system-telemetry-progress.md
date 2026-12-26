@@ -1,6 +1,6 @@
 # 系统监控开发进度
 
-已授权单分支 feat/system-telemetry、单 PR 到 dev、分批提交和分支专用 Windows CI。A/B/C/D 待实现。以下为已批准规格。
+PR #157，已提交分支专用 Windows CI。A 部分完成，SystemSampler 和算法测试待 CI。网卡目前由 NetworkInterface 读取，需补物理口过滤、异常隔离与休眠处理，再接调度、页面、设置和贴片。B/C/D 未完成。仅操作 feat/system-telemetry，分批保存，勿合并。
 
 # VigilWatt 系统监控实施方案
 

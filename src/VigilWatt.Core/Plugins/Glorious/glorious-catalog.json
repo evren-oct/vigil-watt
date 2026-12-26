@@ -1,0 +1,12 @@
+{
+  "brand": "Glorious",
+  "devices": [
+    {
+      "vid": "0x258A",
+      "pid": "0x201B",
+      "kind": "mouse",
+      "model": "Model O 2 PRO 4K/8K",
+      "protocol": "core2-feature"
+    }
+  ]
+}

@@ -16,6 +16,11 @@ public sealed class SystemTelemetryService : IDisposable
     private readonly TrafficLedger _ledger = new(Path.Combine(AppPaths.RootDir, "traffic.db"));
     public Dictionary<DateOnly, TrafficLedger.Total> History { get; private set; } = new();
     public string Warning { get; private set; } = "";
+    private GpuMeter _gpu = new();
+    private bool _readingGpu;
+    private long _nextGpu;
+    public Dictionary<string, double> Cards { get; private set; } = new();
+    public double? BusyGpu => Cards.Values.Select(v => (double?)v).Max();
     private bool _page, _busy, _disposed;
     private int _generation;
     private string _lastText = "";
@@ -42,6 +47,11 @@ public sealed class SystemTelemetryService : IDisposable
     {
         if (_disposed) return;
         _generation++;
+        var previous = _gpu;
+        _gpu = new();
+        if (!_readingGpu) _ = Task.Run(previous.Dispose);
+        Cards = new();
+        _nextGpu = 0;
         _timer.Stop();
         _sampler = new();
         Latest = null;
@@ -67,6 +77,8 @@ public sealed class SystemTelemetryService : IDisposable
         var enabled = Options.SystemMonitorEnabled;
         var record = enabled && Options.RecordTraffic;
         var interval = _timer.Interval;
+        if (enabled && (_page || (Options.MonitorItems & 16) != 0) &&
+            !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
         var mask = (_page ? 15 : Options.MonitorItems) | (record ? 3 : 0);
         bool page = _page;
         _busy = true;
@@ -119,6 +131,26 @@ public sealed class SystemTelemetryService : IDisposable
         if (!_disposed && generation == _generation) Publish();
     }
 
+    private async void ReadGpu(GpuMeter meter, int generation)
+    {
+        _readingGpu = true;
+        _nextGpu = Environment.TickCount64 + 2000;
+        try
+        {
+            var cards = await Task.Run(meter.Read);
+            if (!_disposed && generation == _generation)
+            {
+                Cards = cards;
+                Publish();
+            }
+        }
+        finally
+        {
+            if (_disposed || generation != _generation) meter.Dispose();
+            _readingGpu = false;
+        }
+    }
+
     private void Publish()
     {
         Changed?.Invoke();
@@ -147,12 +179,14 @@ public sealed class SystemTelemetryService : IDisposable
         if ((mask & 2) != 0) items.Add("↑ " + Rate(Latest?.Upload));
         if ((mask & 4) != 0) items.Add("CPU " + Percent(Latest?.CpuPercent));
         if ((mask & 8) != 0) items.Add("RAM " + Percent(Latest?.MemoryPercent));
+        if ((mask & 16) != 0) items.Add("GPU " + Percent(BusyGpu));
         return items.ToArray();
     }
 
     public void Dispose()
     {
         _disposed = true;
+        _ = Task.Run(_gpu.Dispose);
         _timer.Stop();
         _timer.Tick -= Tick;
         Task.Run(() => { lock (_ledger) _ledger.Dispose(); }).Wait(TimeSpan.FromSeconds(2));

@@ -15,8 +15,9 @@ public sealed class SystemMonitorPage : Page
     private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
     private readonly TextBlock _totals = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存" }
+    private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存", "GPU" }
         .Select(name => new CheckBox { Content = name, Margin = new Thickness(0, 0, 16, 0) }).ToArray();
+    private readonly TextBlock _gpu = new() { TextWrapping = TextWrapping.Wrap, FontSize = 16 };
     private readonly TextBlock _status = new() { Opacity = .75 };
     private readonly TextBlock[] _values = Enumerable.Range(0, 4)
         .Select(_ => new TextBlock { Text = "—", FontSize = 22 }).ToArray();
@@ -47,6 +48,7 @@ public sealed class SystemMonitorPage : Page
             grid.Children.Add(card);
         }
         panel.Children.Add(grid);
+        panel.Children.Add(_gpu);
         panel.Children.Add(_record);
         panel.Children.Add(_totals);
         panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
@@ -111,6 +113,8 @@ public sealed class SystemMonitorPage : Page
 
     private void Refresh()
     {
+        _gpu.Text = MonitorService.Cards.Count == 0 ? "GPU   —   等待有效的引擎计数器" :
+            string.Join("\n", MonitorService.Cards.Select(x => $"GPU   {Percent(x.Value)}    ·    {x.Key}"));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var days = MonitorService.History;
         static string Size(double n) => Rate(n).Replace("/s", "");

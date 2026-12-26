@@ -1,0 +1,16 @@
+{
+  "protocol": "ausdom-status-0a",
+  "vendor": "363C", "page": 65440, "usage": 2, "size": 64,
+  "devices": {
+    "FF9D": "G04 Ultra", "FF9C": "G04 Ultra",
+    "FF9B": "G04 Pro", "FF9A": "G04 Pro",
+    "FF93": "G04 AIR", "FF92": "G04 AIR"
+  },
+  "frames": [
+    { "prefix": "0A1205C4", "level": 4 },
+    { "prefix": "0A1205C7", "level": 4 },
+    { "prefix": "0A1205C60002", "level": 6 },
+    { "prefix": "0A13", "level": 18 }
+  ],
+  "evidence": "PR #93: FF9D capture, other identities from AHUB only"
+}

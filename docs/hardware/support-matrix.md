@@ -72,6 +72,10 @@
 | DELUX | M900 Pro | `1D57:FA65` | 被动 `0x000A` | 贡献者真机 | 关 | [delux.md](brands/delux.md) |
 | 索尼 SONY | DualSense（蓝牙） | `054C:0CE6` | 蓝牙 HID `0x31` | 贡献者真机 | 开 | [dualsense.md](devices/dualsense.md) |
 | Haute42 | Adapter 4DS | `054C:0CE6`（USB） | 只读 Feature `0xF8` / `0xFA` / `0xF9` | 仅实现待验 | 关 | [haute42.md](devices/haute42.md) |
+| 阿斯盾 AUSDOM | G04 Ultra 接收器 | `363C:FF9D` | 被动状态与信息帧 | 贡献者真机，充电未知 | 关 | [ausdom.md](brands/ausdom.md) |
+| 阿斯盾 AUSDOM | G04 Ultra 有线、Pro / AIR 接收器及有线 | `363C:FF9C / FF9B / FF9A / FF93 / FF92` | 只接收 | 已适配、待验证 | 关 | [ausdom.md](brands/ausdom.md) |
+| 蝰蛇 K-snake | X11 | `A8A5:2255` | Gmouse 单次查询 | 贡献者真机，电量与充电 | 关 | [ksnake.md](brands/ksnake.md) |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | 只接收 VK99Pro Wireless Receiver 推送 | 贡献者真机，充电未知 | 关 | [valkyrie.md](brands/valkyrie.md) |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | 33 字节查询帧 | 贡献者真机，充电未知 | 关 | [ganss.md](brands/ganss.md) §8 |
 | 高斯 GANSS | GS3104T-Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
 | CHERRY | PIXIU75 | `046A:01E4` / `01E2` | 64 字节块 `0x1A` | 贡献者真机 | 关 | [cherry.md](brands/cherry.md) §1.5 |

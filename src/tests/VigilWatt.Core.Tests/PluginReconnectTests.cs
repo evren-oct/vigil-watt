@@ -27,6 +27,22 @@ public class PluginReconnectTests : IDisposable
             SerialNumber = serial,
         };
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BreakerCanStopQueriesWithoutInferringOffline(bool requestOffline)
+    {
+        using var plugin = new FakePlugin { SimulateTimeout = true, RequestOfflineOnTimeout = requestOffline };
+        var status = Assert.Single(await plugin.AttachAsync([Info("timeout")], new DeviceClaimRegistry()));
+        plugin.Poll(); // 首轮复用探测结果
+        plugin.Poll();
+        plugin.Poll();
+        Assert.False(plugin.BreakerOpen);
+        plugin.Poll();
+        Assert.True(plugin.BreakerOpen);
+        Assert.Equal(!requestOffline, status.IsOnline);
+    }
+
     [Fact]
     public async Task RemovedInterfacePublishesOfflineSnapshotAndReleasesResources()
     {
@@ -229,6 +245,11 @@ public class PluginReconnectTests : IDisposable
         protected override bool ProbeWrites => false;
         protected override bool WritesEnabled => false;
         public List<FileStream> Streams { get; } = [];
+        public bool SimulateTimeout { get; set; }
+        public bool RequestOfflineOnTimeout { get; set; }
+        public bool BreakerOpen { get; private set; }
+        private static readonly OfflinePolicy Manual = new() { CountPollFailures = false };
+        protected override OfflinePolicy Offline => SimulateTimeout ? Manual : base.Offline;
         public bool FailProbe { get; set; }
         public bool FailIdentity { get; set; }
         public bool IdentityChanged { get; set; }
@@ -254,6 +275,12 @@ public class PluginReconnectTests : IDisposable
             => FailProbe ? null : ("test", 60, ChargingState.Discharging);
         protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
         {
+            if (SimulateTimeout)
+            {
+                if (RequestOfflineOnTimeout) ReportPollFailure(dev);
+                else ReportQueryFailure(dev, requestOffline: false);
+                BreakerOpen = dev.WritesDisabled;
+            }
             if (IdentityChanged) RequestReprobe(dev);
             return null;
         }

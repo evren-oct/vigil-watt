@@ -6,6 +6,9 @@ VigilWatt 的设备适配大多来自社区：有人提供抓包样本，有人�
 
 | 贡献者 | 贡献内容 | 关联 |
 |---|---|---|
+| **Yunak** | 阿斯盾 G04 系列被动电量与充电位纠正 | [PR #93](https://github.com/evren-oct/vigil-watt/pull/93) |
+| **CCUTlsj** | 蝰蛇 X11 接口与充放电验证 | [PR #108](https://github.com/evren-oct/vigil-watt/pull/108) |
+| **annakeliang-cell** | 瓦尔基里 VK99 推送电量与高斯接口互斥 | [PR #143](https://github.com/evren-oct/vigil-watt/pull/143) |
 | **endermiteDOTcn** | AULA HERO 68 Air 2.4G 电量与充电支持、AKG N9 Hybrid 接收器电量支持；协议研究、真机验证与回归测试 | [PR #44](https://github.com/evren-oct/vigil-watt/pull/44) |
 | **dotisland** | HECATE G5M Pro（`35BB:D00B`）只读电量插件（被动 report `0x04`），后升级为主动查询（`04 00 00 1A`，电量不再依赖 HECATE Connect，离线改按连续 3 次无应答判）；拔出设备后把离线状态交回设备列表；BLE 端点补全缓存名、设备列表电量列右对齐。缩短鼠标休眠或关机时的电量查询等待时间 | [PR #13](https://github.com/evren-oct/vigil-watt/pull/13) · [PR #14](https://github.com/evren-oct/vigil-watt/pull/14) · [PR #47](https://github.com/evren-oct/vigil-watt/pull/47) · [PR #98](https://github.com/evren-oct/vigil-watt/pull/98) |
 | **Baron77777** | AULA F99 Pro（`3554:FA09`，`0x13` 会话/推送）与 DELUX M900 Pro（`1D57:FA65`，被动 5 字节状态帧）两个插件 | [PR #16](https://github.com/evren-oct/vigil-watt/pull/16) |

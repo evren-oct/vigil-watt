@@ -15,12 +15,19 @@ public static class GanssCodec
 
     public static bool IsSupportedInterface(ushort vendorId, ushort productId, string path, string product,
         ushort usagePage, ushort usage, ushort inputLength, ushort outputLength, byte? reportId)
+        => MatchesBatteryInterface(vendorId, productId, usagePage, usage, inputLength, outputLength, reportId)
+           && !Aula.AulaCatalog.Reserved(vendorId, productId, product)
+           // 即使瓦尔基里插件关闭，也不能向共用 MI_03 的 VK99 发 GANSS 查询。
+           && !product.Contains("VK99", StringComparison.OrdinalIgnoreCase)
+           && !product.Contains("VALKYRIE", StringComparison.OrdinalIgnoreCase)
+           && (IsCapturedInterfaceIndex(path) || LooksLikeGanss(product) || LooksLikeAulaF108(product));
+
+    internal static bool MatchesBatteryInterface(ushort vendorId, ushort productId, ushort usagePage,
+        ushort usage, ushort inputLength, ushort outputLength, byte? reportId)
         => vendorId == VendorId && productId == ProductId
            && usagePage == 0xFF60 && usage == 0x0061
            && inputLength == HidReportLength && outputLength == HidReportLength
-           && reportId == 0
-           && !Aula.AulaCatalog.Reserved(vendorId, productId, product)
-           && (IsCapturedInterfaceIndex(path) || LooksLikeGanss(product) || LooksLikeAulaF108(product));
+           && reportId == 0;
 
     /// <summary>贡献者机器上电量集合固定在 mi_03；换固件或批次可能变，所以只当证据之一，不当唯一依据。</summary>
     public static bool IsCapturedInterfaceIndex(string path)

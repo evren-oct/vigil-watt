@@ -15,7 +15,8 @@ public sealed partial class SystemMonitorPage : Page
     private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
     private readonly TextBlock _totals = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 需要本机 LibreHardwareMonitor 服务 (127.0.0.1:8085)" };
+    private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 本机 LibreHardwareMonitor (127.0.0.1:8085)" };
+    private readonly CheckBox _nvidia = new() { Content = "同时查询 NVIDIA 驱动工具（System32 下的 nvidia-smi，每 5 秒）" };
     private readonly TextBlock _sensors = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ComboBox _card = new() { Header = "任务栏 GPU 占用率", MinWidth = 250 };
     private readonly ComboBox _nic = new() { Header = "统计网卡", MinWidth = 250 };
@@ -57,6 +58,7 @@ public sealed partial class SystemMonitorPage : Page
         panel.Children.Add(_card);
         _card.DropDownOpened += (_, _) => PopulateCards((_card.SelectedItem as ComboBoxItem)?.Tag as string);
         panel.Children.Add(_advanced);
+        panel.Children.Add(_nvidia);
         panel.Children.Add(_sensors);
         panel.Children.Add(_nic);
         _nic.DropDownOpened += (_, _) => PopulateAdapters((_nic.SelectedItem as ComboBoxItem)?.Tag as string, true);
@@ -97,6 +99,7 @@ public sealed partial class SystemMonitorPage : Page
             }
             _record.IsOn = s.RecordTraffic;
             _advanced.IsOn = s.SensorsEnabled;
+            _nvidia.IsChecked = s.NvidiaQuery;
             _enabled.IsOn = s.SystemMonitorEnabled;
             for (int i = 0; i < _choices.Length; i++) _choices[i].IsChecked = (s.MonitorItems & (1 << i)) != 0;
             MonitorService.Changed += Refresh;
@@ -119,11 +122,12 @@ public sealed partial class SystemMonitorPage : Page
     {
         var services = App.Services;
         var s = services.Settings;
-        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath);
+        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath, s.NvidiaQuery);
         s.PillGpuPath = (_card.SelectedItem as ComboBoxItem)?.Tag as string;
         s.PillOrder = _order.Children.Cast<StackPanel>().Select(row => (int)row.Tag).ToArray();
         s.TrafficAdapter = (_nic.SelectedItem as ComboBoxItem)?.Tag as string;
         s.SensorsEnabled = _advanced.IsOn;
+        s.NvidiaQuery = _nvidia.IsChecked == true;
         s.RecordTraffic = _record.IsOn;
         s.SystemMonitorEnabled = _enabled.IsOn;
         s.MonitorItems = 0;
@@ -131,7 +135,7 @@ public sealed partial class SystemMonitorPage : Page
             if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
         if (!s.Save())
         {
-            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath) = old;
+            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath, s.NvidiaQuery) = old;
             _status.Text = "保存失败，仍使用此前的设置";
             return;
         }

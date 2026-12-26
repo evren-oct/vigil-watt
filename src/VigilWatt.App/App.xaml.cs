@@ -135,13 +135,11 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += (s, e) => ShutdownLogging();
     }
 
-        /// <summary>
-        /// 退出收尾：先放掉单实例互斥量（让新实例能立刻启动），再刷盘并释放 app.log 句柄。
-        /// **幂等**——托盘退出与 ProcessExit 兜底会各调一次。必须挂在真实退出路径上
-        /// （AppServices.Dispose 全仓无人调用）。
-        /// </summary>
+    /// <summary>托盘退出已调用 AppServices.Dispose。其他退出路径在释放互斥量前补刷流量。</summary>
     internal static void ShutdownLogging()
     {
+        try { Services?.Telemetry.FinishRecording(); }
+        catch (Exception ex) { Log.Warn($"退出时流量保存失败: {ex.Message}"); }
         var mutex = Interlocked.Exchange(ref _singleInstanceMutex, null);
         if (mutex != null)
         {

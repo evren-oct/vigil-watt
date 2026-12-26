@@ -200,10 +200,19 @@ public sealed class SystemTelemetryService : IDisposable
         _nextSensors = Environment.TickCount64 + 5000;
         try
         {
-            var values = await SensorReader.ReadAsync(token);
+            var local = Task.Run(() => SensorReader.ReadAsync(token), token);
+            var driver = Options.NvidiaQuery ? Task.Run(() => SensorReader.NvidiaAsync(token), token) : Task.FromResult(Array.Empty<SensorReader.Reading>());
+            SensorReader.Reading[] values;
+            try { values = await local; }
+            catch (Exception) { values = []; }
+            var nvidia = await driver;
+            if (nvidia.Length > 0 && !values.Any(x => x.Id.StartsWith("/gpu-nvidia/", StringComparison.Ordinal)))
+                values = values.Concat(nvidia).ToArray();
             if (_disposed || generation != _generation) return;
             Sensors = values;
-            SensorStatus = values.Length == 0 ? "无匹配的温度或功耗读数" : $"LibreHardwareMonitor · 获取于 {DateTime.Now:HH:mm:ss}";
+            string source = string.Join(" + ", values.Select(v => v.Id.StartsWith("SMI/") ? "NVIDIA SMI" : "LibreHardwareMonitor").Distinct());
+            SensorStatus = values.Length == 0 ? "本机服务不可用或无匹配的温度及功耗读数" : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
+            if (values.Length == 0) _nextSensors = Environment.TickCount64 + 30000;
         }
         catch (Exception)
         {
@@ -308,7 +317,7 @@ public sealed class SystemTelemetryService : IDisposable
         _generation++;
         try
         {
-            await Task.Run(() => { lock (_ledger) _ledger.Clear(); });
+            await Task.Run(() => { lock (_ledger) { if (!_disposed) _ledger.Clear(); } });
             History = new();
             Coverage = "";
             Warning = "";
@@ -316,14 +325,30 @@ public sealed class SystemTelemetryService : IDisposable
         finally { Apply(); }
     }
 
+    private int _closing;
+
+    internal void FinishRecording()
+    {
+        if (Interlocked.Exchange(ref _closing, 1) != 0) return;
+        _disposed = true;
+        if (!Monitor.TryEnter(_ledger, TimeSpan.FromSeconds(1)))
+        {
+            Log.Warn("等待流量写入超时，最近的记录可能未保存");
+            return;
+        }
+        try { _ledger.Dispose(); }
+        finally { Monitor.Exit(_ledger); }
+    }
+
     public void Dispose()
     {
-        _disposed = true;
+        if (_disposed) return;
+        try { FinishRecording(); }
+        catch (Exception ex) { Log.Warn($"流量保存失败: {ex.Message}"); }
         _cancel.Cancel();
         _cancel.Dispose();
         _ = Task.Run(_gpu.Dispose);
         _timer.Stop();
         _timer.Tick -= Tick;
-        Task.Run(() => { lock (_ledger) _ledger.Dispose(); }).Wait(TimeSpan.FromSeconds(2));
     }
 }

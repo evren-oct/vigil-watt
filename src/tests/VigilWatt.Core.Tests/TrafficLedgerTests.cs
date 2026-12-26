@@ -10,6 +10,27 @@ namespace VigilWatt.Core.Tests;
 public class TrafficLedgerTests
 {
     [Fact]
+    public void ExitTwice_FlushesPendingOnce()
+    {
+        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        var now = DateTimeOffset.UtcNow;
+        try
+        {
+            var ledger = new TrafficLedger(path);
+            ledger.Add(now, new("A", 20, 10, 1));
+            ledger.Flush();
+            ledger.Add(now.AddSeconds(1), new("A", 40, 12, 1));
+            ledger.Dispose();
+            ledger.Dispose();
+            using var reopened = new TrafficLedger(path);
+            reopened.Load();
+            Assert.Equal(60L, reopened.Days().Values.Sum(x => x.Rx));
+            Assert.Equal(22L, reopened.Days().Values.Sum(x => x.Tx));
+        }
+        finally { File.Delete(path); File.Delete(path + ".lock"); }
+    }
+
+    [Fact]
     public void Midnight_Restart_PreservesBytes()
     {
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");

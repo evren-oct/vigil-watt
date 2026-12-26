@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
@@ -23,6 +24,52 @@ public static class SensorReader
     {
         var json = await Client.GetStringAsync("http://127.0.0.1:8085/data.json", token).ConfigureAwait(false);
         return Parse(json);
+    }
+
+    public static async Task<Reading[]> NvidiaAsync(CancellationToken token)
+    {
+        string exe = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
+        if (!File.Exists(exe) || token.IsCancellationRequested) return [];
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(3));
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo(exe, "--query-gpu=index,temperature.gpu,power.draw --format=csv,noheader,nounits")
+            {
+                WorkingDirectory = Environment.SystemDirectory, UseShellExecute = false,
+                RedirectStandardOutput = true, CreateNoWindow = true
+            }
+        };
+        try
+        {
+            if (!process.Start()) return [];
+            string output = await process.StandardOutput.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            return process.ExitCode == 0 ? ParseNvidia(output) : [];
+        }
+        catch (Exception)
+        {
+            try { if (!process.HasExited) process.Kill(); }
+            catch (Exception) { /* Only our child may be terminated. */ }
+            return [];
+        }
+    }
+
+    public static Reading[] ParseNvidia(string csv)
+    {
+        var values = new List<Reading>();
+        foreach (var line in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var fields = line.Split(',', StringSplitOptions.TrimEntries);
+            if (fields.Length != 3 || !uint.TryParse(fields[0], out uint index)) continue;
+            if (double.TryParse(fields[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var temp)
+                && temp is >= -100 and <= 200)
+                values.Add(new($"SMI/{index}/temperature.gpu", "GPU Core", "GPU", false, temp));
+            if (double.TryParse(fields[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var watts)
+                && watts is >= 0 and <= 5000)
+                values.Add(new($"SMI/{index}/power.draw", "NVIDIA Power Draw", "GPU", true, watts));
+        }
+        return values.ToArray();
     }
 
     public static Reading[] Parse(string json)

@@ -10,6 +10,17 @@ namespace VigilWatt.Core.Tests;
 public class SensorReaderTests
 {
     [Fact]
+    public void DriverCsv_PreservesZeroAndPartialSupport()
+    {
+        var result = SensorReader.ParseNvidia("0, 44, 13.25\r\n1, [N/A], 0\n2, NaN, -1\n");
+        Assert.Equal(3, result.Length);
+        Assert.Equal(44d, result[0].Value);
+        Assert.Equal(13.25, result[1].Value);
+        Assert.Equal(0d, result[2].Value);
+        Assert.True(result[2].Power);
+    }
+
+    [Fact]
     public void Parse_UsesOnlyRecognizedReadings()
     {
         var readings = SensorReader.Parse("""

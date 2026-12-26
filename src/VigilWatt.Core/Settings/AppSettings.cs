@@ -15,6 +15,7 @@ namespace VigilWatt.Core.Settings;
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     public bool SystemMonitorEnabled { get; set; }
+    public bool NvidiaQuery { get; set; }
     public bool SensorsEnabled { get; set; }
     public bool RecordTraffic { get; set; }
     public string? PillGpuPath { get; set; }

@@ -3,8 +3,7 @@
 > 只放 **`open` / `doing`**。`done` / `wontfix` 在 [archive/BACKLOG-CLOSED.md](archive/BACKLOG-CLOSED.md)，编号不复用：被未合并分支占用的号直接跳过，不回收（如 CR-84~90）。
 > **状态口径**：`open` = 未修；`doing` = 已修/正在修，待真机验证或收尾。2026-11-23 已把撞号条目重编号为 CR-172~CR-179；引用时按新号。
 > 每条一行：编号、优先级、一句话、`文件:符号`。调查过程写审查报告或专题文档，不写在这里。
-> handoff §4 只放这一轮要人做的事，不抄本表。全文超过 120 行，先把已关闭的挪走（`AGENTS.md` §3）。
-> **优先级**按影响面判定，不看工作量：`P0` = 崩溃 / 数据损坏 / 写入越界；`P1` = 读数错误或用户可见功能失效（含"未验证但可能坏"）；`P2` = 体验、结构、文档、待补数据；`P3` = 低收益 / 长期想法，不阻塞发版。
+> handoff §4 只放这一轮要人做的事，不抄本表。全文超过 120 行，先把已关闭的挪走（`AGENTS.md` §3）。 **优先级**按影响面判定，不看工作量：`P0` = 崩溃 / 数据损坏 / 写入越界；`P1` = 读数错误或用户可见功能失效（含"未验证但可能坏"）；`P2` = 体验、结构、文档、待补数据；`P3` = 低收益 / 长期想法，不阻塞发版。
 
 ## 未修
 
@@ -106,6 +105,7 @@
 | **CR-195** | P3 | **HyperX 快速发现被 30 秒冷却抵消**：`SupportsFastDiscovery => true`，但未覆写 `ProbeCooldown`，继承默认 30 秒；15 秒发现节拍有一半会被冷却挡住，实际重试仍是 30 秒。零写入插件应把冷却压到 5～10 秒，或明确不参与快速发现 | `HyperX/HyperXPlugin.cs:19`、`BatteryPluginBase.cs:124` | `open` |
 | **CR-196** | P0 | **B+ 独立验收缺陷收敛**：P0-1/P0-2 操作授权与写隔离、P1-1～P1-4 通用归属/会话/重试、P2-1/P2-2 能力与测试、P3-1 提交边界；R4 又收敛完整枚举/过滤分离、旧接口离线发布和查询终态传递；逐项证据见 `docs/reviews/2026-12-21-protocol-governance-trace.md`，仍待维护者最终构建与测试确认 | `Plugins/BatteryPluginBase.cs`、`Hid/HidDeviceInfo.cs`、`Plugins/DeviceOwnershipResolver.cs`、`Devices/DeviceManager.cs` | `doing` |
 | **CR-197** | P1 | **雷蛇厂商治理待最终验收**：V4 回包 XOR 历史证据冲突；PA 释放以传输提交为界且未知终态隔离，RACE 有来源 ACK 保留、Macronix app mode 确认丢失直接隔离；V3 协议组限频与路径阻断、首次休眠重试、充电/电量独立发布已收敛；0552 估算电压暂停运行，当前 119 条运行身份；R2 93 条、R3 20 条运行身份待真机；RACE 模式恢复、V3 线缆请求差异、Avnera 粗读数仍需真机复核，6 个剩余身份仅按 §8.7 证据接入 | [razer.md](../hardware/brands/razer.md) §8、RazerR3Tests、RazerR4SafetyTests | `doing` |
+| **CR-199** | P1 | 系统监控待实机核对睡眠、VPN、多卡切换、独显唤醒、温度功耗来源与多屏贴片，外设回归按[验收表](../project/system-telemetry-progress.md)执行 | `SystemTelemetryService:Configure`、`TaskbarPillWindow:Render` | `doing` |
 
 ## 重构候选（未做）
 

@@ -13,6 +13,17 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public sealed class HyperXTelemetryTests
 {
+    [Fact]
+    public void UnregisteredMouseCannotResumeOnMatchingSessionNumber()
+    {
+        var plugin = new HyperXPlugin();
+        var stale = new DeviceStatus { Id = "old", Name = "Haste", Source = default, SessionId = 42 };
+        Assert.False(plugin.CanAcceptMouseFrame(stale, 42));
+        Assert.False(plugin.CanAcceptMouseFrame(stale, 43));
+        plugin.RevokeWrites();
+        Assert.False(plugin.CanAcceptMouseFrame(stale, 42));
+    }
+
     [Theory]
     [InlineData(0x0BB8, "51023201")]
     public void AcceptsOnlyKnownInterfaceAndValidBattery(int pid, string sample)

@@ -102,13 +102,20 @@ public sealed class HyperXPlugin : BatteryPluginBase
         info.DevicePath.StartsWith(@"\\?\hid#vid_", StringComparison.OrdinalIgnoreCase)
         && _mouse.Matches(info);
 
+    internal bool CanAcceptMouseFrame(DeviceStatus status, long sessionId) =>
+        !WritesRevoked && status.SessionId == sessionId && IsCurrentStatus(status);
+
     private (int? Percent, ChargingState Charging, bool Offline)? ReadMouse(TrackedDevice dev, byte[] input)
     {
+        var handle = dev.Handle;
+        bool Current() => !dev.NeedsReprobe && !handle.IsDisposed && ReferenceEquals(handle, dev.Handle)
+            && CanAcceptMouseFrame(dev.Status, handle.SessionId);
+        if (!Current()) return null;
         var id = new DeviceRef(dev.Status.Id, dev.Info.DevicePath, dev.Info.VendorId, dev.Info.ProductId);
         if (_mouse.Parse(id, dev.Protocol, input) is not { Percent: int level } value) return null;
         if (VigilWatt.Core.Utils.Log.IsEnabled(VigilWatt.Core.Utils.LogLevel.Debug))
             VigilWatt.Core.Utils.Log.Debug($"{Name} 电量 {level}% 原始={VigilWatt.Core.Utils.Log.Hex(input)}");
-        return (level, value.Charging, false);
+        return Current() ? (level, value.Charging, false) : null;
     }
 
     protected override DeviceKind ResolveKind(string protocol) =>

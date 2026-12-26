@@ -17,6 +17,8 @@ public sealed class SystemMonitorPage : Page
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 需要本机 LibreHardwareMonitor 服务 (127.0.0.1:8085)" };
     private readonly TextBlock _sensors = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly ComboBox _nic = new() { Header = "统计网卡", MinWidth = 250 };
+    private readonly StackPanel _order = new() { Spacing = 4 };
     private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存", "GPU", "今日", "CPU 温度", "GPU 温度", "CPU 功耗", "GPU 功耗" }
         .Select(name => new CheckBox { Content = name, Margin = new Thickness(0, 0, 16, 0) }).ToArray();
     private readonly TextBlock _gpu = new() { TextWrapping = TextWrapping.Wrap, FontSize = 16 };
@@ -53,16 +55,16 @@ public sealed class SystemMonitorPage : Page
         panel.Children.Add(_gpu);
         panel.Children.Add(_advanced);
         panel.Children.Add(_sensors);
+        panel.Children.Add(_nic);
+        _nic.DropDownOpened += (_, _) => PopulateAdapters((_nic.SelectedItem as ComboBoxItem)?.Tag as string, true);
         panel.Children.Add(_record);
         panel.Children.Add(_totals);
         panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
         panel.Children.Add(new TextBlock { Text = "任务栏显示项目", FontSize = 17 });
-        foreach (var group in _choices.Chunk(3))
-        {
-            var items = new StackPanel { Orientation = Orientation.Horizontal };
-            foreach (var choice in group) items.Children.Add(choice);
-            panel.Children.Add(items);
-        }
+        var clear = new Button { Content = "清空流量记录" };
+        clear.Click += Clear;
+        panel.Children.Insert(panel.Children.Count - 1, clear);
+        panel.Children.Add(_order);
         var apply = new Button { Content = "应用设置" };
         apply.Click += Apply;
         panel.Children.Add(apply);
@@ -70,6 +72,25 @@ public sealed class SystemMonitorPage : Page
         Loaded += (_, _) =>
         {
             var s = App.Services.Settings;
+            PopulateAdapters(s.TrafficAdapter, false);
+            foreach (StackPanel oldRow in _order.Children) oldRow.Children.Clear();
+            _order.Children.Clear();
+            foreach (var i in s.OrderedMetrics())
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Tag = i };
+                var up = new Button { Content = "上移" };
+                up.Click += (_, _) =>
+                {
+                    int n = _order.Children.IndexOf(row);
+                    if (n <= 0) return;
+                    _order.Children.RemoveAt(n);
+                    _order.Children.Insert(n - 1, row);
+                };
+                _choices[i].Width = 160;
+                row.Children.Add(_choices[i]);
+                row.Children.Add(up);
+                _order.Children.Add(row);
+            }
             _record.IsOn = s.RecordTraffic;
             _advanced.IsOn = s.SensorsEnabled;
             _enabled.IsOn = s.SystemMonitorEnabled;
@@ -94,7 +115,9 @@ public sealed class SystemMonitorPage : Page
     {
         var services = App.Services;
         var s = services.Settings;
-        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled);
+        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder);
+        s.PillOrder = _order.Children.Cast<StackPanel>().Select(row => (int)row.Tag).ToArray();
+        s.TrafficAdapter = (_nic.SelectedItem as ComboBoxItem)?.Tag as string;
         s.SensorsEnabled = _advanced.IsOn;
         s.RecordTraffic = _record.IsOn;
         s.SystemMonitorEnabled = _enabled.IsOn;
@@ -103,7 +126,7 @@ public sealed class SystemMonitorPage : Page
             if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
         if (!s.Save())
         {
-            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled) = old;
+            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder) = old;
             _status.Text = "保存失败，仍使用此前的设置";
             return;
         }
@@ -118,6 +141,42 @@ public sealed class SystemMonitorPage : Page
             services.TaskbarBattery?.Dispose();
             services.TaskbarBattery = null;
         }
+    }
+
+    private void PopulateAdapters(string? selected, bool enumerate)
+    {
+        _nic.Items.Clear();
+        _nic.Items.Add(new ComboBoxItem { Content = "自动 · 在线物理以太网与 Wi-Fi" });
+        int index = 0;
+        if (enumerate)
+        {
+            try
+            {
+                foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (nic.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
+                    _nic.Items.Add(new ComboBoxItem { Content = nic.Name, Tag = nic.Id });
+                    if (nic.Id == selected) index = _nic.Items.Count - 1;
+                }
+            }
+            catch (System.Net.NetworkInformation.NetworkInformationException) { }
+        }
+        if (index == 0 && selected != null)
+        {
+            _nic.Items.Add(new ComboBoxItem { Content = selected, Tag = selected });
+            index = _nic.Items.Count - 1;
+        }
+        _nic.SelectedIndex = index;
+    }
+
+    private async void Clear(object sender, RoutedEventArgs args)
+    {
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "删除全部流量历史？",
+            Content = "累计流量将重新开始，无法撤销。外设历史不受影响。",
+            PrimaryButtonText = "删除", CloseButtonText = "取消", DefaultButton = ContentDialogButton.Close };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        try { await MonitorService.ClearHistoryAsync(); }
+        catch (Exception) { _status.Text = "清空失败，请检查流量库"; }
     }
 
     private void Refresh()
@@ -147,6 +206,6 @@ public sealed class SystemMonitorPage : Page
         _values[2].Text = Percent(sample?.CpuPercent);
         _values[3].Text = Percent(sample?.MemoryPercent);
         _status.Text = !App.Services.Settings.SystemMonitorEnabled ? "监控已关闭" :
-            sample == null ? "等待读数" : $"更新于 {sample.At.ToLocalTime():HH:mm:ss}   ·   以太网与 Wi-Fi";
+            sample == null ? "等待读数" : $"更新于 {sample.At.ToLocalTime():HH:mm:ss}   ·   {sample.Transfers.Length} 个有效接口";
     }
 }

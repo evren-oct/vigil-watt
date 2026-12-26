@@ -93,6 +93,19 @@ public sealed class TrafficLedger(string path) : IDisposable
         Unsaved = false;
     }
 
+    public void Clear()
+    {
+        Load();
+        using var db = Open();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = "DELETE FROM daily";
+        cmd.ExecuteNonQuery();
+        _dirty.Clear();
+        _rows.Clear();
+        Unsaved = false;
+        _next = default;
+    }
+
     public void Dispose()
     {
         try { Flush(); }

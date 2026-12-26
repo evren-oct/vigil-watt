@@ -74,8 +74,8 @@ public sealed class SystemTelemetryService : IDisposable
                 try { if (!_disposed) _ledger.Flush(); }
                 catch (Exception e) { Log.Warn(e.Message); }
         });
-        if (!_page && !record && (!Options.SystemMonitorEnabled || Options.MonitorItems == 0)) return;
-        _timer.Interval = TimeSpan.FromSeconds(!_page && Options.MonitorItems == 0 ? 5 : 1);
+        if (!_page && !record && (!Options.SystemMonitorEnabled || Options.ActiveMetrics == 0)) return;
+        _timer.Interval = TimeSpan.FromSeconds(!_page && Options.ActiveMetrics == 0 ? 5 : 1);
         _timer.Start();
         Tick(_timer, null!);
     }
@@ -88,13 +88,15 @@ public sealed class SystemTelemetryService : IDisposable
         var enabled = Options.SystemMonitorEnabled;
         var record = enabled && Options.RecordTraffic;
         var interval = _timer.Interval;
-        if (enabled && Options.SensorsEnabled && (_page || (Options.MonitorItems & 960) != 0)
+        if (enabled && Options.SensorsEnabled && (_page || (Options.ActiveMetrics & 960) != 0)
             && !_readingSensors && Environment.TickCount64 >= _nextSensors)
             ReadSensors(generation, _cancel.Token);
-        if (enabled && (_page || (Options.MonitorItems & 16) != 0) &&
+        if (enabled && (_page || (Options.ActiveMetrics & 16) != 0) &&
             !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
-        var mask = (_page ? 15 : Options.MonitorItems) | (record ? 3 : 0);
+        var mask = (_page ? 15 : Options.ActiveMetrics) | (record ? 3 : 0);
         bool page = _page;
+        var selected = Options.TrafficAdapter is string id ?
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { id } : null;
         _busy = true;
         try
         {
@@ -103,7 +105,7 @@ public sealed class SystemTelemetryService : IDisposable
             var sample = await Task.Run(() =>
             {
                 var value = enabled ? sampler.Read(interval,
-                    (mask & 3) != 0, (mask & 4) != 0, (mask & 8) != 0) : null;
+                    (mask & 3) != 0, (mask & 4) != 0, (mask & 8) != 0, selected) : null;
                 if (record || (page && File.Exists(Path.Combine(AppPaths.RootDir, "traffic.db"))))
                 {
                     lock (_ledger)
@@ -209,18 +211,18 @@ public sealed class SystemTelemetryService : IDisposable
     public string[] PillItems()
     {
         if (!Options.SystemMonitorEnabled) return [];
-        int mask = Options.MonitorItems;
-        var items = new List<string>();
-        if ((mask & 1) != 0) items.Add("↓ " + Rate(Latest?.Download));
-        if ((mask & 2) != 0) items.Add("↑ " + Rate(Latest?.Upload));
-        if ((mask & 4) != 0) items.Add("CPU " + Percent(Latest?.CpuPercent));
-        if ((mask & 8) != 0) items.Add("RAM " + Percent(Latest?.MemoryPercent));
-        if ((mask & 16) != 0) items.Add("GPU " + Percent(BusyGpu));
+        int mask = Options.ActiveMetrics;
+        var items = new Dictionary<int, string>();
+        if ((mask & 1) != 0) items[1] = "↓ " + Rate(Latest?.Download);
+        if ((mask & 2) != 0) items[2] = "↑ " + Rate(Latest?.Upload);
+        if ((mask & 4) != 0) items[4] = "CPU " + Percent(Latest?.CpuPercent);
+        if ((mask & 8) != 0) items[8] = "RAM " + Percent(Latest?.MemoryPercent);
+        if ((mask & 16) != 0) items[16] = "GPU " + Percent(BusyGpu);
         if ((mask & 32) != 0 && Options.RecordTraffic)
         {
             string today = History.TryGetValue(DateOnly.FromDateTime(DateTime.Today), out var total)
                 ? Rate((double)total.Rx + total.Tx).Replace("/s", "") : "—";
-            items.Add("今日 " + today);
+            items[32] = "今日 " + today;
         }
         if (Options.SensorsEnabled)
         {
@@ -229,14 +231,27 @@ public sealed class SystemTelemetryService : IDisposable
             AddSensor(256, "CPU", true);
             AddSensor(512, "GPU", true);
         }
-        return items.ToArray();
+        return Options.OrderedMetrics().Select(i => 1 << i).Where(items.ContainsKey).Select(key => items[key]).ToArray();
 
         void AddSensor(int flag, string device, bool power)
         {
             if ((mask & flag) == 0) return;
             var matches = Sensors.Where(x => x.Device == device && x.Power == power).ToArray();
-            items.Add(device + " " + (matches.Length == 1 ? matches[0].Display : power ? "— W" : "— °C"));
+            items[flag] = device + " " + (matches.Length == 1 ? matches[0].Display : power ? "— W" : "— °C");
         }
+    }
+
+    public async Task ClearHistoryAsync()
+    {
+        _timer.Stop();
+        _generation++;
+        try
+        {
+            await Task.Run(() => { lock (_ledger) _ledger.Clear(); });
+            History = new();
+            Warning = "";
+        }
+        finally { Apply(); }
     }
 
     public void Dispose()

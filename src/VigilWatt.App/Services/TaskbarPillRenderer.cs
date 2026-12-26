@@ -73,7 +73,7 @@ public static class TaskbarPillRenderer
         var cells = new List<HitChip>();
         foreach (var metric in metrics)
         {
-            int cell = (int)Math.Ceiling((metric.Contains('%') || metric.StartsWith("CPU") || metric.StartsWith("RAM") ? 76 : 106) * scale);
+            int cell = (int)Math.Ceiling((metric.StartsWith("RAM") ? 76 : 112) * scale);
             if (contentW > 0 && contentW + cell > budget) break;
             cells.Add(new HitChip(":sys:" + cells.Count, metric, (int)(PadH * scale + contentW), cell));
             contentW += cell;
@@ -96,6 +96,8 @@ public static class TaskbarPillRenderer
 
         widthPx = cells.Count > 0 ? width : Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
         var allHits = BuildHits(pieces, scale, remainingTimeEstimates);
+        if (cells.Count > 0 && cells.Count < metrics.Length)
+            cells[^1] = cells[^1] with { Tip = string.Join("\n", metrics.Skip(cells.Count - 1)) };
         allHits.AddRange(cells);
         hits = allHits;
         return bmp;

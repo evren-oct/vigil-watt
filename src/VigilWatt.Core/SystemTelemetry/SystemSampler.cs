@@ -26,6 +26,8 @@ public sealed class SystemSampler
     private readonly TimeProvider _clock;
     private Dictionary<string, Counter> _previous = new(StringComparer.OrdinalIgnoreCase);
     private long? _stamp;
+    private DateTimeOffset? _wall;
+    private TimeSpan _offset;
     private (ulong Idle, ulong Kernel, ulong User)? _cpu;
 
     public SystemSampler(TimeProvider? clock = null) => _clock = clock ?? TimeProvider.System;
@@ -33,6 +35,7 @@ public sealed class SystemSampler
     public void Reset()
     {
         _stamp = null;
+        _wall = null;
         _previous.Clear();
         _cpu = null;
     }
@@ -55,26 +58,22 @@ public sealed class SystemSampler
     {
         long stamp = _clock.GetTimestamp();
         double seconds = _stamp is long last ? _clock.GetElapsedTime(last, stamp).TotalSeconds : 0;
-        if (seconds <= 0 || seconds > 3 * interval.TotalSeconds) Reset();
+        var now = _clock.GetUtcNow();
+        var offset = _clock.LocalTimeZone.GetUtcOffset(now);
+        if (seconds <= 0 || seconds > 3 * interval.TotalSeconds || offset != _offset ||
+            (_wall is { } lastWall && Math.Abs((now - lastWall).TotalSeconds - seconds) > 1)) Reset();
+        _wall = now;
+        _offset = offset;
         _stamp = stamp;
         var next = new Dictionary<string, Counter>(StringComparer.OrdinalIgnoreCase);
         var transfers = new List<Transfer>();
         if (network)
         {
-            foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+            foreach (var nic in Interfaces(selected))
             {
-                if (nic.OperationalStatus != OperationalStatus.Up) continue;
-                if (selected != null ? !selected.Contains(nic.Id) :
-                    nic.NetworkInterfaceType is not (NetworkInterfaceType.Ethernet or NetworkInterfaceType.Wireless80211)) continue;
-                try
-                {
-                    var stats = nic.GetIPStatistics();
-                    if (stats.BytesReceived < 0 || stats.BytesSent < 0) continue;
-                    Counter current = new((ulong)stats.BytesReceived, (ulong)stats.BytesSent);
-                    if (next.TryAdd(nic.Id, current) && _previous.TryGetValue(nic.Id, out var prior)
-                        && Delta(nic.Id, prior, current, seconds) is Transfer delta) transfers.Add(delta);
-                }
-                catch (NetworkInformationException) { /* 接口可能在枚举后移除。 */ }
+                var current = nic.Value;
+                if (next.TryAdd(nic.Id, current) && _previous.TryGetValue(nic.Id, out var prior)
+                    && Delta(nic.Id, prior, current, seconds) is Transfer delta) transfers.Add(delta);
             }
         }
         _previous = next;
@@ -88,7 +87,38 @@ public sealed class SystemSampler
         else _cpu = null;
         Memory status = new() { Length = (uint)Marshal.SizeOf<Memory>() };
         bool ok = memory && GlobalMemoryStatusEx(ref status) && status.Total > 0 && status.Available <= status.Total;
-        return new(_clock.GetUtcNow(), busy, ok ? status.Total : null, ok ? status.Available : null, transfers.ToArray());
+        return new(now, busy, ok ? status.Total : null, ok ? status.Available : null, transfers.ToArray());
+    }
+
+    // Windows SDK netioapi.h · MIB_IF_ROW2 (x64). Unused fields remain in native storage.
+    [StructLayout(LayoutKind.Explicit, Size = 1352)]
+    private struct IfRow
+    {
+        [FieldOffset(0)] public ulong Luid;
+        [FieldOffset(12)] public Guid Id;
+        [FieldOffset(1128)] public uint Type;
+        [FieldOffset(1152)] public byte Flags;
+        [FieldOffset(1156)] public uint Status;
+        [FieldOffset(1208)] public ulong Received;
+        [FieldOffset(1280)] public ulong Sent;
+    }
+
+    [DllImport("iphlpapi.dll")]
+    private static extern uint ConvertInterfaceGuidToLuid(in Guid id, out ulong luid);
+    [DllImport("iphlpapi.dll")]
+    private static extern uint GetIfEntry2(ref IfRow row);
+
+    public static IEnumerable<(string Id, string Name, Counter Value)> Interfaces(IReadOnlySet<string>? selected = null)
+    {
+        foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (!Guid.TryParse(nic.Id, out var id) || ConvertInterfaceGuidToLuid(in id, out var luid) != 0) continue;
+            var row = new IfRow { Luid = luid };
+            if (GetIfEntry2(ref row) != 0 || row.Id != id || row.Status != 1 || row.Type == 24) continue;
+            if (selected != null ? !selected.Contains(nic.Id) :
+                (row.Flags & 3) != 1 || row.Type is not (6 or 71)) continue;
+            yield return (nic.Id, nic.Name, new(row.Received, row.Sent));
+        }
     }
 
     [StructLayout(LayoutKind.Sequential, Size = 64)]

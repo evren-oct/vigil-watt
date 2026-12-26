@@ -31,6 +31,10 @@
           {
             "offset": 1,
             "value": 4
+          },
+          {
+            "offset": 2,
+            "value": 0
           }
         ],
         "fields": {

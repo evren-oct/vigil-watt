@@ -46,6 +46,9 @@ public sealed class AtkPlugin : BatteryPluginBase
     private static string ProtocolMouse => AtkRoutes.Protocol(AtkRoutes.Family.Mouse);
     private static string ProtocolFf05 => AtkRoutes.Protocol(AtkRoutes.Family.Register);
 
+    protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
+        => AtkRoutes.Reserved(info) ? TimeSpan.FromSeconds(60) : base.ResolveProbeCooldown(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => AtkRoutes.Resolve(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
@@ -86,6 +89,14 @@ public sealed class AtkPlugin : BatteryPluginBase
     /// <summary>写查询帧；确认未提交时才可改用同一句柄的控制传输。</summary>
     private static bool WriteQuery(HidDeviceHandle handle, byte[] frame)
     {
+        if (AtkRoutes.Reserved(handle.Info))
+        {
+            // 社区样本只验证过当前集合的中断 OUT，不能改走控制传输。
+            return AtkRoutes.Resolve(handle.Info) != null
+                && handle.HasReport(ReportType.HidP_Output, frame[0], frame.Length)
+                && handle.HasReport(ReportType.HidP_Input, frame[0], frame.Length)
+                && handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead);
+        }
         var result = handle.WriteOutputDetailed(
             frame, TimeSpan.FromSeconds(1), ActiveOperation.BatteryRead, quiet: true);
         if (result.Completed) return true;
@@ -162,6 +173,7 @@ public sealed class AtkPlugin : BatteryPluginBase
             return ff05 is { } v ? (v.Percent, v.Charging) : null;
         }
 
+        if (route.Vendor != null && dev.HalfOpenProbe) return null;
         if (!WriteQuery(dev.Handle, AtkCodec.BuildQuery()))
         {
             // 写失败 = 句柄已失效（设备被拔出，或 Windows 重新枚举了 HID 设备），
@@ -172,7 +184,7 @@ public sealed class AtkPlugin : BatteryPluginBase
 
         var parsed = AtkCodec.TryParseReply(ReadBatteryResponse(dev.Handle, TimeSpan.FromSeconds(2)));
         if (parsed.HasValue) ReportPollAnswered(dev);   // 应答 → 清零失败计数、提前解除熔断
-        else ReportPollFailure(dev);                    // 读得到句柄但不回帧 = 鼠标睡了，该熔断
+        else if (route.Vendor == null) ReportPollFailure(dev);
         return parsed;
     }
 

@@ -1,0 +1,7 @@
+{
+  "id": "0C45:FEFE", "product": "Langtu T87-2.4G", "collection": "mi_03",
+  "page": 65376, "usage": 97, "size": 33, "protocol": "langtu-t87-info",
+  "request": "00AA10180000000000", "reply": "5510180000000000",
+  "bodyOffset": 4, "body": "450C0680", "level": 17, "charge": 18,
+  "discharging": 0, "charging": 1, "evidence": "vigil-watt#124:bc25a52"
+}

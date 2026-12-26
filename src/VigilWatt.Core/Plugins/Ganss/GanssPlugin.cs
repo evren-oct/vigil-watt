@@ -84,6 +84,9 @@ public sealed class GanssPlugin : BatteryPluginBase
         return null;
     }
 
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => opened.Product == current.Product && opened.OutputReportId == current.OutputReportId;
+
     protected override string BuildDisplayName(HidDeviceInfo info)
-        => GanssCodec.LooksLikeAulaF108(info.Product) ? "狼蛛 F108 Pro" : "GANSS GS3104T-Pro";
+        => GanssCodec.DisplayNameFor(info.Product);
 }

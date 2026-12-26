@@ -21,6 +21,36 @@ public sealed class VgnRouteTests
             Product = product, Version = version,
         };
 
+    [Fact]
+    public void F1ProRequiresExactBatteryCollectionAndKeepsOtherReceiversPassive()
+    {
+        HidDeviceInfo Mouse(string path = "mi_01&col05", ushort pid = 0xF503, byte? id = 8,
+            ushort page = 0xFF02, ushort usage = 2, ushort input = 17, ushort output = 17)
+            => Interface(0x3554, pid, path, page, usage, input, output, id);
+        var info = Mouse();
+        var route = VgnRoutes.Resolve(info)!;
+        Assert.True(VgnPlugin.CanQuery(info));
+        Assert.Equal("VGN F1 Pro", VgnRoutes.Display(info));
+        Assert.Equal("0804000000000000000000000000000049", Convert.ToHexString(VgnRoutes.Request(route)));
+        var reply = Convert.FromHexString("0804000000025F001005000000000000D3");
+        Assert.Equal(95, VgnReadback.DecodeInput(route, reply, 17)?.Percent);
+        Assert.True(VgnY2Codec.TryParseBattery(reply, out _, out var state, out int mv));
+        Assert.Equal(ChargingState.Discharging, state);
+        Assert.Equal(4101, mv);
+        reply[^1] ^= 1;
+        Assert.Null(VgnReadback.DecodeInput(route, reply, 17));
+        Assert.Equal("compx", VgnRoutes.Resolve(Mouse(pid: 0xF502))?.Listen);
+        foreach (var bad in new[] { Mouse("mi_01&col050"), Mouse("mi_02#mi_01&col05"),
+            Mouse(pid: 0xF502), Mouse(id: null), Mouse(id: 1), Mouse(usage: 1), Mouse(page: 0xFF04),
+            Mouse(input: 20), Mouse(output: 20) })
+            Assert.False(VgnPlugin.CanQuery(bad));
+        using var stream = new MemoryStream();
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => true);
+        Assert.Null(VgnReadback.Read(handle, route));
+        Assert.Equal(0, stream.Length);
+    }
+
     [Theory]
     [InlineData(0x391D, 0x1A25, "ryMouse", "00F700000000000008", 65, 0)]
     [InlineData(0x391D, 0x1A04, "ryMouse", "00F700000000000008", 65, 0)]
@@ -177,7 +207,7 @@ public sealed class VgnRouteTests
             Assert.False(VgnPlugin.CanQuery(info));
             Assert.Null(VgnReadback.DecodeInput(route, new byte[size], size));
         }
-        Assert.Equal((7, 92, 66, 6), (active, passive, reference, legacy));
+        Assert.Equal((8, 91, 66, 6), (active, passive, reference, legacy));
     }
 
     [Fact]

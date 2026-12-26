@@ -5,6 +5,9 @@
 
 ## 2026-12-26
 
+- **XiaChuerwu**（[#103](https://github.com/evren-oct/vigil-watt/pull/103)）提供 F503 接口、查询及 95% 实帧。接入 VGN 路由生成器，未扩展旧 Y2 白名单，未引入独立探针。维护者未复测。
+- **luqin2007**（[#120](https://github.com/evren-oct/vigil-watt/pull/120)）提供 R1SE+ 查询帧和 GS3108T-PRO 产品串、读数。F58E 与 HUB 目录分列，GS3108 显示实际型号。未引入独立探针或有线配对。维护者未复测。
+- **muzhikid0MSK**（[#124](https://github.com/evren-oct/vigil-watt/pull/124)）提供 T87 单包查询、插线充电序列和 APEX6 型号 150 心跳。保留 T98 被动路径、APEX5 充电哨兵。未接受连接推断、同系列型号放宽及按路径复用旧报告参数。维护者未复测。
 - **dotisland**（[#98](https://github.com/evren-oct/vigil-watt/pull/98)）缩短 HECATE G5M Pro 的轮询等待时间，提供查询次数策略、测试及真机耗时数据。集成时按 [安全规则](../hardware/safety.md) §3 将重试间隔改为 500 ms，保留当前句柄授权，未引入旧测试工程的 Core 源码链接。维护者尚未复测。
 - **Leejangh**（[#137](https://github.com/evren-oct/vigil-watt/pull/137)）为产品图下载增加失败分类和双源诊断。保留原有四参数结果构造方式，另加 `Failure` 属性，补充调用方取消的回归用例。未改下载源或重试配置，维护者尚未复测。
 

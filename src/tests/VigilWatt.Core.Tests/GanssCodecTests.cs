@@ -12,6 +12,14 @@ public sealed class GanssCodecTests
     private const string Path = @"\\?\hid#vid_05ac&pid_024f&mi_03#test";
 
     [Fact]
+    public void Gs3108KeepsItsOwnName()
+    {
+        Assert.Equal("GANSS GS3108T-PRO", GanssCodec.DisplayNameFor("GS3108T-PRO 2.4G"));
+        Assert.Equal("GANSS GS3104T-Pro", GanssCodec.DisplayNameFor("GS3104T-Pro"));
+        Assert.Equal("狼蛛 F108 Pro", GanssCodec.DisplayNameFor("F108Pro Dongle"));
+    }
+
+    [Fact]
     public void QueryMatchesCapturedOfficialRequest()
     {
         var expected = Convert.FromHexString("002001000000000000000000000000000000000000000000000000000000000021");
@@ -93,6 +101,8 @@ public sealed class GanssCodecTests
         => Assert.False(GanssCodec.IsSupportedInterface(0x05AC, 0x024F, Path, "", 0xFF60, 0x61, 33, 33, null));
 
     [Theory]
+    [InlineData("GS3108T-PRO 2.4G", true)]
+    [InlineData("GS3108T-PRO 2.4G other", false)]
     [InlineData("GANSS GS3104T-Pro", true)]
     [InlineData("ganss gs3104t-pro", true)]
     [InlineData("GS3104T", true)]

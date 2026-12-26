@@ -32,7 +32,15 @@ public static class GanssCodec
     /// <summary>接收器自报的产品名含品牌名时，接口编号漂移也认领（产品名是设备自己声明的身份）。</summary>
     public static bool LooksLikeGanss(string product)
         => product.Contains("GANSS", StringComparison.OrdinalIgnoreCase)
-           || product.Contains("GS3104", StringComparison.OrdinalIgnoreCase);
+           || product.Contains("GS3104", StringComparison.OrdinalIgnoreCase)
+           || IsGs3108(product);
+
+    private static bool IsGs3108(string product)
+        => product.Trim().Equals("GS3108T-PRO 2.4G", StringComparison.OrdinalIgnoreCase);
+
+    internal static string DisplayNameFor(string product)
+        => IsGs3108(product) ? "GANSS GS3108T-PRO"
+            : LooksLikeAulaF108(product) ? "狼蛛 F108 Pro" : "GANSS GS3104T-Pro";
 
     /// <summary>狼蛛 F108 Pro 与 GS3104T-Pro 在 HID 层完全同指纹，品牌识别只剩产品名这一条路。</summary>
     public static bool LooksLikeAulaF108(string product)

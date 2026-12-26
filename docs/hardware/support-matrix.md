@@ -72,6 +72,7 @@
 | DELUX | M900 Pro | `1D57:FA65` | 被动 `0x000A` | 贡献者真机 | 关 | [delux.md](brands/delux.md) |
 | 索尼 SONY | DualSense（蓝牙） | `054C:0CE6` | 蓝牙 HID `0x31` | 贡献者真机 | 开 | [dualsense.md](devices/dualsense.md) |
 | Haute42 | Adapter 4DS | `054C:0CE6`（USB） | 只读 Feature `0xF8` / `0xFA` / `0xF9` | 仅实现待验 | 关 | [haute42.md](devices/haute42.md) |
+| 高斯 GANSS | GS3108T-PRO | `05AC:024F` | 33 字节查询帧 | 贡献者真机，充电未知 | 关 | [ganss.md](brands/ganss.md) §8 |
 | 高斯 GANSS | GS3104T-Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
 | CHERRY | PIXIU75 | `046A:01E4` / `01E2` | 64 字节块 `0x1A` | 贡献者真机 | 关 | [cherry.md](brands/cherry.md) §1.5 |
 | 派世 Pulsar | X2 V2 | `3554:F508` | 17 字节 STATUS/POWER | 贡献者真机 | 关 | [pulsar.md](brands/pulsar.md) |
@@ -81,6 +82,7 @@
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
+| VGN | F1 Pro | `3554:F503` | 17 字节电量查询 | 贡献者真机，充电切换待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN | 蜻蜓 3 Ultra | `391D:1A25 / 1028` | F7 / 8A | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN | 蜻蜓 3 Pro Max | `391D:1A04` | F7 | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN | Falcon 3 Extreme REV_0129 | `391D:1A2A` | LD 64B | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
@@ -92,6 +94,7 @@
 | VGN | 蜻蜓 F2 大师+ | `3554:FB56` / `FB57` | y2 BatteryLevel | 贡献者真机 | 关 | [vgn.md](brands/vgn.md) §2 |
 | VGN | V98 Pro | `320F:5088` | `0x1A` 查询 | 仅实现待验 | 关 | [vgn.md](brands/vgn.md) §3 |
 | AKG | N9 Hybrid | `0ECB:20D9` | RACE 查询 | 贡献者真机（充电态未知） | 关 | [akg.md](devices/akg.md) |
+| ATK / VXE | VXE R1SE+ | `3554:F58E` | 17 字节电量查询 | 贡献者真机，仅接收器 | 关 | [atk.md](brands/atk.md) §12 |
 | ATK / VXE | VXE R1 Nearlink | `373B:10C9`（本体 `10C7`） | `FF02` 17 字节 | 本机已验证 | 关 | [atk.md](brands/atk.md) §9 |
 | ATK | F1 Pro Max | `373B:101B` / `101A`（本体 `1015`） | `FF02` 17 字节 | 本机已验证 | 关 | [atk.md](brands/atk.md) §2 |
 | ATK | F1 Ultimate 2.0 | `373B:11D9` / `11E4` | `FF02` 17 字节 | 贡献者真机 | 关 | [atk.md](brands/atk.md) §4.3 |
@@ -175,8 +178,10 @@
 | 华硕 ASUS ROG | ROG 棱镜2 / Delta II 耳机 | `0B05:1AFA` | `0xCC` 报告 + group `0x12`（`12 07` 电量 + `12 08` 充电） | 贡献者真机（89~99%，维护者未复测） | 关 | [asus-rog.md](brands/asus-rog.md) §5 |
 | 索尼 SONY | INZONE H9 II | `054C:0FA8` | `0xFF04` SET_REPORT | 贡献者真机 | 关 | [inzone-h9.md](devices/inzone-h9.md) |
 | 墨将 MOJHON | 烈风2 GALE2 | `E2B7:122C` | 厂商页 `A5 04 04` | 贡献者真机 | 关 | [mojhon.md](brands/mojhon.md) §7.4 |
+| 飞智 FLYDIGI | APEX6（型号 ID 150） | `37D7:2502` | 33 字节心跳，10% 一档 | 贡献者真机，充电切换待验 | 关 | [flydigi.md](brands/flydigi.md) §7 |
 | 飞智 FLYDIGI | APEX5 | `37D7:2501` | NewXInput 心跳 | 贡献者真机 | 关 | [flydigi.md](brands/flydigi.md) |
-| 狼途 LANGTU | T98 | `1A2C:8FFF` | 被动状态帧 | 贡献者真机 | 开 | [langtu.md](devices/langtu.md) |
+| 狼途 LANGTU | T87 | `0C45:FEFE` | 首包电量与充电位 | 贡献者真机 | 关 | [langtu.md](devices/langtu.md) §4 |
+| 狼途 LANGTU | T98 | `1A2C:8FFF` | 被动状态帧 | 贡献者真机 | 关 | [langtu.md](devices/langtu.md) |
 | ilovbee | b98 | `258A:01BB` | 被动 20 字节状态帧 | 仅实现待验（贡献者采集包） | 开 | [ilovbee.md](devices/ilovbee.md) |
 
 ## 2. 蓝牙 / 系统设备

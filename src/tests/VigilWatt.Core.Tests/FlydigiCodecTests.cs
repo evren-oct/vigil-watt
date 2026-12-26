@@ -1,3 +1,4 @@
+using VigilWatt.Core.Hid;
 using VigilWatt.Core.Plugins.Flydigi;
 using Xunit;
 
@@ -16,6 +17,57 @@ public sealed class FlydigiCodecTests
     /// <summary>同一台设备插上充电线后的应答：idx11 变 0x11，其余 31 字节不变。</summary>
     private const string CapturedCharging =
         "045AA50101008002000000001145010070292130452500000128000011311F00";
+
+    [Theory]
+    [InlineData(0x0A, 100, false)]
+    [InlineData(0x11, 10, true)]
+    [InlineData(0x15, 50, true)]
+    [InlineData(0x2A, 100, false)]
+    public void Apex6LevelAndStateRemainIndependent(byte raw, int percent, bool charging)
+    {
+        var frame = Convert.FromHexString("5AA50101009601000000000A45");
+        frame[11] = raw;
+        Assert.True(FlydigiCodec.TryParse(frame, 0x2502, out var result));
+        Assert.Equal(percent, result.Percent);
+        Assert.Equal(charging, result.IsCharging);
+        Assert.False(FlydigiCodec.TryParse(frame, 0x2501, out _));
+    }
+
+    [Fact]
+    public void Apex6RequiresRecordedProductAndReport()
+    {
+        HidDeviceInfo Receiver(string product, byte? id) => new()
+        {
+            DevicePath = "test", VendorId = 0x37D7, ProductId = 0x2502,
+            UsagePage = 0xFFA0, Usage = 1, InputReportLength = 33, OutputReportLength = 33,
+            Product = product, OutputReportId = id,
+        };
+        Assert.True(FlydigiCodec.Matches(Receiver("Flydigi APEX 6", 0)));
+        Assert.False(FlydigiCodec.Matches(Receiver("Flydigi APEX 6", null)));
+        Assert.False(FlydigiCodec.Matches(Receiver("Flydigi APEX 6", 3)));
+        Assert.False(FlydigiCodec.Matches(Receiver("Flydigi APEX5 Wireless", 0)));
+        var request = FlydigiCodec.CreateHeartbeat(0, 33);
+        Assert.Equal(33, request.Length);
+        Assert.Equal("005AA5010203", Convert.ToHexString(request[..6]));
+    }
+
+    [Fact]
+    public void Apex6RejectsWrongModelInvalidBucketOrState()
+    {
+        var frame = Convert.FromHexString("005AA50101009601000000000A45");
+        Assert.True(FlydigiCodec.TryParse(frame, 0x2502, out _));
+        foreach (byte value in new byte[] { 0x0B, 0x1F, 0x30 })
+        {
+            frame[12] = value;
+            Assert.False(FlydigiCodec.TryParse(frame, 0x2502, out _));
+        }
+        frame[12] = 2;
+        foreach (byte model in new byte[] { 0, 128, 149, 152 })
+        {
+            frame[6] = model;
+            Assert.False(FlydigiCodec.TryParse(frame, 0x2502, out _));
+        }
+    }
 
     [Fact]
     public void HeartbeatMatchesCapturedOfficialRequest()
@@ -103,6 +155,9 @@ public sealed class FlydigiCodecTests
         => Assert.False(FlydigiCodec.TryParse(Convert.FromHexString("045AA501"), out _));
 
     [Theory]
+    [InlineData(0x37D7, 0x2502, 0xFFA0, 0x0001, 33, 33, true)]
+    [InlineData(0x37D7, 0x2502, 0xFFA0, 0x0001, 32, 32, false)]
+    [InlineData(0x37D7, 0x2501, 0xFFA0, 0x0001, 33, 33, false)]
     [InlineData(0x37D7, 0x2501, 0xFFA0, 0x0001, 32, 32, true)]
     [InlineData(0x37D7, 0x2501, 0xFFEE, 0x0001, 32, 32, false)]   // 同一 dongle 的另一个集合
     [InlineData(0x37D7, 0x2501, 0xFFA0, 0x0002, 32, 32, false)]

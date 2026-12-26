@@ -36,6 +36,9 @@ VigilWatt 的设备适配大多来自社区：有人提供抓包样本，有人�
 | **Archer-Wen** | 迈从官方通用 2.4G dongle（`3837:3033`，G87 V2 / G75 V2 / K87S / K99 V3 共用）的电量：从官方 M HUB WEB 抓帧确认该 dongle 不认 QHW `0x4D`，而是 **CZ 分块读**（`55 05` 读 64 字节状态块），电量与充电同在 `[0x20]`（bit7 充电、bit0..6 百分比）；顺带给协议 JSON 补 `mask` 位域与 `MchoseCzSpecTests` | [PR #104](https://github.com/evren-oct/vigil-watt/pull/104) |
 | **22952497** | 前行者 EWEADN X87 键盘（`0C45:FEFE`，官方驱动 `DeviceDriver.exe` 反编译的 33 字节查询帧）与 S9 鼠标（`372E:1026`，官方网页驱动贝盈 `0x03` feature 协议）：协议分析、编解码单测与真机验证 | [PR #18](https://github.com/evren-oct/vigil-watt/pull/18) |
 | **3605** | ATK A9 Ultra Max 2.0（接收器 `373B:11FE`）实测帧 | [issue #71](https://github.com/evren-oct/vigil-watt/issues/71) |
+| **XiaChuerwu** | VGN F1 Pro 接收器电量查询与实测帧 | [PR #103](https://github.com/evren-oct/vigil-watt/pull/103) |
+| **luqin2007** | VXE R1SE+ 电量与高斯 GS3108T-PRO 识别 | [PR #120](https://github.com/evren-oct/vigil-watt/pull/120) |
+| **muzhikid0MSK** | 狼途 T87 的电量和充电状态、飞智 APEX6 电量与真机样本 | [PR #124](https://github.com/evren-oct/vigil-watt/pull/124) |
 | **wwz003** | 迈从 G98 V3 键盘（`3837:1015`，`0x4D` 设备信息通道）：协议分析、官方 qhw 路径对照与真机帧 | [PR #121](https://github.com/evren-oct/vigil-watt/pull/121) |
 
 ## 还能怎么帮

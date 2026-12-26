@@ -20,6 +20,39 @@ public class AtkReceiverTests
             Product = "NK mouse NANO dongle",
         };
 
+    [Fact]
+    public void CompxReceiverNeedsExactProductCollectionAndReport()
+    {
+        HidDeviceInfo Receiver(ushort pid = 0xF58E, string product = "VXE Mouse 1K Dongle",
+            string path = "mi_01&col05", byte? report = 8, ushort usage = 2, ushort size = 17)
+            => new()
+            {
+                DevicePath = $@"\\?\hid#vid_3554&pid_{pid:x4}&{path}#test", Product = product,
+                VendorId = 0x3554, ProductId = pid, UsagePage = 0xFF02, Usage = usage,
+                OutputReportId = report, InputReportLength = size, OutputReportLength = size,
+            };
+        var atk = new AtkPlugin();
+        var pulsar = new VigilWatt.Core.Plugins.Pulsar.PulsarPlugin();
+        Assert.Single(atk.GetOwnershipCandidates(Receiver()));
+        Assert.Equal("VXE R1SE+", AtkRoutes.Resolve(Receiver())?.Model);
+        Assert.Empty(pulsar.GetOwnershipCandidates(Receiver()));
+        Assert.Single(pulsar.GetOwnershipCandidates(Receiver(0xF508)));
+        Assert.Empty(atk.GetOwnershipCandidates(Receiver(0xF508)));
+        Assert.Empty(atk.GetOwnershipCandidates(Receiver(0xFB56)));
+        foreach (var bad in new[] { Receiver(product: ""), Receiver(product: "VXE Mouse"),
+            Receiver(path: "mi_01&col050"), Receiver(path: "mi_01#mi_01&col05"),
+            Receiver(report: null), Receiver(report: 1), Receiver(usage: 1), Receiver(size: 20) })
+        {
+            Assert.Empty(atk.GetOwnershipCandidates(bad));
+            Assert.Empty(pulsar.GetOwnershipCandidates(bad));
+        }
+        var reply = Convert.FromHexString("08040000000214000DF100000000000035");
+        Assert.Equal(20, AtkCodec.TryParseReply(reply)?.Percent);
+        Assert.Equal(3569, AtkCodec.ReadMillivolts(reply));
+        reply[^1] ^= 1;
+        Assert.Null(AtkCodec.TryParseReply(reply));
+    }
+
     private static T Invoke<T>(AtkPlugin plugin, string method, object argument)
         => (T)typeof(AtkPlugin)
             .GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)

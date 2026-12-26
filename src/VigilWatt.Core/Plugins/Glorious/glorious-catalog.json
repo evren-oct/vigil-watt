@@ -1,0 +1,29 @@
+{
+  "brand": "Glorious",
+  "devices": [
+    {
+      "vid": "0x258A",
+      "pid": "0x201B",
+      "kind": "mouse",
+      "model": "Model O 2 PRO 4K/8K",
+      "protocol": "core2-feature"
+    }
+  ],
+  "dpiButtonRecording": {
+    "interfaceNumber": 1,
+    "size": 9,
+    "prefix": "0401",
+    "suffix": "0000",
+    "stageOffset": 2,
+    "xOffset": 3,
+    "yOffset": 5,
+    "minStage": 1,
+    "maxStage": 6,
+    "minDpi": 100,
+    "maxDpi": 26000,
+    "identity": {
+      "vid": "0x258A",
+      "pid": "0x201B"
+    }
+  }
+}

@@ -22,6 +22,8 @@
     <EmbeddedResource Include="Plugins\Ksnake\ksnake-catalog.json" />
     <EmbeddedResource Include="Plugins\Langtu\langtu-catalog.json" />
     <EmbeddedResource Include="Plugins\Flydigi\flydigi-catalog.json" />
+    <EmbeddedResource Include="Plugins\Glorious\glorious-catalog.json" />
+    <EmbeddedResource Include="Plugins\Glorious\specs\glorious.protocols.json" />
     <EmbeddedResource Include="Plugins\Atk\atk-catalog.json" />
     <EmbeddedResource Include="Plugins\Aula\aula-catalog.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />

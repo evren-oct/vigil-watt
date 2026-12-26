@@ -149,6 +149,7 @@ public sealed class TaskbarPillManager : IDisposable
             _cachedTaskbar == taskbar &&
             _cachedDpi == dpi)
         {
+            if (immediate) _pill.RefreshFromSettings();
             _pendingTicks = 0;
             return;
         }

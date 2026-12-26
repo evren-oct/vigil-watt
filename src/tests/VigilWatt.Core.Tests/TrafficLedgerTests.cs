@@ -31,6 +31,13 @@ public class TrafficLedgerTests
             var days = reopened.Days();
             Assert.Equal(new TrafficLedger.Total(5, 2), days[new(2025, 12, 31)]);
             Assert.Equal(new TrafficLedger.Total(8, 7), days[new(2026, 1, 1)]);
+            Assert.Equal(end.AddSeconds(-2), reopened.First);
+            reopened.Add(end.AddSeconds(20), new("B", 4, 8, 2));
+            Assert.Equal(end.AddSeconds(18), reopened.LastGap);
+            reopened.Clear();
+            reopened.Flush();
+            Assert.Empty(reopened.Days());
+            Assert.Null(reopened.First);
         }
         finally { File.Delete(path); File.Delete(path + ".lock"); }
     }

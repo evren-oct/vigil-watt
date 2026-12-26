@@ -9,7 +9,7 @@ namespace VigilWatt.App.Views;
 /// 功 能： 显示系统遥测及可独立启用的贴片项目。
 /// 2026/12/26 21:06:00 Codex
 /// </summary>
-public sealed class SystemMonitorPage : Page
+public sealed partial class SystemMonitorPage : Page
 {
     private readonly ToggleSwitch _enabled = new() { Header = "系统监控" };
     private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
@@ -30,10 +30,10 @@ public sealed class SystemMonitorPage : Page
 
     public SystemMonitorPage()
     {
-        var panel = new StackPanel { Spacing = 16, Margin = new Thickness(28, 20, 28, 28) };
-        Content = new ScrollViewer { Content = panel };
-        panel.Children.Add(new TextBlock { Text = "系统监控", FontSize = 28 });
-        panel.Children.Add(_enabled);
+        InitializeComponent();
+        var panel = BodyPanel;
+        HeaderPanel.Children.Add(_enabled);
+        HeaderPanel.Children.Add(_status);
         var grid = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
         for (int i = 0; i < 2; i++)
         {
@@ -45,7 +45,7 @@ public sealed class SystemMonitorPage : Page
         {
             var card = new StackPanel { Padding = new Thickness(16), Spacing = 6,
                 CornerRadius = new CornerRadius(8),
-                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] };
+                Background = CardSurface.Background };
             card.Children.Add(new TextBlock { Text = captions[i], Opacity = .75 });
             card.Children.Add(_values[i]);
             Grid.SetRow(card, i / 2);
@@ -63,15 +63,15 @@ public sealed class SystemMonitorPage : Page
         panel.Children.Add(_record);
         panel.Children.Add(_totals);
         panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
-        panel.Children.Add(new TextBlock { Text = "任务栏显示项目", FontSize = 17 });
+
         var clear = new Button { Content = "清空流量记录" };
         clear.Click += Clear;
-        panel.Children.Insert(panel.Children.Count - 1, clear);
-        panel.Children.Add(_order);
+        panel.Children.Add(clear);
+        panel.Children.Add(new Expander { Header = "任务栏项目与顺序", Content = _order, HorizontalAlignment = HorizontalAlignment.Stretch });
         var apply = new Button { Content = "应用设置" };
         apply.Click += Apply;
-        panel.Children.Add(apply);
-        panel.Children.Add(_status);
+        ActionPanel.Children.Add(apply);
+
         Loaded += (_, _) =>
         {
             var s = App.Services.Settings;
@@ -220,7 +220,7 @@ public sealed class SystemMonitorPage : Page
         }
         _totals.Text = string.Join("\n", Line("今日", d => d == today),
             Line("本月", d => d.Year == today.Year && d.Month == today.Month),
-            Line("累计", _ => true), MonitorService.Warning);
+            Line("累计", _ => true), MonitorService.Coverage, MonitorService.Warning);
         _days.Text = string.Join("\n", days.Keys.Where(d => d <= today && d > today.AddDays(-30))
             .OrderDescending().Select(day => Line(day.ToString("MM-dd"), d => d == day)));
         var sample = MonitorService.Latest;
@@ -228,6 +228,8 @@ public sealed class SystemMonitorPage : Page
         _values[1].Text = Rate(sample?.Upload);
         _values[2].Text = Percent(sample?.CpuPercent);
         _values[3].Text = Percent(sample?.MemoryPercent);
+        ToolTipService.SetToolTip(_values[3], sample?.TotalBytes is ulong total && sample.AvailableBytes is ulong free
+            ? $"已用 {(total - free) / 1073741824d:0.0} / {total / 1073741824d:0.0} GiB" : "物理内存不可用");
         _status.Text = !App.Services.Settings.SystemMonitorEnabled ? "监控已关闭" :
             sample == null ? "等待读数" : $"更新于 {sample.At.ToLocalTime():HH:mm:ss}   ·   {sample.Transfers.Length} 个有效接口";
     }

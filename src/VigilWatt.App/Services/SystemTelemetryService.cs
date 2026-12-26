@@ -15,6 +15,7 @@ public sealed class SystemTelemetryService : IDisposable
     private SystemSampler _sampler = new();
     private readonly TrafficLedger _ledger = new(Path.Combine(AppPaths.RootDir, "traffic.db"));
     public Dictionary<DateOnly, TrafficLedger.Total> History { get; private set; } = new();
+    public string Coverage { get; private set; } = "";
     public string Warning { get; private set; } = "";
     private GpuMeter _gpu = new();
     private bool _readingGpu;
@@ -85,10 +86,12 @@ public sealed class SystemTelemetryService : IDisposable
     {
         if (_page == visible) return;
         _page = visible;
-        Apply();
+        Configure(preserveNetwork: Options.SystemMonitorEnabled && Options.RecordTraffic && !_busy);
     }
 
-    public void Apply()
+    public void Apply() => Configure(false);
+
+    private void Configure(bool preserveNetwork)
     {
         if (_disposed) return;
         _generation++;
@@ -100,15 +103,15 @@ public sealed class SystemTelemetryService : IDisposable
         SensorStatus = "";
         var previous = _gpu;
         _gpu = new();
-        if (!_readingGpu) _ = Task.Run(previous.Dispose);
+        if (!_readingGpu) previous.Dispose();
         Cards = new();
         _nextGpu = 0;
         _timer.Stop();
-        _sampler = new();
+        if (!preserveNetwork) _sampler = new();
         Latest = null;
         Publish();
         var record = Options.SystemMonitorEnabled && Options.RecordTraffic;
-        if (!record) _ = Task.Run(() =>
+        if (!record && History.Count > 0) _ = Task.Run(() =>
         {
             lock (_ledger)
                 try { if (!_disposed) _ledger.Flush(); }
@@ -141,6 +144,7 @@ public sealed class SystemTelemetryService : IDisposable
         try
         {
             var history = History;
+            string coverage = Coverage;
             string warning = "";
             var sample = await Task.Run(() =>
             {
@@ -157,6 +161,8 @@ public sealed class SystemTelemetryService : IDisposable
                             if (record && value != null)
                                 foreach (var item in value.Transfers) _ledger.Add(value.At.ToLocalTime(), item);
                             history = _ledger.Days();
+                            coverage = _ledger.First == null ? "" : $"从 {_ledger.First?.ToLocalTime():yyyy-MM-dd HH:mm} 起 · 仅含有效采样区间";
+                            if (_ledger.LastGap is { } gap) coverage += $" · 最近恢复 {gap.ToLocalTime():MM-dd HH:mm}";
                             _ledger.Flush(false);
                             if (_ledger.Unsaved) warning = "流量尚未保存";
                         }
@@ -173,6 +179,7 @@ public sealed class SystemTelemetryService : IDisposable
             {
                 Latest = sample;
                 History = history;
+                Coverage = coverage;
                 Warning = warning;
                 if (!enabled) _timer.Stop();
             }
@@ -216,7 +223,7 @@ public sealed class SystemTelemetryService : IDisposable
         try
         {
             var cards = await Task.Run(meter.Read);
-            if (!cards.Keys.ToHashSet().SetEquals(Cards.Keys) || (Adapters.Length == 0 && Cards.Count == 0))
+            if (cards.Count > 0 && !cards.Keys.ToHashSet().SetEquals(Cards.Keys))
             {
                 var adapters = await Task.Run(ResolveAdapters).WaitAsync(TimeSpan.FromSeconds(3));
                 if (!_disposed && generation == _generation) Adapters = adapters;
@@ -303,6 +310,7 @@ public sealed class SystemTelemetryService : IDisposable
         {
             await Task.Run(() => { lock (_ledger) _ledger.Clear(); });
             History = new();
+            Coverage = "";
             Warning = "";
         }
         finally { Apply(); }

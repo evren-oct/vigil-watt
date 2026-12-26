@@ -12,7 +12,10 @@ public sealed class TrafficLedger(string path) : IDisposable
     private readonly Dictionary<(DateOnly Day, string Id), Total> _rows = new();
     private readonly HashSet<(DateOnly Day, string Id)> _dirty = new();
     private FileStream? _lease;
-    private DateTimeOffset _next;
+    private long _next;
+    public DateTimeOffset? First { get; private set; }
+    public DateTimeOffset? Last { get; private set; }
+    public DateTimeOffset? LastGap { get; private set; }
     public bool Unsaved { get; private set; }
 
     private SqliteConnection Open()
@@ -33,6 +36,18 @@ public sealed class TrafficLedger(string path) : IDisposable
             using var cmd = db.CreateCommand();
             cmd.CommandText = "CREATE TABLE IF NOT EXISTS daily(day TEXT, nic TEXT, rx INTEGER, tx INTEGER, PRIMARY KEY(day,nic))";
             cmd.ExecuteNonQuery();
+            cmd.CommandText = "CREATE TABLE IF NOT EXISTS coverage(id INTEGER PRIMARY KEY, start_ms INTEGER, end_ms INTEGER, gap_ms INTEGER)";
+            cmd.ExecuteNonQuery();
+            cmd.CommandText = "SELECT start_ms,end_ms,gap_ms FROM coverage WHERE id=1";
+            using (var state = cmd.ExecuteReader())
+            {
+                if (state.Read())
+                {
+                    First = DateTimeOffset.FromUnixTimeMilliseconds(state.GetInt64(0));
+                    Last = DateTimeOffset.FromUnixTimeMilliseconds(state.GetInt64(1));
+                    LastGap = state.IsDBNull(2) ? null : DateTimeOffset.FromUnixTimeMilliseconds(state.GetInt64(2));
+                }
+            }
             cmd.CommandText = "SELECT day,nic,rx,tx FROM daily";
             using var r = cmd.ExecuteReader();
             _rows.Clear();
@@ -48,6 +63,13 @@ public sealed class TrafficLedger(string path) : IDisposable
         Load();
         var day = DateOnly.FromDateTime(end.DateTime);
         var start = end.AddSeconds(-t.Seconds);
+        First ??= start;
+        if (Last != end)
+        {
+            if (Last is { } prior && Math.Abs((start - prior).TotalMilliseconds) > 100)
+                LastGap = start;
+            Last = end;
+        }
         if (start.Date != end.Date)
         {
             var fraction = (decimal)(end.Date - start.DateTime).Ticks / (end - start).Ticks;
@@ -72,8 +94,8 @@ public sealed class TrafficLedger(string path) : IDisposable
 
     public void Flush(bool force = true)
     {
-        if (_dirty.Count == 0 || (!force && DateTimeOffset.UtcNow < _next)) return;
-        _next = DateTimeOffset.UtcNow.AddSeconds(30);
+        if (_dirty.Count == 0 || (!force && Environment.TickCount64 < _next)) return;
+        _next = Environment.TickCount64 + 30000;
         Unsaved = true;
         using var db = Open();
         using var tx = db.BeginTransaction();
@@ -88,6 +110,15 @@ public sealed class TrafficLedger(string path) : IDisposable
             cmd.Parameters.AddWithValue("$tx", _rows[key].Tx);
             cmd.ExecuteNonQuery();
         }
+        using (var state = db.CreateCommand())
+        {
+            state.Transaction = tx;
+            state.CommandText = "INSERT OR REPLACE INTO coverage VALUES(1,$start,$end,$gap)";
+            state.Parameters.AddWithValue("$start", First!.Value.ToUnixTimeMilliseconds());
+            state.Parameters.AddWithValue("$end", Last!.Value.ToUnixTimeMilliseconds());
+            state.Parameters.AddWithValue("$gap", (object?)LastGap?.ToUnixTimeMilliseconds() ?? DBNull.Value);
+            state.ExecuteNonQuery();
+        }
         tx.Commit();
         _dirty.Clear();
         Unsaved = false;
@@ -98,8 +129,12 @@ public sealed class TrafficLedger(string path) : IDisposable
         Load();
         using var db = Open();
         using var cmd = db.CreateCommand();
-        cmd.CommandText = "DELETE FROM daily";
+        using var tx = db.BeginTransaction();
+        cmd.Transaction = tx;
+        cmd.CommandText = "DELETE FROM daily; DELETE FROM coverage";
         cmd.ExecuteNonQuery();
+        tx.Commit();
+        First = Last = LastGap = null;
         _dirty.Clear();
         _rows.Clear();
         Unsaved = false;

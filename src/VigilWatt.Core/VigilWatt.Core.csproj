@@ -28,6 +28,8 @@
     <EmbeddedResource Include="Plugins\Betop\betop-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\specs\betop.protocols.json" />
     <EmbeddedResource Include="Plugins\Compx\specs\compx-shared.identities.json" />
+    <EmbeddedResource Include="Plugins\AttackShark\attackshark-catalog.json" />
+    <EmbeddedResource Include="Plugins\AttackShark\specs\attackshark.protocols.json" />
     <EmbeddedResource Include="Plugins\Logitech\logitech-hidpp.json" />
     <EmbeddedResource Include="Plugins\Mchose\mchose-catalog.json" />
     <EmbeddedResource Include="Plugins\Mchose\specs\mchose.identities.json" />

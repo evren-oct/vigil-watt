@@ -112,6 +112,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
         ["GameSir"] = false,  // 盖世小鸡：要发心跳帧才能读到电量，属主动通信（gamesir.md §1.4）
         ["Hecate"] = false,   // HECATE/漫步者电竞：主动查询会向设备写帧，默认关闭需手动开启（hecate.md §3）
         ["HecateWireless"] = false, // HECATE Wireless Receiver 35BB:D3FB：17 字节 STATUS/POWER 查询，要写帧，默认关闭（hecate.md §2）
+        ["AttackShark"] = false,
         ["Delux"] = false,    // 与英菲克同为 1D57:FA65，只读 0x000A；本机尚未扫到该接收器，默认关
         ["Aula"] = false,     // 狼蛛键盘电量查询需要发帧，默认关闭
         ["Akg"] = false,      // AKG 接收器电量查询需要发帧，默认关闭

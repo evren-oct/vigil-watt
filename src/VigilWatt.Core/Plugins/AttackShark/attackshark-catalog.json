@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-26",
+  "brand": "AttackShark",
+  "devices": [
+    {
+      "vid": "0x1D57",
+      "pid": "0xFA60",
+      "model": "X11",
+      "kind": "mouse",
+      "protocol": "x11-status"
+    }
+  ],
+  "receiverEvents": {
+    "stageSpec": "x11-stage",
+    "identityGuards": [
+      "r1-guard",
+      "x6-guard"
+    ]
+  }
+}

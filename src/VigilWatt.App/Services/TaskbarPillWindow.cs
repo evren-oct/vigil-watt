@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using VigilWatt.Core.Models;
+using VigilWatt.Core.Devices;
 using VigilWatt.Core.Utils;
 using Gdi = System.Drawing;
 using GdiImaging = System.Drawing.Imaging;
@@ -135,11 +136,17 @@ public sealed class TaskbarPillWindow : IDisposable
         _offsetDpi = s.TaskbarBatteryOffsetDpi;
     }
 
-    private void OnDeviceUpdated(DeviceStatus _) => RequestRefresh();
+    private void OnDeviceUpdated(DeviceStatus _) => InvalidateDevices();
 
-    private void OnDevicesChanged() => RequestRefresh();
+    private void OnDevicesChanged() => InvalidateDevices();
 
     /// <summary>合并刷新请求：一轮轮询会对 N 台设备各发一次事件，逐个排队就是 N 次全量重建。</summary>
+    private void InvalidateDevices()
+    {
+        Interlocked.Increment(ref _revision);
+        RequestRefresh();
+    }
+
     private void RequestRefresh()
     {
         if (Interlocked.Exchange(ref _refreshQueued, 1) == 1) return;
@@ -157,6 +164,7 @@ public sealed class TaskbarPillWindow : IDisposable
     /// <summary>设置保存后的即时生效入口（开关/显示内容/最多台数可能都变了）。</summary>
     public void RefreshFromSettings()
     {
+        _estimates = null;
         LoadOffsetFromSettings();
         _locked = App.Services.Settings.TaskbarBatteryLockPosition;
         SyncDragTimer();
@@ -582,6 +590,10 @@ public sealed class TaskbarPillWindow : IDisposable
         return true;
     }
 
+    private Dictionary<string, RemainingTimeEstimateResult>? _estimates;
+    private int _revision;
+    private int _cachedRevision = -1;
+
     private void Render()
     {
         if (_pillH <= 0) return;   // 还没算出任务栏厚度，等下一拍
@@ -590,9 +602,16 @@ public sealed class TaskbarPillWindow : IDisposable
         var iconKeys = devices.ToDictionary(
             device => device.Id,
             device => DevicePresentation.ResolveIcon(device, App.Services.Settings));
+        int revision = Volatile.Read(ref _revision);
+        if (_estimates == null || _cachedRevision != revision || _estimates.Count != devices.Count ||
+            devices.Any(d => !_estimates.ContainsKey(d.Id)))
+        {
+            _estimates = devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d));
+            _cachedRevision = revision;
+        }
         var bmp = TaskbarPillRenderer.Render(
             devices, overflowNames, iconKeys,
-            devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d)),
+            _estimates,
             TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
             out int width, out var hits, App.Services.Telemetry.PillItems(), _taskbarRect.Width / 3);
 

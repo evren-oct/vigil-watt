@@ -17,6 +17,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     public bool SystemMonitorEnabled { get; set; }
     public bool SensorsEnabled { get; set; }
     public bool RecordTraffic { get; set; }
+    public string? PillGpuPath { get; set; }
     public string? TrafficAdapter { get; set; }
     public int[]? PillOrder { get; set; }
     public int MonitorItems { get; set; }

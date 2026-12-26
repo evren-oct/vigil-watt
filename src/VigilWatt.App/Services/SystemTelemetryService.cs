@@ -20,14 +20,54 @@ public sealed class SystemTelemetryService : IDisposable
     private bool _readingGpu;
     private long _nextGpu;
     public Dictionary<string, double> Cards { get; private set; } = new();
-    public double? BusyGpu => Cards.Values.Select(v => (double?)v).Max();
+    public sealed record Adapter(string Prefix, string Path, string Name);
+    public Adapter[] Adapters { get; private set; } = [];
+    public string CardLabel(string key) => Adapters.FirstOrDefault(a => key.StartsWith(a.Prefix, StringComparison.Ordinal)) is { } a
+        ? a.Name + " · " + key[a.Prefix.Length..] : key;
+
+    public double? BusyGpu
+    {
+        get
+        {
+            if (Options.PillGpuPath == null) return Cards.Values.Select(v => (double?)v).Max();
+            var matches = Adapters.Where(a => string.Equals(a.Path, Options.PillGpuPath, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (matches.Length != 1) return null;
+            return Cards.Where(x => x.Key.StartsWith(matches[0].Prefix, StringComparison.Ordinal)).Select(x => (double?)x.Value).Max();
+        }
+    }
+
+    private static async Task<Adapter[]> ResolveAdapters()
+    {
+        try
+        {
+            using var manager = Windows.Devices.Display.Core.DisplayManager.Create(
+                Windows.Devices.Display.Core.DisplayManagerOptions.None);
+            var result = new List<Adapter>();
+            foreach (var a in manager.GetCurrentAdapters())
+            {
+                string path = a.DeviceInterfacePath;
+                if (string.IsNullOrWhiteSpace(path)) continue;
+                string name = $"PCI {a.PciVendorId:X4}:{a.PciDeviceId:X4}";
+                try
+                {
+                    var info = await Windows.Devices.Enumeration.DeviceInformation.CreateFromIdAsync(path);
+                    if (!string.IsNullOrWhiteSpace(info?.Name)) name = info.Name;
+                }
+                catch (Exception) { /* PCI identity remains useful. */ }
+                result.Add(new($"0x{a.Id.HighPart:x8}_0x{a.Id.LowPart:x8}_phys_", path, name));
+            }
+            return result.ToArray();
+        }
+        catch (Exception) { return []; }
+    }
     private CancellationTokenSource _cancel = new();
     private long _nextSensors;
     private bool _readingSensors;
     public SensorReader.Reading[] Sensors { get; private set; } = [];
     public string SensorStatus { get; private set; } = "";
-    private bool _page, _busy, _disposed;
-    private int _generation;
+    private bool _page, _busy;
+    private volatile bool _disposed;
+    private volatile int _generation;
     private string _lastText = "";
     public SystemSampler.Sample? Latest { get; private set; }
     public event Action? Changed;
@@ -176,9 +216,23 @@ public sealed class SystemTelemetryService : IDisposable
         try
         {
             var cards = await Task.Run(meter.Read);
+            if (!cards.Keys.ToHashSet().SetEquals(Cards.Keys) || (Adapters.Length == 0 && Cards.Count == 0))
+            {
+                var adapters = await Task.Run(ResolveAdapters).WaitAsync(TimeSpan.FromSeconds(3));
+                if (!_disposed && generation == _generation) Adapters = adapters;
+            }
             if (!_disposed && generation == _generation)
             {
                 Cards = cards;
+                Publish();
+            }
+        }
+        catch (TimeoutException)
+        {
+            if (!_disposed && generation == _generation)
+            {
+                Cards = new();
+                Adapters = [];
                 Publish();
             }
         }

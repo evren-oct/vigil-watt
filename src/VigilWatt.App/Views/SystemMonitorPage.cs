@@ -17,6 +17,7 @@ public sealed class SystemMonitorPage : Page
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 需要本机 LibreHardwareMonitor 服务 (127.0.0.1:8085)" };
     private readonly TextBlock _sensors = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly ComboBox _card = new() { Header = "任务栏 GPU 占用率", MinWidth = 250 };
     private readonly ComboBox _nic = new() { Header = "统计网卡", MinWidth = 250 };
     private readonly StackPanel _order = new() { Spacing = 4 };
     private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存", "GPU", "今日", "CPU 温度", "GPU 温度", "CPU 功耗", "GPU 功耗" }
@@ -53,6 +54,8 @@ public sealed class SystemMonitorPage : Page
         }
         panel.Children.Add(grid);
         panel.Children.Add(_gpu);
+        panel.Children.Add(_card);
+        _card.DropDownOpened += (_, _) => PopulateCards((_card.SelectedItem as ComboBoxItem)?.Tag as string);
         panel.Children.Add(_advanced);
         panel.Children.Add(_sensors);
         panel.Children.Add(_nic);
@@ -72,6 +75,7 @@ public sealed class SystemMonitorPage : Page
         Loaded += (_, _) =>
         {
             var s = App.Services.Settings;
+            PopulateCards(s.PillGpuPath);
             PopulateAdapters(s.TrafficAdapter, false);
             foreach (StackPanel oldRow in _order.Children) oldRow.Children.Clear();
             _order.Children.Clear();
@@ -115,7 +119,8 @@ public sealed class SystemMonitorPage : Page
     {
         var services = App.Services;
         var s = services.Settings;
-        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder);
+        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath);
+        s.PillGpuPath = (_card.SelectedItem as ComboBoxItem)?.Tag as string;
         s.PillOrder = _order.Children.Cast<StackPanel>().Select(row => (int)row.Tag).ToArray();
         s.TrafficAdapter = (_nic.SelectedItem as ComboBoxItem)?.Tag as string;
         s.SensorsEnabled = _advanced.IsOn;
@@ -126,7 +131,7 @@ public sealed class SystemMonitorPage : Page
             if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
         if (!s.Save())
         {
-            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder) = old;
+            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled, s.TrafficAdapter, s.PillOrder, s.PillGpuPath) = old;
             _status.Text = "保存失败，仍使用此前的设置";
             return;
         }
@@ -141,6 +146,24 @@ public sealed class SystemMonitorPage : Page
             services.TaskbarBattery?.Dispose();
             services.TaskbarBattery = null;
         }
+    }
+
+    private void PopulateCards(string? selected)
+    {
+        _card.Items.Clear();
+        _card.Items.Add(new ComboBoxItem { Content = "自动 · 最忙显卡" });
+        int index = 0;
+        foreach (var adapter in MonitorService.Adapters)
+        {
+            _card.Items.Add(new ComboBoxItem { Content = adapter.Name + " · " + adapter.Prefix.Split('_')[1], Tag = adapter.Path });
+            if (string.Equals(selected, adapter.Path, StringComparison.OrdinalIgnoreCase)) index = _card.Items.Count - 1;
+        }
+        if (index == 0 && selected != null)
+        {
+            _card.Items.Add(new ComboBoxItem { Content = "已固定 · 等待设备匹配", Tag = selected });
+            index = _card.Items.Count - 1;
+        }
+        _card.SelectedIndex = index;
     }
 
     private void PopulateAdapters(string? selected, bool enumerate)
@@ -184,7 +207,7 @@ public sealed class SystemMonitorPage : Page
         _sensors.Text = string.Join("\n", MonitorService.Sensors.Select(x => $"{x.Label}    {x.Display}    ·    {x.Id}")
             .Prepend(MonitorService.SensorStatus));
         _gpu.Text = MonitorService.Cards.Count == 0 ? "GPU   —   等待有效的引擎计数器" :
-            string.Join("\n", MonitorService.Cards.Select(x => $"GPU   {Percent(x.Value)}    ·    {x.Key}"));
+            string.Join("\n", MonitorService.Cards.Select(x => $"GPU   {Percent(x.Value)}    ·    {MonitorService.CardLabel(x.Key)}"));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var days = MonitorService.History;
         static string Size(double n) => Rate(n).Replace("/s", "");

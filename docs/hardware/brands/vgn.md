@@ -2,7 +2,7 @@
 
 > 2026-12-24 · [双端目录核验](../reference/vgn-r1.md) · [运行目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json) · [支持矩阵](../support-matrix.md)
 >
-> 网页 174 条、桌面 170 条，去重后 171 组 VID:PID，19 个协议族。13 组可在身份匹配且授权后主动查电量，92 组仅接收，66 组只登记。这是接口覆盖，不能换算为已实测产品数。下文第 6 节列出本轮新增查询和验证边界。
+> 网页 174 条、桌面 170 条，去重后 171 组 VID:PID，19 个协议族。14 组可在身份匹配且授权后主动查电量，91 组仅接收，66 组只登记。这是接口覆盖，不能换算为已实测产品数。下文第 6 节列出本轮新增查询和验证边界。
 >
 > [原始协议账本](../reference/vgn-protocols.json) 保留 #125 当时的分类。运行范围用双端快照与独立实现重新核对，共用号段另见 [protocols.md](../protocols.md) §2。
 
@@ -49,7 +49,7 @@ B4 06 00 20 20 60 90 01 20 03 40 06 80 0C 00 19 01 06 00 05 A4 50 C3 ...
 
 ### 1.4 R2 鼠标身份目录与蜻蜓 3 Turbo+
 
-[鼠标目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json) 按 [R1 网页快照](../reference/vgn-web.json) 收录 KC2 23、Y2 29、F1-PM 9 条。鼠标表 query 缺失时不主动查询，另有明确 listen 规则时可只读接收，不按名称或接收器继承能力。五条查询路径仍受插件开关、会话许可和接口判据限制。仅登记的 Y2 / F1-PM 身份若命中 3554、FF02/0002、17/17，也不应由 Pulsar 兜底查询。未覆盖 3554 下的其它产品。
+[鼠标目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json) 按 [R1 网页快照](../reference/vgn-web.json) 收录 KC2 23、Y2 29、F1-PM 9 条。旧鼠标表与新路由表分别核对，F503 只在新路由表启用查询，另有明确 listen 规则时可只读接收，不按名称或接收器继承能力。五条查询路径仍受插件开关、会话许可和接口判据限制。仅登记的 Y2 / F1-PM 身份若命中 3554、FF02/0002、17/17，也不应由 Pulsar 兜底查询。未覆盖 3554 下的其它产品。
 
 新增 391D:1A21 在桌面与网页表均为 Dragonfly 3 Turbo+，接口 mi_01。与 [PhoneBox 真机记录](https://github.com/ersinkoc/phonebox/blob/f5b32cde5757855e5f9051d9ff01dfa553249e26/agent/PhoneBox.Agent/BatteryMonitor.Vgn.cs) 交叉核对。只接受 FFC1/0001、64/64 的目标集合，已知输出 ID 必须是 B3。只发一次 B3 06，禁用 F1 V5 的备用 ID。仅接受 64 字节 B4 06，整帧偏移 20 取低七位，按上游保守接受 1–100，0 暂无读数。充电状态保持未知。1024 有线身份不继承。所有 VGN 设备不再按连续读失败次数标离线，保留接口拔除处理，静默时旧值可能继续显示。
 
@@ -134,6 +134,7 @@ payload[15] = (crc - reportId) & 0xFF
 | Dragonfly 3 Pro Max 391D:1A04 | F7，状态、百分比和休眠按接收器判断 | [MyFinder 贡献者对照 91–92%](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_ry_ms.py) |
 | Neon75 Air 391D:2A05 | F7 读 [2]，要求已配对键盘、在线且不在更新。官方 17328 行 | [BrimDeck 转引实测](https://github.com/MoFeng2223/BrimDeck/blob/5b2deaef870b5387518df7e44d2f7468b61e68f5/src/BrimDeck.Core/Brands/RongyuanStatus.cs)，插线可能跳至 100%，不推断充电 |
 | Falcon 3 Extreme 391D:1A2A | 仅 REV_0129、产品串 Falcon 3 Extreme、MI_00&Col03、FFA0/0002，64 字节 A0 02 25 → A1 02 25 [3]。官方 37611、38406 行 | [#912](https://github.com/wushuai0802/myfinder-device-battery/issues/912) 87% 实测，排除 33 字节变体 |
+| F1 Pro 3554:F503 | MI_01&Col05，FF02/0002，17/17，输出与输入 ID 08。只发 `08 04`、14 个零及 `49` | [#103](https://github.com/evren-oct/vigil-watt/pull/103) 应答 `0804000000025F001005000000000000D3`，95%，4101 mV。未验证有线、充电切换或休眠恢复 |
 | V98 Pro V3 258A:024F | 20 字节 13 4A 01，校验前 19 字节和，[5] 电量，[6] 高半字节 0/1 区分充电。官方 16070、16225 行 | [#190](https://github.com/wushuai0802/myfinder-device-battery/issues/190) 99% 插拔对照，测试含实帧 |
 | V98 Pro V4 391D:2A03 | 64 字节 09 87 直接查询，[7] 电量。官方 35657 行。无 66 分包回退 | [#530](https://github.com/wushuai0802/myfinder-device-battery/issues/530) 57% 反馈、[上游解析](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_v4_keyboard.py) |
 

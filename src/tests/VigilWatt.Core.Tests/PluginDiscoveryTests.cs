@@ -37,6 +37,7 @@ public sealed class PluginDiscoveryTests
         "InphicIn9Plugin",
         "InphicPlugin",
         "InzoneH9Plugin",
+        "LangtuT87Plugin",
         "LangtuT98Plugin",
         "LingbaoPlugin",
         "LogitechPlugin",

@@ -107,3 +107,7 @@ PR #34（haihuang0506）真机复核：AULA F108 Pro 与 GS3104T-Pro 在 HID 层
 （`AGENTS.md` §9：品牌级开关，一行；两个插件抢同一接口是更糟的选择）。
 
 **未验证**：F108 Pro 的充电语义（与 GS3104T-Pro 一样恒为 `Unknown`）、其它批次是否仍自报 `F108Pro`、低电量档位。
+
+## 8. GS3108T-PRO
+
+[#120](https://github.com/evren-oct/vigil-watt/pull/120) 报告接收器 `05AC:024F` 在 MI_03 上应答 100%。沿用 FF60/0061、33/33 和报告 ID 0。精确产品串 `GS3108T-PRO 2.4G` 可在接口序号变化时识别，显示本机型名称。充电保持未知，低电量档位待测。

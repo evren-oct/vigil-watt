@@ -1,6 +1,6 @@
 # 厂商目录覆盖审计
 
-> 生成：2026-12-25；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
+> 生成：2026-12-26；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
 > 覆盖是目录与证据的核对，不是设备验证状态；逐台状态仍看 `docs/hardware/support-matrix.md`。
 > `PARTIAL` = 未实现/候选已记账；`WARN` = 有未归属身份或缺证据；`BLOCKED` = 缺官方账本。
 
@@ -13,7 +13,7 @@
 | 迈从 | PARTIAL | 100 | 129 | 132 | 132 | 128 | 1 | 2026-12-13 身份账本切换：cardList 已并入；运行态按 identities 账本重算，candidate 不进入运行时；K7 Ultra 与 0x1018 0x0900 真机样本保留 supported |
 | ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro） | PARTIAL | 288 | 287 | 15 | 15 | 15 | 272 | 按 VID/PID 去重，跨协议重号须人工核对。仅统计所列来源。 |
 | 狼蛛 AULA（F99 MAX 软件键盘表） | PARTIAL | 95 | 52 | 3 | 3 | 3 | 49 | 仅统计这份键盘表中有主动查询的身份，不外推共享 PID 或其他系列 |
-| VGN | PARTIAL | 344 | 171 | 13 | 13 | 13 | 158 | 双端去重，运行身份仅统计有条件主动查询 |
+| VGN | PARTIAL | 344 | 171 | 14 | 14 | 14 | 157 | 双端去重，运行身份仅统计有条件主动查询 |
 
 ## 雷柏
 - 官方口径按目录计：195 个 VID:PID / 109 台型号。
@@ -41,6 +41,7 @@
 
 ## ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro）
 - 运行目录按协议统计为 `{'Mouse': 12, 'Register': 2, 'Via': 1}`。
+- 另有社区实测身份 `3554:F58E`，单独校验，不计入 HUB 命中数。
 - 官方过滤器重号为 `['373B:12AF']`。未登记身份不发查询，详见 ATK 品牌文档 §11。
 
 ## 狼蛛 AULA（F99 MAX 软件键盘表）
@@ -50,8 +51,8 @@
 
 ## VGN
 - V HUB 网页和桌面端共 344 条，去重后 171 组 VID:PID。
-- 按身份统计：`{'reference': 66, 'active': 13, 'passive': 92}`。仅主动查询计入上表运行身份，未匹配数含被动和仅登记。
-- 按每族可用的最高读取方式统计：19 类，`{'passive': 6, 'reference': 5, 'active': 8}`。
+- 按身份统计：`{'reference': 66, 'active': 14, 'passive': 91}`。仅主动查询计入上表运行身份，未匹配数含被动和仅登记。
+- 按每族可用的最高读取方式统计：19 类，`{'passive': 5, 'reference': 5, 'active': 9}`。
 - 共享接收器仍需产品串、集合等条件。仅接收不保证有帧，详见 VGN 品牌文档。
 
 ## 使用方式

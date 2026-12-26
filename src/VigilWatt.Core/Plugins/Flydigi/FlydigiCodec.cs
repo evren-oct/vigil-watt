@@ -1,7 +1,11 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using VigilWatt.Core.Hid;
+
 namespace VigilWatt.Core.Plugins.Flydigi;
 
 /// <summary>
-/// 功 能： 飞智 NewXInput 心跳帧的构造与解析（APEX5 2.4G 接收器）。
+/// 功 能： 飞智 NewXInput 心跳帧的构造与解析（APEX5 / APEX6）。
 /// 2026/10/22 21:50:00 xliu
 /// 字节表、证据链与未验证项见 docs/hardware/brands/flydigi.md。
 /// </summary>
@@ -49,16 +53,49 @@ public static class FlydigiCodec
         return frame;
     }
 
+    private sealed record Apex6Route(string Pid, string Product, int Size, byte Report, int ModelOffset,
+        byte Model, byte LevelMask, int StateShift, int MaxLevel, byte Charging, byte Full, string Evidence);
+
+    private static readonly Apex6Route Apex6 = LoadApex6();
+    internal static readonly ushort Apex6DonglePid = Convert.ToUInt16(Apex6.Pid, 16);
+
+    private static Apex6Route LoadApex6()
+    {
+        using var stream = typeof(FlydigiCodec).Assembly.GetManifestResourceStream(
+            "VigilWatt.Core.Plugins.Flydigi.flydigi-catalog.json") ?? throw new InvalidDataException("Missing Flydigi route");
+        var route = JsonSerializer.Deserialize<Apex6Route>(stream, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        }) ?? throw new InvalidDataException("Empty Flydigi route");
+        if (route.Size <= HidReportLength || route.ModelOffset < 0 || route.ModelOffset >= StatusOffset ||
+            route.MaxLevel is < 1 or > 100 || route.StateShift is < 1 or > 7 ||
+            string.IsNullOrWhiteSpace(route.Product) || string.IsNullOrWhiteSpace(route.Evidence))
+            throw new InvalidDataException("Invalid Flydigi route");
+        return route;
+    }
+
+    internal static bool Matches(HidDeviceInfo info)
+        => IsSupportedInterface(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
+            info.InputReportLength, info.OutputReportLength) &&
+           (info.ProductId == Apex5DonglePid || (info.OutputReportId == Apex6.Report &&
+            Apex6.Product.Equals(info.Product.Trim(), StringComparison.OrdinalIgnoreCase)));
+
     public static bool IsSupportedInterface(ushort vendorId, ushort productId, ushort usagePage, ushort usage,
         ushort inputLength, ushort outputLength)
-        => vendorId == VendorId && productId == Apex5DonglePid
-           && usagePage == VendorUsagePage && usage == VendorUsage
-           && inputLength == HidReportLength && outputLength == HidReportLength;
+        => vendorId == VendorId && usagePage == VendorUsagePage && usage == VendorUsage
+           && inputLength == outputLength && ((productId == Apex5DonglePid && inputLength == HidReportLength)
+               || (productId == Apex6DonglePid && inputLength == Apex6.Size));
 
     /// <summary>
     /// 解析心跳应答。返回 false = 不是本协议帧（队列里混着摇杆/按键报文与 cmd 0x52 的其它帧）。
     /// </summary>
     public static bool TryParse(ReadOnlySpan<byte> report, out Status status)
+    {
+        return TryParse(report, Apex5DonglePid, out status);
+    }
+
+    internal static bool TryParse(ReadOnlySpan<byte> report, ushort pid, out Status status)
     {
         status = default;
 
@@ -68,6 +105,19 @@ public static class FlydigiCodec
         if (report[start + 2] != HeartbeatCmd) return false;
 
         byte level = report[start + StatusOffset];
+
+        if (pid == Apex6DonglePid)
+        {
+            if (start > 1 || report[start + Apex6.ModelOffset] != Apex6.Model) return false;
+            int flags = level >> Apex6.StateShift;
+            int bucket = level & Apex6.LevelMask;
+            if (bucket > Apex6.MaxLevel || (flags != 0 && flags != Apex6.Charging && flags != Apex6.Full))
+                return false;
+            int percent = flags == Apex6.Full ? 100 : bucket * 100 / Apex6.MaxLevel;
+            status = new Status(percent, level, flags == Apex6.Charging);
+            return true;
+        }
+        if (pid != Apex5DonglePid || report[start + Apex6.ModelOffset] == Apex6.Model) return false;
 
         // 充电时设备不再上报档位，而是把这个字节整体换成 0x11。
         // 按档位算会得到 17×20=340%，按低 4 位算会得到 20%（实际是 40%）——两种都错。

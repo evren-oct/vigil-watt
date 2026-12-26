@@ -41,7 +41,7 @@ public sealed class PulsarPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId != PulsarVid) return false;
-        if (VgnMouseCatalog.UsesSharedChannel(info))
+        if (VgnMouseCatalog.UsesSharedChannel(info) || Atk.AtkRoutes.Reserved(info))
             return false;
         if (info.UsagePage != VendorUsagePage && info.Usage != VendorUsagePage) return false;
         return info.InputReportLength == VendorReportLength && info.OutputReportLength == VendorReportLength;

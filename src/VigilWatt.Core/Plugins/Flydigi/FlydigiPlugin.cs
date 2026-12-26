@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+using Report = VigilWatt.Core.Hid.NativeHid.HIDP_REPORT_TYPE;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
@@ -6,7 +6,7 @@ using VigilWatt.Core.Utils;
 namespace VigilWatt.Core.Plugins.Flydigi;
 
 /// <summary>
-/// 功 能： 飞智 APEX5 2.4G 接收器电量插件（NewXInput 心跳）。
+/// 功 能： 飞智 APEX5 / APEX6 2.4G 接收器电量插件（NewXInput 心跳）。
 /// 2026/10/22 21:50:00 xliu
 /// 字节表、证据链与未验证项见 docs/hardware/brands/flydigi.md。
 /// </summary>
@@ -19,8 +19,8 @@ public sealed class FlydigiPlugin : BatteryPluginBase
     public override string DisplayNameEn => "FLYDIGI";
     public override DeviceKind Kind => DeviceKind.Gamepad;
 
-    /// <summary>接收器常驻、手柄可能休眠或关机：查询失败 3 次判离线并熔断，退避期满自动半开重试。</summary>
-    protected override OfflinePolicy Offline { get; } = new() { Silence = TimeSpan.Zero, CountPollFailures = true };
+    /// <summary>仅 APEX5 对已发送的查询按轮记账，APEX6 未验证离线语义。</summary>
+    protected override OfflinePolicy Offline { get; } = new() { Silence = TimeSpan.Zero, CountPollFailures = false };
 
     /// <summary>开机就在充电时探测不到电量（档位被 0x11 顶替），此时设备仍算在线，界面显示 —。</summary>
     protected override bool NullPercentMeansOffline => false;
@@ -29,43 +29,62 @@ public sealed class FlydigiPlugin : BatteryPluginBase
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(30);
 
     protected override bool IsCandidate(HidDeviceInfo info)
-        => FlydigiCodec.IsSupportedInterface(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
-            info.InputReportLength, info.OutputReportLength);
+        => FlydigiCodec.Matches(info);
+
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => IsCandidate(current) && opened.Product == current.Product && opened.Version == current.Version
+            && opened.OutputReportId == current.OutputReportId && opened.SerialNumber == current.SerialNumber;
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
-        var read = Query(handle, TimeSpan.FromSeconds(2));
+        if (!WritesEnabled) return null;
+        var read = Query(handle, TimeSpan.FromSeconds(2), out _);
         if (!read.HasValue) return null;
-        return (ProtocolName, read.Value.Percent, MapCharging(read.Value));
+        return (ProtocolName, read.Value.Percent, MapCharging(read.Value, handle.Info.ProductId));
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
         if (!CanWrite(dev)) return null;
 
-        var read = Query(dev.Handle, TimeSpan.FromSeconds(1.5));
-        if (!read.HasValue) return null;   // 基类按 CountPollFailures 记账，3 轮转离线
+        var read = Query(dev.Handle, TimeSpan.FromSeconds(1.5), out bool sent);
+        if (!read.HasValue)
+        {
+            // APEX6 的休眠与离线行为尚未核实，不继承 APEX5 的离线判据。
+            if (sent && dev.Handle.Info.ProductId == FlydigiCodec.Apex5DonglePid) ReportPollFailure(dev);
+            return null;
+        }
+        ReportPollAnswered(dev);
 
         // 充电时设备用 0x11 顶替了档位，真实电量无从得知：沿用上次采信值，只把状态改成充电中。
         // 还没有基准（刚启动就在充电）时返回 null，界面显示 —，设备仍算在线。
-        if (read.Value.IsCharging)
+        if (read.Value.IsCharging && read.Value.Percent == null)
         {
             int last = dev.Filter.LastAcceptedPercent;
             return (last >= 0 ? last : null, ChargingState.Charging);
         }
 
-        return (read.Value.Percent, MapCharging(read.Value));
+        return (read.Value.Percent, MapCharging(read.Value, dev.Handle.Info.ProductId));
     }
 
-    private static ChargingState MapCharging(FlydigiCodec.Status status)
-        => status.IsCharging ? ChargingState.Charging : ChargingState.Discharging;
+    private static ChargingState MapCharging(FlydigiCodec.Status status, ushort pid)
+        => pid == FlydigiCodec.Apex6DonglePid
+            ? ChargingStateMap.FromChargingFlag(status.IsCharging, status.Percent ?? 0)
+            : status.IsCharging ? ChargingState.Charging : ChargingState.Discharging;
 
     /// <summary>发一条心跳并等应答；窗口内收到可解析帧即返回。</summary>
-    private static FlydigiCodec.Status? Query(HidDeviceHandle handle, TimeSpan window)
+    private static FlydigiCodec.Status? Query(HidDeviceHandle handle, TimeSpan window, out bool sent)
     {
-        var plan = ResolvePlan(handle);
-        if (plan == null) return null;
-        var (reportId, length) = plan.Value;
+        sent = false;
+        var info = handle.Info;
+        if (!FlydigiCodec.Matches(info)) return null;
+        int length = info.OutputReportLength;
+        var id = handle.GetOutputReportId();
+        if (info.ProductId == FlydigiCodec.Apex6DonglePid &&
+            (id is not byte current || current != info.OutputReportId ||
+             !handle.HasReport(Report.HidP_Output, current, length) ||
+             !handle.HasReport(Report.HidP_Input, current, length))) return null;
+        byte reportId = id ?? FlydigiCodec.FallbackWriteReportId;
 
         var frame = FlydigiCodec.CreateHeartbeat(reportId, length);
         // 这台 dongle 的 WriteFile 路径可用（贡献者实测），不像 ATK 那台必须走 HidD_SetOutputReport
@@ -75,34 +94,17 @@ public sealed class FlydigiPlugin : BatteryPluginBase
             return null;
         }
 
+        sent = true;
         var deadline = DateTime.UtcNow + window;
         while (DateTime.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
             if (input == null) continue;
-            if (FlydigiCodec.TryParse(input, out var status)) return status;
+            if (!FlydigiCodec.TryParse(input, info.ProductId, out var status)) continue;
+            Log.InfoOnChange($"flydigi:{handle.SessionId}", $"{status.RawLevel}",
+                $"飞智 心跳电量={status.Percent}% 充电={status.IsCharging} 原始={Log.Hex(input)}");
+            return status;
         }
         return null;
-    }
-
-    private readonly record struct QueryPlan(byte ReportId, int Length);
-
-    private static readonly ConcurrentDictionary<string, QueryPlan> PlanByPath = new();
-
-    /// <summary>report ID 与写长度取自该接口自己的 caps，硬编码必然写失败（北通/ATK 同款结论）。</summary>
-    private static QueryPlan? ResolvePlan(HidDeviceHandle handle)
-    {
-        var path = handle.Info.DevicePath;
-        if (PlanByPath.TryGetValue(path, out var cached)) return cached;
-
-        byte reportId = handle.GetOutputReportId() ?? FlydigiCodec.FallbackWriteReportId;
-        int length = handle.Info.OutputReportLength >= FlydigiCodec.HidReportLength
-            ? handle.Info.OutputReportLength
-            : FlydigiCodec.HidReportLength;
-
-        var plan = new QueryPlan(reportId, length);
-        Log.Debug($"飞智 接口参数: report_id=0x{reportId:X2} 写长度={length}");
-        PlanByPath[path] = plan;
-        return plan;
     }
 }

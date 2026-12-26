@@ -121,6 +121,23 @@
       "checks": [],
       "levelMask": 127
     },
+    "f1pro": {
+      "header": "080400",
+      "minSize": 17,
+      "maxSize": 17,
+      "level": 6,
+      "checks": [
+        [
+          5,
+          2,
+          2
+        ]
+      ],
+      "checksum": "vendor17",
+      "charge": 7,
+      "charging": 1,
+      "request": "0804000000000000000000000000000049"
+    },
     "compx": {
       "header": "080400",
       "minSize": 17,
@@ -257,7 +274,7 @@
     {"id": "320F:5055", "family": "weisheng", "models": ["VGN S99", "VGN V98pro V2", "VGN V98pro", "VGN N75 PRO", "VGN VXE75 V2", "VGN VXE75", "VXE V87", "VXE V87 RGB"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [29, 31, 33, 35, 37, 39, 41, 43], "desktop": [29, 31, 33, 35, 37, 39, 41, 43]},
     {"id": "320F:5088", "family": "weisheng", "models": ["VGN S99 2.4G Dongle", "VGN V98pro V2 2.4G Dongle", "VGN V98 PRO 2.4G Dongle", "VGN N75 PRO 2.4G Dongle", "VGN VXE75 V2 2.4G Dongle", "VGN VXE75 2.4G Dongle", "VXE V87 2.4G dongle"], "path": "mi_01&col01", "page": 65308, "usage": 146, "web": [30, 32, 34, 36, 38, 40, 42], "desktop": [30, 32, 34, 36, 38, 40, 42], "legacy": "vgn-v98pro-1a", "product": "VGN V98 PRO"},
     {"id": "3554:F502", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [19], "desktop": [19], "listen": "compx"},
-    {"id": "3554:F503", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [22], "desktop": [22], "listen": "compx"},
+    {"id": "3554:F503", "family": "vgn-f1-pm", "models": ["VGN F1 Pro"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [22], "desktop": [22], "query": "f1pro", "batteryRead": "supported", "evidence": "vigil-watt#103:b310c95"},
     {"id": "3554:F505", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [23], "desktop": [23], "listen": "compx"},
     {"id": "3554:F506", "family": "vgn-f1-pm", "models": ["VGN F1 MOBA"], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [24], "desktop": [24], "listen": "compx"},
     {"id": "3554:F50A", "family": "vgn-f1-pm", "models": [], "path": "mi_01&col05", "page": 65282, "usage": 2, "web": [20], "desktop": [20], "listen": "compx"},

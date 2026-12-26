@@ -8,6 +8,8 @@
 
 ### 1.1 X87 键盘（接收器 `0C45:FEFE`）
 
+共享接收器的产品串含 `Langtu` 时不进行前行者查询，见 [langtu.md](../devices/langtu.md) §4。
+
 官方驱动 `config.xml` 只认 `VID_0C45&PID_FEFE&MI_03`（另有 USB 直连 `0C45:8006&MI_00`、`05AC:024F&MI_03` 备用）。本机枚举到 **两个** 同 usage `0xFF60/0x0061` 的接口：MI_03（in=33 out=33）与 MI_04（in=65 out=65）。**只能写 MI_03**，MI_04 长度不符必失败——插件用 `OutputReportLength == 33` 区分。
 
 帧长 33 字节，`[0]` 是 report ID（0），`[32]` 是校验和：

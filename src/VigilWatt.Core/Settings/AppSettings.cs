@@ -12,10 +12,28 @@ namespace VigilWatt.Core.Settings;
 /// 2026/10/06 15:53:36 xliu
 /// </summary>
 
-public class AppSettings
+public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;
+
+    // 旧版的 Langtu=true 只允许被动监听，不能作为 T87 的查询授权。
+    public int LangtuPolicyVersion { get; set; } = 1;
+
+    void IJsonOnDeserializing.OnDeserializing() => LangtuPolicyVersion = 0;
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (LangtuPolicyVersion == 1) return;
+        if (PluginEnabled != null)
+        {
+            foreach (string key in PluginEnabled.Keys.Where(k =>
+                k.Equals("Langtu", StringComparison.OrdinalIgnoreCase)).ToArray())
+                PluginEnabled.Remove(key);
+            PluginEnabled["Langtu"] = false;
+        }
+        LangtuPolicyVersion = 1;
+    }
 
     public bool RemainingTimeEstimateEnabled { get; set; } = true;
 
@@ -111,7 +129,7 @@ public class AppSettings
         ["Haute42Gaming"] = false, // Haute42 Adapter 4DS：只读 feature，零写入，默认关闭（haute42.md）
         ["Mojhon"] = false,     // 墨将烈风2 手柄：发 A5 帧读寄存器 0x04 取电量，要写帧，默认关闭（mojhon.md §6）
         ["Flydigi"] = false,  // 飞智 APEX5：发官方同款心跳（帧出自官方 service_log），会写，默认关闭（flydigi.md §2）
-        ["Langtu"] = true,      // 狼途 T98：只听 2.4G 接收器主动推的状态帧，零写入，默认开启（langtu.md §1）
+        ["Langtu"] = false,     // 品牌包含需要只读查询的 T87。
         ["Ilovbee"] = true,     // ilovbee b98：只听 2.4G 接收器主动推的 20 字节帧，零写入，默认开启（ilovbee.md §1）
     };
 

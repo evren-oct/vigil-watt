@@ -39,6 +39,7 @@
 | AULA | HERO 68 Air（2.4G） | `372E:106C` + UUID `12000000000A` | [aula.md](brands/aula.md) §2 | 贡献者真机 10% 放电/充电 |
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
 | 凌豹 LINGBAO | K98 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [lingbao.md](brands/lingbao.md) §2 | 贡献者真机 100% |
+| VGN | F1 Pro | `3554:F503` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
 | VGN | 蜻蜓 3 Ultra（F7 / 8A） | `391D:1A25 / 1028` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN | 蜻蜓 3 Pro Max（F7） | `391D:1A04` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN | Falcon 3 Extreme REV_0129（LD 64B） | `391D:1A2A` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
@@ -54,11 +55,13 @@
 | VGN | V98 Pro 键盘（`0x1A` 查询） | `320F:5088` | [vgn.md](brands/vgn.md) §3 | 贡献者声明 |
 | 索尼 | DualSense 蓝牙 | `054C:0CE6` | [dualsense.md](devices/dualsense.md) | 贡献者真机 |
 | Haute42 | Adapter 4DS（DualSense 适配器，USB） | `054C:0CE6`（借用 DualSense 号） | [haute42.md](devices/haute42.md) | 贡献者声明 |
+| 高斯 GANSS | GS3108T-PRO | `05AC:024F` | [ganss.md](brands/ganss.md) §8 | 见支持矩阵 |
 | GANSS | GS3104T-Pro | `05AC:024F` | [ganss.md](brands/ganss.md) | 贡献者真机 |
 | CHERRY | PIXIU75（2.4G / 有线） | `046A:01E4` / `01E2` | [cherry.md](brands/cherry.md) | 贡献者真机 |
 | 派世 PULSAR | X2 V2 | `3554:F508` | [pulsar.md](brands/pulsar.md) | 贡献者真机 |
 | 寸渊影弑 DARKRIM | SHADOW | `3654:6901` | [darkrim.md](brands/darkrim.md) | 贡献者真机 |
 | 盖世小鸡 GameSir | G7 Pro CE | `3537` | [gamesir.md](brands/gamesir.md) | 贡献者真机 |
+| ATK / VXE | VXE R1SE+ | `3554:F58E` | [atk.md](brands/atk.md) §12 | 见支持矩阵 |
 | ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 本机验证 |
 | ATK | A9 2.0 NK / NK NANO | `373B:1223` / `1216` | [atk.md](brands/atk.md) §11 | FF05 寄存器读 |
 | ATK | A98 Pro 键盘（VIA） | `373B:1152` | [atk.md](brands/atk.md) §7 | 贡献者声明 |
@@ -74,10 +77,12 @@
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
+| 飞智 FLYDIGI | APEX6（型号 ID 150） | `37D7:2502` | [flydigi.md](brands/flydigi.md) §7 | 见支持矩阵 |
 | 飞智 FLYDIGI | APEX5 2.4G 接收器 | `37D7:2501` | [flydigi.md](brands/flydigi.md) | 贡献者真机，维护者未复测 |
 | ATK | N9 系列耳机（dongle） | `373B:1204` | [atk-n9.md](devices/atk-n9.md) | 协议已记录，**未实现**（电量走 CDC-ACM 串口） |
 | ilovbee | b98 键盘 | `258A:01BB` | [ilovbee.md](devices/ilovbee.md) | 贡献者采集包（issue #68），维护者未复测 |
 | 索尼 SONY | INZONE H9 II（WH-G900N2） | `054C:0FA8` | [inzone-h9.md](devices/inzone-h9.md) | 会写帧，默认关闭；维护者未复测 |
+| 狼途 LANGTU | T87 | `0C45:FEFE` | [langtu.md](devices/langtu.md) §4 | 见支持矩阵 |
 | 狼途 LANGTU | T98 键盘 | `1A2C:8FFF` | [langtu.md](devices/langtu.md) | 贡献者真机（issue #40） |
 | 墨将 MOJHON | 烈风2 / GALE2 手柄 | `E2B7:122C` | [mojhon.md](brands/mojhon.md) | 贡献者真机，应用内复看待做 |
 
@@ -91,10 +96,12 @@
 
 ## 2. 共用号段的陷阱（认领前必读）
 
+- `0C45:FEFE` 同时见于前行者、狼蛛和狼途。T87 必须匹配完整产品串和 MI_03，前行者排除狼途产品串。
+- `3554:F503` 和 `3554:F58E` 分别对应 VGN 与 VXE 的已登记接口，不能因某一品牌关闭而改用派世查询。
 - **`3554` 是 Compx 共用号段**：AULA F99 Pro（`FA09`）、派世 X2 V2（`F508`）、VGN 蜻蜓 F2（`FB56`/`FB57`）都在这里。
   按 VID 猜协议族一定错，判据必须带 usage + 报文长度；`3554:FA09` 上还叠了 AULA F99 Pro、凌豹 K98 与迈从 G75，三者指纹完全一致，
   只能靠会话 ACK 里的型号码分流（[aula.md](brands/aula.md) §1.1、[lingbao.md](brands/lingbao.md) §2、[mchose.md](brands/mchose.md) §5）。
-- **`05AC:024F` 是借用苹果号段**：GANSS GS3104T-Pro 与狼蛛 F108 Pro 的五条接口判据逐条一致，HID 层分不出品牌，
+- **`05AC:024F` 是借用苹果号段**：GANSS GS3104T-Pro、GS3108T-PRO 与狼蛛 F108 Pro 的五条接口判据逐条一致，HID 层分不出品牌，
   唯一可用证据是产品名。
 - **`1D57:FA65` 被两个品牌共用**：英菲克 ZHEN 读被动 `0x03` 帧，DELUX M900 Pro 读 `0x000A`，靠长度与块结构区分。
 - **`248A` 是 Telink 通用号段**：英菲克 IN9（`5B2F`）与不少键鼠共用它，按 VID 猜协议一定错；

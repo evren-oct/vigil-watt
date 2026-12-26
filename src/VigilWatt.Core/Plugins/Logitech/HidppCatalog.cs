@@ -22,9 +22,18 @@ internal static class HidppCatalog
     public static ReceiverInfo? FindReceiver(ushort productId)
         => Data.Value.Receivers.TryGetValue(productId, out var r) ? r : null;
 
-    /// <summary>未收录接收器的默认值：最多 6 槽（Unifying/Bolt 上限），报文偏好按"有长则跳短"旧规则。</summary>
+    public static DirectInfo? FindDirect(ushort pid)
+        => Data.Value.DirectDevices.FirstOrDefault(d => d.ProductId == pid);
+
+    public static bool ReadsUnitId(ushort pid)
+        => Data.Value.DirectDevices.Any(d => d.ProductId == pid || d.ReceiverPid == pid);
+
+    public static bool MatchesModel(ushort pid, string model)
+        => Data.Value.DirectDevices.Any(d => (d.ProductId == pid || d.ReceiverPid == pid)
+            && string.Equals(d.ModelId, model, StringComparison.OrdinalIgnoreCase));
+
     public static int MaxSlots(ushort productId)
-        => FindReceiver(productId)?.MaxSlots ?? 6;
+        => FindReceiver(productId)?.MaxSlots ?? (FindDirect(productId) == null ? 1 : 0);
 
     public static HidppReportPreference ReportPreference(ushort productId)
         => FindReceiver(productId)?.ReportPreference ?? HidppReportPreference.PreferLong;
@@ -68,7 +77,18 @@ internal static class HidppCatalog
                 r.MaxSlots is > 0 and <= 6 ? r.MaxSlots : 6,
                 ParsePreference(r.ReportPreference),
                 string.IsNullOrWhiteSpace(r.FamilyDisplay) ? null : r.FamilyDisplay!.Trim(),
-                string.IsNullOrWhiteSpace(r.FamilyIcon) ? null : r.FamilyIcon!.Trim());
+                string.IsNullOrWhiteSpace(r.FamilyIcon) ? null : r.FamilyIcon!.Trim(),
+                r.AllowLongRetry);
+        }
+
+        var direct = new List<DirectInfo>();
+        foreach (var item in dto.DirectDevices ?? [])
+        {
+            if (!TryParseHexPid(item.Pid, out var pid) || receivers.ContainsKey(pid)
+                || !TryParseHexPid(item.ReceiverPid, out var receiver) || !receivers.ContainsKey(receiver)
+                || item.ModelId is not { Length: 12 } model || !model.All(Uri.IsHexDigit))
+                throw new InvalidOperationException("罗技直连目录与接收器或型号信息不一致");
+            direct.Add(new DirectInfo(pid, receiver, model));
         }
 
         var curves = new Dictionary<string, IReadOnlyList<VoltagePoint>>(StringComparer.OrdinalIgnoreCase);
@@ -99,7 +119,7 @@ internal static class HidppCatalog
         }
 
         return new CatalogData(
-            receivers,
+            receivers, direct,
             curves,
             wpidCurves,
             string.IsNullOrWhiteSpace(dto.DefaultCurve) ? "defaultLithium" : dto.DefaultCurve!,
@@ -134,6 +154,7 @@ internal static class HidppCatalog
 
     private sealed record CatalogData(
         IReadOnlyDictionary<ushort, ReceiverInfo> Receivers,
+        IReadOnlyList<DirectInfo> DirectDevices,
         IReadOnlyDictionary<string, IReadOnlyList<VoltagePoint>> Curves,
         IReadOnlyDictionary<ushort, string> WpidCurves,
         string DefaultCurve,
@@ -141,6 +162,8 @@ internal static class HidppCatalog
 
     private sealed class CatalogDto
     {
+        public List<DirectDto>? DirectDevices { get; set; }
+
         [JsonPropertyName("receivers")]
         public List<ReceiverDto>? Receivers { get; set; }
 
@@ -157,8 +180,17 @@ internal static class HidppCatalog
         public Dictionary<string, string>? WpidCurves { get; set; }
     }
 
+    private sealed class DirectDto
+    {
+        public string? Pid { get; set; }
+        public string? ReceiverPid { get; set; }
+        public string? ModelId { get; set; }
+    }
+
     private sealed class ReceiverDto
     {
+        public bool AllowLongRetry { get; set; }
+
         [JsonPropertyName("pid")]
         public string? Pid { get; set; }
 
@@ -194,7 +226,10 @@ internal readonly record struct ReceiverInfo(
     int MaxSlots,
     HidppReportPreference ReportPreference,
     string? DisplayName = null,
-    string? IconKey = null);
+    string? IconKey = null,
+    bool AllowLongRetry = false);
+
+internal sealed record DirectInfo(ushort ProductId, ushort ReceiverPid, string ModelId);
 
 internal enum ReceiverFamily
 {

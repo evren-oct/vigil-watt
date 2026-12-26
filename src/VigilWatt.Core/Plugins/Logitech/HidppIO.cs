@@ -29,6 +29,9 @@ internal sealed class HidppIO : IDisposable
 
     private DateTimeOffset _writeBrokenUntil;
 
+    // 只累计已完成发送且整个响应窗口没有任何输入的发现请求，拒绝/隔离/读失败不算超时。
+    internal int SilentProbes { get; private set; }
+
     /// <summary>底层句柄（供探测工具使用）。</summary>
     public HidDeviceHandle Handle => _handle;
 
@@ -110,7 +113,8 @@ internal sealed class HidppIO : IDisposable
                 else
                 {
                     _writeBrokenUntil = default;
-                    reply = ReadMatching(devIndex, data, wait);
+                    reply = ReadMatching(devIndex, data, wait, out bool silent);
+                    if (silent && operation == ActiveOperation.DiscoveryProbe) SilentProbes++;
                 }
             }
             // 冷却期内静默跳过：进入冷却时已经 Warn 过一次，这里再记就是刷屏。
@@ -149,19 +153,32 @@ internal sealed class HidppIO : IDisposable
     }
 
     /// <summary>读输入流直到出现前两字节与请求匹配的响应；通知报文入队后继续等。</summary>
-    private byte[]? ReadMatching(byte devIndex, byte[] requestData, TimeSpan timeout)
+    private byte[]? ReadMatching(byte devIndex, byte[] requestData, TimeSpan timeout, out bool silent)
     {
+        silent = false;
+        bool received = false;
         var deadline = DateTime.UtcNow + timeout;
         while (DateTime.UtcNow < deadline)
         {
             var remaining = deadline - DateTime.UtcNow;
-            var input = _handle.ReadInput(remaining > TimeSpan.FromMilliseconds(100)
+            var (input, timedOut) = _handle.ReadInputResultAsync(remaining > TimeSpan.FromMilliseconds(100)
                 ? remaining
-                : TimeSpan.FromMilliseconds(100));
-            if (input == null) break;
+                : TimeSpan.FromMilliseconds(100)).GetAwaiter().GetResult();
+            if (input == null)
+            {
+                silent = timedOut && !received;
+                break;
+            }
+            received = true;
+            if (input.Length < 4) continue;
 
             byte reportId = input[0];
             if (reportId != HidppCodec.ShortReportId && reportId != HidppCodec.LongReportId) continue;
+
+            if (input.Length >= 6 && (input[1] == devIndex || input[1] == (byte)~devIndex)
+                && (input[2] is 0x8F or 0xFF) // protocol-data-exception: HID++ 1.0 / 2.0 错误回显先于通知分类
+                && input[3] == requestData[0] && input[4] == requestData[1])
+                return null;
 
             // 设备自发通知（sw=0）：只入队，出锁后再派发（issue #55 的递归环就出在这句同步回调上）
             if (_notifications.TryEnqueue(input))

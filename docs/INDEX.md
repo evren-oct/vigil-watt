@@ -77,7 +77,7 @@
 | [inphic.md](hardware/brands/inphic.md) | 英菲克（ZHEN 1D57:FA65 / IN9 248A:5B2F） | — | 2026-11-11 |
 | [ksnake.md](hardware/brands/ksnake.md) | 蝰蛇 K-snake X11 电量与充电状态 | — | 2026-12-26 |
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-12-21 |
-| [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-11-23 |
+| [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-12-26 |
 | [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-26 |
 | [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-30 |
 | [pulsar.md](hardware/brands/pulsar.md) | 派世 Pulsar X2 V2（dongle 3554:F508） | — | 2026-12-25 |
@@ -163,7 +163,7 @@
 | [2026-11-18-betop-p2-design.md](reviews/archive/2026-11-18-betop-p2-design.md) | BETOP 厂商级支持 · 第一批（协议 JSON 数据化）设计说明 | **已实现（2026-11-18）** | 2026-11-30 |
 | [2026-11-23-backlog-triage.md](reviews/archive/2026-11-23-backlog-triage.md) | BACKLOG 分诊表（2026-11-23） | — | 2026-11-30 |
 | [2026-11-24-test-project-core-logic-extraction-plan.md](reviews/archive/2026-11-24-test-project-core-logic-extraction-plan.md) | 测试工程去 Compile Include：抽取 VigilWatt.Core.Logic | 已被 2026-12-23 T1 测试工程架构决策替代（历史方案，仅保留正文） | 2026-12-23 |
-| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-11-30 |
+| [BACKLOG-CLOSED.md](reviews/archive/BACKLOG-CLOSED.md) | 已关闭的审查条目 | — | 2026-12-26 |
 | [README.md](reviews/archive/README.md) | 审查报告归档 | — | 2026-11-30 |
 | [ajazz-thunderobot-2026-10-19.md](reviews/archive/ajazz-thunderobot-2026-10-19.md) | 黑爵 / 雷神电量适配审查 | — | 2026-11-11 |
 | [akg-n9-2026-10-23.md](reviews/archive/akg-n9-2026-10-23.md) | AKG N9 Hybrid 改动审查 | — | 2026-10-24 |

@@ -2,7 +2,7 @@
 
 > **唯一事实源**：某台设备是否已适配、验证到什么程度、默认开关、对应文档，只看本表。
 > `README.md`、`handoff.md`、`protocols.md` 不再维护第二份状态表，只链接到这里。
-> 最后核对：2026-12-25。改状态时同时改这一行。
+> 最后核对：2026-12-26。改状态时同时改这一行。
 
 ## 状态口径
 
@@ -40,6 +40,8 @@
 | 迈从 MCHOSE | 0x1017（待确认） | `3837:1017` | 未确认 | candidate；不假定与 0x1015 并存 | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-v9-pro.md](devices/mchose-v9-pro.md) |
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-x9.md](devices/mchose-x9.md) |
+| 罗技 Logitech | G502 LIGHTSPEED | `046D:C08D` / `046D:C539` | HID++ 直连 / 接收器 | 已实现，待验（#84 有旧版复现日志，直连寻址及双链路去重待复测） | 关 | [logitech.md](brands/logitech.md) |
+| 罗技 Logitech | M590 | `046D:C52B` | Unifying 短报文优先，长报文重试 | 贡献者真机手动切长可读，自动切换待验 | 关 | [logitech.md](brands/logitech.md) |
 | 罗技 Logitech | Bolt C548 + MX Master 3S | `046D:C548` | HID++ | 本机已验证 | 关 | [logitech.md](brands/logitech.md) |
 | 罗技 Logitech | PRO X 2 LIGHTSPEED | `046D:0AF7` | LIGHTSPEED / Centurion；蓝牙走 HFP | 本机已验证（USB 有线未验） | 关 | [logitech.md](brands/logitech.md) §2 |
 | 雷柏 Rapoo | VT3 二代 | `24AE:1412` | `status-report7` 被动心跳 | 本机已验证 | 开 | [rapoo.md](brands/rapoo.md) |

@@ -1,5 +1,7 @@
 namespace VigilWatt.Core.Models;
 
+internal sealed record DisplayLink(string Key, bool Direct);
+
 public enum DeviceSource
 {
     Ble,
@@ -26,6 +28,9 @@ public class DeviceStatus
 {
     /// <summary>稳定唯一 ID：BLE 用蓝牙地址，2.4G 用 HID 路径哈希 + 设备索引。</summary>
     public required string Id { get; init; }
+
+    // 仅供本次枚举的跨链路展示，不能替代通道 ID、授权或历史键。
+    internal DisplayLink? Link { get; set; }
 
     public required string Name { get; set; }
 
@@ -76,6 +81,7 @@ public class DeviceStatus
     public DeviceStatus Clone() => new()
     {
         Id = Id,
+        Link = Link,
         Name = Name,
         Source = Source,
         SessionId = SessionId,

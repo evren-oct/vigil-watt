@@ -23,6 +23,7 @@ public static class DeviceStatusMerger
             status.Reported = null;
             status.Connection = TelemetryValue<ConnectionKind>.Unknown;
         }
+        if (incoming.SessionId != 0) status.Link = incoming.Link;
         status.Name = incoming.Name;
         if (incoming.SessionId != 0) status.SessionId = incoming.SessionId;
         if (incoming.Kind != DeviceKind.Unknown) status.Kind = incoming.Kind;

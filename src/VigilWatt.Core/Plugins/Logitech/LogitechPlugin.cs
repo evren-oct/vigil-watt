@@ -79,6 +79,12 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
     private static void MarkOpenFailed(ReceiverSession session)
     {
+        if (session.UseAlternate)
+        {
+            // 长接口打开失败不应让正常的短接口跟着退避十分钟。
+            session.UseAlternate = false;
+            return;
+        }
         session.OpenFailed = true;
         session.OpenFailedAt = DateTimeOffset.Now;
     }
@@ -139,6 +145,11 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     {
         public required HidDeviceInfo Info;
         public required ClaimOwner Claim;
+        public required string DeviceKey;
+        public HidDeviceInfo? Alternate;
+        public bool UseAlternate;
+        public bool TriedAlternate;
+        public HidDeviceInfo Channel => UseAlternate ? Alternate! : Info;
         public HidppIO? Io;
         public bool OpenFailed;
         public DateTimeOffset OpenFailedAt;             // 上次打开失败的时刻，供退避重试（CR-17）
@@ -148,8 +159,8 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         public int? ReportedSlotCount;                  // 接收器自报的配对槽位容量（0xB5/0x03）；null = 没读到
         public bool SlotCountProbed;                    // 每开一次句柄只探一次，避免每轮都白等超时
         public bool ReceiverInfoUnavailable;            // 0xB5 超时过一次：本会话不再试它的其他子寄存器
-        public readonly Dictionary<byte, DevEntry> Devices = new();
-        public readonly Dictionary<byte, DateTimeOffset> EmptySlotUntil = new();
+        public readonly ConcurrentDictionary<byte, DevEntry> Devices = new();
+        public readonly ConcurrentDictionary<byte, DateTimeOffset> EmptySlotUntil = new();
 
         /// <summary>槽位扫描与链路推断共用的容量：自报值优先，读不到退回目录常量（CR-156）。</summary>
         public int SlotCapacity => ReportedSlotCount ?? HidppCatalog.MaxSlots(Info.ProductId);
@@ -177,74 +188,72 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         _claims = claims;
         var claimed = new List<DeviceStatus>();
 
-        // 同 VID/PID 上按目录报文偏好跳过冗余接口（Bolt 跳短；Unifying 跳长）
-        var hidppPeers = availableDevices
-            .Where(IsHidppInterface)
-            .Select(d => (d.VendorId, d.ProductId, d.OutputReportLength))
-            .ToList();
-
-        foreach (var info in availableDevices)
+        var routes = HidppDiscovery.Plan(availableDevices
+            .Where(d => IsHidppInterface(d) && !IsCenturionCandidate(d)).ToArray()).ToArray();
+        var blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, existing) in _sessions)
         {
-            if (IsCenturionCandidate(info)) continue;
-            if (!IsHidppInterface(info))
-                continue;
-            // 写入许可关闭：HID++ 的发现与读数全靠写帧，直接不认领（safety.md §3 规则 2）。
-            if (!WritesEnabled) continue;
-            var pref = HidppCatalog.ReportPreference(info.ProductId);
-            if (HidppCodec.ShouldSkipInterface(
-                    info.VendorId, info.ProductId, info.OutputReportLength, hidppPeers, pref))
+            var route = routes.FirstOrDefault(r => r.Primary.DevicePath == path);
+            if (route.Primary == null && !availableDevices.Any(d => d.DevicePath == path)) continue;
+            bool quarantined = existing.Io?.Handle.IsQuarantined == true;
+            if (!quarantined && SameChannel(existing.Info, route.Primary)
+                && SameChannel(existing.Alternate, route.Alternate)) continue;
+            if (!_sessions.TryRemove(path, out var stale)) continue;
+            ReleaseSession(stale, claims, claimed);
+            if (quarantined)
             {
-                if (_sessions.TryRemove(info.DevicePath, out var skipped))
-                {
-                    StopListening(skipped);
-                    skipped.Io?.Dispose();
-                    claims.Release(info.DevicePath, skipped.Claim);
-                }
-                Log.Info($"罗技跳过冗余接口（偏好={pref}）: {info}");
-                continue;
+                blocked.Add(path);
+                if (stale.Alternate != null) blocked.Add(stale.Alternate.DevicePath);
             }
-            if (HidDeviceHandle.IsWritePending(info.DevicePath)) continue;
-            if (_sessions.TryGetValue(info.DevicePath, out var existing)
-                && (!SameEnumerationIdentity(existing.Info, info) || existing.Io?.Handle.IsQuarantined == true)
-                && _sessions.TryRemove(info.DevicePath, out var stale))
-            {
-                bool quarantined = stale.Io?.Handle.IsQuarantined == true;
-                StopListening(stale);
-                stale.Io?.Dispose();
-                claims.Release(info.DevicePath, stale.Claim);
-                foreach (var device in stale.Devices.Values)
-                {
-                    device.Status.IsOnline = false;
-                    claimed.Add(device.Status);
-                }
-                if (quarantined) continue;
-            }
+        }
+
+        foreach (var (info, alternate) in routes)
+        {
+            if (!WritesEnabled || WritesRevoked) break;
+            if (blocked.Contains(info.DevicePath) || HidDeviceHandle.IsWritePending(info.DevicePath)
+                || (alternate != null && (blocked.Contains(alternate.DevicePath)
+                    || HidDeviceHandle.IsWritePending(alternate.DevicePath)))) continue;
             if (!_sessions.TryGetValue(info.DevicePath, out var session))
             {
                 var lease = new ClaimOwner(Name, Name, Guid.NewGuid().ToString("N"));
                 if (!claims.TryClaim(info.DevicePath, lease)) continue;
-                session = new ReceiverSession { Info = info, Claim = lease };
+                if (alternate != null && !claims.TryClaim(alternate.DevicePath, lease))
+                {
+                    claims.Release(info.DevicePath, lease);
+                    continue;
+                }
+                string key = PluginUtils.StableDeviceHash(info.DevicePath);
+                if ((alternate != null || HidppCatalog.ReadsUnitId(info.ProductId))
+                    && _sessions.Values.Any(other => other.DeviceKey == key))
+                    key = PluginUtils.StableHash(info.DevicePath);
+                session = new ReceiverSession
+                {
+                    Info = info, Alternate = alternate, Claim = lease, DeviceKey = key,
+                    DirectDevice = HidppCatalog.FindDirect(info.ProductId) != null
+                };
                 _sessions[info.DevicePath] = session;
             }
 
             session.Info = info;
+            session.Alternate = alternate;
 
             if (session.Io == null && CanRetryOpen(session))
             {
                 try
                 {
-                    session.Io = new HidppIO(info.Open());
+                    session.Io = new HidppIO(session.Channel.Open());
+                    session.OpenFailed = false;
                     session.Io.WritesAllowed = () => !WritesRevoked && WritesEnabled;
                     // 新句柄 = 新会话：自报槽位可能来自另一个固件/接口，重新探一次
                     session.SlotCountProbed = false;
                     session.ReportedSlotCount = null;
                     session.ReceiverInfoUnavailable = false;
-                    Log.Info($"罗技 HID++ 接口打开: {info} report=0x{session.Io.ReportId:X2}");
+                    Log.Info($"罗技 HID++ 接口打开: {session.Channel} report=0x{session.Io.ReportId:X2}");
                 }
                 catch (UnauthorizedAccessException ex)
                 {
                     MarkOpenFailed(session);
-                    Log.Warn($"罗技接口受保护无法访问: {info.DevicePath} ({ex.Message})");
+                    Log.Warn($"罗技接口受保护无法访问: {session.Channel.DevicePath} ({ex.Message})");
                 }
                 catch (Exception ex)
                 {
@@ -256,9 +265,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             if (session.Io != null)
             {
                 // 空接收器也要听通知，否则只能靠每分钟空槽超时发现设备。
-                EnsureListening(session);
                 DiscoverDevices(session);
-                if (session.Devices.Count > 0)
+                EnsureListening(session);
+                if (!session.Devices.IsEmpty)
                     claimed.AddRange(session.Devices.Values.Select(d => d.Status));
             }
         }
@@ -320,6 +329,26 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         return false;
     }
 
+    private static bool SameChannel(HidDeviceInfo? previous, HidDeviceInfo? current)
+        => previous == null || current == null ? previous == current
+            : previous.DevicePath == current.DevicePath && previous.OutputReportId == current.OutputReportId
+              && previous.SerialNumber == current.SerialNumber && SameEnumerationIdentity(previous, current);
+
+    private void ReleaseSession(ReceiverSession session, DeviceClaimRegistry? claims, List<DeviceStatus>? gone)
+    {
+        session.Io?.Handle.RevokeAuthorization();
+        StopListening(session);
+        session.Io?.Dispose();
+        claims?.Release(session.Info.DevicePath, session.Claim);
+        if (session.Alternate != null) claims?.Release(session.Alternate.DevicePath, session.Claim);
+        if (gone == null) return;
+        foreach (var dev in session.Devices.Values)
+        {
+            dev.Status.IsOnline = false;
+            gone.Add(dev.Status);
+        }
+    }
+
     public new IReadOnlyList<DeviceStatus> ReconcileRemovals(IReadOnlyList<HidDeviceInfo> availableDevices)
         => base.ReconcileRemovals(availableDevices).Concat(ReconcileLegacyRemovals(availableDevices)).ToArray();
 
@@ -329,16 +358,12 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         var gone = new List<DeviceStatus>();
         foreach (var path in _sessions.Keys)
         {
-            if (availableDevices.Any(d => d.DevicePath == path)) continue;
+            if (!_sessions.TryGetValue(path, out var current)) continue;
+            if (availableDevices.Any(d => d.DevicePath == path)
+                && (current.Alternate == null || availableDevices.Any(d => d.DevicePath == current.Alternate.DevicePath)))
+                continue;
             if (!_sessions.TryRemove(path, out var session)) continue;
-            StopListening(session);
-            session.Io?.Dispose();
-            foreach (var d in session.Devices.Values)
-            {
-                d.Status.IsOnline = false;
-                gone.Add(d.Status);
-            }
-            _claims?.Release(path, session.Claim);
+            ReleaseSession(session, _claims, gone);
             Log.Info($"罗技接口已移除: {path}");
         }
         return gone;
@@ -388,9 +413,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         int probesThisPass = 0;
 
         // 永久移除的设备：不再 ping 它的槽位，已跟踪的也一并丢掉
-        foreach (var idx in session.Devices.Keys.Where(k => DeviceBlocklist.IsBlocked(SlotId(session, k))).ToList())
+        foreach (var idx in session.Devices.Keys.Where(k => IsSlotBlocked(session, k)).ToList())
         {
-            session.Devices.Remove(idx);
+            session.Devices.TryRemove(idx, out _);
             Log.Info($"罗技设备已永久移除，停止轮询 devIdx={idx}");
         }
 
@@ -402,7 +427,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             for (byte idx = 1; idx <= maxSlots; idx++)
             {
                 if (session.Devices.ContainsKey(idx)) continue;
-                if (DeviceBlocklist.IsBlocked(SlotId(session, idx))) continue;
+                if (IsSlotBlocked(session, idx)) continue;
 
                 if (!initial)
                 {
@@ -413,10 +438,10 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                     if (probesThisPass >= 1) continue;
                 }
 
-                var t = session.Devices.Count > 0 ? FastSlotTimeout : DiscoverTimeout;
+                var t = !session.Devices.IsEmpty ? FastSlotTimeout : DiscoverTimeout;
                 if (Ping(io, idx, out var major, t))
                 {
-                    session.EmptySlotUntil.Remove(idx);
+                    session.EmptySlotUntil.TryRemove(idx, out _);
                     AddDevice(session, idx, major);
                 }
                 else
@@ -427,16 +452,16 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
             }
         }
 
-        if (session.Devices.Count == 0)
+        if (session.Devices.IsEmpty && HidppCatalog.FindReceiver(session.Info.ProductId) == null)
         {
             bool allowDirect = initial
                 || !session.EmptySlotUntil.TryGetValue(0xFF, out var until)
                 || DateTimeOffset.Now >= until;
-            if (allowDirect && (initial || probesThisPass < 1) && !DeviceBlocklist.IsBlocked(SlotId(session, 0xFF)))
+            if (allowDirect && (initial || probesThisPass < 1) && !IsSlotBlocked(session, 0xFF))
             {
                 if (Ping(io, 0xFF, out var major, DiscoverTimeout))
                 {
-                    session.EmptySlotUntil.Remove(0xFF);
+                    session.EmptySlotUntil.TryRemove(0xFF, out _);
                     session.DirectDevice = true;
                     AddDevice(session, 0xFF, major);
                 }
@@ -451,9 +476,15 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         // 这时不能按"空槽 5 分钟"缓存——那会让设备 5 分钟内不再被探；也不能复用这个句柄，
         // 早开出来的句柄可能根本不通。丢掉句柄、清掉冷却，下一轮重开重扫。
         // 连续 5 次都不应答才认命（可能是真的空接收器），避免无限重开。
-        if (initial && session.Devices.Count == 0 && session.NotReadyScans < 5)
+        if (initial && session.Devices.IsEmpty && session.NotReadyScans < 5)
         {
             session.NotReadyScans++;
+            session.UseAlternate = HidppDiscovery.NextUsesLong(session.Alternate != null,
+                session.UseAlternate, session.TriedAlternate, session.SlotCapacity, io.SilentProbes,
+                !WritesRevoked && WritesEnabled && !io.Handle.IsQuarantined && !io.Handle.HasInflightWrite);
+            session.TriedAlternate |= session.UseAlternate;
+            if (session.UseAlternate)
+                Log.Info("罗技短接口所有槽位均超时，下轮仅尝试同一接收器的长接口");
             // 必须先停监听再关句柄：否则 ListenTask 在已 Dispose 的句柄上空转（CR-75 同款），
             // 而且 ListenTask 非 null 会让 EnsureListening 之后永远不再启动——新句柄再也没有被动通知。
             StopListening(session);
@@ -478,14 +509,14 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         ProbeSlotCount(session);
         int maxSlots = session.SlotCapacity;
         if (idx > maxSlots) return;
-        if (DeviceBlocklist.IsBlocked(SlotId(session, idx))) return;
+        if (IsSlotBlocked(session, idx)) return;
         // 空槽冷却对**所有**调用方都生效：曾经在这里先 Remove 再 Ping，等于通知路径完全绕过冷却，
         // 每来一条通知就重探一次（issue #55 的放大器之一）。
         if (session.EmptySlotUntil.TryGetValue(idx, out var until) && DateTimeOffset.Now < until) return;
 
         if (Ping(session.Io, idx, out var major, FastSlotTimeout))
         {
-            session.EmptySlotUntil.Remove(idx);
+            session.EmptySlotUntil.TryRemove(idx, out _);
             AddDevice(session, idx, major);
         }
         else
@@ -513,13 +544,23 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         }
     }
 
-    /// <summary>设备 ID：接收器**端口无关**路径哈希 + 槽位（换 USB 口不产生新设备）。认领、黑名单、上报三处必须同一套规则。</summary>
+    /// <summary>切换报文通道不换槽位 ID，避免绕过黑名单或分裂历史。</summary>
     private static string SlotId(ReceiverSession session, byte idx)
-        => $"logitech:{PluginUtils.StableDeviceHash(session.Info.DevicePath)}:{idx}";
+        => $"logitech:{session.DeviceKey}:{idx}";
+
+    private static bool IsSlotBlocked(ReceiverSession session, byte idx)
+    {
+        if (DeviceBlocklist.IsBlocked(SlotId(session, idx))) return true;
+        // 同型号多接收器分配了独立键，原路径及备用集合上的屏蔽仍需有效。
+        string primary = PluginUtils.StableDeviceHash(session.Info.DevicePath);
+        if (primary != session.DeviceKey && DeviceBlocklist.IsBlocked($"logitech:{primary}:{idx}")) return true;
+        return session.Alternate is { } alternate &&
+            DeviceBlocklist.IsBlocked($"logitech:{PluginUtils.StableDeviceHash(alternate.DevicePath)}:{idx}");
+    }
 
     private void AddDevice(ReceiverSession session, byte idx, byte protocolMajor)
     {
-        if (DeviceBlocklist.IsBlocked(SlotId(session, idx))) return;
+        if (IsSlotBlocked(session, idx)) return;
 
         var io = session.Io!;
         // 0x0005 的下标因固件而异，两个调用（名字 / 类型）共用一次 GetFeature
@@ -540,6 +581,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         var status = new DeviceStatus
         {
             Id = SlotId(session, idx),
+            Link = protocolMajor >= 2 ? ReadDisplayLink(io, idx, session.Info.ProductId) : null,
             SessionId = io.Handle.SessionId,
             Name = name,
             Source = DeviceSource.Hid24G,
@@ -569,6 +611,16 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         }
         session.Devices[idx] = entry;
         Log.Info($"发现罗技设备 devIdx={idx} proto={protocolMajor} kind={kind} wpid={(wpid is { } w ? w.ToString("X4") : "-")} name={name} conn={status.Connection.Value?.ToString() ?? "Unknown"}/{status.Connection.Source}");
+    }
+
+    private static DisplayLink? ReadDisplayLink(HidppIO io, byte idx, ushort pid)
+    {
+        if (!io.IsLongMessage || !HidppCatalog.ReadsUnitId(pid)) return null;
+        byte feature = ResolveFeature(io, idx, HidppCodec.DeviceInformation, ActiveOperation.IdentityQuery, DiscoverTimeout);
+        if (feature == 0) return null;
+        var reply = io.Request(idx, HidppCodec.FeatureFunc(feature, 0), ReadOnlySpan<byte>.Empty,
+            ActiveOperation.IdentityQuery, timeout: DiscoverTimeout);
+        return HidppCodec.ParseDisplayLink(pid, reply);
     }
 
     /// <summary>后台只读泵：零写入，收 Unified Battery 插拔电自发通知（与 Logi Battery Dashboard 同源）。</summary>
@@ -627,7 +679,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
 
     private void OnHidppNotification(ReceiverSession session, byte devIdx, byte[] data)
     {
-        if (data.Length < 5) return;
+        if (data.Length < 5 || (session.DirectDevice && devIdx != 0xFF)) return;
 
         if (!session.Devices.TryGetValue(devIdx, out var dev))
         {
@@ -1118,9 +1170,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         int released = _sessions.Count;
         foreach (var session in _sessions.Values)
         {
-            StopListening(session);
-            session.Io?.Dispose();
-            _claims?.Release(session.Info.DevicePath, session.Claim);
+            ReleaseSession(session, _claims, null);
         }
         _sessions.Clear();
         base.Detach();

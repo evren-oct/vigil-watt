@@ -34,6 +34,21 @@ internal static class HidppCodec
     /// <summary>长报文的最小输出缓冲长度（含 report ID）。</summary>
     public const int LongReportLength = 20;
 
+    public const ushort DeviceInformation = 0x0003; // protocol-data-exception: HID++ DeviceInformation.GetDeviceInfo
+
+    internal static DisplayLink? ParseDisplayLink(ushort pid, ReadOnlySpan<byte> reply)
+    {
+        // feature + function 后是实体数、Unit ID 和传输能力。仅接受同时支持 eQuad 和 USB 的完整型号。
+        const byte required = (1 << 2) | (1 << 3);
+        if (reply.Length < LongReportLength - 2 || (reply[8] & required) != required) return null;
+        uint unit = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(reply[3..7]);
+        if (unit is 0 or uint.MaxValue) return null;
+        string model = Convert.ToHexString(reply[9..15]);
+        if (!HidppCatalog.MatchesModel(pid, model)) return null;
+        return new DisplayLink(PluginUtils.StableHash($"hidpp:{model}:{unit:X8}"),
+            HidppCatalog.FindDirect(pid) != null);
+    }
+
     /// <summary>HID++ 2.0 Battery Voltage 特征。</summary>
     public const ushort FeatureBatteryVoltage = 0x1001;
 

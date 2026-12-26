@@ -9,7 +9,15 @@ HID++ 1.0/2.0 协议发现（无型号白名单）。电量级联：
 
 **feature 下标探测（2026-11-16，CR-165）**：GetFeature 解析回 0 时**不立刻认定"不支持"**——先留空、下一轮再试，连续 3 次才写 0 永久跳过（`HidppFeatureProbe`）。发现期一次超时若直接写 0，会把这条电量路径禁用整场会话，只能靠重插接收器恢复；参考实现每次刷新都重查 GetFeature。代价：真不支持的 feature 会多花 2 次请求，只发生在发现后的前 3 轮。
 
-嵌入资源 [`logitech-hidpp.json`](../../../src/VigilWatt.Core/Plugins/Logitech/logitech-hidpp.json) 提供接收器槽位/报文偏好与毫伏曲线；**目录是补充不是白名单**——未知 PID 仍打开 HID++ 接口（默认最多 6 槽、有长则跳短）。
+嵌入资源 [`logitech-hidpp.json`](../../../src/VigilWatt.Core/Plugins/Logitech/logitech-hidpp.json) 提供接收器槽位/报文偏好与毫伏曲线；**目录是补充不是白名单**——未知 PID 仍打开 HID++ 接口（仅试第 1 槽，无响应时再试直连地址，有长则跳短）。
+
+**直连与接收器（2026-12-26）**。[#84 复测日志](https://github.com/evren-oct/vigil-watt/issues/84#issuecomment-7236569358) 中 C539 返回 1 个槽位的设备，C08D 在 1 到 6 上均返回同名鼠标。目录 `directDevices` 中的 C08D 用 `FF00/0002`（20 字节）优先，按 HID++ 2.0 直连地址 `0xFF` 发现，跳过配对槽位和通知补扫。目录内接收器的 `0xFF` 只用于管理。未登记的多槽位接收器需补充目录后才能发现第 2 槽及以后设备。
+
+**跨连接展示**。仅在 C08D 和 C539 的 HID++ 2.0 长接口发现时，通过现有 IdentityQuery 许可读取 `0x0003` 的 GetDeviceInfo。参考 [OpenLogi 的字段定义](https://github.com/AprilNEA/OpenLogi/blob/426ed9656cdc346e8e84fef000b8840b637896a2/crates/openlogi-hidpp/src/feature/device_information.rs) 和 [G502 型号记录](https://github.com/pwr-Solaar/Solaar/issues/2895)。要求 eQuad 与 USB 能力、完整型号 `407FC08D0000` 和非零非全 FF 的 Unit ID。两条链路标识相同且恰有一条直连和一条接收器记录时，展示优先取在线、有电量、最近更新的一条。只在内存中保存组合标识的摘要。无法核实时保留两条在线记录，未按名字合并。会话、历史、忽略设置和告警仍按通道独立，未迁移旧记录。
+
+**C52B 通道选择**。[#128](https://github.com/evren-oct/vigil-watt/issues/128) 中 M590 通过 `0x11` 返回 90% 时，接收器寄存器 `0x83B5` 仍超时。选择依据是槽位发现的结果。参考 [OpenLogi Windows 接口分组](https://github.com/AprilNEA/OpenLogi/blob/426ed9656cdc346e8e84fef000b8840b637896a2/crates/openlogi-hid/src/transport/windows.rs)，保留 MI 和实例前缀，仅去掉集合号及实例尾部集合序号。要求唯一的 FF00/0001（7 字节，0x10）和 FF00/0002（20 字节，0x11）且序列号一致。未知路径、冲突、报告 ID 不明确时不自动切换。32 字节集合不参与。
+
+仅当所有槽位都完成发送并静默等待至超时，才用下一次重开机会尝试长接口一次。拒绝、读写失败、协议错误、部分空槽不触发。两条路径同租约、串行打开，沿用短接口的槽位 ID。长接口发现成功后沿用至会话结束，否则退回短接口。热插拔、身份变更、关闭插件时丢弃选择。验证时分别覆盖短接口正常、仅长接口正常、双接收器、拔插和关停；保持 C532、C548 的目录偏好。
 
 **槽位容量以接收器自报为准（2026-11-11）**：`0xB5` 子寄存器 `0x03` 返回接收器信息，**参数区 `[6]` = 配对槽位容量**（相对 feature 缓冲即 `resp[8]`，序列号在 `resp[3..6]`）。`LogitechPlugin.ProbeSlotCount` 每开一次句柄读一次，成功就覆盖目录 `maxSlots`，失败/越界才退回目录值——目录是静态表，自报值是这颗固件的事实。只接受 `1..6`，且校验 `resp[2]` 是子寄存器回显，偏移对不上时宁可读不到。判据同 Solaar `extract_max_devices`（读不到时退回 `product_info["max_devices"]`）与 OpenLogi `get_receiver_info`。**只对目录登记过的接收器 PID 探**：设备本体 PID 不在接收器表里，对 `0xFF` 读 `0xB5` 只会白等一个超时。**局限**：`PreferShort` 的接收器（Unifying / Nano）走短报文句柄，凑不出 9 字节响应，这两族实际仍以目录值为准——不是缺陷，目录对它们的登记本来就对；日志里会留一条 Debug 说明退回了。**C548 真机（2026-11-11）**：`0xB5/0x03` 三次读取均无回包（同会话 Root.Ping 正常），确认该接收器不提供此子寄存器；`ReportedSlotCount` 保持 null，`SlotCapacity` 取目录 6 槽。详见 §1.1。
 
@@ -24,7 +32,7 @@ HID++ 1.0/2.0 协议发现（无型号白名单）。电量级联：
 
 **本机 Logi Bolt 接收器 `046D:C548` + MX Master 3S（2026-10-08）：**
 - 必须走 20 字节长接口（usage `FF00/0002`，report **0x11**）；旁边 7 字节短接口（`0x10`）对 Bolt 鼠标不应答，应跳过（目录 `reportPreference=long`）。
-- Unifying（`C52B`/`C532`）常只在短接口应答 → 目录 `reportPreference=short`，有短同伴时跳过长接口。
+- Unifying（`C52B`/`C532`）目录保留短接口优先。仅 C52B 允许在短接口整轮无响应后重试同一物理接口的长集合。
 - 把 `0x10` 补零写进长接口 → 驱动 `ERROR_INVALID_FUNCTION`（与北通硬编码错 report ID 同类）。
 - `Request()` 返回缓冲从 feature 字节起，**参数在下标 2**：GetFeature 下标 / 电量% / 充电态分别是 `resp[2]` / `resp[2]` / `resp[4]`（旧代码读 `resp[0]` 会把 feature 下标当成电量）。
 - 发现 ping 醒着约 1s 才回，超时宜 ≥1.5s；设备名走 `GetFeature(0x0005)` 再 GetCount + **按块**取正文（一帧一个字符的读法在长营销名上会撞上限，见 §1.2）；设备类型优先读接收器配对寄存器 `0xB5`（Unifying `0x2N` / Bolt `0x5N`），读不到再 `DeviceKindGuesser`。

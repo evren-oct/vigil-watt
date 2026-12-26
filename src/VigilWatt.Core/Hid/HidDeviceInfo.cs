@@ -475,9 +475,12 @@ public sealed class HidDeviceHandle : IDisposable
 
     /// <summary>读一个 input report（可等待）。超时后旧读继续挂着，下次调用再取走。</summary>
     public async Task<byte[]?> ReadInputAsync(TimeSpan timeout)
+        => (await ReadInputResultAsync(timeout).ConfigureAwait(false)).Data;
+
+    internal async Task<(byte[]? Data, bool TimedOut)> ReadInputResultAsync(TimeSpan timeout)
     {
         ushort len = Info.InputReportLength;
-        if (_stream == null || len == 0 || IsDisposed) return null;
+        if (_stream == null || len == 0 || IsDisposed) return (null, false);
         try
         {
             if (_pendingRead == null)
@@ -487,13 +490,13 @@ public sealed class HidDeviceHandle : IDisposable
             }
             var completed = await Task.WhenAny(_pendingRead, Task.Delay(timeout)).ConfigureAwait(false);
             if (completed != _pendingRead)
-                return null;
+                return (null, true);
             int n = await _pendingRead.ConfigureAwait(false);
             _pendingRead = null;
-            if (n <= 0) return null;
+            if (n <= 0) return (null, false);
             var result = new byte[n];
             Array.Copy(_readBuffer, result, n);
-            return result;
+            return (result, false);
         }
         catch (Exception ex)
         {
@@ -501,7 +504,7 @@ public sealed class HidDeviceHandle : IDisposable
             if (Utils.Log.IsEnabled(Utils.LogLevel.Debug))
                 Utils.Log.Debug($"ReadInput 失败: {ex.Message}");
             _pendingRead = null;
-            return null;
+            return (null, false);
         }
     }
 

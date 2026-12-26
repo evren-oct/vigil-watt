@@ -24,6 +24,8 @@
     <EmbeddedResource Include="Plugins\Flydigi\flydigi-catalog.json" />
     <EmbeddedResource Include="Plugins\Atk\atk-catalog.json" />
     <EmbeddedResource Include="Plugins\Aula\aula-catalog.json" />
+    <EmbeddedResource Include="Plugins\Dareu\dareu-catalog.json" />
+    <EmbeddedResource Include="Plugins\Dareu\specs\dareu.protocols.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\betop-catalog.json" />
     <EmbeddedResource Include="Plugins\Betop\specs\betop.protocols.json" />

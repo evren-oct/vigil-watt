@@ -1,0 +1,41 @@
+{
+  "version": "2026-12-26",
+  "brand": "Dareu",
+  "devices": [
+    {
+      "vid": "0x260D",
+      "pid": "0x1117",
+      "model": "A950 PRO Mg",
+      "kind": "mouse",
+      "protocol": "jm"
+    },
+    {
+      "vid": "0x260D",
+      "pid": "0x1196",
+      "model": "A950 Wing",
+      "kind": "mouse",
+      "protocol": "jm"
+    }
+  ],
+  "jmInput": {
+    "serviceSpec": "jm-service",
+    "size": 17,
+    "stagePrefix": "080800000204",
+    "ratePrefix": "080800000002",
+    "pairSum": 85,
+    "maxStages": 5,
+    "rateCodes": {
+      "8": 125,
+      "4": 250,
+      "2": 500,
+      "1": 1000,
+      "16": 2000,
+      "32": 4000,
+      "64": 8000
+    },
+    "maxHzByPid": {
+      "1117": 1000,
+      "1196": 8000
+    }
+  }
+}

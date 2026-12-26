@@ -37,6 +37,7 @@
 | 迈从 MCHOSE | G87 V3 | `3837:1015` + 自报 `2029/202A` | `keyboard-v3`，flags `0x03` | 贡献者真机（PR #138） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | G98 V3 | `3837:1015` + 自报 `2025/2026` | `keyboard-v3`，flags `0x01` | 贡献者真机（PR #121） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | K87 V3 | `3837:1015` + 自报 `2023/2024` | `keyboard-v3`，flags 待定 | candidate；缺真机 | 关 | [mchose.md](brands/mchose.md) §8 |
+| 达尔优 Dareu | A950 PRO Mg / Wing | `260D:1117/1196` | jm | 电量、充电、档位和回报率待验证 | 关 | [dareu.md](brands/dareu.md) |
 | 迈从 MCHOSE | 0x1017（待确认） | `3837:1017` | 未确认 | candidate；不假定与 0x1015 并存 | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-v9-pro.md](devices/mchose-v9-pro.md) |
 | 迈从 MCHOSE | X9 耳机 | `3837:6045` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-x9.md](devices/mchose-x9.md) |

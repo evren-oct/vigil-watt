@@ -60,4 +60,39 @@ public sealed class HyperXTelemetryTests
         frame[2] = 255;
         Assert.Null(FrameReader.Read(spec.Passive!, frame));
     }
+
+    [Fact]
+    public void LiveRecordingRequiresCorrectSlotAndEnabledPhysicalStage()
+    {
+        var request = new byte[64];
+        var reply = new byte[64];
+        Convert.FromHexString("320200").CopyTo(request, 0);
+        Convert.FromHexString("3302101504").CopyTo(reply, 0);
+        reply[25] = 7;
+        reply[26] = 2;
+        var result = HasteTableRecording.Decode(request, reply);
+        Assert.Equal(26000, result?.Dpi);
+        Assert.Equal(3, result?.Level);
+        Assert.Equal(3, result?.Count);
+        Assert.Equal(500, result?.RateHz);
+        Assert.Null(HasteTableRecording.Decode(request, reply[..^1]));
+        Assert.Null(HasteTableRecording.Decode(request[..^1], reply));
+        request[2] = 1;
+        Assert.Null(HasteTableRecording.Decode(request, reply));
+        request[2] = 0;
+        request[^1] = 1;
+        Assert.Null(HasteTableRecording.Decode(request, reply));
+        request[^1] = 0;
+        foreach (var index in new[] { 0, 1, 2, 3, 4, 25 })
+        {
+            var bad = (byte[])reply.Clone();
+            bad[index] = 255;
+            Assert.Null(HasteTableRecording.Decode(request, bad));
+        }
+        reply[4] = 1;
+        Assert.Null(HasteTableRecording.Decode(request, reply));
+        reply[4] = 0;
+        reply[3] = 0;
+        Assert.Null(HasteTableRecording.Decode(request, reply));
+    }
 }

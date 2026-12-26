@@ -18,5 +18,13 @@
     "minDpi": 50,
     "maxDpi": 24000,
     "step": 50
+  },
+  "legacyKeyboard": {
+    "vid": "0x3151",
+    "pid": "0x4011",
+    "usagePage": 65535,
+    "usage": 2,
+    "featureLength": 65,
+    "protocol": "royuan-f7"
   }
 }

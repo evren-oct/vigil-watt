@@ -32,7 +32,7 @@ public sealed class AjazzTelemetryTests
             Assert.False(AjazzPlugin.CanQueryKeyboard(info, operation));
         Assert.True(AjazzPlugin.CanQueryKeyboard(new HidDeviceInfo
         {
-            DevicePath = "ak870", VendorId = 0x3151, ProductId = 0x4011,
+            DevicePath = @"\\?\hid#vid_3151&pid_4011&mi_02", VendorId = 0x3151, ProductId = 0x4011,
             UsagePage = 0xFFFF, Usage = 2, FeatureReportLength = 65
         }, ActiveOperation.BatteryRead));
         Assert.False(plugin.MatchesMouse(new HidDeviceInfo { DevicePath = @"\\?\hid#bluetooth" }));
@@ -90,5 +90,36 @@ public sealed class AjazzTelemetryTests
             input.AsSpan(14, 3).Fill(fill);
             Assert.False(plugin.DecodeTable(input, now).HasAny);
         }
+    }
+
+    [Fact]
+    public void KeyboardReplyNeedsOriginalUsbSessionAndLivePermission()
+    {
+        static HidDeviceInfo Keyboard(string path) => new()
+        {
+            DevicePath = path, VendorId = 0x3151, ProductId = 0x4011,
+            UsagePage = 0xFFFF, Usage = 2, FeatureReportLength = 65
+        };
+        var info = Keyboard(@"\\?\HID#VID_3151&PID_4011&MI_02#unit");
+        foreach (var operation in Enum.GetValues<ActiveOperation>())
+            Assert.Equal(operation == ActiveOperation.BatteryRead, AjazzPlugin.CanQueryKeyboard(info, operation));
+        Assert.False(AjazzPlugin.CanQueryKeyboard(
+            Keyboard(@"\\?\hid#bluetooth#vid_3151&pid_4011"), ActiveOperation.BatteryRead));
+        Assert.False(AjazzPlugin.CanQueryKeyboard(
+            Keyboard(@"\\?\hid#vid_3151&pid_4012"), ActiveOperation.BatteryRead));
+
+        using var first = new HidDeviceHandle(info, new MemoryStream());
+        using var next = new HidDeviceHandle(info, new MemoryStream());
+        bool enabled = true;
+        first.Authorize(op => enabled && AjazzPlugin.CanQueryKeyboard(info, op));
+        next.Authorize(op => AjazzPlugin.CanQueryKeyboard(info, op));
+        Assert.True(AjazzPlugin.CanConsumeReply(first, first.SessionId));
+        Assert.False(AjazzPlugin.CanConsumeReply(next, first.SessionId));
+        enabled = false;
+        Assert.False(AjazzPlugin.CanConsumeReply(first, first.SessionId));
+        first.RevokeAuthorization();
+        enabled = true;
+        Assert.False(AjazzPlugin.CanConsumeReply(first, first.SessionId));
+        Assert.True(AjazzPlugin.CanConsumeReply(next, next.SessionId));
     }
 }

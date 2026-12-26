@@ -20,27 +20,41 @@ public sealed class AjazzPlugin : BatteryPluginBase
 
     protected override bool IsCandidate(HidDeviceInfo info) => MatchesMouse(info) || IsKeyboard(info);
 
-    private static bool IsKeyboard(HidDeviceInfo info) =>
-        info.VendorId == 0x3151 && info.ProductId == 0x4011
-        && info.UsagePage == 0xFFFF && info.Usage == 2 && info.FeatureReportLength == 65;
+    private static bool IsKeyboard(HidDeviceInfo info)
+    {
+        if (info.UsagePage != Keyboard.GetProperty("usagePage").GetInt32()
+            || info.Usage != Keyboard.GetProperty("usage").GetInt32()
+            || info.FeatureReportLength != Keyboard.GetProperty("featureLength").GetInt32()
+            || !ProtocolSpecLoader.TryParseHex(Keyboard.GetProperty("vid").GetString(), out var vid)
+            || !ProtocolSpecLoader.TryParseHex(Keyboard.GetProperty("pid").GetString(), out var pid)
+            || info.VendorId != vid || info.ProductId != pid) return false;
+
+        string prefix = $@"\\?\hid#vid_{vid:X4}&pid_{pid:X4}";
+        return info.DevicePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            && (info.DevicePath.Length == prefix.Length || info.DevicePath[prefix.Length] is '&' or '#');
+    }
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
         if (MatchesMouse(handle.Info)) return _mouse.ProbeAsync(handle, false).GetAwaiter().GetResult();
         var result = Query(handle);
         return result is { Online: true } value
-            ? ("royuan-f7", value.Percent, ChargingState.Unknown) : null;
+            ? (Keyboard.GetProperty("protocol").GetString()!, value.Percent, ChargingState.Unknown) : null;
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
-        if (MatchesMouse(dev.Info) || !CanWrite(dev)) return null;
-        var result = Query(dev.Handle);
+        if (!IsKeyboard(dev.Info) || !IsCurrentStatus(dev.Status) || !CanWrite(dev)) return null;
+        var handle = dev.Handle;
+        var result = Query(handle);
+        if (!ReferenceEquals(handle, dev.Handle) || !IsCurrentStatus(dev.Status)
+            || !CanConsumeReply(handle, dev.Status.SessionId)) return null;
         if (result is not { } value)
         {
             ReportQueryFailure(dev, requestOffline: false);
             return null;
         }
+        ReportPollAnswered(dev);
         if (!value.Online)
         {
             RequestOffline(dev);
@@ -51,11 +65,14 @@ public sealed class AjazzPlugin : BatteryPluginBase
 
     private (int Percent, bool Online)? Query(HidDeviceHandle handle)
     {
-        if (!IsKeyboard(handle.Info) || !WritesEnabled || !handle.SetFeature(0, AjazzCodec.CreateStatusQuery(),
+        long session = handle.SessionId;
+        if (!CanConsumeReply(handle, session) || !handle.SetFeature(0, AjazzCodec.CreateStatusQuery(),
                 ActiveOperation.BatteryRead)) return null;
         Thread.Sleep(100);
+        if (!CanConsumeReply(handle, session)) return null;
         var report = handle.GetFeature(0, ActiveOperation.BatteryRead);
-        return report != null && AjazzCodec.TryParse(report, out int percent, out bool online)
+        return report != null && CanConsumeReply(handle, session)
+            && AjazzCodec.TryParse(report, out int percent, out bool online)
             ? (percent, online) : null;
     }
 
@@ -66,6 +83,10 @@ public sealed class AjazzPlugin : BatteryPluginBase
 
     internal static bool CanQueryKeyboard(HidDeviceInfo info, ActiveOperation operation)
         => IsKeyboard(info) && operation == ActiveOperation.BatteryRead;
+
+    internal static bool CanConsumeReply(HidDeviceHandle handle, long session) =>
+        handle.SessionId == session && IsKeyboard(handle.Info)
+        && handle.IsOperationAllowed(ActiveOperation.BatteryRead);
 
     internal static ProtocolEngine CreateReader()
     {
@@ -78,14 +99,16 @@ public sealed class AjazzPlugin : BatteryPluginBase
 
     private readonly ProtocolEngine _mouse = CreateReader();
 
-    private static readonly JsonElement Table = LoadTable();
+    private static readonly JsonElement Catalog = LoadCatalog();
+    private static readonly JsonElement Keyboard = Catalog.GetProperty("legacyKeyboard");
+    private static readonly JsonElement Table = Catalog.GetProperty("pointerTable");
 
-    private static JsonElement LoadTable()
+    private static JsonElement LoadCatalog()
     {
         using var stream = typeof(AjazzPlugin).Assembly.GetManifestResourceStream(
             "VigilWatt.Core.Plugins.Ajazz.ajazz-catalog.json")!;
         using var doc = JsonDocument.Parse(stream);
-        return doc.RootElement.GetProperty("pointerTable").Clone();
+        return doc.RootElement.Clone();
     }
 
     internal PointerTelemetry DecodeTable(byte[] input, DateTimeOffset observedAt)

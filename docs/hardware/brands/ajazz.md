@@ -25,3 +25,7 @@ OpenMouse mouse-protocol（AGPL-3.0）仅用于核对协议事实，未移植源
 档位超过总数、未知回报率、偏移 14 至 16 全零或全 FF、选中 DPI 越界或不符合步长时丢弃整次指针更新。不把厂商默认值当作设备上报。指针帧不认领、不刷新电量，先于电量到达的报告不缓存。AK870 查询路径不处理这类帧。
 
 字段语义另见 [OpenMouse NJ07 读取流程](https://github.com/OpenMouse-Project/mouse-protocol/blob/a83006e23eaefc21c0abdbcbaaff031ecf49bd90/src/drivers/ajazz/hid.ts)，许可同上。外部资料引用固件 2.0.1，仍需 Windows 真机复核报告号和各档位。
+
+## AK870 查询隔离
+
+保留旧键盘 F7 电量查询，要求 USB HID 路径与枚举 VID、PID 一致。仅允许键盘状态集合的 BatteryRead。发起前、等待后及消费应答时复检原句柄会话和即时授权，原生调用仍通过统一闸门。撤权或换句柄时丢弃旧结果。有效应答先清零退避，只有协议明确报告休眠才请求离线。鼠标无主动操作许可。

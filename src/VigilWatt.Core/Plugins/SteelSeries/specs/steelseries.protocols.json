@@ -76,74 +76,14 @@
       }
     },
     "aerox3-gen1-2": {
-      "kind": "mouse",
-      "pollable": false,
-      "probeWindowMs": 1200,
-      "interface": {
-        "usagePage": 65472,
-        "usage": 1,
-        "inputLength": 65,
-        "outputLength": 65
-      },
+      "extends": "aerox3-gen1-1",
       "passive": {
-        "tryOffsets": [
-          0
-        ],
-        "reportId": [
-          0
-        ],
-        "length": 65,
-        "requirePercent": true,
-        "validPercent": {
-          "min": 0,
-          "max": 100
-        },
         "prefix": [
           {
             "offset": 1,
             "value": 210
           }
-        ],
-        "fields": {
-          "percent": {
-            "offset": 2,
-            "type": "u8",
-            "mask": 127,
-            "map": {
-              "1": 0,
-              "2": 5,
-              "3": 10,
-              "4": 15,
-              "5": 20,
-              "6": 25,
-              "7": 30,
-              "8": 35,
-              "9": 40,
-              "10": 45,
-              "11": 50,
-              "12": 55,
-              "13": 60,
-              "14": 65,
-              "15": 70,
-              "16": 75,
-              "17": 80,
-              "18": 85,
-              "19": 90,
-              "20": 95,
-              "21": 100
-            }
-          },
-          "charge": {
-            "offset": 2,
-            "type": "u8",
-            "mask": 128,
-            "map": {
-              "0": "discharging",
-              "128": "charging"
-            },
-            "onMiss": "unknown"
-          }
-        }
+        ]
       }
     }
   }

@@ -16,3 +16,9 @@
 - [src/drivers/steelseries/aerox3-wireless-hid.ts](https://github.com/OpenMouse-Project/mouse-protocol/blob/a83006e23eaefc21c0abdbcbaaff031ecf49bd90/src/drivers/steelseries/aerox3-wireless-hid.ts)
 
 OpenMouse mouse-protocol（AGPL-3.0）仅用于核对协议事实，未移植源码或打包第三方资源。未独立核验厂商线上脚本。
+
+## 空电量与无效码
+
+两个 PID 共用分级表，接收器只覆盖回显字节。低七位 01 代表 0%，00 和大于 21 的码无效。仅此目录中匹配的接口按规格放宽读数下限，仍沿用突变过滤。首次认领和持续监听应一致。未从设备缓存或驱动默认值填入 DPI、档位或回报率。
+
+[外部协议说明](https://github.com/flozz/rivalcfg/blob/189ff05f4022d58b9bac5cf388ad4a4b4892fc7f/rivalcfg/devices/aerox3_wireless_wired.py) 支持一基换算，零电量边界未取得真机样本。回归用例覆盖两个回显各 256 种状态字节，并用只读内存流模拟错回显、无效码和充电首档连续到达。拔出及停用时清理协议缓存。

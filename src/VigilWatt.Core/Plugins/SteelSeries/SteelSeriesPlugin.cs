@@ -37,8 +37,30 @@ public sealed class SteelSeriesPlugin : BatteryPluginBase
         info.DevicePath.StartsWith(@"\\?\hid#vid_", StringComparison.OrdinalIgnoreCase)
         && _mouse.Matches(info);
 
+    // 一基电量码的首档是有效的空电量，非法码已由规格拦截。
+    protected override int MinValidPercent(HidDeviceInfo info) => MinimumFor(info);
+
+    internal int MinimumFor(HidDeviceInfo info) =>
+        MatchesMouse(info) && _mouse.Resolve(info)?.Passive is { } frame
+            ? frame.MinPercent : base.MinValidPercent(info);
+
+    public override Task<IReadOnlyList<DeviceStatus>> AttachAsync(
+        IReadOnlyList<HidDeviceInfo> availableDevices, DeviceClaimRegistry claims, bool reconcile = true)
+    {
+        _mouse.Prune(availableDevices);
+        return base.AttachAsync(availableDevices, claims, reconcile);
+    }
+
+    public override void Detach()
+    {
+        base.Detach();
+        _mouse.Reset();
+    }
+
     private (int? Percent, ChargingState Charging, bool Offline)? ReadMouse(TrackedDevice dev, byte[] input)
     {
+        if (WritesRevoked || dev.NeedsReprobe || dev.Handle.IsDisposed || !IsCurrentStatus(dev.Status))
+            return null;
         var id = new DeviceRef(dev.Status.Id, dev.Info.DevicePath, dev.Info.VendorId, dev.Info.ProductId);
         if (_mouse.Parse(id, dev.Protocol, input) is not { Percent: int level } value) return null;
         if (VigilWatt.Core.Utils.Log.IsEnabled(VigilWatt.Core.Utils.LogLevel.Debug))

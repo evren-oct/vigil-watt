@@ -1,3 +1,4 @@
+using System.Text.Json;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Protocol;
@@ -33,12 +34,51 @@ public sealed class AttackSharkPlugin : BatteryPluginBase
 
     private readonly ProtocolEngine _mouse = CreateReader();
 
-    internal bool MatchesMouse(HidDeviceInfo info) =>
-        info.DevicePath.StartsWith(@"\\?\hid#vid_", StringComparison.OrdinalIgnoreCase)
-        && _mouse.Matches(info);
+    private static readonly JsonElement Events = LoadEvents();
+
+    private static JsonElement LoadEvents()
+    {
+        using var stream = typeof(AttackSharkPlugin).Assembly.GetManifestResourceStream(
+            "VigilWatt.Core.Plugins.AttackShark.attackshark-catalog.json")!;
+        using var doc = JsonDocument.Parse(stream);
+        return doc.RootElement.GetProperty("receiverEvents").Clone();
+    }
+
+    internal int? ReadStage(byte[] input)
+    {
+        var spec = _mouse.SpecOf(Events.GetProperty("stageSpec").GetString()!);
+        if (spec?.Passive is not { } frame) return null;
+        return FrameReader.Read(frame, input)?.Pointer.DpiLevel.Value;
+    }
+
+    // 只有已知异型号的有效电量事件才触发重探，损坏的帧不构成换绑证据。
+    internal bool ChangedModel(byte[] input)
+    {
+        foreach (var key in Events.GetProperty("identityGuards").EnumerateArray())
+        {
+            if (_mouse.SpecOf(key.GetString()!) is { Implementation: SpecImplementation.None } guard
+                && ReadStatus(guard, input) is { Percent: not null }) return true;
+        }
+        return false;
+    }
 
     private (int? Percent, ChargingState Charging, bool Offline)? ReadMouse(TrackedDevice dev, byte[] input)
     {
+        if (dev.NeedsReprobe || WritesRevoked || !IsCurrentStatus(dev.Status)) return null;
+        if (ChangedModel(input))
+        {
+            RequestReprobe(dev);
+            return null;
+        }
+        if (ReadStage(input) is int stage)
+        {
+            VigilWatt.Core.Utils.Log.Info($"X11 物理档位 {stage} 原始={VigilWatt.Core.Utils.Log.Hex(input)}");
+            SetPointerTelemetry(dev, new PointerTelemetry
+            {
+                DpiLevel = TelemetryValue<int>.Reported(stage, DateTimeOffset.Now),
+            });
+            return null;
+        }
         var id = new DeviceRef(dev.Status.Id, dev.Info.DevicePath, dev.Info.VendorId, dev.Info.ProductId);
         if (_mouse.Parse(id, dev.Protocol, input) is not { Percent: int level } value
             || value.Charging == ChargingState.Unknown) return null;

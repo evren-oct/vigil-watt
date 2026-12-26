@@ -22,12 +22,17 @@ public sealed class AttackSharkTelemetryTests
         {
             DevicePath = @"\\?\hid#vid_1d57&pid_" + product.ToString("X4"),
             VendorId = 0x1D57, ProductId = (ushort)product,
-            UsagePage = 0x000C, Usage = 1, InputReportLength = (ushort)length,
+            UsagePage = 0x000A, Usage = 0, InputReportLength = (ushort)length,
             OutputReportLength = 0
         };
         var info = Device(pid, 5);
         var plugin = new AttackSharkPlugin();
         Assert.True(plugin.MatchesMouse(info));
+        Assert.False(plugin.MatchesMouse(new HidDeviceInfo
+        {
+            DevicePath = info.DevicePath, VendorId = info.VendorId, ProductId = info.ProductId,
+            UsagePage = 0x000C, Usage = 1, InputReportLength = 5
+        }));
         Assert.False(plugin.MatchesMouse(new HidDeviceInfo { DevicePath = @"\\?\hid#bluetooth" }));
         Assert.False(reader.Matches(Device(0, 5)));
         Assert.False(reader.Matches(Device(pid, 4)));
@@ -55,5 +60,39 @@ public sealed class AttackSharkTelemetryTests
         Assert.Equal(ChargingState.Discharging, AttackSharkPlugin.ReadStatus(spec, frame)?.Charging);
         frame[4] = 255;
         Assert.Null(FrameReader.Read(spec.Passive!, frame));
+    }
+
+    [Theory]
+    [InlineData("0355100100", 1)]
+    [InlineData("0355100600", 6)]
+    [InlineData("0355100000", null)]
+    [InlineData("0355100700", null)]
+    [InlineData("03551001", null)]
+    [InlineData("0310100100", null)]
+    [InlineData("0355400101", null)]
+    public void OnlyValidStageEventsYieldPhysicalSlot(string hex, int? expected)
+    {
+        var plugin = new AttackSharkPlugin();
+        var reader = AttackSharkPlugin.CreateReader();
+        var input = Convert.FromHexString(hex);
+        Assert.Equal(expected, plugin.ReadStage(input));
+        if (expected.HasValue)
+            Assert.Null(AttackSharkPlugin.ReadStatus(reader.SpecOf("x11-status")!, input));
+    }
+
+    [Theory]
+    [InlineData("0310400107", true)]
+    [InlineData("038540030A", true)]
+    [InlineData("031040010B", false)]
+    [InlineData("0310400207", false)]
+    [InlineData("0310500107", false)]
+    [InlineData("03104001", false)]
+    [InlineData("0010400107", false)]
+    public void ReprobeOnlyOnValidForeignBattery(string hex, bool expected)
+    {
+        var spec = AttackSharkPlugin.CreateReader().SpecOf("x11-status")!;
+        var frame = Convert.FromHexString(hex);
+        Assert.Equal(expected, new AttackSharkPlugin().ChangedModel(frame));
+        Assert.Null(AttackSharkPlugin.ReadStatus(spec, frame));
     }
 }

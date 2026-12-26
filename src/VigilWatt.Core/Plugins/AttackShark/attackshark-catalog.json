@@ -9,5 +9,12 @@
       "kind": "mouse",
       "protocol": "x11-status"
     }
-  ]
+  ],
+  "receiverEvents": {
+    "stageSpec": "x11-stage",
+    "identityGuards": [
+      "r1-guard",
+      "x6-guard"
+    ]
+  }
 }

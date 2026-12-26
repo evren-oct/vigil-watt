@@ -1,0 +1,114 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using VigilWatt.App.Services;
+using static VigilWatt.App.Services.SystemTelemetryService;
+
+namespace VigilWatt.App.Views;
+
+/// <summary>
+/// 功 能： 显示系统遥测及可独立启用的贴片项目。
+/// 2026/12/26 21:06:00 Codex
+/// </summary>
+public sealed class SystemMonitorPage : Page
+{
+    private readonly ToggleSwitch _enabled = new() { Header = "系统监控" };
+    private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存" }
+        .Select(name => new CheckBox { Content = name, Margin = new Thickness(0, 0, 16, 0) }).ToArray();
+    private readonly TextBlock _status = new() { Opacity = .75 };
+    private readonly TextBlock[] _values = Enumerable.Range(0, 4)
+        .Select(_ => new TextBlock { Text = "—", FontSize = 22 }).ToArray();
+    private static SystemTelemetryService MonitorService => App.Services.Telemetry;
+
+    public SystemMonitorPage()
+    {
+        var panel = new StackPanel { Spacing = 16, Margin = new Thickness(28, 20, 28, 28) };
+        Content = new ScrollViewer { Content = panel };
+        panel.Children.Add(new TextBlock { Text = "系统监控", FontSize = 28 });
+        panel.Children.Add(_enabled);
+        var grid = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
+        for (int i = 0; i < 2; i++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+        string[] captions = ["↓  下载速率", "↑  上传速率", "CPU 占用率", "物理内存占用率"];
+        for (int i = 0; i < captions.Length; i++)
+        {
+            var card = new StackPanel { Padding = new Thickness(16), Spacing = 6,
+                CornerRadius = new CornerRadius(8),
+                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] };
+            card.Children.Add(new TextBlock { Text = captions[i], Opacity = .75 });
+            card.Children.Add(_values[i]);
+            Grid.SetRow(card, i / 2);
+            Grid.SetColumn(card, i % 2);
+            grid.Children.Add(card);
+        }
+        panel.Children.Add(grid);
+        panel.Children.Add(new TextBlock { Text = "任务栏显示项目", FontSize = 17 });
+        var items = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var choice in _choices) items.Children.Add(choice);
+        panel.Children.Add(items);
+        var apply = new Button { Content = "应用设置" };
+        apply.Click += Apply;
+        panel.Children.Add(apply);
+        panel.Children.Add(_status);
+        Loaded += (_, _) =>
+        {
+            var s = App.Services.Settings;
+            _enabled.IsOn = s.SystemMonitorEnabled;
+            for (int i = 0; i < _choices.Length; i++) _choices[i].IsChecked = (s.MonitorItems & (1 << i)) != 0;
+            MonitorService.Changed += Refresh;
+            App.Services.MainWindow!.AppWindow.Changed += VisibilityChanged;
+            MonitorService.ShowPage(App.Services.MainWindow!.AppWindow.IsVisible);
+            Refresh();
+        };
+        Unloaded += (_, _) =>
+        {
+            MonitorService.Changed -= Refresh;
+            App.Services.MainWindow!.AppWindow.Changed -= VisibilityChanged;
+            MonitorService.ShowPage(false);
+        };
+    }
+
+    private void VisibilityChanged(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowChangedEventArgs args)
+        => MonitorService.ShowPage(sender.IsVisible);
+
+    private void Apply(object sender, RoutedEventArgs args)
+    {
+        var services = App.Services;
+        var s = services.Settings;
+        var old = (s.SystemMonitorEnabled, s.MonitorItems);
+        s.SystemMonitorEnabled = _enabled.IsOn;
+        s.MonitorItems = 0;
+        for (int i = 0; i < _choices.Length; i++)
+            if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
+        if (!s.Save())
+        {
+            (s.SystemMonitorEnabled, s.MonitorItems) = old;
+            _status.Text = "保存失败，仍使用此前的设置";
+            return;
+        }
+        MonitorService.Apply();
+        if (s.ShowTaskbarPill)
+        {
+            services.TaskbarBattery ??= new TaskbarPillManager();
+            services.TaskbarBattery.RefreshFromSettings();
+        }
+        else
+        {
+            services.TaskbarBattery?.Dispose();
+            services.TaskbarBattery = null;
+        }
+    }
+
+    private void Refresh()
+    {
+        var sample = MonitorService.Latest;
+        _values[0].Text = Rate(sample?.Download);
+        _values[1].Text = Rate(sample?.Upload);
+        _values[2].Text = Percent(sample?.CpuPercent);
+        _values[3].Text = Percent(sample?.MemoryPercent);
+        _status.Text = !App.Services.Settings.SystemMonitorEnabled ? "监控已关闭" :
+            sample == null ? "等待读数" : $"更新于 {sample.At.ToLocalTime():HH:mm:ss}   ·   以太网与 Wi-Fi";
+    }
+}

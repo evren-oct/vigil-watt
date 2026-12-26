@@ -56,7 +56,7 @@ public static class TaskbarPillRenderer
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
         IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
-        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits)
+        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits, string[] metrics, int budget)
     {
         using var percentFont = new Gdi.Font("Microsoft YaHei UI", (float)(PercentFontSize * scale), Gdi.FontStyle.Bold, Gdi.GraphicsUnit.Pixel);
         using var plainFont = new Gdi.Font("Microsoft YaHei UI", (float)(EmptyFontSize * scale), Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
@@ -65,6 +65,19 @@ public static class TaskbarPillRenderer
         sf.LineAlignment = Gdi.StringAlignment.Center;
 
         var pieces = BuildPieces(devices, overflowNames, scale, percentFont, plainFont, sf, out float contentW);
+        if (metrics.Length > 0 && devices.Count == 0)
+        {
+            pieces.Clear();
+            contentW = 0;
+        }
+        var cells = new List<HitChip>();
+        foreach (var metric in metrics)
+        {
+            int cell = (int)Math.Ceiling((metric.Contains('%') || metric.StartsWith("CPU") || metric.StartsWith("RAM") ? 76 : 106) * scale);
+            if (contentW > 0 && contentW + cell > budget) break;
+            cells.Add(new HitChip(":sys:" + cells.Count, metric, (int)(PadH * scale + contentW), cell));
+            contentW += cell;
+        }
         int width = (int)Math.Ceiling(contentW + PadH * 2 * scale) + SlackPx;
         var bmp = new Gdi.Bitmap(width, heightPx, GdiImaging.PixelFormat.Format32bppPArgb);
 
@@ -75,11 +88,16 @@ public static class TaskbarPillRenderer
             g.Clear(Gdi.Color.Transparent);
             using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
                 g.FillRectangle(hit, 0, 0, width, heightPx);
+            using var brush = new Gdi.SolidBrush(skin.Text);
+            foreach (var cell in cells)
+                g.DrawString(cell.Tip, plainFont, brush, new Gdi.RectangleF(cell.X + 3, 0, cell.Width - 3, heightPx), sf);
             DrawPieces(g, pieces, iconKeys, skin, heightPx, scale, percentFont, plainFont, sf);
         }
 
-        widthPx = Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
-        hits = BuildHits(pieces, scale, remainingTimeEstimates);
+        widthPx = cells.Count > 0 ? width : Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
+        var allHits = BuildHits(pieces, scale, remainingTimeEstimates);
+        allHits.AddRange(cells);
+        hits = allHits;
         return bmp;
     }
 

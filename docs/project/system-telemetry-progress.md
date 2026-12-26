@@ -1,6 +1,6 @@
 # 系统监控开发进度
 
-PR #157，已提交分支专用 Windows CI。A 部分完成，SystemSampler 和算法测试待 CI。网卡目前由 NetworkInterface 读取，需补物理口过滤、异常隔离与休眠处理，再接调度、页面、设置和贴片。B/C/D 未完成。仅操作 feat/system-telemetry，分批保存，勿合并。
+PR #157。A 已接采集、系统页面和贴片初版，等待 CI；B/C/D 未完成。待补物理网卡筛选、休眠恢复、任务栏排序、设置入口与实机回归。
 
 # VigilWatt 系统监控实施方案
 

@@ -84,7 +84,7 @@ public sealed class TaskbarPillManager : IDisposable
         if (_disposed) return;
 
         var settings = App.Services.Settings;
-        if (!settings.TaskbarBatteryEnabled)
+        if (!settings.ShowTaskbarPill)
         {
             Detach();
             return;

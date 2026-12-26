@@ -78,6 +78,9 @@
                         <FontIcon Glyph="&#xEA34;" FontFamily="{StaticResource TablerIconFont}" FontSize="18" />
                     </muxc:NavigationViewItem.Icon>
                 </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem Content="系统监控" Tag="system">
+                    <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;"/></muxc:NavigationViewItem.Icon>
+                </muxc:NavigationViewItem>
                 <muxc:NavigationViewItem Content="历史统计" Tag="stats">
                     <muxc:NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xEA59;" FontFamily="{StaticResource TablerIconFont}" FontSize="18" />

@@ -13,6 +13,7 @@ namespace VigilWatt.App;
 /// <summary>应用级服务容器。</summary>
 public sealed class AppServices : IDisposable
 {
+    public SystemTelemetryService Telemetry { get; } = new();
     public AppSettings Settings { get; }
     public HistoryStore History { get; }
     public DeviceManager Manager { get; }
@@ -53,6 +54,7 @@ public sealed class AppServices : IDisposable
         if (_disposed) return;
         _disposed = true;
         // 逐个兜底：释放 HID 句柄 / Timer / SQLite 连接。任一项失败不能连累其余（CR-07）。
+        try { Telemetry.Dispose(); } catch (Exception ex) { Log.Warn(ex.Message); }
         try { DeviceImages.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceImageService 释放失败: {ex.Message}"); }
         try { Views.CapturePage.DisposeActive(); } catch (Exception ex) { Log.Warn($"采集会话释放失败: {ex.Message}"); }
         try { Manager.Dispose(); } catch (Exception ex) { Log.Warn($"DeviceManager 释放失败: {ex.Message}"); }
@@ -215,7 +217,8 @@ public partial class App : Application
             Services.Widget.Activate();
         }
 
-        if (Services.Settings.TaskbarBatteryEnabled)
+        Services.Telemetry.Apply();
+        if (Services.Settings.ShowTaskbarPill)
         {
             Services.TaskbarBattery = new TaskbarPillManager();
         }

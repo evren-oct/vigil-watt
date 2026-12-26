@@ -181,6 +181,7 @@ public sealed partial class MainWindow : Window
         var page = tag switch
         {
             "devices" => typeof(DevicesPage),
+            "system" => typeof(SystemMonitorPage),
             "stats" => typeof(StatsPage),
             "history" => typeof(HistoryPage),
             "capture" => typeof(CapturePage),

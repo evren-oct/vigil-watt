@@ -4,6 +4,8 @@ on:
     branches: [feat/system-telemetry]
 permissions:
   contents: read
+env:
+  PYTHONUTF8: "1"
 jobs:
   check:
     runs-on: windows-2022

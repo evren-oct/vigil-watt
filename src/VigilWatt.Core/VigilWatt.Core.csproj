@@ -18,6 +18,8 @@
   <ItemGroup>
     <EmbeddedResource Include="DeviceIcons\device-icons.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-mice.json" />
+    <EmbeddedResource Include="Plugins\Corsair\corsair-catalog.json" />
+    <EmbeddedResource Include="Plugins\Corsair\specs\corsair.protocols.json" />
     <EmbeddedResource Include="Plugins\Ausdom\ausdom-catalog.json" />
     <EmbeddedResource Include="Plugins\Ksnake\ksnake-catalog.json" />
     <EmbeddedResource Include="Plugins\Langtu\langtu-catalog.json" />

@@ -1,0 +1,18 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0x1B1C"
+  ],
+  "protocols": {
+    "bragi-get": {
+      "kind": "mouse",
+      "implementation": "none",
+      "interface": {
+        "usagePage": 65346,
+        "usage": 1,
+        "inputLength": 65,
+        "outputLength": 65
+      }
+    }
+  }
+}

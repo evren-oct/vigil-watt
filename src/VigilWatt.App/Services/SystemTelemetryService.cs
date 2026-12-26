@@ -21,6 +21,11 @@ public sealed class SystemTelemetryService : IDisposable
     private long _nextGpu;
     public Dictionary<string, double> Cards { get; private set; } = new();
     public double? BusyGpu => Cards.Values.Select(v => (double?)v).Max();
+    private CancellationTokenSource _cancel = new();
+    private long _nextSensors;
+    private bool _readingSensors;
+    public SensorReader.Reading[] Sensors { get; private set; } = [];
+    public string SensorStatus { get; private set; } = "";
     private bool _page, _busy, _disposed;
     private int _generation;
     private string _lastText = "";
@@ -47,6 +52,12 @@ public sealed class SystemTelemetryService : IDisposable
     {
         if (_disposed) return;
         _generation++;
+        _cancel.Cancel();
+        _cancel.Dispose();
+        _cancel = new();
+        _nextSensors = 0;
+        Sensors = [];
+        SensorStatus = "";
         var previous = _gpu;
         _gpu = new();
         if (!_readingGpu) _ = Task.Run(previous.Dispose);
@@ -77,6 +88,9 @@ public sealed class SystemTelemetryService : IDisposable
         var enabled = Options.SystemMonitorEnabled;
         var record = enabled && Options.RecordTraffic;
         var interval = _timer.Interval;
+        if (enabled && Options.SensorsEnabled && (_page || (Options.MonitorItems & 960) != 0)
+            && !_readingSensors && Environment.TickCount64 >= _nextSensors)
+            ReadSensors(generation, _cancel.Token);
         if (enabled && (_page || (Options.MonitorItems & 16) != 0) &&
             !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
         var mask = (_page ? 15 : Options.MonitorItems) | (record ? 3 : 0);
@@ -131,6 +145,28 @@ public sealed class SystemTelemetryService : IDisposable
         if (!_disposed && generation == _generation) Publish();
     }
 
+    private async void ReadSensors(int generation, CancellationToken token)
+    {
+        _readingSensors = true;
+        _nextSensors = Environment.TickCount64 + 5000;
+        try
+        {
+            var values = await SensorReader.ReadAsync(token);
+            if (_disposed || generation != _generation) return;
+            Sensors = values;
+            SensorStatus = values.Length == 0 ? "无匹配的温度或功耗读数" : $"LibreHardwareMonitor · 获取于 {DateTime.Now:HH:mm:ss}";
+        }
+        catch (Exception)
+        {
+            if (_disposed || generation != _generation) return;
+            Sensors = [];
+            SensorStatus = "本机传感器服务不可用或数据格式不匹配";
+            _nextSensors = Environment.TickCount64 + 30000;
+        }
+        finally { _readingSensors = false; }
+        Publish();
+    }
+
     private async void ReadGpu(GpuMeter meter, int generation)
     {
         _readingGpu = true;
@@ -180,12 +216,34 @@ public sealed class SystemTelemetryService : IDisposable
         if ((mask & 4) != 0) items.Add("CPU " + Percent(Latest?.CpuPercent));
         if ((mask & 8) != 0) items.Add("RAM " + Percent(Latest?.MemoryPercent));
         if ((mask & 16) != 0) items.Add("GPU " + Percent(BusyGpu));
+        if ((mask & 32) != 0 && Options.RecordTraffic)
+        {
+            string today = History.TryGetValue(DateOnly.FromDateTime(DateTime.Today), out var total)
+                ? Rate((double)total.Rx + total.Tx).Replace("/s", "") : "—";
+            items.Add("今日 " + today);
+        }
+        if (Options.SensorsEnabled)
+        {
+            AddSensor(64, "CPU", false);
+            AddSensor(128, "GPU", false);
+            AddSensor(256, "CPU", true);
+            AddSensor(512, "GPU", true);
+        }
         return items.ToArray();
+
+        void AddSensor(int flag, string device, bool power)
+        {
+            if ((mask & flag) == 0) return;
+            var matches = Sensors.Where(x => x.Device == device && x.Power == power).ToArray();
+            items.Add(device + " " + (matches.Length == 1 ? matches[0].Display : power ? "— W" : "— °C"));
+        }
     }
 
     public void Dispose()
     {
         _disposed = true;
+        _cancel.Cancel();
+        _cancel.Dispose();
         _ = Task.Run(_gpu.Dispose);
         _timer.Stop();
         _timer.Tick -= Tick;

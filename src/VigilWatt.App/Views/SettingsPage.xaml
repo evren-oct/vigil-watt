@@ -399,6 +399,7 @@
                     </Border>
                 </Expander>
 
+                <Button Content="系统监控 · 采集、流量记录与任务栏显示" Click="OpenSystemMonitor" />
                 <!-- 任务栏 -->
                 <Expander x:Name="TaskbarGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
                           Expanding="Group_Expanding" Collapsed="Group_Collapsed">
@@ -418,7 +419,7 @@
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
                                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="任务栏电量贴片" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="外设电量贴片" Style="{StaticResource RowTitleStyle}" />
                                     <TextBlock Text="在任务栏里（系统托盘左边）钉一条电量胶囊，按住可沿任务栏拖动（可在下方锁定）；本机电量不参与（系统已有电池图标）"
                                                Style="{StaticResource RowDescStyle}" MaxWidth="460" />
                                 </StackPanel>

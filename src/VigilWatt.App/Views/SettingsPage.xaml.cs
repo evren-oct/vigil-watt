@@ -37,6 +37,9 @@ public sealed partial class SettingsPage : Page
     private Windows.UI.Text.FontWeight _previousTitleWeight;
     private SolidColorBrush? _titleHighlightBrush;
 
+    private void OpenSystemMonitor(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+        => App.Services.MainWindow?.SelectMenu("system");
+
     public SettingsPage()
     {
         InitializeComponent();

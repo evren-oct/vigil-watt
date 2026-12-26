@@ -15,7 +15,9 @@ public sealed class SystemMonitorPage : Page
     private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
     private readonly TextBlock _totals = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存", "GPU" }
+    private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 需要本机 LibreHardwareMonitor 服务 (127.0.0.1:8085)" };
+    private readonly TextBlock _sensors = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存", "GPU", "今日", "CPU 温度", "GPU 温度", "CPU 功耗", "GPU 功耗" }
         .Select(name => new CheckBox { Content = name, Margin = new Thickness(0, 0, 16, 0) }).ToArray();
     private readonly TextBlock _gpu = new() { TextWrapping = TextWrapping.Wrap, FontSize = 16 };
     private readonly TextBlock _status = new() { Opacity = .75 };
@@ -49,13 +51,18 @@ public sealed class SystemMonitorPage : Page
         }
         panel.Children.Add(grid);
         panel.Children.Add(_gpu);
+        panel.Children.Add(_advanced);
+        panel.Children.Add(_sensors);
         panel.Children.Add(_record);
         panel.Children.Add(_totals);
         panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
         panel.Children.Add(new TextBlock { Text = "任务栏显示项目", FontSize = 17 });
-        var items = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var choice in _choices) items.Children.Add(choice);
-        panel.Children.Add(items);
+        foreach (var group in _choices.Chunk(3))
+        {
+            var items = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (var choice in group) items.Children.Add(choice);
+            panel.Children.Add(items);
+        }
         var apply = new Button { Content = "应用设置" };
         apply.Click += Apply;
         panel.Children.Add(apply);
@@ -64,6 +71,7 @@ public sealed class SystemMonitorPage : Page
         {
             var s = App.Services.Settings;
             _record.IsOn = s.RecordTraffic;
+            _advanced.IsOn = s.SensorsEnabled;
             _enabled.IsOn = s.SystemMonitorEnabled;
             for (int i = 0; i < _choices.Length; i++) _choices[i].IsChecked = (s.MonitorItems & (1 << i)) != 0;
             MonitorService.Changed += Refresh;
@@ -86,7 +94,8 @@ public sealed class SystemMonitorPage : Page
     {
         var services = App.Services;
         var s = services.Settings;
-        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic);
+        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled);
+        s.SensorsEnabled = _advanced.IsOn;
         s.RecordTraffic = _record.IsOn;
         s.SystemMonitorEnabled = _enabled.IsOn;
         s.MonitorItems = 0;
@@ -94,7 +103,7 @@ public sealed class SystemMonitorPage : Page
             if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
         if (!s.Save())
         {
-            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic) = old;
+            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic, s.SensorsEnabled) = old;
             _status.Text = "保存失败，仍使用此前的设置";
             return;
         }
@@ -113,6 +122,8 @@ public sealed class SystemMonitorPage : Page
 
     private void Refresh()
     {
+        _sensors.Text = string.Join("\n", MonitorService.Sensors.Select(x => $"{x.Label}    {x.Display}    ·    {x.Id}")
+            .Prepend(MonitorService.SensorStatus));
         _gpu.Text = MonitorService.Cards.Count == 0 ? "GPU   —   等待有效的引擎计数器" :
             string.Join("\n", MonitorService.Cards.Select(x => $"GPU   {Percent(x.Value)}    ·    {x.Key}"));
         var today = DateOnly.FromDateTime(DateTime.Now);

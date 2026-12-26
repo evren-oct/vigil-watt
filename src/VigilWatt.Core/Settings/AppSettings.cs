@@ -15,10 +15,11 @@ namespace VigilWatt.Core.Settings;
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     public bool SystemMonitorEnabled { get; set; }
+    public bool SensorsEnabled { get; set; }
     public bool RecordTraffic { get; set; }
     public int MonitorItems { get; set; }
     [JsonIgnore]
-    public bool ShowTaskbarPill => TaskbarBatteryEnabled || (SystemMonitorEnabled && (MonitorItems & 31) != 0);
+    public bool ShowTaskbarPill => TaskbarBatteryEnabled || (SystemMonitorEnabled && (MonitorItems & (31 | (RecordTraffic ? 32 : 0) | (SensorsEnabled ? 960 : 0))) != 0);
 
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;

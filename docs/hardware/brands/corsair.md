@@ -15,3 +15,9 @@
 - [src/corsair/bragi.ts](https://github.com/OpenMouse-Project/mouse-protocol/blob/a83006e23eaefc21c0abdbcbaaff031ecf49bd90/src/corsair/bragi.ts)
 
 OpenMouse mouse-protocol（AGPL-3.0）仅用于核对协议事实，未移植源码或打包第三方资源。未独立核验厂商线上脚本。
+
+## 直连属性录制
+
+[同型号的有线与接收器属性记录](https://github.com/OpenMouse-Project/mouse-protocol/blob/a83006e23eaefc21c0abdbcbaaff031ecf49bd90/captures/corsair-scimitar-elite-wireless-se/sweeps.txt) 包含状态码及回复字节 3 到 6。按无符号小端 32 位读完整值，不能截断高位。只解码 2B22 直连槽 0 的已配对样本。测试用零填充恢复未展示的尾部，未把它作为原始全帧。
+
+属性 01 记录值 4，对应设置 1000 Hz。码表取自 Bragi 通用协议，不推断本机支持全部速率。4F 的原始值为 0，按五个物理槽保留零基索引，具体含义尚未与 iCUE 比对。1F、21、22 返回状态 5，不从板载配置推算生效 DPI。接收器、未知属性、错误状态、非零请求填充和缺少配对上下文的孤立应答均不在接入范围。

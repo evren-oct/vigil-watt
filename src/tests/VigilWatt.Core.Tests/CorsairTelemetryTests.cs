@@ -36,4 +36,35 @@ public sealed class CorsairTelemetryTests
         Assert.Null(BragiRecording.Decode(level, Body("000200E903"), state, charging));
         Assert.Null(BragiRecording.Decode(level, Body("0002010C03"), state, charging));
     }
+
+    [Fact]
+    public void WiredSweepRejectsWrongPropertyReceiverAndUnsupportedStatus()
+    {
+        var rate = Body("080201");
+        var stage = Body("08024F");
+        var response = Body("00020004");
+        Assert.Equal(1000, BragiRecording.RateHz(rate, response));
+        Assert.Equal(0, BragiRecording.StageIndex(stage, Body("00020000")));
+        Assert.Null(BragiRecording.StageIndex(rate, response));
+        Assert.Null(BragiRecording.RateHz(stage, response));
+        Assert.Null(BragiRecording.RateHz(Body("090201"), Body("01020004")));
+        Assert.Null(BragiRecording.RateHz(rate, Body("00020504")));
+        Assert.Null(BragiRecording.RateHz(rate, Body("00020008")));
+        Assert.Null(BragiRecording.StageIndex(stage, Body("00020005")));
+        Assert.Null(BragiRecording.StageIndex(stage, Body("00020000000100")));
+        Assert.Null(BragiRecording.RateHz(rate, Body("00020004000080")));
+        Assert.Null(BragiRecording.RateHz(rate, response[..^1]));
+        rate[^1] = 1;
+        Assert.Null(BragiRecording.RateHz(rate, response));
+    }
+
+    [Fact]
+    public void NeverTruncateUpperPropertyBytes()
+    {
+        var level = Body("08020F");
+        var state = Body("080210");
+        Assert.Null(BragiRecording.Decode(level, Body("0002000C030100"), state, Body("00020001")));
+        var parsed = BragiRecording.Decode(level, Body("0002000C03"), state, Body("00020001000100"));
+        Assert.Equal(ChargingState.Unknown, parsed?.Charging);
+    }
 }

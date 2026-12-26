@@ -28,7 +28,8 @@ internal static class BragiRecording
         if (request.Length != length || reply.Length != length || !request.StartsWith(expected)
             || request[expected.Length..].IndexOfAnyExcept((byte)0) >= 0 || !reply.StartsWith(prefix))
             return null;
-        return BinaryPrimitives.ReadUInt16LittleEndian(reply[Format.GetProperty("valueOffset").GetInt32()..]);
+        uint value = BinaryPrimitives.ReadUInt32LittleEndian(reply[Format.GetProperty("valueOffset").GetInt32()..]);
+        return value <= int.MaxValue ? (int)value : null;
     }
 
     internal static (int Percent, ChargingState Charging)? Decode(
@@ -42,5 +43,19 @@ internal static class BragiRecording
         var state = Format.GetProperty("states").TryGetProperty(code.ToString(), out var label)
             ? Enum.Parse<ChargingState>(label.GetString()!) : ChargingState.Unknown;
         return ((raw + scale / 2) / scale, state);
+    }
+
+    internal static int? RateHz(ReadOnlySpan<byte> request, ReadOnlySpan<byte> reply)
+    {
+        if (Value(request, reply, "rateRequest") is not int code) return null;
+        return Format.GetProperty("rates").TryGetProperty(
+            code.ToString(System.Globalization.CultureInfo.InvariantCulture), out var rate)
+            ? rate.GetInt32() : null;
+    }
+
+    internal static int? StageIndex(ReadOnlySpan<byte> request, ReadOnlySpan<byte> reply)
+    {
+        var index = Value(request, reply, "stageRequest");
+        return index < Format.GetProperty("stageSlots").GetInt32() ? index : null;
     }
 }

@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-26",
+  "brand": "Dareu",
+  "devices": [
+    {
+      "vid": "0x260D",
+      "pid": "0x1117",
+      "model": "A950 PRO Mg",
+      "kind": "mouse",
+      "protocol": "jm"
+    },
+    {
+      "vid": "0x260D",
+      "pid": "0x1196",
+      "model": "A950 Wing",
+      "kind": "mouse",
+      "protocol": "jm"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0x260D"
+  ],
+  "protocols": {
+    "jm": {
+      "kind": "mouse",
+      "pollable": false,
+      "probeWindowMs": 1200,
+      "interface": {
+        "usagePage": 65282,
+        "usage": 2,
+        "inputLength": 17,
+        "outputLength": 17
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          8
+        ],
+        "length": 17,
+        "requirePercent": true,
+        "validPercent": {
+          "min": 0,
+          "max": 100
+        },
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 4
+          }
+        ],
+        "fields": {
+          "percent": {
+            "offset": 6,
+            "type": "u8",
+            "mask": 255
+          },
+          "charge": {
+            "offset": 7,
+            "type": "u8",
+            "mask": 255,
+            "map": {
+              "1": "charging",
+              "2": "charging"
+            },
+            "onMiss": "unknown"
+          }
+        }
+      }
+    },
+    "jm-service": {
+      "kind": "mouse",
+      "implementation": "none",
+      "interface": {
+        "usagePage": 65285,
+        "usage": 0
+      }
+    }
+  }
+}

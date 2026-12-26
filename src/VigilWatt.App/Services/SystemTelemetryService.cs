@@ -13,6 +13,9 @@ public sealed class SystemTelemetryService : IDisposable
 {
     private readonly DispatcherQueueTimer _timer;
     private SystemSampler _sampler = new();
+    private readonly TrafficLedger _ledger = new(Path.Combine(AppPaths.RootDir, "traffic.db"));
+    public Dictionary<DateOnly, TrafficLedger.Total> History { get; private set; } = new();
+    public string Warning { get; private set; } = "";
     private bool _page, _busy, _disposed;
     private int _generation;
     private string _lastText = "";
@@ -43,7 +46,15 @@ public sealed class SystemTelemetryService : IDisposable
         _sampler = new();
         Latest = null;
         Publish();
-        if (!Options.SystemMonitorEnabled || (!_page && Options.MonitorItems == 0)) return;
+        var record = Options.SystemMonitorEnabled && Options.RecordTraffic;
+        if (!record) _ = Task.Run(() =>
+        {
+            lock (_ledger)
+                try { if (!_disposed) _ledger.Flush(); }
+                catch (Exception e) { Log.Warn(e.Message); }
+        });
+        if (!_page && !record && (!Options.SystemMonitorEnabled || Options.MonitorItems == 0)) return;
+        _timer.Interval = TimeSpan.FromSeconds(!_page && Options.MonitorItems == 0 ? 5 : 1);
         _timer.Start();
         Tick(_timer, null!);
     }
@@ -53,13 +64,50 @@ public sealed class SystemTelemetryService : IDisposable
         if (_busy || _disposed || !_timer.IsRunning) return;
         var generation = _generation;
         var sampler = _sampler;
-        var mask = _page ? 15 : Options.MonitorItems;
+        var enabled = Options.SystemMonitorEnabled;
+        var record = enabled && Options.RecordTraffic;
+        var interval = _timer.Interval;
+        var mask = (_page ? 15 : Options.MonitorItems) | (record ? 3 : 0);
+        bool page = _page;
         _busy = true;
         try
         {
-            var sample = await Task.Run(() => sampler.Read(TimeSpan.FromSeconds(1),
-                (mask & 3) != 0, (mask & 4) != 0, (mask & 8) != 0));
-            if (!_disposed && generation == _generation) Latest = sample;
+            var history = History;
+            string warning = "";
+            var sample = await Task.Run(() =>
+            {
+                var value = enabled ? sampler.Read(interval,
+                    (mask & 3) != 0, (mask & 4) != 0, (mask & 8) != 0) : null;
+                if (record || (page && File.Exists(Path.Combine(AppPaths.RootDir, "traffic.db"))))
+                {
+                    lock (_ledger)
+                    {
+                        if (_disposed || generation != _generation) return value;
+                        try
+                        {
+                            _ledger.Load();
+                            if (record && value != null)
+                                foreach (var item in value.Transfers) _ledger.Add(value.At.ToLocalTime(), item);
+                            history = _ledger.Days();
+                            _ledger.Flush(false);
+                            if (_ledger.Unsaved) warning = "流量尚未保存";
+                        }
+                        catch (Exception ex)
+                        {
+                            warning = "流量库不可用或未保存";
+                            Log.InfoThrottled("traffic-store", ex.Message, TimeSpan.FromMinutes(1));
+                        }
+                    }
+                }
+                return value;
+            });
+            if (!_disposed && generation == _generation)
+            {
+                Latest = sample;
+                History = history;
+                Warning = warning;
+                if (!enabled) _timer.Stop();
+            }
         }
         catch (Exception ex)
         {
@@ -107,5 +155,6 @@ public sealed class SystemTelemetryService : IDisposable
         _disposed = true;
         _timer.Stop();
         _timer.Tick -= Tick;
+        Task.Run(() => { lock (_ledger) _ledger.Dispose(); }).Wait(TimeSpan.FromSeconds(2));
     }
 }

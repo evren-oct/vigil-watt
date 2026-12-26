@@ -15,6 +15,7 @@ namespace VigilWatt.Core.Settings;
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     public bool SystemMonitorEnabled { get; set; }
+    public bool RecordTraffic { get; set; }
     public int MonitorItems { get; set; }
     [JsonIgnore]
     public bool ShowTaskbarPill => TaskbarBatteryEnabled || (SystemMonitorEnabled && (MonitorItems & 15) != 0);

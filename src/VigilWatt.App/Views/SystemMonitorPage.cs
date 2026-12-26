@@ -12,6 +12,9 @@ namespace VigilWatt.App.Views;
 public sealed class SystemMonitorPage : Page
 {
     private readonly ToggleSwitch _enabled = new() { Header = "系统监控" };
+    private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
+    private readonly TextBlock _totals = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
     private readonly CheckBox[] _choices = new[] { "下载", "上传", "CPU", "内存" }
         .Select(name => new CheckBox { Content = name, Margin = new Thickness(0, 0, 16, 0) }).ToArray();
     private readonly TextBlock _status = new() { Opacity = .75 };
@@ -44,6 +47,9 @@ public sealed class SystemMonitorPage : Page
             grid.Children.Add(card);
         }
         panel.Children.Add(grid);
+        panel.Children.Add(_record);
+        panel.Children.Add(_totals);
+        panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
         panel.Children.Add(new TextBlock { Text = "任务栏显示项目", FontSize = 17 });
         var items = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var choice in _choices) items.Children.Add(choice);
@@ -55,6 +61,7 @@ public sealed class SystemMonitorPage : Page
         Loaded += (_, _) =>
         {
             var s = App.Services.Settings;
+            _record.IsOn = s.RecordTraffic;
             _enabled.IsOn = s.SystemMonitorEnabled;
             for (int i = 0; i < _choices.Length; i++) _choices[i].IsChecked = (s.MonitorItems & (1 << i)) != 0;
             MonitorService.Changed += Refresh;
@@ -77,14 +84,15 @@ public sealed class SystemMonitorPage : Page
     {
         var services = App.Services;
         var s = services.Settings;
-        var old = (s.SystemMonitorEnabled, s.MonitorItems);
+        var old = (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic);
+        s.RecordTraffic = _record.IsOn;
         s.SystemMonitorEnabled = _enabled.IsOn;
         s.MonitorItems = 0;
         for (int i = 0; i < _choices.Length; i++)
             if (_choices[i].IsChecked == true) s.MonitorItems |= 1 << i;
         if (!s.Save())
         {
-            (s.SystemMonitorEnabled, s.MonitorItems) = old;
+            (s.SystemMonitorEnabled, s.MonitorItems, s.RecordTraffic) = old;
             _status.Text = "保存失败，仍使用此前的设置";
             return;
         }
@@ -103,6 +111,21 @@ public sealed class SystemMonitorPage : Page
 
     private void Refresh()
     {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var days = MonitorService.History;
+        static string Size(double n) => Rate(n).Replace("/s", "");
+        string Line(string name, Func<DateOnly, bool> include)
+        {
+            var values = days.Where(x => include(x.Key)).Select(x => x.Value).ToArray();
+            if (values.Length == 0) return name + "    暂无记录";
+            long rx = values.Sum(x => x.Rx), tx = values.Sum(x => x.Tx);
+            return $"{name}    ↓ {Size(rx)}    ↑ {Size(tx)}    合计 {Size((double)rx + tx)}";
+        }
+        _totals.Text = string.Join("\n", Line("今日", d => d == today),
+            Line("本月", d => d.Year == today.Year && d.Month == today.Month),
+            Line("累计", _ => true), MonitorService.Warning);
+        _days.Text = string.Join("\n", days.Keys.Where(d => d <= today && d > today.AddDays(-30))
+            .OrderDescending().Select(day => Line(day.ToString("MM-dd"), d => d == day)));
         var sample = MonitorService.Latest;
         _values[0].Text = Rate(sample?.Download);
         _values[1].Text = Rate(sample?.Upload);

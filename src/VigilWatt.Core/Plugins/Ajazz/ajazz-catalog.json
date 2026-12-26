@@ -9,5 +9,14 @@
       "kind": "mouse",
       "protocol": "nj07-v1"
     }
-  ]
+  ],
+  "pointerTable": {
+    "spec": "nj07-table",
+    "firstDpi": 13,
+    "blankOffset": 14,
+    "blankLength": 3,
+    "minDpi": 50,
+    "maxDpi": 24000,
+    "step": 50
+  }
 }

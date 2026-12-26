@@ -51,6 +51,53 @@
           }
         }
       }
+    },
+    "nj07-table": {
+      "implementation": "none",
+      "kind": "mouse",
+      "interface": {
+        "usagePage": 65281,
+        "usage": 16,
+        "inputLength": 64,
+        "outputLength": 64
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          240
+        ],
+        "length": 64,
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 14
+          }
+        ],
+        "fields": {
+          "rateHz": {
+            "offset": 10,
+            "type": "u8",
+            "mapValue": {
+              "1": 125,
+              "2": 250,
+              "3": 500,
+              "4": 1000
+            }
+          },
+          "dpiLevelCount": {
+            "offset": 11,
+            "min": 1,
+            "max": 6
+          },
+          "dpiLevel": {
+            "offset": 12,
+            "min": 1,
+            "max": 6
+          }
+        }
+      }
     }
   }
 }

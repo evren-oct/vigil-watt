@@ -56,4 +56,39 @@ public sealed class AjazzTelemetryTests
         frame[8] = 255;
         Assert.Null(FrameReader.Read(spec.Passive!, frame));
     }
+
+    [Fact]
+    public void PassiveTableSelectsActiveDpiWithoutInventingBatteryOrSecondAxis()
+    {
+        var plugin = new AjazzPlugin();
+        var input = new byte[64];
+        Convert.FromHexString("F00E").CopyTo(input, 0);
+        Convert.FromHexString("0303025802B0046009").CopyTo(input, 10);
+        var now = DateTimeOffset.UtcNow;
+        var pointer = plugin.DecodeTable(input, now);
+        Assert.Equal(1200, pointer.DpiX.Value);
+        Assert.False(pointer.DpiY.HasValue);
+        Assert.Equal(2, pointer.DpiLevel.Value);
+        Assert.Equal(3, pointer.DpiLevelCount.Value);
+        Assert.Equal(500, pointer.ReportRateSettingHz.Value);
+        Assert.Equal(now, pointer.DpiX.ObservedAt);
+        Assert.Equal(now, pointer.ReportRateSettingHz.ObservedAt);
+        var reader = AjazzPlugin.CreateReader();
+        Assert.Null(FrameReader.Read(reader.SpecOf("nj07-v1")!.Passive!, input));
+        Assert.Equal(SpecImplementation.None, reader.SpecOf("nj07-table")!.Implementation);
+        Assert.False(plugin.DecodeTable(input[..^1], now).HasAny);
+        foreach (var (index, value) in new (int, byte)[] {
+            (0, 0), (1, 15), (10, 0), (10, 5), (11, 7), (11, 1), (12, 0), (15, 177), (16, 255) })
+        {
+            var bad = (byte[])input.Clone();
+            bad[index] = value;
+            Assert.False(plugin.DecodeTable(bad, now).HasAny);
+        }
+        input[12] = 3;
+        foreach (byte fill in new byte[] { 0, 255 })
+        {
+            input.AsSpan(14, 3).Fill(fill);
+            Assert.False(plugin.DecodeTable(input, now).HasAny);
+        }
+    }
 }

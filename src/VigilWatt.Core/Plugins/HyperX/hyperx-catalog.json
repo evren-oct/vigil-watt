@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-26",
+  "brand": "HyperX",
+  "devices": [
+    {
+      "vid": "0x03F0",
+      "pid": "0x0BB8",
+      "model": "Pulsefire Haste 2 S Receiver",
+      "kind": "mouse",
+      "protocol": "haste-universal"
+    }
+  ]
+}

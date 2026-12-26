@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using VigilWatt.App.Services;
+using VigilWatt.Core.SystemTelemetry;
+using Microsoft.UI.Xaml.Media;
 using static VigilWatt.App.Services.SystemTelemetryService;
 
 namespace VigilWatt.App.Views;
@@ -14,6 +16,10 @@ public sealed partial class SystemMonitorPage : Page
     private readonly ToggleSwitch _enabled = new() { Header = "系统监控" };
     private readonly ToggleSwitch _record = new() { Header = "记录流量（关闭窗口后继续）" };
     private readonly TextBlock _totals = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Grid _trend = new() { ColumnSpacing = 2, Height = 100 };
+    private readonly TextBlock _axis = new() { Opacity = .8, TextWrapping = TextWrapping.Wrap };
+    private TrafficLedger.Bar[] _bars = [];
+    private readonly List<(Grid Cell, Border Up, Border Down, Border Missing)> _columns = [];
     private readonly TextBlock _days = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ToggleSwitch _advanced = new() { Header = "温度与功耗 · 本机 LibreHardwareMonitor (127.0.0.1:8085)" };
     private readonly CheckBox _nvidia = new() { Content = "同时查询 NVIDIA 驱动工具（System32 下的 nvidia-smi，每 5 秒）" };
@@ -64,6 +70,12 @@ public sealed partial class SystemMonitorPage : Page
         _nic.DropDownOpened += (_, _) => PopulateAdapters((_nic.SelectedItem as ComboBoxItem)?.Tag as string, true);
         panel.Children.Add(_record);
         panel.Children.Add(_totals);
+        var chart = new StackPanel { Spacing = 8, Padding = new Thickness(16),
+            CornerRadius = new CornerRadius(8), Background = CardSurface.Background };
+        chart.Children.Add(new TextBlock { Text = "近 30 天流量    ·    蓝色 ↓ 下载    绿色 ↑ 上传", TextWrapping = TextWrapping.Wrap });
+        chart.Children.Add(_trend);
+        chart.Children.Add(_axis);
+        panel.Children.Add(chart);
         panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
 
         var clear = new Button { Content = "清空流量记录" };
@@ -206,6 +218,52 @@ public sealed partial class SystemMonitorPage : Page
         catch (Exception) { _status.Text = "清空失败，请检查流量库"; }
     }
 
+    private void DrawTrend(TrafficLedger.Bar[] bars)
+    {
+        if (_bars.SequenceEqual(bars)) return;
+        _bars = bars;
+        var down = new SolidColorBrush(Microsoft.UI.Colors.DodgerBlue);
+        var up = new SolidColorBrush(Microsoft.UI.Colors.MediumSeaGreen);
+        var empty = new SolidColorBrush(Microsoft.UI.Colors.Gray);
+        var hit = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        static string Size(double bytes) => Rate(bytes).Replace("/s", "");
+        double peak = bars.Max(b => b.Bytes is { } t ? (double)t.Rx + t.Tx : 0);
+        _axis.Text = $"{bars[0].Day:MM-dd} → {bars[^1].Day:MM-dd}    ·    日峰值 {Size(peak)}    ·    灰线表示无记录";
+        for (int i = 0; i < bars.Length; i++)
+        {
+            var bar = bars[i];
+            if (i == _columns.Count)
+            {
+                _trend.ColumnDefinitions.Add(new ColumnDefinition());
+                var column = new Grid { Background = hit };
+                var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+                var upload = new Border { Background = up };
+                var download = new Border { Background = down };
+                var missing = new Border { Background = empty };
+                stack.Children.Add(upload);
+                stack.Children.Add(download);
+                stack.Children.Add(missing);
+                column.Children.Add(stack);
+                Grid.SetColumn(column, i);
+                _trend.Children.Add(column);
+                _columns.Add((column, upload, download, missing));
+            }
+            var (cell, tx, rx, gap) = _columns[i];
+            tx.Height = bar.Up * 100;
+            rx.Height = bar.Down * 100;
+            gap.Height = bar.Bytes.HasValue ? 0 : 2;
+            string label = $"{bar.Day:yyyy-MM-dd}  ";
+            if (bar.Bytes is { } total)
+            {
+                label += $"↓ {Size(total.Rx)}    ↑ {Size(total.Tx)}    合计 {Size((double)total.Rx + total.Tx)}";
+            }
+            else label += "无记录";
+            ToolTipService.SetToolTip(cell, label);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cell, label);
+
+        }
+    }
+
     private void Refresh()
     {
         _sensors.Text = string.Join("\n", MonitorService.Sensors.Select(x => $"{x.Label}    {x.Display}    ·    {x.Id}")
@@ -225,6 +283,7 @@ public sealed partial class SystemMonitorPage : Page
         _totals.Text = string.Join("\n", Line("今日", d => d == today),
             Line("本月", d => d.Year == today.Year && d.Month == today.Month),
             Line("累计", _ => true), MonitorService.Coverage, MonitorService.Warning);
+        DrawTrend(TrafficLedger.Trend(days, today));
         _days.Text = string.Join("\n", days.Keys.Where(d => d <= today && d > today.AddDays(-30))
             .OrderDescending().Select(day => Line(day.ToString("MM-dd"), d => d == day)));
         var sample = MonitorService.Latest;

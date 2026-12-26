@@ -10,6 +10,35 @@ namespace VigilWatt.Core.Tests;
 public class TrafficLedgerTests
 {
     [Fact]
+    public void Trend_UsesCalendarDaysAndOnlyVisibleTotalsForScale()
+    {
+        var end = new DateOnly(2026, 1, 2);
+        var days = new Dictionary<DateOnly, TrafficLedger.Total>
+        {
+            [end.AddDays(-30)] = new(1000, 2000),
+            [end.AddDays(-29)] = new(3, 1),
+            [end.AddDays(-2)] = new(0, 0),
+            [end] = new(1, 1),
+            [end.AddDays(1)] = new(999, 0)
+        };
+        var bars = TrafficLedger.Trend(days, end);
+        Assert.Equal(30, bars.Length);
+        Assert.Equal(end.AddDays(-29), bars[0].Day);
+        Assert.Equal(.75, bars[0].Down);
+        Assert.Equal(.25, bars[0].Up);
+        Assert.True(bars[^3].Bytes.HasValue);
+        Assert.Null(bars[^2].Bytes);
+        Assert.Equal(end, bars[^1].Day);
+        Assert.Equal(.5, bars[^1].Down + bars[^1].Up);
+        days.Clear();
+        Assert.All(TrafficLedger.Trend(days, end), bar =>
+        {
+            Assert.Null(bar.Bytes);
+            Assert.Equal(0d, bar.Down + bar.Up);
+        });
+    }
+
+    [Fact]
     public void ExitTwice_FlushesPendingOnce()
     {
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");

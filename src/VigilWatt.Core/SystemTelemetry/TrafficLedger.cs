@@ -9,6 +9,18 @@ namespace VigilWatt.Core.SystemTelemetry;
 public sealed class TrafficLedger(string path) : IDisposable
 {
     public readonly record struct Total(long Rx, long Tx);
+    public readonly record struct Bar(DateOnly Day, Total? Bytes, double Down, double Up);
+
+    public static Bar[] Trend(IReadOnlyDictionary<DateOnly, Total> days, DateOnly today)
+    {
+        var dates = Enumerable.Range(-29, 30).Select(offset => today.AddDays(offset)).ToArray();
+        double peak = Math.Max(1d, dates.Max(day =>
+            days.TryGetValue(day, out var t) ? (double)t.Rx + t.Tx : 0d));
+        return dates.Select(day => days.TryGetValue(day, out var t)
+            ? new Bar(day, t, t.Rx / peak, t.Tx / peak)
+            : new Bar(day, null, 0, 0)).ToArray();
+    }
+
     private readonly Dictionary<(DateOnly Day, string Id), Total> _rows = new();
     private readonly HashSet<(DateOnly Day, string Id)> _dirty = new();
     private FileStream? _lease;

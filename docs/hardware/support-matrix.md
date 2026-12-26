@@ -34,7 +34,7 @@
 | 迈从 MCHOSE | G3 V2 | `3837:4245` | transport / `gmouse` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §4 |
 | 迈从 MCHOSE | A5 V2 Ultra | `3837:100C` | transport / `mouse-a5` | 仅实现待验 | 关 | [mchose.md](brands/mchose.md) §6 |
 | 迈从 MCHOSE | G75 Pro | `3554:FA09` | shared fingerprint / `keyboard-v1` | 贡献者真机；ACK 前用官方 HID 产品名 | 关 | [mchose.md](brands/mchose.md) §5 |
-| 格洛瑞 Glorious | Model O 2 PRO 4K/8K | `258A:201B` | CORE 2 Feature | 待适配 | 未启用 | [glorious.md](brands/glorious.md) |
+| 格洛瑞 Glorious | Model O 2 PRO 4K/8K | `258A:201B` | CORE 2 Feature / Input 04 | 电量、充电、DPI 和档位仅离线 | 未启用 | [glorious.md](brands/glorious.md) |
 | 迈从 MCHOSE | G87 V3 | `3837:1015` + 自报 `2029/202A` | `keyboard-v3`，flags `0x03` | 贡献者真机（PR #138） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | G98 V3 | `3837:1015` + 自报 `2025/2026` | `keyboard-v3`，flags `0x01` | 贡献者真机（PR #121） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | K87 V3 | `3837:1015` + 自报 `2023/2024` | `keyboard-v3`，flags 待定 | candidate；缺真机 | 关 | [mchose.md](brands/mchose.md) §8 |

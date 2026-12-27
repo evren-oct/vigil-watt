@@ -259,7 +259,13 @@ public sealed class BetopActiveGateTests
             beforeSend, RefOf(info), "gate-active-only", writesEnabled: true, activeAllowed: true).Attempt);
         Assert.Equal(0, nonWritable.Length);
 
-        using var silent = new MemoryStream();
+        using var eof = new MemoryStream();
+        using var broken = new HidDeviceHandle(info, eof, outputReportId: 2);
+        broken.Authorize(_ => true);
+        Assert.Equal(PollAttempt.TransportUnknown, GateEngine.Poll(
+            broken, RefOf(info), "gate-active-only", writesEnabled: true, activeAllowed: true).Attempt);
+
+        using var silent = new SilentStream();
         using var noResponse = new HidDeviceHandle(info, silent, outputReportId: 2);
         noResponse.Authorize(_ => true);
         Assert.Equal(PollAttempt.NoResponse, GateEngine.Poll(
@@ -415,6 +421,20 @@ public sealed class BetopActiveGateTests
         }
 
         public void Dispose() => Handle.Dispose();
+    }
+
+    private sealed class SilentStream : MemoryStream
+    {
+        private readonly TaskCompletionSource<int> _pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => _pending.Task;
+
+        protected override void Dispose(bool disposing)
+        {
+            _pending.TrySetCanceled();
+            base.Dispose(disposing);
+        }
     }
 
     private sealed class CapabilityPlugin : BatteryPluginBase

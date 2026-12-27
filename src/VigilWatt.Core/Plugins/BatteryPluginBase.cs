@@ -54,7 +54,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     protected void RaiseStatusPushed(DeviceStatus status)
     {
         if (_writesRevoked || (status.SessionId != 0 && !IsCurrentStatus(status))) return;
-        StatusPushed?.Invoke(status);
+        StatusPushed?.Invoke(status.Clone());
     }
 
     /// <summary>指针遥测的补推间隔：值不变时也每 30 秒推一次，把最新 ObservedAt 同步进 DeviceManager。</summary>
@@ -352,7 +352,15 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         {
             if (!seenPaths.Add(info.DevicePath)) continue;   // 同一次扫描里的路径大小写别名
             if (skipSet.Contains(info.DevicePath)) continue;
-            if (!IsCandidate(info)) continue;
+            if (!IsCandidate(info))
+            {
+                if (_devices.TryGetValue(info.DevicePath, out var old) && !SameEnumerationIdentity(old.Info, info))
+                {
+                    old.Handle.RevokeAuthorization();
+                    old.NeedsReprobe = true;
+                }
+                continue;
+            }
 
             // 永久移除的设备：连句柄都不开、帧也不发。只挡 Upsert 的话，插件照样会写帧。
             if (DeviceBlocklist.IsBlocked(BlocklistId(info)))
@@ -622,6 +630,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 // 认领这一刻就把接口身份记下：之后只剩句柄，HidDeviceInfo 不再重新枚举
                 Usb = UsbIdentityOf(o.Info),
             };
+            if (percent.HasValue) status.RecordBatterySample();
             FillIdentitySnapshot(status, o.Handle!);
             var dev = new TrackedDevice
             {
@@ -963,6 +972,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
             changed |= dev.Status.BatteryPercent != percent.Value;
             dev.Status.BatteryPercent = percent.Value;
+            dev.Status.RecordBatterySample();
         }
         // percent 为 null = 没有新的电量信息，保留旧值；"电量归零"必须由 0 表达，不能用 null 代替
 
@@ -973,7 +983,6 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         }
         // charging 为 Unknown = 没有新的充电信息，保留旧值；具体状态（含 Full）照常覆盖
 
-        dev.Status.LastUpdated = DateTimeOffset.Now;
         if (!dev.Status.IsOnline)
         {
             dev.Status.IsOnline = true;
@@ -1156,7 +1165,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     }
 
     /// <summary>新建一台设备的读数过滤器，并用探测读到的值建立初始基准。</summary>
-    private BatteryReadingFilter CreateFilter(int? probedPercent, HidDeviceInfo info)
+    protected BatteryReadingFilter CreateFilter(int? probedPercent, HidDeviceInfo info)
     {
         var filter = new BatteryReadingFilter(MaxPlausibleStepPercent, AnomalyPersistWindow, MinValidPercent(info));
         if (probedPercent.HasValue) filter.Seed(probedPercent.Value);
@@ -1204,7 +1213,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     protected abstract bool IsCandidate(HidDeviceInfo info);
 
     internal IReadOnlyList<DeviceOwnershipCandidate> GetOwnershipCandidates(HidDeviceInfo info)
-        => CreateOwnershipCandidates(info);
+        => CreateOwnershipCandidates(info)
+            .Select(candidate => candidate with { Implementation = GetType().Name }).ToArray();
 
     internal virtual IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(HidDeviceInfo info)
         => IsCandidate(info)

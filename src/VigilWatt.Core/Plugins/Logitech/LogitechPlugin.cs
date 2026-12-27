@@ -1019,7 +1019,7 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         bool chgChanged = status.Charging != charging;
         status.BatteryPercent = percent;
         status.Charging = charging;
-        status.LastUpdated = DateTimeOffset.Now;
+        status.RecordBatterySample();
         if (!status.IsOnline)
         {
             status.IsOnline = true;

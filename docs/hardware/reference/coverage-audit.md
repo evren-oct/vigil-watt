@@ -1,6 +1,6 @@
 # 厂商目录覆盖审计
 
-> 生成：2026-12-26；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
+> 生成：2026-12-27；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
 > 覆盖是目录与证据的核对，不是设备验证状态；逐台状态仍看 `docs/hardware/support-matrix.md`。
 > `PARTIAL` = 未实现/候选已记账；`WARN` = 有未归属身份或缺证据；`BLOCKED` = 缺官方账本。
 
@@ -14,6 +14,8 @@
 | ATK / VXE（HUB 两组鼠标过滤器及 A98 Pro） | PARTIAL | 288 | 287 | 15 | 15 | 15 | 272 | 按 VID/PID 去重，跨协议重号须人工核对。仅统计所列来源。 |
 | 狼蛛 AULA（F99 MAX 软件键盘表） | PARTIAL | 95 | 52 | 3 | 3 | 3 | 49 | 仅统计这份键盘表中有主动查询的身份，不外推共享 PID 或其他系列 |
 | VGN | PARTIAL | 344 | 171 | 14 | 14 | 14 | 157 | 双端去重，运行身份仅统计有条件主动查询 |
+| 雷蛇（参考账本） | PARTIAL | — | — | 119 | 119 | — | — | 按参考账本与运行事务核对，不代表官方全量或真机验证 |
+| 罗技（HID++ 运行目录） | PARTIAL | — | — | 24 | 24 | — | — | 仅核对接收器、槽位上限和直连映射，配对本体及协议版本由会话确认 |
 
 ## 雷柏
 - 官方口径按目录计：195 个 VID:PID / 109 台型号。
@@ -54,6 +56,15 @@
 - 按身份统计：`{'reference': 66, 'active': 14, 'passive': 91}`。仅主动查询计入上表运行身份，未匹配数含被动和仅登记。
 - 按每族可用的最高读取方式统计：19 类，`{'passive': 5, 'reference': 5, 'active': 9}`。
 - 共享接收器仍需产品串、集合等条件。仅接收不保证有帧，详见 VGN 品牌文档。
+
+## 雷蛇（参考账本）
+- 参考身份 169，分类为 `{'not-applicable': 43, 'supported': 119, 'pending': 7}`。
+- 账本验证状态为 `{'not-verified': 49, 'pending-vigilwatt-hardware': 120}`，独立于运行许可。
+- 运行事务分布为 `{'razer-mouse-mi0-ff-1ms': 8, 'razer-mouse-mi0-3f-1ms': 2, 'razer-mouse-mi0-1f-400ms': 3, 'razer-mouse-mi0-1f-31ms': 44, 'razer-mouse-mi0-3f-31ms': 2, 'razer-mouse-mi0-ff-60ms': 2, 'razer-mouse-mi0-3f-60ms': 2, 'razer-mouse-mi0-ff-31ms': 1, 'razer-mouse-mi0-1f-1ms': 1, 'razer-mouse-mi0-1f-60ms': 4, 'razer-dock-pro': 1, 'razer-hyperpolling-dongle': 1, 'razer-90b': 1, 'razer-mouse-mi3-1f-31ms': 3, 'razer-hid': 3, 'razer-mouse-mi3-1f-100ms': 1, 'razer-keyboard-mi3-1f-1ms': 9, 'razer-keyboard-mi2-3f-1ms': 1, 'razer-keyboard-mi2-9f-5ms': 8, 'razer-keyboard-mi3-9f-5ms': 2, 'razer-avnera-nari': 1, 'razer-avnera-ff': 1, 'razer-pa-barracuda': 1, 'razer-race-ys': 1, 'razer-pa': 1, 'razer-mtk-hyperspeed': 1, 'razer-mtk-cable': 2, 'razer-kraken-v4-report2': 1, 'razer-mtk-chroma': 1, 'razer-blackshark-v3-pro-cable': 1, 'razer-blackshark-v3-pro': 1, 'razer-blackshark-v3-cable': 1, 'razer-blackshark-v3': 1, 'razer-feature07-v3x': 2, 'razer-feature07-v3x-receiver': 1, 'razer-pa-xbox': 1, 'razer-blackshark-v3-xbox-cable': 1, 'razer-blackshark-v3-xbox': 1}`。
+
+## 罗技（HID++ 运行目录）
+- 接口角色为 `{'receiver': 23, 'direct': 1}`。
+- 最大槽位和报告偏好分布分别为 `{6: 3, 4: 1, 1: 17, 2: 2}` 和 `{'short': 15, 'long': 8}`。
 
 ## 使用方式
 

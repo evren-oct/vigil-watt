@@ -143,6 +143,19 @@
       "protocolLedger": "docs/hardware/reference/vgn-protocols.json",
       "auditStatus": "ready",
       "note": "双端去重，运行身份仅统计有条件主动查询"
+    },
+    {
+      "id": "Razer",
+      "display": "雷蛇（参考账本）",
+      "catalog": "src/VigilWatt.Core/Plugins/Razer/razer-catalog.json",
+      "protocols": "src/VigilWatt.Core/Plugins/Razer/specs/razer.protocols.json",
+      "note": "按参考账本与运行事务核对，不代表官方全量或真机验证"
+    },
+    {
+      "id": "Logitech",
+      "display": "罗技（HID++ 运行目录）",
+      "catalog": "src/VigilWatt.Core/Plugins/Logitech/logitech-hidpp.json",
+      "note": "仅核对接收器、槽位上限和直连映射，配对本体及协议版本由会话确认"
     }
   ]
 }

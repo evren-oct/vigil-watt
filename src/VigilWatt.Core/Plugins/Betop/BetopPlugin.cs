@@ -47,6 +47,9 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(30);
 
     /// <summary>北通 VID + 引擎匹配；未登记且只有被动协议的接口只识别不探测。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => _engine.DeviceOf(info) != null && _engine.Resolve(info)?.Passive != null && !AllowsBatteryQuery(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         // 观测期：官方软件是否参与 dongle 身份抖动尚无证据，这里只记状态变化，不拦认领。

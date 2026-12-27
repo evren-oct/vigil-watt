@@ -68,6 +68,9 @@ public sealed class PulsarPlugin : BatteryPluginBase
         return info.InputReportLength == VendorReportLength && info.OutputReportLength == VendorReportLength;
     }
 
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(HidDeviceInfo info)
+        => AllowsQuery(info) ? base.CreateOwnershipCandidates(info) : Array.Empty<DeviceOwnershipCandidate>();
+
     internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
 
     /// <summary>先 STATUS 确认设备在线，再 POWER 取电量；设备没连上（dongle 在位）时不进设备列表。</summary>

@@ -32,6 +32,7 @@ public sealed class DeviceManager : IDisposable
 {
     private readonly AppSettings _settings;
     private readonly HistoryStore _history;
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _estimateFrom = new();
     private readonly BleBatteryWatcher _ble = new();
     private readonly BluetoothClassicWatcher _classic = new();
     private readonly SystemBatteryWatcher _system = new();
@@ -434,6 +435,7 @@ public sealed class DeviceManager : IDisposable
     /// </summary>
     public Task RequestReconcileAsync()
     {
+        HidDeviceScanner.Invalidate(_lastInspected.Where(path => _claims.OwnerOf(path) != null));
         lock (_pollSync)
         {
             if (!_currentPoll.IsCompleted) return _currentPoll;   // 完整轮询本来就会拆
@@ -466,7 +468,7 @@ public sealed class DeviceManager : IDisposable
         bool changed = false;
         foreach (var plugin in _plugins)
         {
-            if (!IsPluginEnabled(plugin)) continue;
+            if (!IsPluginEnabled(plugin) || _unverifiedOwners.Contains(plugin.Name)) continue;
             try
             {
                 foreach (var d in plugin.ReconcileRemovals(hidDevices))
@@ -483,8 +485,20 @@ public sealed class DeviceManager : IDisposable
         return changed;
     }
 
+    private volatile string[] _lastInspected = [];
+    private readonly HashSet<string> _unverifiedOwners = new(StringComparer.OrdinalIgnoreCase);
+
     private void ObserveFullEnumeration(HidEnumeration scan)
     {
+        _unverifiedOwners.Clear();
+        if (scan.IsComplete)
+        {
+            _lastInspected = scan.Devices.Select(d => d.DevicePath).ToArray();
+            var verified = scan.Devices.Select(d => d.DevicePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in scan.Paths)
+                if (!verified.Contains(path) && _claims.OwnerOf(path) is { } owner)
+                    _unverifiedOwners.Add(owner);
+        }
         foreach (var plugin in _plugins)
         {
             if (!IsPluginEnabled(plugin)) continue;
@@ -725,14 +739,16 @@ public sealed class DeviceManager : IDisposable
                 // 其余会写帧的插件仍只吃 60 秒主轮询，避免成倍抬高写入频率。
                 if (!plugin.SupportsFastDiscovery && !plugin.SupportsDiscoveryProbe) continue;
                 if (!IsPluginEnabled(plugin)) continue;
-                if (!scan.IsComplete || scan.Paths.Count == 0) continue;
+                if (!scan.IsComplete || scan.Paths.Count == 0 || _unverifiedOwners.Contains(plugin.Name)) continue;
                 tasks.Add(AttachSafeAsync(
                     plugin, ownership.ForPlugin(matchDevices, plugin.Name), "快速发现"));
             }
 
-            var results = await Task.WhenAll(tasks).ConfigureAwait(false);
-            foreach (var claimed in results)
+            while (tasks.Count > 0)
             {
+                var ready = await Task.WhenAny(tasks).ConfigureAwait(false);
+                tasks.Remove(ready);
+                var claimed = await ready.ConfigureAwait(false);
                 foreach (var d in claimed)
                     Upsert(d);
             }
@@ -789,7 +805,7 @@ public sealed class DeviceManager : IDisposable
                         DropDevicesOf(plugin.Name);
                         continue;
                     }
-                    if (scan.IsComplete && scan.Paths.Count > 0)
+                    if (scan.IsComplete && scan.Paths.Count > 0 && !_unverifiedOwners.Contains(plugin.Name))
                         attachTasks.Add(AttachLabeledAsync(
                             plugin, ownership.ForPlugin(matchDevices, plugin.Name)));
                 }
@@ -799,14 +815,25 @@ public sealed class DeviceManager : IDisposable
                 }
             }
 
-            var attached = await Task.WhenAll(attachTasks).ConfigureAwait(false);
-            foreach (var (plugin, claimed) in attached)
+            var attached = new List<IBatteryPlugin>();
+            while (attachTasks.Count > 0)
+            {
+                var ready = await Task.WhenAny(attachTasks).ConfigureAwait(false);
+                attachTasks.Remove(ready);
+                var (plugin, claimed) = await ready.ConfigureAwait(false);
+                if (!IsPluginEnabled(plugin)) continue;
+                attached.Add(plugin);
+                try
+                {
+                    foreach (var d in claimed) Upsert(d);
+                }
+                catch (Exception ex) { Log.Error($"插件 {plugin.Name} 发现发布失败", ex); }
+            }
+            foreach (var plugin in attached)
             {
                 try
                 {
-                    // Attach 返回值立即 Upsert：新设备即时进 UI；FreshlyClaimed 本轮 Poll 跳过。
-                    foreach (var d in claimed)
-                        Upsert(d);
+                    if (!IsPluginEnabled(plugin)) continue;
                     foreach (var d in plugin.Poll())
                         Upsert(d);
                 }
@@ -864,14 +891,56 @@ public sealed class DeviceManager : IDisposable
         }
     }
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<DeviceStatus, SampleCursor> _samples = new();
+    private sealed class SampleCursor
+    {
+        public (long Session, long Body, long Sample, ChargingState Charging, bool Online)? Last;
+    }
+
+    private void SaveSample(DeviceStatus live, DeviceStatus snapshot)
+    {
+        if (snapshot.SessionId == 0)
+        {
+            _history.Insert(DeviceCustomizationResolver.ApplyName(snapshot, _settings.DeviceCustomizations));
+            return;
+        }
+        if (snapshot.BatterySample == 0 || snapshot.BatteryPercent == null) return;
+        var cursor = _samples.GetValue(live, _ => new SampleCursor());
+        lock (cursor)
+        {
+            if (!IsCurrent(live, snapshot)) return;
+            var key = (snapshot.SessionId, snapshot.BodyGeneration, snapshot.BatterySample,
+                snapshot.Charging, snapshot.IsOnline);
+            if (cursor.Last == key) return;
+            var point = snapshot.Clone();
+            point.LastUpdated = cursor.Last is { } last && last.Session == key.SessionId &&
+                last.Body == key.BodyGeneration && last.Sample == key.BatterySample
+                ? DateTimeOffset.Now : snapshot.BatterySampleAt;
+            _history.Insert(DeviceCustomizationResolver.ApplyName(point, _settings.DeviceCustomizations));
+            cursor.Last = key;
+        }
+    }
+
+    private bool IsCurrent(DeviceStatus live, DeviceStatus snapshot)
+    {
+        lock (live)
+            return _devices.TryGetValue(snapshot.Id, out var current) && ReferenceEquals(current, live)
+                && live.SessionId == snapshot.SessionId && live.BodyGeneration == snapshot.BodyGeneration
+                && live.BatterySample == snapshot.BatterySample && live.Charging == snapshot.Charging
+                && live.IsOnline == snapshot.IsOnline && !_settings.BlockedDevices.ContainsKey(snapshot.Id)
+                && IsPluginEnabledByName(OwnerOf(snapshot.Id), defaultOn: snapshot.SessionId == 0);
+    }
+
     private void SafeSample()
     {
         try
         {
             foreach (var d in _devices.Values)
             {
-                if (d.IsOnline && d.BatteryPercent.HasValue && !IsIgnored(d.Id))
-                    _history.Insert(DeviceCustomizationResolver.ApplyName(d, _settings.DeviceCustomizations));
+                DeviceStatus sample;
+                lock (d) sample = d.Clone();
+                if (sample.IsOnline && sample.BatteryPercent.HasValue && !IsIgnored(sample.Id))
+                    SaveSample(d, sample);
                 RefreshRemainingTimeEstimate(d, notify: true);
             }
             ExpireTombstones();
@@ -905,7 +974,6 @@ public sealed class DeviceManager : IDisposable
         // 后续再比较就变成"同一对象和自己比"，changed 恒为假（历史即写 / DeviceUpdated / 骤降保护全失效）。
         // 所以先快照 incoming 当"新值"，库里存的始终是独立副本当"旧值"——详见 docs/project/architecture.md §6。
         var snapshot = incoming.Clone();
-        RegisterHidDevice(snapshot);
         var status = _devices.GetOrAdd(incoming.Id, snapshot);
         bool isNew = ReferenceEquals(status, snapshot);
 
@@ -914,15 +982,27 @@ public sealed class DeviceManager : IDisposable
         // 旧任务可能在入口检查后被挂起，必须与同一设备的状态合并一起复核。
         lock (status)
         {
-            if (!_sessions.Accept(snapshot.Id, snapshot.SessionId)) return;
-            previousPercent = isNew ? null : status.BatteryPercent;
+            if (!_sessions.Accept(snapshot.Id, snapshot.SessionId) || DeviceStatusMerger.IsStale(status, snapshot)) return;
+            bool rebound = status.BodyGeneration != snapshot.BodyGeneration ||
+                (status.Reported is { IsValid: true } old && snapshot.Reported is { IsValid: true } next &&
+                 !old.SameDevice(next));
+            if (rebound)
+            {
+                _lowBatteryNotified.TryRemove(status.Id, out _);
+                _estimateKeys.TryRemove(status.Id, out _);
+                _estimateFrom[status.Id] = DateTimeOffset.UtcNow;
+            }
+            previousPercent = isNew || rebound ? null : status.BatteryPercent;
             changed = isNew || DeviceChangeDetector.HasChanged(status, snapshot);
             presentationChanged = DeviceChangeDetector.HasPointerChanged(status, snapshot)
                 || DeviceChangeDetector.HasConnectionChanged(status, snapshot)
                 || DeviceStatusMerger.IdentityChanged(status, snapshot)
                 || (snapshot.Kind != DeviceKind.Unknown && status.Kind != snapshot.Kind);
             DeviceStatusMerger.Apply(status, snapshot);
+            snapshot = status.Clone();
         }
+        if (!IsCurrent(status, snapshot)) return;
+        RegisterHidDevice(snapshot);
         if (isNew) DevicesChanged?.Invoke();
 
         // 占位条目一旦被真实来源接管（重新上线），就不再按占位规则过期剔除
@@ -934,18 +1014,19 @@ public sealed class DeviceManager : IDisposable
         if (changed)
         {
             // 电量变化立即写一条历史（含从离线恢复）
-            if (status.BatteryPercent.HasValue && !ignored)
-                _history.Insert(DeviceCustomizationResolver.ApplyName(status, _settings.DeviceCustomizations));
-            DeviceUpdated?.Invoke(status);
+            if (snapshot.BatteryPercent.HasValue && !ignored) SaveSample(status, snapshot);
+            if (!IsCurrent(status, snapshot)) return;
+            DeviceUpdated?.Invoke(snapshot);
         }
         else if (presentationChanged)
         {
             // 类型后解析出来（Unknown → Mouse）、或只有指针遥测/连接方式变了：换图标/刷新读数，但不写历史
-            DeviceUpdated?.Invoke(status);
+            DeviceUpdated?.Invoke(snapshot);
         }
 
-        if (!ignored) CheckLowBattery(status, previousPercent);
-        RefreshRemainingTimeEstimate(status, notify: true);
+        if (!IsCurrent(status, snapshot)) return;
+        if (!ignored) CheckLowBattery(snapshot, previousPercent);
+        RefreshRemainingTimeEstimate(snapshot, notify: true);
     }
 
     /// <summary>同一台设备的经典与 LE 端点会各报一次（手机最明显），按 MAC 收敛到经典那条；返回 true 表示本条已被吸收、不再入库。</summary>
@@ -1025,7 +1106,9 @@ public sealed class DeviceManager : IDisposable
             _estimateKeys[device.Id] = key;
 
             var now = DateTimeOffset.UtcNow;
-            var scan = _history.ScanDischarge(device.Id, now - RemainingTimeEstimator.Window, now);
+            var start = now - RemainingTimeEstimator.Window;
+            if (_estimateFrom.TryGetValue(device.Id, out var boundary) && boundary > start) start = boundary;
+            var scan = _history.ScanDischarge(device.Id, start, now);
             PublishEstimate(device, RemainingTimeEstimator.Evaluate(scan, percent), notify);
         }
         catch (Exception ex)

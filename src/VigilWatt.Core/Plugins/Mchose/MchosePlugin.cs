@@ -217,6 +217,13 @@ public sealed class MchosePlugin : BatteryPluginBase
             if (status.Reported is { IsValid: true } old && reported is { IsValid: true } next
                 && !old.SameDevice(next))
             {
+                status.BodyGeneration++;
+                status.BatteryPercent = null;
+                status.BatterySample = 0;
+                status.BatterySampleAt = default;
+                status.LastUpdated = default;
+                status.Charging = ChargingState.Unknown;
+                status.Connection = TelemetryValue<ConnectionKind>.Unknown;
                 status.Pointer = PointerTelemetry.Empty;
                 status.Name = BuildDisplayName(handle);
             }
@@ -420,8 +427,8 @@ public sealed class MchosePlugin : BatteryPluginBase
 
         var read = QueryKeyboardV3(handle, resolution);
         if (read is not { } value) return null;
-        KnownProbeConnection[handle.SessionId] = value.Connection;
         var updated = RememberReported(handle, value.VendorId, value.ProductId);
+        KnownProbeConnection[handle.SessionId] = value.Connection;
         if (!string.Equals(updated.Protocol, ProtocolKeyboardV3, StringComparison.Ordinal)) return null;
         if (identityOnly && updated.State != MchoseResolutionState.ReportedModel) return null;
         return (ProtocolKeyboardV3, value.Percent, value.Charging);
@@ -476,9 +483,9 @@ public sealed class MchosePlugin : BatteryPluginBase
             return null;
         }
         ReportPollAnswered(dev);
-        KnownProbeConnection[dev.Handle.SessionId] = value.Connection;
         var updated = RememberReported(dev.Handle, value.VendorId, value.ProductId);
-        if (ApplyIdentity(dev.Status, dev.Handle)) RaiseStatusPushed(dev.Status);
+        KnownProbeConnection[dev.Handle.SessionId] = value.Connection;
+        PublishIdentity(dev);
         if (updated.State == MchoseResolutionState.ReportedUnresolved) return null;
         if (!string.Equals(updated.Protocol, ProtocolKeyboardV3, StringComparison.Ordinal)) return null;
         if (identityOnly && updated.State != MchoseResolutionState.ReportedModel) return null;
@@ -516,6 +523,22 @@ public sealed class MchosePlugin : BatteryPluginBase
         return read;
     }
 
+    private void PublishIdentity(TrackedDevice dev)
+    {
+        var before = dev.Status.BodyGeneration;
+        if (!ApplyIdentity(dev.Status, dev.Handle)) return;
+        if (before != dev.Status.BodyGeneration)
+        {
+            dev.Filter = CreateFilter(null, dev.Info);
+            dev.OfflineRequested = dev.ConfirmRequested = dev.HandshakeSent = false;
+            dev.OfflineCandidateSince = default;
+            dev.LastPointerPushTicks = 0;
+            dev.ConsecutiveFailures = 0;
+            dev.Protocol = dev.Status.Protocol;
+        }
+        RaiseStatusPushed(dev.Status);
+    }
+
     private MchoseResolution RememberReported(HidDeviceHandle handle, ushort vendorId, ushort productId)
     {
         var info = handle.Info;
@@ -523,6 +546,7 @@ public sealed class MchosePlugin : BatteryPluginBase
         bool changed = !_cache.TryGetReported(handle, out var previous) || previous != reported;
         if (changed)
         {
+            KnownProbeConnection.TryRemove(handle.SessionId, out _);
             _cache.ForgetProtocol(handle);
             _cache.ForgetModel(handle);
             PointerProbeAttempts.TryRemove(handle.SessionId, out _);
@@ -799,7 +823,7 @@ public sealed class MchosePlugin : BatteryPluginBase
     {
         if (!pending && !MchoseActiveQueryPolicy.Allows(resolution, Protocol0x4D)) return null;
         var read = Try0x4D(dev.Handle, requireReading: false, resolution);
-        if (ApplyIdentity(dev.Status, dev.Handle)) RaiseStatusPushed(dev.Status);
+        PublishIdentity(dev);
         if (read is { } value && value.Percent is int percent)
         {
             ReportPollAnswered(dev);

@@ -13,6 +13,12 @@ public static class HidDeviceScanner
     private static readonly object CacheGate = new();
     private static readonly Dictionary<string, HidDeviceInfo> Cache = new(StringComparer.OrdinalIgnoreCase);
 
+    internal static void Invalidate(IEnumerable<string> paths)
+    {
+        lock (CacheGate)
+            foreach (var path in paths) Cache.Remove(path);
+    }
+
     /// <summary>只列接口路径，**不开任何句柄**（<see cref="Scan"/> 在它为每个新路径读 caps 之前先拿清单）。</summary>
     public static string[] EnumeratePaths()
         => TryEnumeratePaths(out var paths) ? paths : Array.Empty<string>();
@@ -143,6 +149,7 @@ public static class HidDeviceScanner
         }
         meta.Add($"HID 元数据 {attrs.VendorID:X4}/{attrs.ProductID:X4}: preparsed={preparsedOk} capsStatus=0x{capsStatus:X8}");
 
+        if (!preparsedOk || capsStatus != NativeHid.HIDP_STATUS_SUCCESS) return null;
         return new HidDeviceInfo
         {
             DevicePath = path,

@@ -36,6 +36,8 @@ public sealed class LangtuT98Plugin : BatteryPluginBase
     };
 
     /// <summary>只认状态帧所在的厂商集合；同一接收器的 0xFF01 通知集合实测全程静音，认了会白等。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == LangtuT98Codec.VendorId
            && info.ProductId == LangtuT98Codec.ReceiverPid

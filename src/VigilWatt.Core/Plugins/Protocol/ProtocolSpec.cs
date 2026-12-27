@@ -264,6 +264,9 @@ internal sealed class DeviceEntry
     /// <summary>配对组里哪条是有线本体；仅 <see cref="PairedPid"/> 非 0 时有意义，加载期校验每组恰一条。</summary>
     public bool Wired { get; init; }
 
+    // 只有独立的接收器证据才能推断连接，不能从 wired 缺失或为 false 反推。
+    public bool Wireless24GReceiver { get; init; }
+
     /// <summary>目录角色（controller / dongle / dock）；空串 = 未声明，仅目录/诊断用。</summary>
     public string Role { get; init; } = "";
 

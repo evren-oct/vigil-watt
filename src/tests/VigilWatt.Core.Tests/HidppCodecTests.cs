@@ -282,6 +282,19 @@ public class HidppCodecTests
     }
 
     [Fact]
+    public void AdcUnknownStatusPreservesVoltage()
+    {
+        foreach (var flag in new byte[] { 0, 2, 6, 15, 254 })
+        {
+            byte[] response = { 0x0B, 0x0B, 0x0F, 0xBE, flag };
+            Assert.True(HidppCodec.TryParseAdcMeasurement(response, LithiumCurve,
+                out _, out var state, out var mv));
+            Assert.Equal(4030, mv);
+            Assert.Equal(ChargingState.Unknown, state);
+        }
+    }
+
+    [Fact]
     public void V3_AdcMeasurement状态字节()
     {
         byte[] charging = { 0x0B, 0x0B, 0x0F, 0xBE, 0x03 }; // 4030 mV, 0x03=charging

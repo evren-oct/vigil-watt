@@ -1,6 +1,8 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Vgn;
+using VigilWatt.Core.Plugins.Mchose;
+using VigilWatt.Core.Plugins.Rapoo;
 using Xunit;
 
 namespace VigilWatt.Core.Tests;
@@ -129,6 +131,23 @@ public sealed class VgnRouteTests
         byte[] frame = new byte[length];
         Convert.FromHexString(prefix).CopyTo(frame, 0);
         Assert.Null(VgnReadback.Decode(mode, frame));
+    }
+
+    [Fact]
+    public void SharedCatalogIdsDoNotGrantAnotherBrandAccess()
+    {
+        var ace = Interface(0x3837, 0x3026, "mi_01", 1, 0, 8, 0);
+        var dragonfly = Interface(0x3837, 0x4042, "mi_02", 0xFF01, 16, 65, 0);
+        var shared = Interface(0x3554, 0xFA09, "mi_01&col01", 0xFF02, 2, 20, 20, 0x13);
+        var rapoo = new RapooPlugin();
+        Assert.True(rapoo.IsCandidateForTest(ace));
+        Assert.False(rapoo.IsCandidateForTest(dragonfly));
+        Assert.False(MchoseIdentityResolver.Default.Resolve(ace).Claimable);
+        Assert.False(MchoseIdentityResolver.Default.Resolve(dragonfly).Claimable);
+        Assert.Equal("yjx", VgnRoutes.Resolve(dragonfly)?.Listen);
+        Assert.Null(VgnPlugin.ProtocolFor(shared));
+        foreach (var info in new[] { ace, dragonfly, shared })
+            Assert.False(VgnPlugin.CanQuery(info));
     }
 
     [Fact]

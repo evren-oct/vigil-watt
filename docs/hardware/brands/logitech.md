@@ -202,3 +202,7 @@ HID++ 1.0/2.0 协议发现（无型号白名单）。电量级联：
 - `0x2201` 优先；只有接口是长报文（`HidppIO.IsLongMessage`）才退回 `0x2202`。
 - 解析全在 `HidppPointerCodec`（纯函数）：DPI 只取 X 轴，`DpiY` 留空——单传感器设备两轴相同，不复制 X 冒充双轴。
 - 来源记 `DeviceReported`（设备直接回答的当前值），不是 `Inferred`；读不到就保持 `Unknown`。
+
+### ADC 状态映射依据（2026-12-27）
+
+[Linux HID++ 驱动](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-logitech-hidpp.c#L1913-L1943) 的 `hidpp20_map_adc_measurement_1f20` 对 01、03、07 分别返回放电、充电、充满，对 0F 和其他码返回未知。仅收窄未知码的状态映射，沿用现有电压范围及曲线。[Solaar](https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/hidpp20.py#L2271-L2277) 的 bit0 判据与 Linux 不同，未据此增加丢帧条件。以上为开源实现对照，待具体型号真机复核。

@@ -112,6 +112,8 @@ payload[15] = (crc - reportId) & 0xFF
 运行时要求完整 04 00 00 1A 06 前缀并排除请求回显。参考 MyFinder 的慢响应记录，等待上限调到 2.5 秒。
 会写帧，与蜻蜓共用 `PluginEnabled["Vgn"]`、默认关，只在 60 秒主轮询里查。
 
+[V98 Pro 多连接反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKPQCO) 另涉及有线与蓝牙。当前[序列号配对表](../../../src/VigilWatt.Core/Plugins/Vgn/VgnDevicePairing.cs)仅含下节两组鼠标，不能据此认定 V98 Pro 的有线、接收器和两个蓝牙通道已统一。
+
 ## 4. 插线后的双接口去重
 
 以下只适用于 F1 V5 和 F2 大师+。同一只鼠标插线时接收器与本体两条接口同时在场，两条都认领会变成两行互相矛盾的读数（一行充电中、一行还是插线前的旧电量）。
@@ -140,7 +142,11 @@ payload[15] = (crc - reportId) & 0xFF
 
 [项目 #109](https://github.com/evren-oct/vigil-watt/issues/109) 的 1A25 采集是 MI_01&Col04、FFFF/0001、输入/输出/Feature 为 4/0/0，无法验证电量。目标为 MI_01&Col01、FFFF/0002、Feature 65。采集摘要会提示目标集合，绝不在错误接口发包。未纳入用户原始日志。
 
+[V98 Pro V4 的 Gitee 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB2T) 记录了 8 条报告号 09、长度 64 的输入，未附可定位电量字段的原始包。当前 `391D:2A03` 查询要求 MI_03、FF60/0061、输入输出均为 64 字节且输出报告号为 09。上表的外部读数不能替代本项目实测。
+
 ## 7. 只接收与仅登记
+
+[蜻蜓 3 Pro 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKX47T) 中的 `391D:1A03` 和 `391D:1003` 在[运行目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json)均为 `listen: yjx`。需匹配 MI_02、FF01/0010 和 65 字节输入。仅监听，未授权主动查询。1A03 也有通用接收器名称，不能单凭 PID 确定配对型号。复测时请记录是否运行官方驱动、设备是否主动发帧及同刻官方电量。
 
 KC2、Y2、F1-PM 复用前述规则。另核对桌面端 King（21844）、LD（37611）、永嘉信（25551）、N87（41575）、微胜（9179）、ZHOU（22918）、Siren V2（28118）及 V3/V4 接收器。耳机分别为 372E:10BB 和 391D:0010，ZHOU 排除请求回显，Siren V2 按十档显示。详见 [MyFinder 的对应实现](https://github.com/wushuai0802/myfinder-device-battery/tree/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers)。被动规则包含根据官方实现构造的测试样例，不能据此认定所有固件能自发上报。
 

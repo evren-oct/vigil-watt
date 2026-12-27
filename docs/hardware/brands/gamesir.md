@@ -1,6 +1,6 @@
 # 盖世小鸡 GameSir G7 Pro CE（dongle 3537）
 
-> 从 [protocols.md](../protocols.md) 拆出（2026-10-21）。结论均来自真机验证或官方软件抓包；改协议代码前先读本文。
+> G7 Pro CE 的证据见 §1。启明星2 的采集摘要和未验证范围另见 §2。
 
 ## 1. 盖世小鸡 GameSir G7 Pro CE（dongle VID_3537）—— ✅ 已打通（心跳开流，不依赖官方软件）
 
@@ -8,7 +8,7 @@
 
 dongle 枚举成「Xbox 360 Controller for Windows」+ 一个厂商 HID 集合 `usage_page 0xFFF0 / usage 0x0040`（in=64 / out=64）。这个集合就是官方 Connect 客户端连的那条配置通道（官方日志 `usagePage: 65520, interface: 1`）。
 
-**PID 会变**：实测见过 `0x10B9`（官方设备表 13623:4281）和 `0x0575`。故插件**不按 PID 白名单硬卡**，只按 `VID_3537 + usage_page 0xFFF0` 认领——VID 已锁定厂商，误伤别家硬件风险为零。
+**PID 会变**。实测见过 `0x10B9` 与 `0x0575`。当前[插件候选判定](../../../src/VigilWatt.Core/Plugins/GameSir/GameSirPlugin.cs)要求 VID 3537、FFF0/0040、输入输出均为 64 字节。匹配该接口只能说明可进入候选路径。
 **两种 PID 的帧布局完全相同**（2026-10-23 实测）：`0x0575` 的 `Col03` 同样报 `usage=0xFFF0/0x0040`，发一帧心跳后 1.5 秒收到 1516 帧 `0x12`，`[35]=0x00`、`[36]=0x64`（100%），与 `0x10B9` 一致，故 `0x12` 的偏移不随 PID 变化。
 
 > 排查提示：曾出现 `0x0575` 连续 49 次「收到 3002 帧但解析不出」。日志现已记录 report ID 分布（`report=0x12×N`），
@@ -66,3 +66,7 @@ parseGamepadState(e){
 - 离线判据：`CountPollFailures = true`——每轮确实发过帧，连续 3 次读不到状态帧才判离线（约 3 分钟熔断）。
   `Silence = 0`：没有常驻被动流，沉默不是判据。
 - 与官方 Connect **可以同时开**（句柄可共享，实测互不干扰）。
+
+## 2. 启明星2（3537:1098）待取证
+
+[Gitee 采集摘要](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) 记录的是 IG_00、0001/0005 游戏控制器接口。19,600 条输入均为相同的 15 字节内容，没有可与电量变化对照的样本。这个接口不符合 §1.1 的判据。需先提供完整接口清单，若存在厂商集合，再对照不同电量及插拔充电状态下的被动报文。现有记录不支持套用 G7 Pro CE 心跳。

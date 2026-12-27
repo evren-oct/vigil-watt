@@ -96,11 +96,11 @@ public sealed class BetopSpecTests
     }
 
     [Fact]
-    public void Status15_NoChargeVariantStaysUnknownBelowFull()
+    public void Status15_NoChargeVariantStaysUnknownEvenAtFull()
     {
         var reading = Parse(0x5128, Status15(93, 0x51))!.Value;
         Assert.Equal(ChargingState.Unknown, reading.Charging);
-        Assert.Equal(ChargingState.Full, BetopPlugin.FinalizeCharging(reading.Charging, 100));
+        Assert.Equal(ChargingState.Unknown, BetopPlugin.FinalizeCharging(reading.Charging, 100));
         Assert.Equal(ChargingState.Unknown, BetopPlugin.FinalizeCharging(reading.Charging, 93));
     }
 
@@ -109,8 +109,23 @@ public sealed class BetopSpecTests
     {
         Assert.Equal(ChargingState.Charging, BetopPlugin.FinalizeCharging(ChargingState.Charging, 100));
         Assert.Equal(ChargingState.Full, BetopPlugin.FinalizeCharging(ChargingState.Discharging, 100));
-        Assert.Equal(ChargingState.Full, BetopPlugin.FinalizeCharging(ChargingState.Unknown, 100));
+        Assert.Equal(ChargingState.Unknown, BetopPlugin.FinalizeCharging(ChargingState.Unknown, 100));
         Assert.Equal(ChargingState.Discharging, BetopPlugin.FinalizeCharging(ChargingState.Discharging, 93));
+    }
+
+    [Theory]
+    [InlineData(0x5128)]
+    [InlineData(0x5163)]
+    [InlineData(0x5164)]
+    [InlineData(0x5165)]
+    [InlineData(0x5166)]
+    [InlineData(0x5194)]
+    [InlineData(0x5195)]
+    public void AlternateIdentitiesKeepBatteryWithoutCharge(ushort pid)
+    {
+        var result = Parse(pid, Status15(83, 0x51), 0x20DD)!.Value;
+        Assert.Equal(83, result.Percent);
+        Assert.Equal(ChargingState.Unknown, result.Charging);
     }
 
     [Fact]
@@ -119,11 +134,11 @@ public sealed class BetopSpecTests
         var wake = Parse(0x5073, Zeus(0x02, 0x58))!.Value;
         Assert.Equal(80, wake.Percent);
         Assert.Equal(LinkState.Up, wake.Link);
-        Assert.Equal(ChargingState.Discharging, wake.Charging);
+        Assert.Equal(ChargingState.Unknown, wake.Charging);
 
         var full = Parse(0x5073, Zeus(0x03, 0x58))!.Value;
         Assert.Equal(100, full.Percent);
-        Assert.Equal(ChargingState.Full, BetopPlugin.FinalizeCharging(full.Charging, full.Percent));
+        Assert.Equal(ChargingState.Unknown, BetopPlugin.FinalizeCharging(full.Charging, full.Percent));
     }
 
     [Fact]

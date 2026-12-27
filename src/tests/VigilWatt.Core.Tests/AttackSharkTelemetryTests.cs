@@ -33,7 +33,12 @@ public sealed class AttackSharkTelemetryTests
             DevicePath = info.DevicePath, VendorId = info.VendorId, ProductId = info.ProductId,
             UsagePage = 0x000C, Usage = 1, InputReportLength = 5
         }));
-        Assert.False(plugin.MatchesMouse(new HidDeviceInfo { DevicePath = @"\\?\hid#bluetooth" }));
+        Assert.False(plugin.MatchesMouse(new HidDeviceInfo
+        {
+            DevicePath = @"\\?\hid#bluetooth",
+            VendorId = info.VendorId, ProductId = info.ProductId,
+            UsagePage = info.UsagePage, Usage = info.Usage, InputReportLength = info.InputReportLength
+        }));
         Assert.False(reader.Matches(Device(0, 5)));
         Assert.False(reader.Matches(Device(pid, 4)));
         foreach (var operation in Enum.GetValues<ActiveOperation>())

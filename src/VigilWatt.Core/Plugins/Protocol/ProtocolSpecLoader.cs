@@ -743,6 +743,7 @@ internal static class ProtocolSpecLoader
                 Protocol = dto.Protocol.Trim(),
                 PairedPid = paired,
                 Wired = dto.Wired,
+                Wireless24GReceiver = dto.Wireless24GReceiver,
                 Role = dto.Role?.Trim() ?? "",
                 Group = dto.Group?.Trim() ?? "",
                 Capabilities = ReadCapabilities(dto.Capabilities, vid, pid, prefix),
@@ -1027,6 +1028,7 @@ internal static class ProtocolSpecLoader
         public string? ProductContains { get; set; }
         public string? Status { get; set; }
         public bool Wired { get; set; }
+        public bool Wireless24GReceiver { get; set; }
         public string? Role { get; set; }
         public string? Group { get; set; }
 

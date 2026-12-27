@@ -327,6 +327,17 @@ public sealed class BetopActiveGateTests
     }
 
     [Fact]
+    public async Task ShapeFallbackDoesNotInferCharge()
+    {
+        var plugin = new BetopPlugin();
+        using var fake = new TrackingHandle(Info(0x9999), Status15(100, 0x51), outputReportId: 2);
+        var probe = await plugin.ProbeForTestAsync(fake.Handle);
+        Assert.Equal(100, probe?.Percent);
+        Assert.Equal(ChargingState.Unknown, probe?.Charging);
+        Assert.Equal(0, fake.Written);
+    }
+
+    [Fact]
     public async Task Plugin5159Broadcast_ProbeAndPoll_ParseWithoutWriting()
     {
         var plugin = new BetopPlugin();

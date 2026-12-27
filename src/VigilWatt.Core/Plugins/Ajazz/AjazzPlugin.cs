@@ -15,6 +15,9 @@ public sealed class AjazzPlugin : BatteryPluginBase
     public override string DisplayNameEn => "AJAZZ";
     public override DeviceKind Kind => DeviceKind.Keyboard;
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsFeature(0, AjazzCodec.CreateStatusQuery()) && r.Length == info.FeatureReportLength;
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

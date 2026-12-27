@@ -98,6 +98,15 @@ public sealed class HidDeviceInfo
     }
 }
 
+internal enum HidTransfer { Check, GetFeature, GetInput, SetFeature, ControlOutput, Output }
+
+internal readonly record struct HidRequest(HidTransfer Kind, byte Id, int Length, ReadOnlyMemory<byte> Data)
+{
+    internal bool IsOutput(byte[] expected) => Kind == HidTransfer.Output && Data.Span.SequenceEqual(expected);
+    internal bool IsFeature(byte id, byte[] payload) => Id == id &&
+        (Kind == HidTransfer.GetFeature || (Kind == HidTransfer.SetFeature && Data.Span.SequenceEqual(payload)));
+}
+
 /// <summary>已打开的 HID 设备句柄，封装 feature/input/output 报文读写。</summary>
 public sealed class HidDeviceHandle : IDisposable
 {
@@ -110,7 +119,7 @@ public sealed class HidDeviceHandle : IDisposable
     private readonly byte? _outputReportIdOverride;
     private readonly bool _hasOutputReportIdOverride;
     private readonly object _ioSync = new();
-    private Func<ActiveOperation, byte?, int, bool>? _operationPolicy;
+    private Func<ActiveOperation, HidRequest, bool>? _operationPolicy;
     internal Func<byte, int, byte[]?>? FeatureReaderForTest { get; init; }
     private Task? _inflightWrite;
     private int _sessionState;
@@ -164,10 +173,10 @@ public sealed class HidDeviceHandle : IDisposable
     public void Authorize(Func<ActiveOperation, bool> policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
-        AuthorizeRequest((operation, _, _) => policy(operation));
+        AuthorizeRequest((operation, _) => policy(operation));
     }
 
-    internal void AuthorizeRequest(Func<ActiveOperation, byte?, int, bool> policy)
+    internal void AuthorizeRequest(Func<ActiveOperation, HidRequest, bool> policy)
     {
         lock (_ioSync)
         {
@@ -235,16 +244,21 @@ public sealed class HidDeviceHandle : IDisposable
 
         lock (_ioSync)
         {
-            if (!CanStart(operation, reportId, len)) return null;
-            if (FeatureReaderForTest is { } read) return read(reportId, len);
-            var buffer = new byte[len];
-            buffer[0] = reportId;
-            if (!NativeHid.HidD_GetFeature(_handle!, buffer, (ushort)len))
+            if (!CanStart(operation, new(HidTransfer.GetFeature, reportId, len, default))) return null;
+            if (!PendingWrites.TryAdd(Info.DevicePath, SessionId)) return null;
+            try
             {
-                error = Marshal.GetLastWin32Error();
-                return null;
+                if (FeatureReaderForTest is { } read) return read(reportId, len);
+                var buffer = new byte[len];
+                buffer[0] = reportId;
+                if (!NativeHid.HidD_GetFeature(_handle!, buffer, (ushort)len))
+                {
+                    error = Marshal.GetLastWin32Error();
+                    return null;
+                }
+                return buffer;
             }
-            return buffer;
+            finally { PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId)); }
         }
     }
 
@@ -255,10 +269,15 @@ public sealed class HidDeviceHandle : IDisposable
         if (_stream == null || _handle is null || length == 0) return null;
         lock (_ioSync)
         {
-            if (!CanStart(operation)) return null;
-            var buffer = new byte[length];
-            buffer[0] = reportId;
-            return NativeHid.HidD_GetInputReport(_handle, buffer, length) ? buffer : null;
+            if (!CanStart(operation, new(HidTransfer.GetInput, reportId, length, default))) return null;
+            if (!PendingWrites.TryAdd(Info.DevicePath, SessionId)) return null;
+            try
+            {
+                var buffer = new byte[length];
+                buffer[0] = reportId;
+                return NativeHid.HidD_GetInputReport(_handle, buffer, length) ? buffer : null;
+            }
+            finally { PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId)); }
         }
     }
 
@@ -301,29 +320,33 @@ public sealed class HidDeviceHandle : IDisposable
     {
         lock (_ioSync)
         {
-            if (_stream == null || _handle is null || Info.OutputReportLength == 0)
+            if (_stream == null || _handle is null || Info.OutputReportLength == 0 || report.Length > Info.OutputReportLength)
                 return HidWriteOutcome.NotAttempted;
-            if (!CanStart(operation))
+            if (!CanStart(operation, new(HidTransfer.ControlOutput, report.FirstOrDefault(), report.Length, report)))
                 return _sessionState == 0 ? HidWriteOutcome.NotAttempted : HidWriteOutcome.Quarantined;
-
-            _sessionState = 1;
-            var buffer = new byte[Info.OutputReportLength];
-            Array.Copy(report, 0, buffer, 0, Math.Min(report.Length, buffer.Length));
+            if (!PendingWrites.TryAdd(Info.DevicePath, SessionId)) return HidWriteOutcome.Quarantined;
             try
             {
-                if (NativeHid.HidD_SetOutputReport(_handle, buffer, (uint)buffer.Length))
+                _sessionState = 1;
+                var buffer = new byte[Info.OutputReportLength];
+                Array.Copy(report, 0, buffer, 0, Math.Min(report.Length, buffer.Length));
+                try
                 {
-                    _sessionState = 0;
-                    return HidWriteOutcome.Completed;
+                    if (NativeHid.HidD_SetOutputReport(_handle, buffer, (uint)buffer.Length))
+                    {
+                        _sessionState = 0;
+                        return HidWriteOutcome.Completed;
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                Utils.Log.Warn($"SendOutputReport 异常: {ex.Message}");
-            }
+                catch (Exception ex)
+                {
+                    Utils.Log.Warn($"SendOutputReport 异常: {ex.Message}");
+                }
 
-            _sessionState = 2;
-            return HidWriteOutcome.InFlightUnknown;
+                _sessionState = 2;
+                return HidWriteOutcome.InFlightUnknown;
+            }
+            finally { PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId)); }
         }
     }
 
@@ -336,34 +359,38 @@ public sealed class HidDeviceHandle : IDisposable
         byte reportId, byte[] payload, ActiveOperation operation, int? reportLength = null)
     {
         if (_handle is null) return HidWriteOutcome.NotAttempted;
-        ushort len = (ushort)(reportLength ?? Info.FeatureReportLength);
-        if (len == 0) return HidWriteOutcome.NotAttempted;
+        int len = reportLength ?? Info.FeatureReportLength;
+        if (len <= 0 || payload.Length > len - 1) return HidWriteOutcome.NotAttempted;
         if (len > Info.FeatureReportLength) throw new ArgumentOutOfRangeException(nameof(reportLength));
 
         lock (_ioSync)
         {
-            if (!CanStart(operation))
+            if (!CanStart(operation, new(HidTransfer.SetFeature, reportId, len, payload)))
                 return _sessionState == 0 ? HidWriteOutcome.NotAttempted : HidWriteOutcome.Quarantined;
-
-            _sessionState = 1;
-            var buffer = new byte[len];
-            buffer[0] = reportId;
-            Array.Copy(payload, 0, buffer, 1, Math.Min(payload.Length, len - 1));
+            if (!PendingWrites.TryAdd(Info.DevicePath, SessionId)) return HidWriteOutcome.Quarantined;
             try
             {
-                if (NativeHid.HidD_SetFeature(_handle, buffer, len))
+                _sessionState = 1;
+                var buffer = new byte[len];
+                buffer[0] = reportId;
+                Array.Copy(payload, 0, buffer, 1, Math.Min(payload.Length, len - 1));
+                try
                 {
-                    _sessionState = 0;
-                    return HidWriteOutcome.Completed;
+                    if (NativeHid.HidD_SetFeature(_handle, buffer, (uint)len))
+                    {
+                        _sessionState = 0;
+                        return HidWriteOutcome.Completed;
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                Utils.Log.Warn($"SetFeature 异常: {ex.Message}");
-            }
+                catch (Exception ex)
+                {
+                    Utils.Log.Warn($"SetFeature 异常: {ex.Message}");
+                }
 
-            _sessionState = 2;
-            return HidWriteOutcome.InFlightUnknown;
+                _sessionState = 2;
+                return HidWriteOutcome.InFlightUnknown;
+            }
+            finally { PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId)); }
         }
     }
 
@@ -384,7 +411,7 @@ public sealed class HidDeviceHandle : IDisposable
         lock (_ioSync)
         {
             if (_stream == null) return new HidWriteResult(HidWriteOutcome.NotAttempted);
-            if (!CanStart(operation))
+            if (!CanStart(operation, new(HidTransfer.Output, report.FirstOrDefault(), report.Length, report)))
             {
                 return new HidWriteResult(_sessionState == 0
                     ? HidWriteOutcome.NotAttempted
@@ -455,11 +482,11 @@ public sealed class HidDeviceHandle : IDisposable
         }
     }
 
-    private bool CanStart(ActiveOperation operation, byte? featureGet = null, int length = 0)
+    private bool CanStart(ActiveOperation operation, HidRequest request = default)
     {
         var policy = Volatile.Read(ref _operationPolicy);
         if (IsDisposed || _sessionState != 0 || policy is null || IsWritePending(Info.DevicePath)) return false;
-        try { return policy(operation, featureGet, length) && ReferenceEquals(policy, Volatile.Read(ref _operationPolicy)); }
+        try { return policy(operation, request) && ReferenceEquals(policy, Volatile.Read(ref _operationPolicy)); }
         catch (Exception ex)
         {
             Utils.Log.Warn($"HID 操作许可检查异常: {ex.Message}");

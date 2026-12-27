@@ -62,6 +62,11 @@ public sealed class EweadnPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
+            ? r.IsOutput(EweadnKeyboardCodec.BuildQuery())
+            : r.IsFeature(EweadnMouseCodec.FeatureReportId, EweadnMouseCodec.BuildBasicsQuery());
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

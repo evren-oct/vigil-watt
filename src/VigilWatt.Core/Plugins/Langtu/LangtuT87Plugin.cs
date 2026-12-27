@@ -20,6 +20,9 @@ public sealed class LangtuT87Plugin : BatteryPluginBase
     protected override bool ProbeWrites => true;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(LangtuT87Codec.BuildInfoRequest());
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

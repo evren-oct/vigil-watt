@@ -36,6 +36,10 @@ public sealed class CherryPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(CherryCodec.BuildRequest(CherryCodec.BlockBattery, 4))
+            || r.IsOutput(CherryCodec.BuildRequest(CherryCodec.BlockDeviceInfo, 24));
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

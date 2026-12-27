@@ -13,6 +13,14 @@ namespace VigilWatt.Core.Plugins.Lingbao;
 /// </summary>
 public sealed class LingbaoPlugin : BatteryPluginBase
 {
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (IsK98Interface(info))
+            return operation == ActiveOperation.IdentityQuery && r.IsOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 1));
+        return IsM5ProMaxInterface(info) && operation == ActiveOperation.BatteryRead &&
+            r.IsFeature(LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery());
+    }
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
 

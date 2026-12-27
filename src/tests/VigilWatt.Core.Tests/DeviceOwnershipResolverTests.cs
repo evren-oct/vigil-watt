@@ -124,6 +124,22 @@ public sealed class DeviceOwnershipResolverTests
     }
 
     [Fact]
+    public void SharedSettingCannotResolveConflictingImplementations()
+    {
+        var info = Info(0xFA09);
+        var first = new DeviceOwnershipCandidate("Aula", "same", OwnershipMatchKind.InterfaceFingerprint)
+            { Implementation = "keyboard" };
+        var second = first with { Implementation = "headset" };
+        foreach (var order in new[] { new[] { first, second }, new[] { second, first } })
+        {
+            var result = DeviceOwnershipSnapshot.Resolve([info], Set("Aula"), EmptyOwners(),
+                new Dictionary<string, IReadOnlyList<DeviceOwnershipCandidate>> { [info.DevicePath] = order });
+            Assert.Equal(DeviceOwnershipOutcome.Ambiguous, Assert.Single(result.Decisions).Outcome);
+            Assert.Empty(result.ForPlugin([info], "Aula"));
+        }
+    }
+
+    [Fact]
     public void GenericCandidate_WorksWithoutCoreBrandBranchAndIgnoresOrder()
     {
         var info = Info(0x2222);

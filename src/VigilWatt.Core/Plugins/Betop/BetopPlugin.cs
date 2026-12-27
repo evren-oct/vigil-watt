@@ -191,6 +191,11 @@ public sealed class BetopPlugin : BatteryPluginBase
         return state;
     }
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => _engine.Resolve(info)?.Active is { } active &&
+           QueryRunner.BuildFrame(active.Query, info.OutputReportId, info.OutputReportLength) is { } expected &&
+           r.IsOutput(expected);
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && AllowsBatteryQuery(info);
 

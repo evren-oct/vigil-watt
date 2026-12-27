@@ -68,6 +68,21 @@ public sealed class VgnPlugin : BatteryPluginBase
         => opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
            && opened.Version == current.Version && ProtocolFor(opened) == ProtocolFor(current);
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (VgnRoutes.Resolve(info) is { Enabled: true } route)
+        {
+            var frame = VgnRoutes.Request(route);
+            return route.Feature ? r.Length == frame.Length && r.IsFeature(0, frame[1..]) : r.IsOutput(frame);
+        }
+        if (IsV98ProInterface(info)) return r.IsOutput(VgnV98ProCodec.BuildQueryReport(info.OutputReportLength));
+        if (VgnMouseCatalog.Active(info) is not { } mouse) return false;
+        if (mouse.Family == VgnMouseCatalog.Y2) return r.IsOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel));
+        return mouse.Family == VgnMouseCatalog.Kc2 &&
+            (r.Id == VgnCodec.ReportId || (r.Id == VgnCodec.ReportIdAlt && mouse.Query != "turboPlus")) &&
+            r.IsOutput(VgnCodec.BuildConfigRequest(r.Id));
+    }
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && CanQuery(info);
 

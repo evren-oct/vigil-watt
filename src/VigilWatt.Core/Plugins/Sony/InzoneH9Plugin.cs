@@ -31,6 +31,9 @@ public sealed class InzoneH9Plugin : BatteryPluginBase
         Silence = TimeSpan.Zero,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.Kind == HidTransfer.ControlOutput && r.Data.Span.SequenceEqual(InzoneCodec.BuildBatteryRequest());
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

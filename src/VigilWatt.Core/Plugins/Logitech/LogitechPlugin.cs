@@ -247,7 +247,10 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
                 {
                     session.Io = new HidppIO(session.Channel.Open());
                     session.OpenFailed = false;
-                    session.Io.WritesAllowed = () => !WritesRevoked && WritesEnabled;
+                    var currentIo = session.Io;
+                    session.Io.WritesAllowed = () => !WritesRevoked && WritesEnabled &&
+                        ReferenceEquals(session.Io, currentIo) &&
+                        claims.IsClaimedBy(currentIo.Handle.Info.DevicePath, session.Claim);
                     // 新句柄 = 新会话：自报槽位可能来自另一个固件/接口，重新探一次
                     session.SlotCountProbed = false;
                     session.ReportedSlotCount = null;
@@ -280,6 +283,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         claimed.AddRange(ReconcileLegacyRemovals(availableDevices));
         return claimed;
     }
+
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(CenturionCodec.BuildBatteryRequest());
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);

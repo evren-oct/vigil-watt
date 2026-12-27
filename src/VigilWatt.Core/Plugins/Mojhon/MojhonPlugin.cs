@@ -50,6 +50,18 @@ public sealed class MojhonPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (r.Kind != HidTransfer.Output || r.Length != info.OutputReportLength) return false;
+        bool Matches(byte register)
+        {
+            var expected = MojhonCodec.BuildRead(register);
+            int offset = r.Length - expected.Length;
+            return (offset == 0 || (offset == 1 && r.Id == 0)) && r.Data.Span[offset..].SequenceEqual(expected);
+        }
+        return Matches(MojhonCodec.RegisterBattery) || Matches(MojhonCodec.RegisterDeviceName);
+    }
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

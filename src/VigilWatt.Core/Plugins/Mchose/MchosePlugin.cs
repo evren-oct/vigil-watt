@@ -118,6 +118,47 @@ public sealed class MchosePlugin : BatteryPluginBase
     protected override DeviceKind ResolveKind(string protocol)
         => MchoseProtocolRegistry.KindOf(protocol);
 
+    internal override bool AllowsRequest(HidDeviceHandle handle, ActiveOperation operation, HidRequest r)
+    {
+        var resolution = Resolve(handle);
+        var info = handle.Info;
+        var data = r.Data.Span;
+        if (resolution.Protocol == "mchose-k7-ultra")
+            return r.Length == MchoseK7UltraCodec.ResponseLength &&
+                r.IsFeature(MchoseK7UltraCodec.ReportId, MchoseK7UltraCodec.BuildBatteryQueryPayload());
+        if (resolution.Protocol == "mouse-a5")
+            return r.Length == MchoseA5Codec.PayloadLength + 1 &&
+                r.IsFeature(MchoseA5Codec.ReportId, MchoseA5Codec.BuildBatteryQueryPayload());
+        if (r.Kind != HidTransfer.Output) return false;
+        if (resolution.Protocol == ProtocolKeyboardV1)
+            return r.IsOutput(MchoseV1Codec.BuildFrame(operation == ActiveOperation.IdentityQuery
+                ? MchoseV1Codec.SessionCmd : MchoseV1Codec.BatteryQueryCmd, 1));
+        if (resolution.Protocol == ProtocolMouseV2)
+            return r.IsOutput(MchoseMouseCodec.BuildPokeFrame(info.OutputReportLength));
+        if (resolution.Protocol == Protocol0x4D)
+        {
+            if (operation == ActiveOperation.RateRead) return r.IsOutput(Mchose0x4DCodec.BuildPerformanceQuery());
+            if (operation == ActiveOperation.DpiRead)
+                return data.Length == Mchose0x4DCodec.FrameLength && data[9] <= Mchose0x4DCodec.DirectionY &&
+                    r.IsOutput(Mchose0x4DCodec.BuildDpiQuery(data[8], data[9]));
+            return r.IsOutput(Mchose0x4DCodec.BuildDeviceInfoQuery());
+        }
+        if (resolution.Protocol == ProtocolKeyboardV3)
+        {
+            var spec = MchoseKeyboardV3Handler.Spec;
+            if (data.Length != spec.FrameLength) return false;
+            if (KeyboardV3FlagsOf(resolution) is byte flags ? data[2] != flags :
+                !KeyboardV3FlagsCandidatesOf(resolution).Contains(data[2])) return false;
+            return r.IsOutput(Mchose0x4DFrame.Build(
+                spec.ReportId, spec.Version, spec.IdentityCommand, data[2], data[7]));
+        }
+        if (resolution.Protocol is { } protocol && Engine.SpecOf(protocol)?.Active is { } active)
+            return QueryRunner.BuildFrame(active.Query, info.OutputReportId, info.OutputReportLength) is { } frame &&
+                r.IsOutput(frame);
+        return operation == ActiveOperation.IdentityQuery && (r.IsOutput(Mchose0x4DCodec.BuildDeviceInfoQuery()) ||
+            r.IsOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 1)));
+    }
+
     protected override bool AllowsActiveOperation(
         HidDeviceHandle handle, ActiveOperation operation)
     {

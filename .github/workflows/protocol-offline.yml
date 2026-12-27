@@ -1,0 +1,42 @@
+name: Protocol offline regression
+on:
+  push:
+    branches: [refactor/vendor-protocol-hardening]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [c1cff1a4a83eb083c62415a593e457309e6a3c2a, HEAD]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision == 'HEAD' && github.sha || matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build solution and run offline tests
+        shell: pwsh
+        run: |
+          git rev-parse HEAD
+          dotnet new globaljson --sdk-version 8.0.100 --roll-forward latestFeature
+          dotnet --version
+          dotnet build VigilWatt.sln -c Debug -p:Platform=x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $project = 'src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj'
+          $groups = 'PluginDiscovery RegisteredHidFilter PluginReconnect DeviceOwnership CandidateConflict HidWriteLifecycle HidDeviceHandle ProtocolTerminal SessionBoundary LifecycleIntegration BreakerProbe DeviceStatusMerger DeviceChangeDetector HistoryStore GameSir Haute Hecate Rapoo Betop Mchose Hidpp Logitech Razer Vgn Aula Atk ReadingState' -split ' '
+          $filter = ($groups | ForEach-Object { "FullyQualifiedName~$_" }) -join '|'
+          dotnet test $project -c Debug -p:Platform=x64 --no-build --filter $filter --logger 'trx;LogFileName=focused.trx'
+          $focused = $LASTEXITCODE
+          dotnet test $project -c Debug -p:Platform=x64 --no-build --logger 'trx;LogFileName=all.trx'
+          if ($LASTEXITCODE -or $focused) { exit 1 }
+          foreach ($suite in 'focused','all') {
+            [xml]$results = Get-Content "src/tests/VigilWatt.Core.Tests/TestResults/$suite.trx" -Raw
+            if ([int]$results.TestRun.ResultSummary.Counters.executed -lt 1) { throw 'Empty run' }
+            $results.TestRun.Results.UnitTestResult | Where-Object testName -Match 'HauteProtocol|SleepingCandidateAndFirstFrame|ExactBoundary' | Select-Object testName,outcome
+          }

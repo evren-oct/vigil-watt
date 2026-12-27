@@ -33,6 +33,9 @@ public sealed class HecateWirelessPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(PulsarCodec.BuildFrame(PulsarCodec.CmdStatus)) || r.IsOutput(PulsarCodec.BuildFrame(PulsarCodec.CmdPower));
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

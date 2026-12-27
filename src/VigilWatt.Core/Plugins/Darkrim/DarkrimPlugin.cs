@@ -48,6 +48,11 @@ public sealed class DarkrimPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.Kind == HidTransfer.Output && r.Id == info.OutputReportId && r.Length == info.OutputReportLength &&
+           r.Data.Span[1..].StartsWith(DarkrimCodec.BuildGetBasicInfoRequest()) &&
+           r.Data.Span[(1 + DarkrimCodec.BuildGetBasicInfoRequest().Length)..].IndexOfAnyExcept((byte)0) < 0;
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

@@ -49,6 +49,16 @@ public sealed class AtkPlugin : BatteryPluginBase
     protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
         => AtkRoutes.Reserved(info) ? TimeSpan.FromSeconds(60) : base.ResolveProbeCooldown(info);
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        var route = AtkRoutes.Resolve(info);
+        if (route == null) return false;
+        if (route.Family == AtkRoutes.Family.Via) return r.IsOutput(AtkViaCodec.CreateQuery(info.OutputReportLength));
+        var expected = route.Request is { } query ? AtkFf05Codec.BuildQuery(query) : AtkCodec.BuildQuery();
+        return r.IsOutput(expected) || (!AtkRoutes.Reserved(info) && r.Kind == HidTransfer.ControlOutput &&
+            r.Data.Span.SequenceEqual(expected));
+    }
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 

@@ -1047,6 +1047,12 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
     internal virtual string? LegacyIdPrefix => null;
 
+    internal virtual bool AllowsRequest(HidDeviceHandle handle, ActiveOperation operation, HidRequest request)
+        => AllowsRequest(handle.Info, operation, request);
+
+    internal virtual bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest request)
+        => request.Kind != HidTransfer.GetInput;
+
     protected virtual bool AllowsReadOnlyFeature(HidDeviceHandle handle, ActiveOperation operation,
         byte reportId, int length) => false;
 
@@ -1054,7 +1060,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         ClaimOwner? probeClaim = null)
     {
         var lease = dev?.Claim ?? probeClaim;
-        handle.AuthorizeRequest((operation, featureGet, length) =>
+        handle.AuthorizeRequest((operation, request) =>
         {
             if (_writesRevoked || (lease is { } token && !_claims.IsClaimedBy(info.DevicePath, token)))
                 return false;
@@ -1062,11 +1068,12 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             if (dev is not null && (dev.NeedsReprobe || dev.HandleStale ||
                 DeviceBlocklist.IsBlocked(dev.Status.Id))) return false;
             if (!AllowsActiveOperation(handle, operation)) return false;
-            if (featureGet is byte id && !WritesEnabled)
+            if (request.Kind == HidTransfer.GetFeature && !WritesEnabled)
                 return lease.HasValue && IsWritesEnabled(Name) && IsCandidate(info)
                     && (dev is null || !dev.WritesDisabled)
-                    && AllowsReadOnlyFeature(handle, operation, id, length);
-            return WritesEnabled && (dev is null || CanWrite(dev));
+                    && AllowsReadOnlyFeature(handle, operation, request.Id, request.Length);
+            return WritesEnabled && (dev is null || CanWrite(dev)) &&
+                (request.Kind == HidTransfer.Check || AllowsRequest(handle, operation, request));
         });
     }
 

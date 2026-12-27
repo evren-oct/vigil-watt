@@ -1,6 +1,7 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Vgn;
+using VigilWatt.Core.Plugins.Pulsar;
 using VigilWatt.Core.Plugins.Mchose;
 using VigilWatt.Core.Plugins.Rapoo;
 using Xunit;
@@ -226,7 +227,7 @@ public sealed class VgnRouteTests
             Assert.False(VgnPlugin.CanQuery(info));
             Assert.Null(VgnReadback.DecodeInput(route, new byte[size], size));
         }
-        Assert.Equal((8, 91, 66, 6), (active, passive, reference, legacy));
+        Assert.Equal((10, 89, 66, 6), (active, passive, reference, legacy));
     }
 
     [Fact]
@@ -236,5 +237,37 @@ public sealed class VgnRouteTests
         var passive = VgnRoutes.Find(0x258A, 0x027F)!;
         Assert.Equal((99, ChargingState.Unknown), VgnReadback.DecodeInput(passive, frame, 20)!.Value);
         Assert.Null(VgnReadback.DecodeInput(passive, frame, 64));
+    }
+
+    [Theory]
+    [InlineData(0xF505, "VGN Dragonfly 4K Receiver")]
+    [InlineData(0xF506, "VGN F1 MOBA")]
+    public void MobaRequiresRecordedProductAndBatteryInterface(ushort pid, string product)
+    {
+        HidDeviceInfo Port(string name, byte? id = 8, string path = "mi_01&col05")
+            => Interface(0x3554, pid, path, 0xFF02, 2, 17, 17, id, product: name);
+        var info = Port(product);
+        var route = VgnRoutes.Resolve(info)!;
+        Assert.True(VgnPlugin.CanQuery(info));
+        Assert.False(new PulsarPlugin().IsCandidateForTest(info));
+        Assert.False(VgnPlugin.CanQuery(Port("VGN F1 Pro")));
+        Assert.False(VgnPlugin.CanQuery(Port(product, null)));
+        var passive = VgnRoutes.Resolve(Port(""))!;
+        Assert.Equal("compx", passive.Listen);
+        Assert.False(passive.Enabled);
+        Assert.Throws<InvalidOperationException>(() => VgnRoutes.Request(passive));
+        Assert.False(VgnPlugin.CanQuery(Port(product, 8, "mi_01&col04")));
+        Assert.Equal("0804000000000000000000000000000049", Convert.ToHexString(VgnRoutes.Request(route)));
+        var reply = Convert.FromHexString("0804000000023C010F5E0000000000009D");
+        Assert.Equal((60, ChargingState.Charging), VgnReadback.DecodeInput(route, reply, 17)!.Value);
+        Assert.Null(VgnReadback.DecodeInput(route, reply[..16], 17));
+        reply[6] = 101;
+        reply[^1] = VgnY2Codec.Checksum(reply.AsSpan(1));
+        Assert.Null(VgnReadback.DecodeInput(route, reply, 17));
+        using var stream = new MemoryStream();
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => false);
+        Assert.Null(VgnReadback.Read(handle, route));
+        Assert.Equal(0, stream.Length);
     }
 }

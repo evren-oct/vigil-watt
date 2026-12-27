@@ -100,11 +100,13 @@
 | CHERRY | PIXIU75 | `046A:01E4` / `01E2` | 64 字节块 `0x1A` | 贡献者真机 | 关 | [cherry.md](brands/cherry.md) §1.5 |
 | 派世 Pulsar | X2 V2 | `3554:F508` | 17 字节 STATUS/POWER | 贡献者真机 | 关 | [pulsar.md](brands/pulsar.md) |
 | 寸渊影弑 Darkrim | SHADOW | `3654:6901` | `0x11/0x01` + GetBasicInfo | 贡献者真机 | 关 | [darkrim.md](brands/darkrim.md) §1.3 |
+| 盖世小鸡 GameSir | 启明星 2 接收器 | `3537:1098` | MI_02、FF7A 设备信息百分比 | 外部实现，本项目待验 | 关 | [gamesir.md](brands/gamesir.md) §2 |
 | 盖世小鸡 GameSir | G7 Pro CE | `3537:10B9` / `3537:0575` | 心跳 `0F F2 00` + 0x12 状态流 | 贡献者真机 | 关 | [gamesir.md](brands/gamesir.md) §1 |
 | 前行者 EWEADN | X87 键盘 | `0C45:FEFE` | 33 字节查询帧 | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.1 |
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
+| VGN | F1 MOBA 有线 / Dragonfly 4K 接收器 | `3554:F506` / `3554:F505` | 17 字节电量及充电位 | 贡献者读数，本项目切换待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN | F1 Pro | `3554:F503` | 17 字节电量查询 | 贡献者真机，充电切换待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN / VXE | 蜻蜓 3 Pro（Dragonfly 3 Pro） | `391D:1A03` / `391D:1003` | 永嘉信 yjx，仅被动监听 | 已实现，待真机验证；[反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKX47T) 无原始帧 | 关 | [vgn.md](brands/vgn.md) §7 |
 | VGN | 蜻蜓 3 Ultra | `391D:1A25 / 1028` | F7 / 8A | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
@@ -232,7 +234,8 @@
 
 | 设备 | 反馈身份 | 当前结论与下一步 |
 |---|---|---|
-| [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | 采集的是游戏控制器接口，19,600 帧内容相同。需确认是否另有[厂商接口](brands/gamesir.md)，不能套用 G7 Pro CE 结论 |
+| [飞智 APEX4](https://github.com/evren-oct/vigil-watt/issues/135) | 未确认 | ZIP 仅含雷柏，需飞智厂商接口及带充电切换的采集 |
+| [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | IG_00 游戏接口不适用，另见 [MI_02 厂商接口](brands/gamesir.md)，有线及充电待证 |
 | [华为 FreeBuds SE 2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKTOIU) | 蓝牙 RFCOMM / SPP | 已有方案，示例为构造数据。未接入专用协议，需左右耳及充电盒真实响应和同步读数 |
 
 ### 社区贡献的六款外设
@@ -244,7 +247,7 @@
 | 黑爵 AJ199 | `25A7:FA7B` / `25A7:FA7C` | 分开核实有线与接收器查询、回包 |
 | 达尔优 EK75 | `260D:0045` / `260D:0042` | 键盘 Feature 通道，不能沿用 A950 鼠标结论 |
 | 迈从 K99 | `05AC:024F` | 与狼蛛、高斯、瓦尔基里等设备共用编号，需接口和产品串；与 K99 V3 的共享接收器分开 |
-| ATK A9 Ultimate | `373B:11B6` / `373B:11D9` | 现有目录将 11D9 关联 F1 Ultimate 2.0，需核对实际配对本体 |
+| ATK A9 Ultimate | `373B:11B6` / `373B:11D9` | 11D9 只作接收器，11B6 缺电量口与应答，需核对配对本体 |
 | 雷柏 VT1 PRO MAX | `24AE:1233` / `24AE:4433` | 核实两种连接下的心跳与充电变化 |
 | LEOBOG GM3 | `258A:0138` / `258A:0136` | 核实 Feature 报告长度、ID 和读数来源 |
 

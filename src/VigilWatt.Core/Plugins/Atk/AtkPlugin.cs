@@ -1,5 +1,4 @@
 using ReportType = VigilWatt.Core.Hid.NativeHid.HIDP_REPORT_TYPE;
-using System.Collections.Concurrent;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
@@ -52,7 +51,7 @@ public sealed class AtkPlugin : BatteryPluginBase
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
     {
         var route = AtkRoutes.Resolve(info);
-        if (route == null) return false;
+        if (operation != ActiveOperation.BatteryRead || route == null) return false;
         if (route.Family == AtkRoutes.Family.Via) return r.IsOutput(AtkViaCodec.CreateQuery(info.OutputReportLength));
         var expected = route.Request is { } query ? AtkFf05Codec.BuildQuery(query) : AtkCodec.BuildQuery();
         return r.IsOutput(expected) || (!AtkRoutes.Reserved(info) && r.Kind == HidTransfer.ControlOutput &&
@@ -85,18 +84,10 @@ public sealed class AtkPlugin : BatteryPluginBase
         => AtkRoutes.FromPath(devicePath) is { Group.Length: > 0 } row
             ? $"{Name.ToLowerInvariant()}:atk-{row.Group}" : base.IdFor(devicePath);
 
-    private readonly ConcurrentDictionary<string, string> _modelNames = new();
-
     protected override string BuildDisplayName(HidDeviceInfo info)
     {
-        var row = AtkRoutes.Resolve(info);
-        if (row?.Model is { } known) return known;
-        if (row != null)
-        {
-            if (!row.Receiver && !string.IsNullOrWhiteSpace(info.Product))
-                _modelNames[row.Group] = info.Product;
-            if (_modelNames.TryGetValue(row.Group, out var cached)) return cached;
-        }
+        // 同组可能更换本体，不能把上一次有线连接的产品串交给新接收器。
+        if (AtkRoutes.Resolve(info)?.Model is { } known) return known;
         return string.IsNullOrWhiteSpace(info.Product) ? $"{DisplayName} ({info.VidPid})" : info.Product;
     }
 
@@ -128,6 +119,7 @@ public sealed class AtkPlugin : BatteryPluginBase
         while (DateTimeOffset.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(50));
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
             if (AtkCodec.TryParseReply(input) is not null)
                 return input;
         }
@@ -220,6 +212,7 @@ public sealed class AtkPlugin : BatteryPluginBase
         while (DateTime.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(50));
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
             if (input == null) continue;
             if (AtkFf05Codec.TryParse(input) is not { } r)
             {
@@ -249,6 +242,7 @@ public sealed class AtkPlugin : BatteryPluginBase
         while (DateTime.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
             if (input == null) continue;
             if (!AtkViaCodec.TryParse(input, out int percent, out bool charging))
             {

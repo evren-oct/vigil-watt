@@ -1,3 +1,5 @@
+using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.GameSir;
 using Xunit;
@@ -150,5 +152,61 @@ public class GameSirCodecTests
         Assert.True(GameSirCodec.TryParseState(frame, out var state));
         Assert.Equal(100, state.Percent);
         Assert.False(state.Charging);
+    }
+
+    private static HidDeviceInfo Receiver(ushort pid = 0x1098, ushort page = 0xFF7A,
+        ushort size = 65, string collection = "mi_02", byte report = 0)
+        => new()
+        {
+            DevicePath = $@"\\?\hid#vid_3537&pid_{pid:x4}&{collection}#test",
+            VendorId = 0x3537, ProductId = pid, UsagePage = page, Usage = 64,
+            InputReportLength = size, OutputReportLength = size, OutputReportId = report
+        };
+
+    [Fact]
+    public async Task NovaHasSeparateRequestAndNoHeartbeatFallback()
+    {
+        var info = Receiver();
+        var plugin = new GameSirPlugin();
+        var query = GameSirPlugin.NovaRequest();
+        Assert.Equal(65, query.Length);
+        Assert.Equal(new byte[] { 0, 1, 1, 0 }, query[..4]);
+        Assert.All(query[4..], b => Assert.Equal(0, b));
+        bool Allows(HidDeviceInfo port, byte[] data) => plugin.AllowsRequest(port, ActiveOperation.BatteryRead,
+            new HidRequest(HidTransfer.Output, data[0], data.Length, data));
+        Assert.True(Allows(info, query));
+        Assert.False(Allows(info, GameSirCodec.BuildHeartbeat(65)));
+        foreach (var pid in new ushort[] { 0x0575, 0x10B9 })
+        {
+            var g7 = Receiver(pid, 0xFFF0, 64, report: 15);
+            Assert.True(Allows(g7, GameSirCodec.BuildHeartbeat(64)));
+            Assert.False(Allows(g7, query));
+        }
+        foreach (var bad in new[] { Receiver(collection: "ig_00"), Receiver(page: 1, size: 15),
+            Receiver(0x1098, 0xFFF0, 64, report: 15), Receiver(report: 1), Receiver(size: 64),
+            Receiver(0x1099), Receiver(collection: "mi_020") })
+            Assert.False(GameSirPlugin.Matches(bad));
+        using var stream = new MemoryStream();
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => false);
+        Assert.Null(await GameSirPlugin.ReadNovaAsync(handle));
+        Assert.Equal(0, stream.Length);
+    }
+
+    [Fact]
+    public void NovaRejectsEchoTruncationAndEmptyIdentity()
+    {
+        Assert.Null(GameSirPlugin.NovaLevel(GameSirPlugin.NovaRequest()));
+        var response = new byte[65];
+        response[19] = 73;
+        Assert.Null(GameSirPlugin.NovaLevel(response));
+        for (byte i = 1; i <= 6; i++) response[i] = i;
+        Assert.Equal(73, GameSirPlugin.NovaLevel(response));
+        Assert.Null(GameSirPlugin.NovaLevel(response[..64]));
+        response[0] = 0x12;
+        Assert.Null(GameSirPlugin.NovaLevel(response));
+        response[0] = 0;
+        response[19] = 101;
+        Assert.Null(GameSirPlugin.NovaLevel(response));
     }
 }

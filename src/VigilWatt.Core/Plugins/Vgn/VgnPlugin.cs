@@ -65,11 +65,13 @@ public sealed class VgnPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info) => ProtocolFor(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
+        => opened.VendorId == current.VendorId && opened.ProductId == current.ProductId
+           && opened.SerialNumber == current.SerialNumber && opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
            && opened.Version == current.Version && ProtocolFor(opened) == ProtocolFor(current);
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
     {
+        if (operation != ActiveOperation.BatteryRead) return false;
         if (VgnRoutes.Resolve(info) is { Enabled: true } route)
         {
             var frame = VgnRoutes.Request(route);

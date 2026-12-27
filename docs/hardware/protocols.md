@@ -47,6 +47,7 @@
 | AULA | HERO 68 Air（2.4G） | `372E:106C` + UUID `12000000000A` | [aula.md](brands/aula.md) §2 | 贡献者真机 10% 放电/充电 |
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
 | 凌豹 LINGBAO | K98 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [lingbao.md](brands/lingbao.md) §2 | 贡献者真机 100% |
+| VGN | F1 MOBA 有线 / Dragonfly 4K 接收器 | `3554:F506` / `3554:F505` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
 | VGN | F1 Pro | `3554:F503` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
 | VGN / VXE | 蜻蜓 3 Pro（yjx 被动监听） | `391D:1A03` / `391D:1003` | [vgn.md](brands/vgn.md) §7 | 待真机验证 |
 | VGN | 蜻蜓 3 Ultra（F7 / 8A） | `391D:1A25 / 1028` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
@@ -72,7 +73,7 @@
 | CHERRY | PIXIU75（2.4G / 有线） | `046A:01E4` / `01E2` | [cherry.md](brands/cherry.md) | 贡献者真机 |
 | 派世 PULSAR | X2 V2 | `3554:F508` | [pulsar.md](brands/pulsar.md) | 贡献者真机 |
 | 寸渊影弑 DARKRIM | SHADOW | `3654:6901` | [darkrim.md](brands/darkrim.md) | 贡献者真机 |
-| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 | `3537:10B9` / `3537:0575`；启明星2 `3537:1098` | [gamesir.md](brands/gamesir.md) | G7 Pro CE 贡献者真机；启明星2 待取证 |
+| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 | `3537:10B9` / `3537:0575`；启明星2 `3537:1098` | [gamesir.md](brands/gamesir.md) | G7 状态流、启明星 2 独立设备信息查询 |
 | ATK / VXE | VXE R1SE+ | `3554:F58E` | [atk.md](brands/atk.md) §12 | 见支持矩阵 |
 | ATK / VXE | VXE R1 星闪（Nearlink） | `373B:10C9` / `373B:10C7` | [atk.md](brands/atk.md) §9 | 无线、有线与拔线后重扫有实测 |
 | ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 各型号见支持矩阵 |

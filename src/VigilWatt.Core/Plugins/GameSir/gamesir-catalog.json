@@ -1,0 +1,6 @@
+{
+  "g7Pids": ["10B9", "0575"],
+  "pid": "1098", "collection": "mi_02", "page": 65402, "size": 65,
+  "protocol": "gamesir-nova2", "request": "00010100", "address": 1, "addressLength": 6,
+  "percent": 19, "evidence": "WWWyyy452/GamesirBatteryTray@bab189d29a7b60305ce57552067f0eeb5c713aa7"
+}

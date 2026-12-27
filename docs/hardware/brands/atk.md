@@ -674,3 +674,7 @@ manufacturer 为 `Compx`；电量口 `MI_01&COL05`，usage `0xFF02`，进出均 
 [#120](https://github.com/evren-oct/vigil-watt/pull/120) 记录了 `3554:F58E` 的三次查询应答。产品串为 `VXE Mouse 1K Dongle`，集合为 MI_01&Col05，FF02/0002、17/17、报告 ID 08。复用 §2 的电量查询，样本 `08040000000214000DF100000000000035` 对应 20%、3569 mV。
 
 该身份单列在 `community`，不计入 §11 的 HUB 过滤器。派世插件为该 VID/PID 让路。仅通过已核对的中断 OUT 查询，不走控制传输后备或半开探活。未收到应答时保留原状态。有线本体、充电变化及睡眠恢复均待验证。
+
+### 共享接收器复核
+
+[HUB 快照](../reference/atk-hub.csv) 中 11B6 为 A9 Ultimate，11D9 只标为 Wireless mouse 8k dongle-L。保留 11D9 已记录的 FF02/0002、17/17 查询，不再按组继承有线产品名或与 11E4 自动归并。FF04 是配置入口，不能据此给 11B6 发包。需配对本体与接收器各自的描述符和同次带电量应答。A98 Pro 仍走 VIA，FF05 保留内层型号和寄存器校验。

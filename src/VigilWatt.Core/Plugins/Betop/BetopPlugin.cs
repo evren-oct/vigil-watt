@@ -103,8 +103,11 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
+        var spec = _engine.Resolve(handle.Info);
         var probe = await _engine.ProbeAsync(
-            handle, WritesEnabled, AllowsBatteryQuery(handle.Info)).ConfigureAwait(false);
+            handle, spec, WritesEnabled, AllowsBatteryQuery(handle.Info),
+            accept: frame => spec?.Active != null || AcceptStream(handle, frame.Link, frame.Percent))
+            .ConfigureAwait(false);
         if (probe is null) return null;
         if (_engine.ProbeLinkOf(handle.Info) == LinkState.Down)
             return (probe.Value.Protocol, null, ChargingState.Unknown);
@@ -131,6 +134,8 @@ public sealed class BetopPlugin : BatteryPluginBase
         if (!CanWrite(dev)) return null;
         var outcome = _engine.Poll(dev.Handle, RefOf(dev), dev.Protocol, WritesEnabled, PollQueryWindowMs,
             AllowsBatteryQuery(dev.Info));
+        if (outcome.Attempt == PollAttempt.NoResponse) ReportQueryFailure(dev, requestOffline: false);
+        if (outcome.Attempt == PollAttempt.Answered) ReportPollAnswered(dev);
         if (outcome.Attempt != PollAttempt.Answered || outcome.Percent is not { } queriedPercent) return null;
         return (queriedPercent, FinalizeCharging(outcome.Charging, queriedPercent));
     }
@@ -140,12 +145,10 @@ public sealed class BetopPlugin : BatteryPluginBase
         TrackedDevice dev, byte[] input)
     {
         if (_engine.Parse(RefOf(dev), dev.Protocol, input) is not { } result) return null;
+        if (_engine.SpecOf(dev.Protocol)?.Active is null && !AcceptStream(dev.Handle, result.Link, result.Percent))
+            return null;
         if (result.Link == LinkState.Down) return (null, ChargingState.Unknown, Offline: true);
         if (result.Percent is not { } percent) return (null, ChargingState.Unknown, Offline: false);
-
-        // status15 是 1Hz 广播，不套 T9 的 250Hz 稳定判定。
-        if (_engine.SpecOf(dev.Protocol)?.Active is null && !IsSettled(dev.Info.DevicePath, percent))
-            return null;
 
         return (percent, FinalizeCharging(result.Charging, percent), Offline: false);
     }
@@ -213,6 +216,18 @@ public sealed class BetopPlugin : BatteryPluginBase
         return PollDevice(dev);
     }
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, SettleState> _windows = new();
+
+    private bool AcceptStream(HidDeviceHandle handle, LinkState link, int? percent)
+    {
+        if (link == LinkState.Down || !percent.HasValue)
+        {
+            _windows.Remove(handle);
+            return link == LinkState.Down;
+        }
+        return IsSettled(_windows.GetValue(handle, _ => new SettleState()), percent.Value, DateTimeOffset.UtcNow);
+    }
+
     private sealed class SettleState
     {
         public int Percent;
@@ -227,7 +242,11 @@ public sealed class BetopPlugin : BatteryPluginBase
     /// <summary><paramref name="now"/> 可注入：单测不必 sleep 真实时间。</summary>
     internal static bool IsSettled(string path, int percent, DateTimeOffset now)
     {
-        var state = SettleByPath.GetOrAdd(path, _ => new SettleState());
+        return IsSettled(SettleByPath.GetOrAdd(path, _ => new SettleState()), percent, now);
+    }
+
+    private static bool IsSettled(SettleState state, int percent, DateTimeOffset now)
+    {
         lock (state)
         {
             if (state.Since == DateTimeOffset.MinValue || state.Percent != percent)

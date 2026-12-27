@@ -19,6 +19,9 @@ public sealed class GanssPlugin : BatteryPluginBase
     public override DeviceKind Kind => DeviceKind.Keyboard;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (GanssCodec.IsSupportedInterface(info.VendorId, info.ProductId, info.DevicePath, info.Product,

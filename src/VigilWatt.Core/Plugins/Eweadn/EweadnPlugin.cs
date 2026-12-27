@@ -62,6 +62,9 @@ public sealed class EweadnPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>两套接口指纹：键盘靠输出报文长度分 MI_03/MI_04，鼠标只认带 feature 0x03 的厂商集合。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {

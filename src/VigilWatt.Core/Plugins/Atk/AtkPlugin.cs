@@ -49,6 +49,9 @@ public sealed class AtkPlugin : BatteryPluginBase
     protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
         => AtkRoutes.Reserved(info) ? TimeSpan.FromSeconds(60) : base.ResolveProbeCooldown(info);
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => AtkRoutes.Resolve(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)

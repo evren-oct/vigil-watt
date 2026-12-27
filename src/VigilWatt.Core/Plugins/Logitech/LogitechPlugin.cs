@@ -128,15 +128,19 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
     }
 
     /// <summary>电量 feature 下标缓存：&gt;0 下标、0 确认不支持、null 还没确认。返回 0 = 本轮用不了。</summary>
-    private sealed class FeatureSlot
+    internal sealed class FeatureSlot
     {
         public byte? Index;
         private int _misses;
 
         public byte Resolve(HidppIO io, byte devIdx, ushort featureId)
         {
-            Index = HidppFeatureProbe.Next(
-                Index, ResolveFeature(io, devIdx, featureId, ActiveOperation.BatteryRead), ref _misses);
+            if (Index is byte cached) return cached;
+            Span<byte> args = stackalloc byte[2] { (byte)(featureId >> 8), (byte)featureId };
+            var reply = io.Request(devIdx, 0, args, ActiveOperation.BatteryRead, out bool completed);
+            if (!completed) return 0;
+            var index = reply == null ? (byte)0 : HidppCodec.ParseFeatureIndex(reply);
+            Index = HidppFeatureProbe.Next(Index, index, ref _misses);
             return Index ?? 0;
         }
     }
@@ -277,6 +281,9 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         return claimed;
     }
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => IsCenturionCandidate(info);
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
@@ -318,7 +325,10 @@ public sealed class LogitechPlugin : BatteryPluginBase, IBatteryPlugin
         }
         for (int i = 0; i < 4; i++)
         {
-            var response = handle.ReadInput(TimeSpan.FromMilliseconds(1500));
+            var remaining = TimeSpan.FromMilliseconds(6500) - started.Elapsed;
+            if (remaining <= TimeSpan.Zero || !handle.IsOperationAllowed(ActiveOperation.BatteryRead)) break;
+            var slice = TimeSpan.FromMilliseconds(1500);
+            var response = handle.ReadInput(remaining < slice ? remaining : slice);
             if (CenturionCodec.TryParseBatteryResponse(response, out percent, out charging))
             {
                 Log.Info($"Logitech Centurion 电量查询 purpose={purpose} percent={percent} charging={charging} elapsedMs={started.ElapsedMilliseconds}");

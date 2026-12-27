@@ -556,18 +556,22 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>设备 Id 的归属前缀（<c>{插件名小写}:</c>），用来判断条目属于哪个插件，省一套归属账本。</summary>
-    private static string OwnerOf(string deviceId)
+    private string OwnerOf(string deviceId)
     {
         int i = deviceId.IndexOf(':');
-        return i <= 0 ? "" : deviceId[..i];
+        if (i <= 0) return "";
+        var prefix = deviceId[..i];
+        foreach (var plugin in _plugins.OfType<BatteryPluginBase>())
+            if (string.Equals(plugin.LegacyIdPrefix, prefix, StringComparison.OrdinalIgnoreCase))
+                return plugin.Name;
+        return prefix;
     }
 
     /// <summary>插件被禁用后，把它此前认领的设备从列表里撤掉。`_devices` 从不移除条目、`Detach()` 又不上报状态，不显式撤就会带着旧电量继续显示（2026-10-06 用户复报）。</summary>
     private void DropDevicesOf(string pluginName)
     {
-        var prefix = pluginName.ToLowerInvariant() + ":";
         var dropped = _devices.Keys
-            .Where(id => id.StartsWith(prefix, StringComparison.Ordinal))
+            .Where(id => string.Equals(OwnerOf(id), pluginName, StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (dropped.Count == 0) return;
 

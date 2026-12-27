@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Plugins\Pulsar\pulsar-catalog.json" />
     <EmbeddedResource Include="DeviceIcons\device-icons.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-mice.json" />
     <EmbeddedResource Include="Plugins\Ausdom\ausdom-catalog.json" />

@@ -77,11 +77,8 @@ public static class HidDeviceScanner
                 }
             }
 
-            if (Cache.Count != seen.Count)
-            {
-                foreach (var key in Cache.Keys.Where(k => !seen.Contains(k)).ToList())
-                    Cache.Remove(key);
-            }
+            foreach (var key in Cache.Keys.Where(k => !seen.Contains(k)).ToList())
+                Cache.Remove(key);
         }
 
         // 明细只在设备集合变化时打，去重交给 Log.InfoOnChange（见 docs/dev/logging.md）。
@@ -136,9 +133,7 @@ public static class HidDeviceScanner
                     inLen = caps.InputReportByteLength;
                     outLen = caps.OutputReportByteLength;
                     featLen = caps.FeatureReportByteLength;
-                    // 输出集合优先；没有则退回输入集合（Report ID 是全局项，同接口共用）
-                    outReportId = NativeHid.ReadReportId(preparsed, NativeHid.HIDP_REPORT_TYPE.HidP_Output)
-                               ?? NativeHid.ReadReportId(preparsed, NativeHid.HIDP_REPORT_TYPE.HidP_Input);
+                    outReportId = NativeHid.ReadReportId(preparsed, NativeHid.HIDP_REPORT_TYPE.HidP_Output);
                 }
             }
             finally

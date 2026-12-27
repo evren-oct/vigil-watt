@@ -33,6 +33,9 @@ public sealed class HecateWirelessPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>同 VID 的 mi_01 其它集合是标准用途，只有 17 字节双向 0xFF02 通道说此协议；D00B 接收器归被动插件。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == HecatePlugin.HecateVid && info.ProductId == ReceiverPid

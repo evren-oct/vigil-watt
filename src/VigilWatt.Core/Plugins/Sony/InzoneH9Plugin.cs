@@ -31,6 +31,9 @@ public sealed class InzoneH9Plugin : BatteryPluginBase
         Silence = TimeSpan.Zero,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>
     /// 认领判据：VID/PID + `0xFF04` 接口 + 64 字节报文。
     /// 同一个 dongle 还有 `0xFF13`（61 字节）与音频接口，不能只按 VID 认。

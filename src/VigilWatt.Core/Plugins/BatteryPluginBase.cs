@@ -430,7 +430,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             for (int i = 0; i < toProbe.Count; i++)
                 outcomes[i] = await RunProbeAsync(toProbe[i].Info, toProbe[i].Claim)
                     .ConfigureAwait(false);
-            CommitProbes(outcomes, claimed);
+            CommitProbes(outcomes, claimed, availableDevices);
         }
 
         // 完整物理枚举由 DeviceManager 先行观察；旧调用方仍可用默认值保留原语义。
@@ -481,7 +481,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         {
             handle = FeatureOnly(info) ? info.OpenFeature() : OpenDevice(info);
             _liveHandles[handle.SessionId] = handle;
-            AuthorizeHandle(handle, info, null);
+            AuthorizeHandle(handle, info, null, claim);
             CompxSharedIdentity.BeginProbe(info, Name);
             var probe = await ProbeAsync(handle).ConfigureAwait(false);
             if (handle.IsDisposed)
@@ -527,7 +527,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
     /// <summary>落地探测结果（写字典 + 发认领）。</summary>
     /// <summary>同一物理身份已挂在别的路径下时返回那条路径（用于释放重复接口）。</summary>
-    private string? ExistingPathOfSameDevice(string id, string path)
+    protected string? ExistingPathOfSameDevice(string id, string path)
     {
         foreach (var kv in _devices)
         {
@@ -544,11 +544,14 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         catch { return IdFor(info.DevicePath); }
     }
 
-    private void CommitProbes(ProbeOutcome[] outcomes, List<DeviceStatus> claimed)
+    protected virtual bool PreferConfirmedInterface(HidDeviceInfo incoming, HidDeviceInfo existing,
+        IReadOnlyList<HidDeviceInfo> available) => false;
+
+    private void CommitProbes(ProbeOutcome[] outcomes, List<DeviceStatus> claimed, IReadOnlyList<HidDeviceInfo> available)
     {
         foreach (var o in outcomes)
         {
-            if (o.Handle is not null && (o.Handle.IsDisposed || _writesRevoked))
+            if (o.Handle is not null && (o.Handle.IsDisposed || _writesRevoked || !_claims.IsClaimedBy(o.Info.DevicePath, o.Claim)))
             {
                 DisposeDeviceHandle(o.Handle);
                 _claims.Release(o.Info.DevicePath, o.Claim);
@@ -581,9 +584,22 @@ public abstract class BatteryPluginBase : IBatteryPlugin
 
             // 同一物理设备的另一条接口（插线后接收器 + 本体同时在场）：保留先认领的那条，
             // 后来的把句柄与认领都还回去，避免列表里出现两行矛盾读数。
-            if (ExistingPathOfSameDevice(id, o.Info.DevicePath) is { } duplicateOf)
+            var duplicate = ExistingPathOfSameDevice(id, o.Info.DevicePath);
+            if (!DeviceBlocklist.IsBlocked(id) && duplicate != null && percent.HasValue &&
+                _devices.TryGetValue(duplicate, out var previous) &&
+                PreferConfirmedInterface(o.Info, previous.Info, available))
             {
-                Log.Info($"{DisplayName} 同一设备的另一条接口已认领，释放: {o.Info.DevicePath}（同 {duplicateOf}）");
+                _devices.Remove(duplicate);
+                _activeSessions.TryRemove(previous.Handle.SessionId, out _);
+                StopPassiveListen(previous);
+                DisposeDeviceHandle(previous.Handle);
+                _claims.Release(duplicate, previous.Claim);
+                claimed.Remove(previous.Status);
+                duplicate = null;
+            }
+            if (DeviceBlocklist.IsBlocked(id) || duplicate != null)
+            {
+                Log.Info($"{DisplayName} 已屏蔽或已有相同身份，释放重复接口");
                 DisposeDeviceHandle(o.Handle!);
                 _claims.Release(o.Info.DevicePath, o.Claim);
                 continue;
@@ -624,6 +640,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         }
     }
 
+    protected virtual bool CountsAsActivity(byte[] input) => true;
+
     private void StartPassiveListen(TrackedDevice dev)
     {
         if (dev.ListenTask != null) return;
@@ -632,6 +650,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         dev.ListenTask = Task.Run(() =>
         {
             Log.Info($"{DisplayName} 被动监听已启动: {dev.Status.DisplayName}");
+            long maintenance = Environment.TickCount64;
             while (!cts.IsCancellationRequested)
             {
                 if (dev.Handle.IsDisposed) break;
@@ -657,10 +676,17 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                         continue;
                     }
                     dev.FastNullReads = 0;
+                    if (Environment.TickCount64 - maintenance >= 500)
+                    {
+                        maintenance = Environment.TickCount64;
+                        MaybeHalfOpenBreaker(dev);
+                        RunPendingConfirm(dev);
+                        if (cts.IsCancellationRequested || dev.Handle.IsDisposed) break;
+                    }
 
                     // 收到**任何**报文都算"设备还活着"，不只是本协议能解析出来的帧（雷柏的活动心跳
                     // 0x07 一停手就静音，同一接口上还有大量 0x00/0x04/0x05 报文）。
-                    dev.LastPassiveAt = DateTimeOffset.Now;
+                    if (CountsAsActivity(input)) dev.LastPassiveAt = DateTimeOffset.Now;
 
                     var parsed = TryParsePassiveInput(dev, input);
                     if (parsed == null) continue;
@@ -748,7 +774,6 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         dev.ConfirmRequested = false;
         if (bypass) dev.LastBypassAt = DateTimeOffset.Now;
 
-        int failuresBefore = dev.ConsecutiveFailures;
         (int? Percent, ChargingState Charging)? read;
         // BypassActive 是跨线程共享的可变字段（60 秒轮询线程也会经 CanWrite 读它），故与 PollDevice 同锁读写（R3）。
         lock (dev.IoGate)
@@ -763,10 +788,6 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         {
             if (TryApplyReading(dev, read.Value.Percent, read.Value.Charging, push: true))
                 Log.Info($"{DisplayName} 核实查询确认在线: {dev.Status.DisplayName}");
-        }
-        else if (dev.ConsecutiveFailures > failuresBefore)
-        {
-            MarkOffline(dev, "核实查询无应答，判定离线");
         }
 
         ConsumeOfflineRequest(dev);
@@ -895,9 +916,6 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                         // 每轮都重新起算会把退避永远推后（见 TripBreaker 的注释）。
                         if (dev.ConsecutiveFailures >= Offline.MaxFailures && !dev.WritesDisabled)
                             TripBreaker(dev);
-                        if (dev.ConsecutiveFailures >= Offline.MaxFailures &&
-                            MarkOffline(dev, "连续查询失败，标记离线"))
-                            updated.Add(dev.Status);
                     }
                 }
             }
@@ -1011,20 +1029,36 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         return false;
     }
 
-    /// <summary>该接口当前获准执行的主机主动操作；默认只保留既有电量查询。</summary>
+    /// <summary>该接口当前获准执行的主机主动操作；无品牌规则时拒绝。</summary>
     protected virtual bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
-        => operation == ActiveOperation.BatteryRead;
+        => false;
 
     protected virtual bool AllowsActiveOperation(HidDeviceHandle handle, ActiveOperation operation)
         => AllowsActiveOperation(handle.Info, operation);
 
-    protected void AuthorizeHandle(HidDeviceHandle handle, HidDeviceInfo info, TrackedDevice? dev)
+    internal virtual string? LegacyIdPrefix => null;
+
+    protected virtual bool AllowsReadOnlyFeature(HidDeviceHandle handle, ActiveOperation operation,
+        byte reportId, int length) => false;
+
+    protected void AuthorizeHandle(HidDeviceHandle handle, HidDeviceInfo info, TrackedDevice? dev,
+        ClaimOwner? probeClaim = null)
     {
-        handle.Authorize(operation =>
-            !_writesRevoked && WritesEnabled
-            && (dev is not null || IsCandidate(info))
-            && (dev is null || CanWrite(dev))
-            && AllowsActiveOperation(handle, operation));
+        var lease = dev?.Claim ?? probeClaim;
+        handle.AuthorizeRequest((operation, featureGet, length) =>
+        {
+            if (_writesRevoked || (lease is { } token && !_claims.IsClaimedBy(info.DevicePath, token)))
+                return false;
+            if (dev is null && !IsCandidate(info)) return false;
+            if (dev is not null && (dev.NeedsReprobe || dev.HandleStale ||
+                DeviceBlocklist.IsBlocked(dev.Status.Id))) return false;
+            if (!AllowsActiveOperation(handle, operation)) return false;
+            if (featureGet is byte id && !WritesEnabled)
+                return lease.HasValue && IsWritesEnabled(Name) && IsCandidate(info)
+                    && (dev is null || !dev.WritesDisabled)
+                    && AllowsReadOnlyFeature(handle, operation, id, length);
+            return WritesEnabled && (dev is null || CanWrite(dev));
+        });
     }
 
     /// <summary>
@@ -1084,7 +1118,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     /// 未开写入 / 熔断中 / 纯推送的分支提前 return 即可。
     /// </summary>
     protected void ReportPollFailure(TrackedDevice dev)
-        => ReportQueryFailure(dev, requestOffline: true);
+        => ReportQueryFailure(dev, requestOffline: false);
 
     /// <summary>无应答可以触发停写。只有协议能据此确认离线时才请求离线。</summary>
     protected void ReportQueryFailure(TrackedDevice dev, bool requestOffline)
@@ -1203,6 +1237,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     protected static bool SameEnumerationIdentity(HidDeviceInfo left, HidDeviceInfo right)
         => left.VendorId == right.VendorId
            && left.ProductId == right.ProductId
+           && left.Version == right.Version && left.OutputReportId == right.OutputReportId
+           && string.Equals(left.Product, right.Product, StringComparison.Ordinal)
            && left.UsagePage == right.UsagePage
            && left.Usage == right.Usage
            && left.InputReportLength == right.InputReportLength

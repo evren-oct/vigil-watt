@@ -28,6 +28,9 @@ public sealed class FlydigiPlugin : BatteryPluginBase
     /// <summary>必须小于 60 秒轮询周期，否则冷却相位让重试间隔翻倍（见基类注释）。</summary>
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(30);
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => FlydigiCodec.Matches(info);
 

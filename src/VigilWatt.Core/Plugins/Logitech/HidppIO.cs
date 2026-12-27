@@ -70,7 +70,12 @@ internal sealed class HidppIO : IDisposable
     /// <summary>发送一条 HID++ 请求并等待匹配的响应（返回响应 data 部分，不含 report id 和 devIdx）；等待期间穿插的设备通知经 <see cref="NotificationReceived"/> 抛出。</summary>
     public byte[]? Request(byte devIndex, ushort featureIdAndFunc, ReadOnlySpan<byte> args,
         ActiveOperation operation, bool patchSw = true, TimeSpan? timeout = null)
+        => Request(devIndex, featureIdAndFunc, args, operation, out _, patchSw, timeout);
+
+    internal byte[]? Request(byte devIndex, ushort featureIdAndFunc, ReadOnlySpan<byte> args,
+        ActiveOperation operation, out bool completedWindow, bool patchSw = true, TimeSpan? timeout = null)
     {
+        completedWindow = false;
         ushort requestId = patchSw
             ? (ushort)((featureIdAndFunc & 0xFFF0) | SwId)   // (feature<<8)|(func<<4)|sw
             : featureIdAndFunc;
@@ -114,7 +119,9 @@ internal sealed class HidppIO : IDisposable
                 {
                     _writeBrokenUntil = default;
                     reply = ReadMatching(devIndex, data, wait, out bool silent);
-                    if (silent && operation == ActiveOperation.DiscoveryProbe) SilentProbes++;
+                    completedWindow = (reply != null || silent) && _handle.IsOperationAllowed(operation);
+                    if (!completedWindow) reply = null;
+                    if (completedWindow && silent && operation == ActiveOperation.DiscoveryProbe) SilentProbes++;
                 }
             }
             // 冷却期内静默跳过：进入冷却时已经 Warn 过一次，这里再记就是刷屏。
@@ -157,13 +164,12 @@ internal sealed class HidppIO : IDisposable
     {
         silent = false;
         bool received = false;
-        var deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while (timer.Elapsed < timeout)
         {
-            var remaining = deadline - DateTime.UtcNow;
-            var (input, timedOut) = _handle.ReadInputResultAsync(remaining > TimeSpan.FromMilliseconds(100)
-                ? remaining
-                : TimeSpan.FromMilliseconds(100)).GetAwaiter().GetResult();
+            var remaining = timeout - timer.Elapsed;
+            if (remaining <= TimeSpan.Zero) break;
+            var (input, timedOut) = _handle.ReadInputResultAsync(remaining).GetAwaiter().GetResult();
             if (input == null)
             {
                 silent = timedOut && !received;

@@ -19,6 +19,9 @@ public sealed class HyperXPlugin : BatteryPluginBase
     public override bool SupportsFastDiscovery => true;
     protected override bool SupportsPassiveListen => true;
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+    protected override bool CountsAsActivity(byte[] input) => Cf2Codec.IsHeartbeat(input) || Cf2Codec.Parse(input) != null;
+
     // 静置时状态流只剩心跳，沉默兜底放宽到 3 分钟
     protected override OfflinePolicy Offline => new()
     {
@@ -46,7 +49,7 @@ public sealed class HyperXPlugin : BatteryPluginBase
         while (DateTimeOffset.Now < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(200));
-            if (input == null) continue;
+            if (input == null || !CountsAsActivity(input)) continue;
             sawAny = true;
 
             var parsed = Cf2Codec.Parse(input);

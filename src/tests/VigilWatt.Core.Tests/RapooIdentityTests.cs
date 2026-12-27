@@ -72,6 +72,31 @@ public sealed class RapooIdentityTests
         Assert.False(Engine.DeviceOf(Info(0x7204))!.Wired);
     }
 
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("A", "B")]
+    [InlineData("A", null)]
+    public void AmbiguousPairKeepsWireless(string? wired, string? radio)
+        => Assert.Empty(RapooDeviceIdentity.WirelessPathsToSkip(Engine,
+            [Info(0x4612, wired), Info(0x1412, radio)]));
+
+    [Fact]
+    public async Task SleepingCandidateAndFirstFrame()
+    {
+        var info = Info(0x1412);
+        var plugin = new RapooPlugin();
+        Assert.True(plugin.IsKnownMatchCandidate(info));
+        Assert.False(plugin.IsKnownMatchCandidate(Info(0x1412, inputLength: 8)));
+        Assert.False(plugin.IsKnownMatchCandidate(Info(0xFFFF)));
+        using var handle = new HidDeviceHandle(info, new MemoryStream(NormalFrame, writable: false));
+        PointerTelemetry first = default;
+        var result = await Engine.ProbeAsync(handle, Engine.Resolve(info), false, observePointer: p => first = p);
+        Assert.NotNull(result);
+        Assert.Equal(3200, first.DpiX.Value);
+        Assert.Equal(3200, first.DpiY.Value);
+        Assert.Equal(4, first.DpiLevel.Value);
+    }
+
     [Fact]
     public void R48_有线可认领时摘掉同组无线接口()
     {

@@ -36,6 +36,9 @@ public sealed class CherryPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>同一个品牌的键盘、鼠标、灯控接口都有 vendor usage，必须收窄到 64 字节双向通道才是块通道。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {

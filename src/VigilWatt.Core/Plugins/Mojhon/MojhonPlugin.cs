@@ -50,6 +50,9 @@ public sealed class MojhonPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>
     /// 候选接口：墨将 VID + 厂商页 0xFFAB。接收器的键盘/鼠标/XInput 接口都在标准页
     /// （0x0001/0x000C），据此天然排除——只有 `MI_02` 一条是 64 字节双向厂商通道。

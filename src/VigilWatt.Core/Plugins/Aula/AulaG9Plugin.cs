@@ -47,6 +47,9 @@ public sealed class AulaG9Plugin : BatteryPluginBase
 
     protected override HidDeviceHandle OpenDevice(HidDeviceInfo info) => info.OpenRead();
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         var spec = AulaCatalog.G9;

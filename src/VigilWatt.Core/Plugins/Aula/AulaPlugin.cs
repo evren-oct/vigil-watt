@@ -91,6 +91,9 @@ public sealed class AulaPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => AulaCatalog.Match(info)?.Passive == true && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => IsHeroInterface(info) || IsF99Interface(info) || IsL9Interface(info) || AulaCatalog.Match(info) != null;
 

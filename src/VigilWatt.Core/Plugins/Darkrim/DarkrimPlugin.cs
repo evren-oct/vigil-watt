@@ -48,6 +48,9 @@ public sealed class DarkrimPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>
     /// 候选接口：寸渊影弑 VID/PID + 厂商页 0xFF02。
     /// dongle 是复合设备，只有 MI_03 与 MI_04&Col02 两个厂商集合会跑 0x11 通知，

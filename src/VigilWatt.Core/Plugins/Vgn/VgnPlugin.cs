@@ -59,6 +59,9 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// <summary>参与 15 秒快速发现：插上 dongle 后不必等满 60 秒才出现。</summary>
     public override bool SupportsDiscoveryProbe => true;
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => VgnRoutes.Resolve(info)?.Listen != null && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => ProtocolFor(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)

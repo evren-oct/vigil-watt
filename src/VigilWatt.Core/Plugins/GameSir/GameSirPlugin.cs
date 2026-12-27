@@ -33,14 +33,17 @@ public sealed class GameSirPlugin : BatteryPluginBase
 
     /// <summary>
     /// 离线判定：读不到就是读不到——心跳发过但窗口内没有状态帧，按失败计数走熔断（3 次≈3 分钟）。
-    /// <c>CountPollFailures = true</c>（默认）：本插件每轮确实发帧，null 即失联。
+    /// <c>CountPollFailures = false</c>：只有已发且完整耗尽窗口才计一次。
     /// <c>Silence = 0</c>：没有常驻被动流，沉默不是判据。
     /// </summary>
     protected override OfflinePolicy Offline { get; } = new()
     {
         Silence = TimeSpan.Zero,
-        CountPollFailures = true,
+        CountPollFailures = false,
     };
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 
     /// <summary>
     /// 候选接口：盖世小鸡 VID + 配置通道 usage_page 0xFFF0。
@@ -52,7 +55,8 @@ public sealed class GameSirPlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId != GameSirVid) return false;
-        return info.UsagePage == ConfigUsagePage;
+        return info.UsagePage == ConfigUsagePage && info.Usage == 64
+            && info.InputReportLength == 64 && info.OutputReportLength == 64;
     }
 
     /// <summary>
@@ -79,12 +83,9 @@ public sealed class GameSirPlugin : BatteryPluginBase
     {
         if (!CanWrite(dev)) return null;
 
-        var read = HeartbeatAndReadAsync(dev.Handle, TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
-        if (read == null)
-        {
-            ReportPollFailure(dev);
-            return null;
-        }
+        var read = HeartbeatAndReadAsync(dev.Handle, TimeSpan.FromSeconds(2),
+            () => ReportQueryFailure(dev, requestOffline: false)).GetAwaiter().GetResult();
+        if (read == null) return null;
 
         ReportPollAnswered(dev);
         return (read.Value.Percent, GameSirCodec.MapCharging(read.Value.Percent, read.Value.Charging));
@@ -100,30 +101,31 @@ public sealed class GameSirPlugin : BatteryPluginBase
     /// 手柄刚唤醒、或第一帧电量还是占位值的情况。
     /// </summary>
     private static async Task<(int Percent, bool Charging)?> HeartbeatAndReadAsync(
-        HidDeviceHandle handle, TimeSpan window)
+        HidDeviceHandle handle, TimeSpan window, Action? exhausted = null)
     {
-        var info = handle.Info;
-        int length = info.OutputReportLength >= 3 ? info.OutputReportLength : 64;
+        int length = handle.Info.OutputReportLength;
         var frame = GameSirCodec.BuildHeartbeat(length);
 
         if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
-            Log.Info($"盖世小鸡 心跳写失败（len={length}）: {info.DevicePath}");
+            Log.Info($"盖世小鸡 心跳写失败（len={length}）");
             return null;
         }
 
-        var deadline = DateTime.UtcNow + window;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         int frames = 0;
         var reportIds = new Dictionary<byte, int>();
         byte? firstId = null;
-        while (DateTime.UtcNow < deadline)
+        while (clock.Elapsed < window)
         {
-            var remaining = deadline - DateTime.UtcNow;
+            var remaining = window - clock.Elapsed;
             var slice = remaining < TimeSpan.FromMilliseconds(200) ? remaining : TimeSpan.FromMilliseconds(200);
             if (slice <= TimeSpan.Zero) break;
 
-            var input = await handle.ReadInputAsync(slice).ConfigureAwait(false);
-            if (input == null) continue;
+            var (input, timeout) = await handle.ReadInputResultAsync(slice).ConfigureAwait(false);
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
+            if (timeout) continue;
+            if (input == null) return null;
             frames++;
 
             byte id = input.Length > 0 ? input[0] : (byte)0;
@@ -132,14 +134,15 @@ public sealed class GameSirPlugin : BatteryPluginBase
 
             if (!GameSirCodec.TryParseState(input, out var state)) continue;
 
-            Log.Info($"盖世小鸡 状态帧: 电量={state.Percent}% 充电={state.Charging} 原始={Log.Hex(input)}");
+            Log.Info($"盖世小鸡 状态帧: 电量={state.Percent}% 充电={state.Charging}");
             return (state.Percent, state.Charging);
         }
 
         // 记 report ID 分布：收到几千帧却解析不出时，才能立刻看出是"接到了别的集合"还是"布局变了"。
+        if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();
         var dist = string.Join(",", reportIds.OrderByDescending(kv => kv.Value).Take(4)
             .Select(kv => $"0x{kv.Key:X2}×{kv.Value}"));
-        Log.Info($"盖世小鸡 心跳后无有效状态帧（收到 {frames} 帧，report={dist}，首帧 id=0x{(firstId ?? 0):X2}）: {info.DevicePath}");
+        Log.Info($"盖世小鸡 心跳后无有效状态帧（收到 {frames} 帧，report={dist}，首帧 id=0x{(firstId ?? 0):X2}）");
         return null;
     }
 

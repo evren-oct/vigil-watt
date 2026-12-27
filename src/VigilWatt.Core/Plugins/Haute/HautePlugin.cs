@@ -1,4 +1,5 @@
 using VigilWatt.Core.Hid;
+using VigilWatt.Core.Devices;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
@@ -24,7 +25,28 @@ public sealed class HautePlugin : BatteryPluginBase
     protected override bool ProbeWrites => false;
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(5);
 
-    protected override string BuildDeviceId(HidDeviceHandle handle) => ReadDeviceId(handle);
+    internal Func<HidDeviceInfo, HidDeviceHandle>? OpenForTest { get; init; }
+    protected override HidDeviceHandle OpenDevice(HidDeviceInfo info) => OpenForTest?.Invoke(info) ?? info.Open();
+
+    internal override string LegacyIdPrefix => "haute";
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, string> _verified = new();
+
+    protected override string IdFor(string devicePath) => $"haute:{PluginUtils.StableDeviceHash(devicePath)}";
+
+    protected override string BuildDeviceId(HidDeviceHandle handle)
+        => _verified.TryGetValue(handle, out var id) ? id : throw new InvalidDataException();
+
+    protected override bool AllowsReadOnlyFeature(HidDeviceHandle handle, ActiveOperation operation,
+        byte reportId, int length)
+        => length == handle.Info.FeatureReportLength && !DeviceBlocklist.IsBlocked(IdFor(handle.Info.DevicePath))
+            && PermitsReport(operation, reportId, _verified.TryGetValue(handle, out var id)
+                && !DeviceBlocklist.IsBlocked(id));
+
+    internal static bool PermitsReport(ActiveOperation operation, byte reportId, bool verified)
+        => verified
+            ? operation == ActiveOperation.BatteryRead && reportId == HauteCodec.StatusReportId
+            : operation == ActiveOperation.IdentityQuery &&
+              reportId is HauteCodec.FirmwareReportId or HauteCodec.DeviceInfoReportId;
 
     private static string ReadDeviceId(HidDeviceHandle handle)
     {
@@ -42,24 +64,29 @@ public sealed class HautePlugin : BatteryPluginBase
         => info.VendorId == 0x054C && info.ProductId == 0x0CE6
            && info.UsagePage == 0x0001 && info.Usage == 0x0005
            && info.FeatureReportLength >= 14
+           && info.DevicePath.Contains(@"hid#vid_054c&pid_0ce6", StringComparison.OrdinalIgnoreCase)
            && !info.DevicePath.Contains("{00001124-0000-1000-8000-00805f9b34fb}", StringComparison.OrdinalIgnoreCase);
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
     {
         var firmware = handle.GetFeature(HauteCodec.FirmwareReportId, ActiveOperation.IdentityQuery);
         if (firmware == null || !HauteCodec.IsHauteFirmware(firmware)) return null;
+        var id = ReadDeviceId(handle);
+        if (DeviceBlocklist.IsBlocked(id) || ExistingPathOfSameDevice(id, handle.Info.DevicePath) != null)
+            return null;
+        _verified.Add(handle, id);
         return ReadStatus(handle) is { } read ? ("haute4ds-feature-f9", read.Percent, read.Charging) : null;
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
         var read = ReadStatus(dev.Handle);
-        if (!read.HasValue)
+        if (!read.HasValue && !WritesRevoked && IsWritesEnabled(Name) && !dev.Handle.IsQuarantined)
             read = RecoverStatus(dev);
         if (read.HasValue)
         {
             ReportPollAnswered(dev);
-            if (!read.Value.Percent.HasValue) RequestOffline(dev);
+            if (!read.Value.Percent.HasValue) return null;
         }
         return read;
     }
@@ -87,7 +114,7 @@ public sealed class HautePlugin : BatteryPluginBase
         try
         {
             // 相同设备路径可能保留失效句柄；只重开已认领接口，不把一次通信失败当作手柄断开。
-            replacement = dev.Info.Open();
+            replacement = OpenDevice(dev.Info);
             AuthorizeHandle(replacement, dev.Info, dev);
             var firmware = replacement.GetFeature(HauteCodec.FirmwareReportId, ActiveOperation.IdentityQuery);
             if (firmware == null || !HauteCodec.IsHauteFirmware(firmware)) return null;
@@ -97,6 +124,8 @@ public sealed class HautePlugin : BatteryPluginBase
                 RequestReprobe(dev);
                 return null;
             }
+            if (DeviceBlocklist.IsBlocked(dev.Status.Id)) return null;
+            _verified.Add(replacement, dev.Status.Id);
             var read = ReadStatus(replacement);
             if (!read.HasValue) return null;
             ReplaceDeviceHandle(dev, replacement);

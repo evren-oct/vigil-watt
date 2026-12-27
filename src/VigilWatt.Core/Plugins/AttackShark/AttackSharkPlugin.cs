@@ -34,6 +34,10 @@ public sealed class AttackSharkPlugin : BatteryPluginBase
 
     private readonly ProtocolEngine _mouse = CreateReader();
 
+    internal bool MatchesMouse(HidDeviceInfo info) =>
+        info.DevicePath.StartsWith(@"\\?\hid#vid_", StringComparison.OrdinalIgnoreCase)
+        && _mouse.Matches(info);
+
     private static readonly JsonElement Events = LoadEvents();
 
     private static JsonElement LoadEvents()
@@ -105,7 +109,7 @@ public sealed class AttackSharkPlugin : BatteryPluginBase
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
-        if (_mouse.Resolve(handle.Info) is not { } spec) return null;
+        if (!MatchesMouse(handle.Info) || _mouse.Resolve(handle.Info) is not { } spec) return null;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         while (clock.ElapsedMilliseconds < spec.ProbeWindowMs)
         {

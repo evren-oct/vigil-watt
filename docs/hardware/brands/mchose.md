@@ -189,6 +189,8 @@ VigilWatt 旧实现曾按 `0x0904` 发送（且 flags / 校验范围也不对）
 
 协议名 `cz-block`，帧与解析全在 `specs/mchose.protocols.json`（`implementation` 缺省 `data`），插件只负责分流。
 
+[G87 V2-1 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKOQJ0) 使用 `3837:3033`。本机 G87 V2 的验证覆盖下表中的 CZ 通道；反馈者的 V2-1 仍需复测。另一个 `3837:201B` 登记为 `keyboard-v1`，两条路径分开核对。
+
 接口地图（本机 `3837:3033`，G87 V2 2.4G）：
 
 | 接口 | usagePage/usage | 长度 | 读电量的结果 |

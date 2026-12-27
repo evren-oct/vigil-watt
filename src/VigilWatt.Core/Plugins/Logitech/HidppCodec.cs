@@ -199,7 +199,7 @@ internal static class HidppCodec
             0x03 => ChargingState.Charging,
             0x07 => ChargingState.Full,
             0x01 => ChargingState.Discharging,
-            _ => (resp[4] & 0x02) != 0 ? ChargingState.Charging : ChargingState.Discharging,
+            _ => ChargingState.Unknown,
         };
 
         percent = PercentFromMillivolts(millivolts, curve);

@@ -98,7 +98,9 @@ officialDevices[]  官方注册表（66 条，一条 = 一个 PID）
 
 ## 3. 运行时认领目录（`devices[]`，110 条）
 
-本阶段改了两类：**29 条 `model` 换成官方标题**（去掉开头「北通」，因为代码会再加品牌前缀）、
+下表只列早期的 33 条记录，保留当时的型号和协议供追溯。当前 110 条身份以 `betop-catalog.json` 为准，充电判据见[北通协议说明](../brands/betop.md)。
+
+名称整理阶段改了两类：**29 条 `model` 换成官方标题**（去掉开头「北通」，因为代码会再加品牌前缀）、
 **6 条 `note` 文案**（上游验证说明、`02 CD` 定性、`KP70B`、`KUNPThirty`）。
 2026-11-19 起，`devices[].note` 已迁到顶层 `deviceNotes`（键为 `VID:PID`），下表「来源与验证」列文本不变；
 运行时 JSON 的设备条目不再含 `note`。
@@ -139,7 +141,7 @@ VID/PID、协议、能力、`group`、`pairedPid` **一字未改**。110 条 = `
 | `20BC:5130` | 鲲鹏70 AI旗舰 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A XInput Dongle；用户日志广播 `02 15` 80% |
 | `20BC:515F` | 鲲鹏70AI智控旗舰手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证 |
 | `20BC:5160` | 鲲鹏70AI智控旗舰手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证 |
-| `20DD:5128` | 鲲鹏20智控游戏手柄 | dongle | `betop-status15` | — | 未声明 | KP20 DONGLE；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
+| `20DD:5128` | 鲲鹏20智控游戏手柄 | dongle | `betop-status15-nocharge` | — | 未声明 | KP20 DONGLE；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
 | `20DD:5130` | 鲲鹏70 AI旗舰 | dock | `betop-status15` | — | 未声明 | BTP-KP70A DONGLE 底座；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
 | `20DD:515C` | 鲲鹏40 御铠白 | dongle | `betop-status15` | — | 未声明 | xpad 的 KP40D HID receiver；电量未验证 |
 
@@ -168,7 +170,7 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 ```
 
 所以 `20BC:5128` 与 `20DD:5128` **不是两个型号**。但这**不等于**可以在 VigilWatt 里合并：
-- 目录里它们是两条独立条目（`20DD:5128` 叫「鲲鹏20 接收器」）；
+- 目录里它们是两条独立条目（目前同名，仍按 VID 区分）；
 - 归一只认显式 `group`，不按 PID 数值跨 VID 推导；
 - 这与 betop.md §1.8.4 的实测吻合：`20BC:5130` 正常广播、`20DD:5130` 只回 `02 CD`。
 

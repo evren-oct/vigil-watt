@@ -21,7 +21,7 @@ public class BetopCatalogTests
         "VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json",
         CatalogResource);
 
-    /// <summary>P1-B2 之前的 33 条目录快照；只允许追加和改 20BC 的 protocol。</summary>
+    /// <summary>原有 33 条身份的关键字段快照，含 20DD:5128 的充电降级。</summary>
 private static readonly string[] FrozenOriginalDevices =
     [
         "0x20bc|0x5073|宙斯2|gamepad|controller|betop-zeus-keyevent||||batteryRead=supported;chargingRead=unsupported|本机真机；Col04 被动状态流，无充电标志字节",
@@ -54,7 +54,7 @@ private static readonly string[] FrozenOriginalDevices =
         "0x20bc|0x5130|鲲鹏70 AI旗舰|gamepad|controller|betop-status15|||||xpad 标 KP70A XInput Dongle；用户日志广播 02 15 80%",
         "0x20bc|0x515f|鲲鹏70AI智控旗舰手柄|gamepad|controller|betop-status15|||||xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证",
         "0x20bc|0x5160|鲲鹏70AI智控旗舰手柄|gamepad|controller|betop-status15|||||xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证",
-        "0x20dd|0x5128|鲲鹏20智控游戏手柄|unknown|dongle|betop-status15|||||KP20 DONGLE；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
+        "0x20dd|0x5128|鲲鹏20智控游戏手柄|unknown|dongle|betop-status15-nocharge|||||KP20 DONGLE；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
         "0x20dd|0x5130|鲲鹏70 AI旗舰|unknown|dock|betop-status15|||||BTP-KP70A DONGLE 底座；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
         "0x20dd|0x515c|鲲鹏40 御铠白|unknown|dongle|betop-status15|||||xpad 的 KP40D HID receiver；电量未验证",
     ];
@@ -179,7 +179,7 @@ private static readonly string[] FrozenOriginalDevices =
         }
     }
 
-    /// <summary>原有 33 条：30 条 20BC 只改 protocol，3 条 20DD 完全不变。</summary>
+    /// <summary>原有 33 条的运行目录快照。</summary>
     [Fact]
     public void Catalog_OriginalEntriesKeepTheirFields()
     {
@@ -195,6 +195,28 @@ private static readonly string[] FrozenOriginalDevices =
             var hit = Assert.Single(devices, d => DeviceKey(d) == key);
             Assert.Null(hit!["note"]);
             Assert.Equal(expected, Signature(hit, notes));
+        }
+    }
+
+    [Fact]
+    public void RuntimeProtocolMatchesOfficialEvidenceByIdentity()
+    {
+        var runtime = Devices().ToDictionary(d => DeviceKey(d));
+        foreach (var device in Catalog()["officialDevices"]!.AsArray())
+        {
+            var pid = device!["pid"]!.GetValue<string>();
+            foreach (var identity in device["usbIdentities"]!.AsArray())
+            {
+                var key = identity!["vid"]!.GetValue<string>() + ":" + pid;
+                var metadata = identity["vigilWatt"]!;
+                var found = runtime.TryGetValue(key, out var entry);
+                Assert.Equal(found, metadata["inRuntimeCatalog"]!.GetValue<bool>());
+                Assert.Equal(entry?["protocol"]?.GetValue<string>(), metadata["protocol"]?.GetValue<string>());
+                if (!found || device["protocolFamily"]!.GetValue<string>() != "kunpeng") continue;
+                var mask = device["officialBatterySupport"]!["charge"]!["mask"]?.GetValue<string>();
+                Assert.Equal(mask == "low4" ? "betop-status15" : "betop-status15-nocharge",
+                    entry!["protocol"]!.GetValue<string>());
+            }
         }
     }
 

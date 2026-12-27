@@ -229,7 +229,7 @@
   "devices": [
     {
       "vid": "0x20bc", "pid": "0x5073", "model": "宙斯2", "kind": "gamepad", "role": "controller",
-      "protocol": "betop-zeus-keyevent",
+      "protocol": "betop-zeus-keyevent", "wireless24GReceiver": true,
       "capabilities": { "batteryRead": "supported", "chargingRead": "unsupported" }
     },
 
@@ -444,7 +444,7 @@
 
     {
       "vid": "0x20dd", "pid": "0x5128", "model": "鲲鹏20智控游戏手柄", "kind": "unknown", "role": "dongle",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x5130", "model": "鲲鹏70 AI旗舰", "kind": "unknown", "role": "dock",
@@ -456,19 +456,19 @@
     },
     {
       "vid": "0x20dd", "pid": "0x5163", "model": "鲲鹏40鸣潮联名款", "kind": "unknown", "role": "controller",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x5164", "model": "鲲鹏40鸣潮联名款", "kind": "unknown", "role": "dongle",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x5165", "model": "鲲鹏40鸣潮联名款", "kind": "unknown", "role": "controller",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x5166", "model": "鲲鹏40鸣潮联名款", "kind": "unknown", "role": "dongle",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x516d", "model": "鲲鹏70 午马限定款", "kind": "unknown", "role": "controller",
@@ -516,11 +516,11 @@
     },
     {
       "vid": "0x20dd", "pid": "0x5194", "model": "鲲鹏40 精英版", "kind": "unknown", "role": "controller",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x5195", "model": "鲲鹏40 精英版", "kind": "unknown", "role": "dongle",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15-nocharge"
     },
     {
       "vid": "0x20dd", "pid": "0x519b", "model": "鲲鹏70 异环联名款", "kind": "unknown", "role": "controller",
@@ -722,7 +722,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["宙斯 Pro"],
@@ -818,7 +818,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["宙斯 Pro"],
@@ -889,7 +889,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["宙斯 Pro", "宙斯2"],
@@ -922,7 +922,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["宙斯2"],
@@ -954,7 +954,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["宙斯2"],
@@ -986,7 +986,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["永劫无间"],
@@ -1018,7 +1018,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["永劫无间"],
@@ -1050,7 +1050,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["永劫无间"],
@@ -1082,7 +1082,7 @@
             {"usagePage": "0xff00", "usage": "0x03", "reportLength": 24}
           ],
           "writeEncryption": null,
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-zeus-keyevent", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["永劫无间"],
@@ -1113,7 +1113,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0/0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20 智控游戏手柄", "北通鲲鹏40智控游戏手柄", "西樵山项目"],
@@ -1149,7 +1149,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20智控游戏手柄"],
@@ -1180,7 +1180,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20 智控游戏手柄", "北通鲲鹏40智控游戏手柄"],
@@ -1223,7 +1223,7 @@
           "writeEncryption": "0x1",
           "vigilWatt": {
             "inRuntimeCatalog": true,
-            "protocol": "betop-status15",
+            "protocol": "betop-status15-nocharge",
             "verification": "Identified",
             "note": "本机枚举到，只回 02 CD（cmd 0xD 全局配置），无电量帧；CR-106",
             "evidence": ["betop184", "cmd0d"]
@@ -1258,7 +1258,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 AI旗舰"],
@@ -1332,7 +1332,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏50 云翼白"],
@@ -1364,7 +1364,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏50 云翼白"],
@@ -1396,7 +1396,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40智控游戏手柄", "北通鲲鹏40智控游戏手柄 极光蓝"],
@@ -1431,7 +1431,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40智控游戏手柄", "北通鲲鹏40智控游戏手柄 极光蓝"],
@@ -1466,7 +1466,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏50 星穹紫"],
@@ -1498,7 +1498,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏50 星穹紫"],
@@ -1530,7 +1530,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["鲲鹏50智控游戏手柄 解限机联名款"],
@@ -1562,7 +1562,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["鲲鹏50智控游戏手柄 解限机联名款"],
@@ -1594,7 +1594,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["鲲鹏50智控游戏手柄 解限机联名款"],
@@ -1626,7 +1626,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["鲲鹏50智控游戏手柄 解限机联名款"],
@@ -1658,7 +1658,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 明末联动款"],
@@ -1690,7 +1690,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 明末联动款"],
@@ -1728,7 +1728,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20 绝尘白"],
@@ -1765,7 +1765,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20 绝尘白"],
@@ -1796,7 +1796,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 御铠白"],
@@ -1858,7 +1858,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40智控游戏手柄 风驰白"],
@@ -1890,7 +1890,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40智控游戏手柄 风驰白"],
@@ -1922,7 +1922,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70AI智控旗舰手柄"],
@@ -1953,7 +1953,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70AI智控旗舰手柄"],
@@ -2040,14 +2040,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40鸣潮联名款"],
@@ -2072,14 +2072,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40鸣潮联名款"],
@@ -2104,14 +2104,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40鸣潮联名款"],
@@ -2136,14 +2136,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40鸣潮联名款"],
@@ -2175,7 +2175,7 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 电掣黑"],
@@ -2207,7 +2207,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x1",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 电掣黑"],
@@ -2232,14 +2232,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 午马限定款"],
@@ -2263,14 +2263,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 午马限定款"],
@@ -2294,14 +2294,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20战双帕弥什联名款"],
@@ -2325,14 +2325,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20战双帕弥什联名款"],
@@ -2356,14 +2356,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 6D升级款"],
@@ -2387,14 +2387,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 6D升级款"],
@@ -2418,14 +2418,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2449,14 +2449,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2480,14 +2480,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2511,14 +2511,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2542,14 +2542,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20精英版-丁未"],
@@ -2586,7 +2586,7 @@
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏20精英版-丁未"],
@@ -2610,14 +2610,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 精英版"],
@@ -2642,14 +2642,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15-nocharge", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏40 精英版"],
@@ -2674,14 +2674,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2705,14 +2705,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2736,14 +2736,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],
@@ -2767,14 +2767,14 @@
           "role": "wired",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         },
         {
           "vid": "0x20dd",
           "role": "dongle",
           "hidInterfaces": [{"usagePage": "0x00ff", "usage": "0x03", "reportLength": 64}],
           "writeEncryption": "0x0",
-          "vigilWatt": {"inRuntimeCatalog": false, "protocol": null, "verification": "CatalogOnly"}
+          "vigilWatt": {"inRuntimeCatalog": true, "protocol": "betop-status15", "verification": "CatalogOnly"}
         }
       ],
       "officialTitles": ["北通鲲鹏70 异环联名款"],

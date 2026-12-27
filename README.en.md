@@ -39,7 +39,7 @@ Taskbar battery pill:
 - Stores battery history with 24-hour, 7-day, and 30-day statistics; records can be managed by device.
 - Can launch at startup.
 
-**Device plugin switches:** Query-based brands are off by default (ASUS, MCHOSE, Logitech, Razer, Sony INZONE, ATK, CHERRY, etc.); strictly passive plugins are on. Enable brands in Settings.
+**Device plugins** — Check the default setting in the [device matrix](docs/hardware/support-matrix.md). Some passive plugins also need to be enabled in Settings.
 
 ## Device diagnostics: capture evidence for unsupported devices
 
@@ -73,20 +73,23 @@ The packages are self-contained and **do not require a separate .NET runtime ins
 
 ## Device support
 
-Only devices verified on the maintainer's machine are listed here. The full matrix (contributor-verified, implemented but unverified, unsupported) is in **[docs/hardware/support-matrix.md](docs/hardware/support-matrix.md)**.
+**[Find your device by model or VID:PID](docs/hardware/support-matrix.md)** · [Vendor catalog coverage](docs/hardware/reference/coverage-audit.md)
+
+The matrix tracks the development branch. Check the connection type and plugin switch for your model. A catalog entry alone does not confirm a working battery reading. The examples below have been tested on the maintainer's hardware.
 
 | Device | Status |
 |---|---|
 | MCHOSE G87 · 2.4 GHz `0x13` | Verified on the maintainer's device |
+| MCHOSE G87 V2 · `3837:3033` | CZ receiver channel verified on G87 V2 |
 | Logitech Bolt (C548 + MX Master 3S) · HID++ | Verified on the maintainer's device |
 | Logitech PRO X 2 LIGHTSPEED | Verified on the maintainer's device (USB wired untested) |
 | Rapoo VT3 Gen 2 · passive `status-report7` | Verified on the maintainer's device |
 | Rapoo VT2S Air Max V2 · passive `status-report7` | Verified on the maintainer's device (other models not tested one by one) |
-| Betop T9 · passive stream | Verified on the maintainer's device |
+| BETOP Zeus 2 (T9) · `20BC:5073` | Battery levels verified, no charging field |
 | Inphic ZHEN / IN9 | Verified on the maintainer's device |
 | HECATE G3M Pro upgraded | Verified on the maintainer's device (charging bit untested) |
 | ATK F1 Pro Max | Verified on the maintainer's device |
-| VXE R1 Nearlink · `FF02` 17-byte query | Verified on the maintainer's device |
+| VXE R1 Nearlink · `373B:10C9` / `373B:10C7` | Wireless battery and wired charging verified |
 | EDIFIER W820NB · HFP gateway | Verified on the maintainer's device |
 | System battery | Verified on the maintainer's device (optional) |
 

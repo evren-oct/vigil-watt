@@ -13,10 +13,6 @@ namespace VigilWatt.Core.Plugins.Betop;
 /// </summary>
 public sealed class BetopPlugin : BatteryPluginBase
 {
-    /// <summary>宙斯通道的接口页与报文长；连接方式推断用，不是帧解析。</summary>
-    private const ushort ZeusPage = 0xFF00;
-    private const int ZeusReportLength = 24;
-
     /// <summary>广播轮询先纯听 1.5s，听不到再查询 1.5s（探测窗口在 JSON）。</summary>
     private static readonly TimeSpan PollListenWindow = TimeSpan.FromSeconds(1.5);
     private const int PollQueryWindowMs = 1500;
@@ -86,19 +82,17 @@ public sealed class BetopPlugin : BatteryPluginBase
     /// <summary>能力只认目录里逐型号声明的；未声明一律 Unverified（docs/dev/protocol-json.md §2.1）。</summary>
     protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info) => _engine.CapabilitiesOf(info);
 
-    /// <summary>宙斯 `0xFF00`/24 通道推断为 2.4G；其余接口不推断。</summary>
     protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
         => ProbeInferredConnection(info) is { } kind
             ? TelemetryValue<ConnectionKind>.Inferred(kind, DateTimeOffset.Now)
             : TelemetryValue<ConnectionKind>.Unknown;
 
-    /// <summary>测试接缝：宙斯通道 → 2.4G；其它接口 → null（不推断）。</summary>
-    internal static ConnectionKind? ProbeInferredConnection(HidDeviceInfo info)
-        => info.UsagePage == ZeusPage && info.InputReportLength == ZeusReportLength
+    internal ConnectionKind? ProbeInferredConnection(HidDeviceInfo info)
+        => _engine.Resolve(info) is { Active: null, Passive: not null }
+           && _engine.DeviceOf(info) is { Wireless24GReceiver: true, Wired: false }
             ? ConnectionKind.Wireless24G
             : null;
 
-    /// <summary>同步入口（基类要求）：转调异步版本，逻辑只有一份。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
 
@@ -115,7 +109,7 @@ public sealed class BetopPlugin : BatteryPluginBase
         if (_engine.ProbeLinkOf(handle.Info) == LinkState.Down)
             return (probe.Value.Protocol, null, ChargingState.Unknown);
         return (probe.Value.Protocol, probe.Value.Percent,
-            FinalizeCharging(probe.Value.Charging, probe.Value.Percent));
+            ChargingFor(handle.Info, probe.Value.Charging, probe.Value.Percent));
     }
 
     /// <summary>轮询：有被动帧的协议先听 1.5s，听不到再查 1.5s；宙斯 pollable=false 不轮询。</summary>
@@ -131,7 +125,7 @@ public sealed class BetopPlugin : BatteryPluginBase
                 return null;
             }
             if (listen.Percent is not { } listenedPercent) return null;
-            return (listenedPercent, FinalizeCharging(listen.Charging, listenedPercent));
+            return (listenedPercent, ChargingFor(dev.Info, listen.Charging, listenedPercent));
         }
 
         if (!CanWrite(dev)) return null;
@@ -140,7 +134,7 @@ public sealed class BetopPlugin : BatteryPluginBase
         if (outcome.Attempt == PollAttempt.NoResponse) ReportQueryFailure(dev, requestOffline: false);
         if (outcome.Attempt == PollAttempt.Answered) ReportPollAnswered(dev);
         if (outcome.Attempt != PollAttempt.Answered || outcome.Percent is not { } queriedPercent) return null;
-        return (queriedPercent, FinalizeCharging(outcome.Charging, queriedPercent));
+        return (queriedPercent, ChargingFor(dev.Info, outcome.Charging, queriedPercent));
     }
 
     /// <summary>被动解析：链路 Down → 离线；电量未知保留旧读数；只有 passive-only 协议做 500ms 稳定判定。</summary>
@@ -153,7 +147,7 @@ public sealed class BetopPlugin : BatteryPluginBase
         if (result.Link == LinkState.Down) return (null, ChargingState.Unknown, Offline: true);
         if (result.Percent is not { } percent) return (null, ChargingState.Unknown, Offline: false);
 
-        return (percent, FinalizeCharging(result.Charging, percent), Offline: false);
+        return (percent, ChargingFor(dev.Info, result.Charging, percent), Offline: false);
     }
 
     /// <summary>轮询窗口内读帧；只做传输编排，解析仍走引擎。</summary>
@@ -183,11 +177,15 @@ public sealed class BetopPlugin : BatteryPluginBase
         return null;
     }
 
+    // 未登记接口可被动读取百分比，但接口形态不能证明充电掩码。
+    private ChargingState ChargingFor(HidDeviceInfo info, ChargingState state, int? percent)
+        => _engine.DeviceOf(info) is null ? ChargingState.Unknown : FinalizeCharging(state, percent);
+
     /// <summary>满电收尾：100% + 未充电 → Full；100% + 充电中保持 Charging。</summary>
     internal static ChargingState FinalizeCharging(ChargingState state, int? percent)
     {
         if (percent is not { } p) return ChargingState.Unknown;
-        if (p >= 100 && state != ChargingState.Charging) return ChargingState.Full;
+        if (p >= 100 && state == ChargingState.Discharging) return ChargingState.Full;
         return state;
     }
 

@@ -1,6 +1,6 @@
 # 2.4G 协议手册（索引）
 
-> 所有结论都是真机验证或官方软件抓包所得，**改协议代码前先读对应品牌文档，不要重新猜**。
+> 来源包括真机记录、官方脚本、开源实现和离线样本。协议索引用于查找资料，实际验证状态以[设备支持矩阵](support-matrix.md)为准。
 > 2026-10-21 按品牌拆分：本文只留**索引 + 通用陷阱 + 抓包资料**，协议细节在各品牌文档里。
 > 零写入原则与写入闸门见 [safety.md](safety.md)；来源与许可边界见 [sources.md](sources.md)。
 > **设备是否已验证、默认开关、维护者是否复测，统一看 [support-matrix.md](support-matrix.md)。** 下表的验证备注列只是协议层提示，不是权威验证结论。
@@ -25,7 +25,7 @@
 | 格洛瑞 Glorious | Model O 2 PRO 4K/8K | `258A:201B` | [glorious.md](brands/glorious.md) | CORE 2 Feature / Input 04 |
 | 罗技 Logitech | PRO X 2 LIGHTSPEED | `046D:0AF7` | [logitech.md](brands/logitech.md) | 已实现，2.4G 与蓝牙真机验证通过 |
 | 雷柏 Rapoo | VT3 二代 | `24AE:1412` | [rapoo.md](brands/rapoo.md) | 本机验证 |
-| 北通 BETOP | 宙斯2（T9）/ 鲲鹏20/40/50/70（33 运行 / 66 官方） | `20BC` / `20DD` / `0517` 全系见 [betop-catalog.md](reference/betop-catalog.md) | [betop.md](brands/betop.md) §1.8 §1.10 | T9 本机验证；鲲鹏20 2.4G 与有线贡献者真机；其余仅身份线索、电量未验 |
+| 北通 BETOP | 宙斯2（T9）/ 鲲鹏20、40、50、70 | [110 条运行身份，官方登记 66 个 PID、118 条身份](reference/betop-catalog.md) | [betop.md](brands/betop.md) §1.4、§1.8、§1.10 | 明确声明可读电量的身份见支持矩阵 |
 | 达尔优 Dareu | A950 PRO Mg / Wing | `260D:1117/1196` | [dareu.md](brands/dareu.md) | jm |
 | 英菲克 ZHEN | 接收器 | `1D57:FA65` | [inphic.md](brands/inphic.md) | 本机验证 |
 | 英菲克 IN9 | 接收器 | `248A:5B2F` | [inphic.md](brands/inphic.md) §2 | 2026-10-31 维护者真机抓包 |
@@ -48,6 +48,7 @@
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
 | 凌豹 LINGBAO | K98 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [lingbao.md](brands/lingbao.md) §2 | 贡献者真机 100% |
 | VGN | F1 Pro | `3554:F503` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
+| VGN / VXE | 蜻蜓 3 Pro（yjx 被动监听） | `391D:1A03` / `391D:1003` | [vgn.md](brands/vgn.md) §7 | 待真机验证 |
 | VGN | 蜻蜓 3 Ultra（F7 / 8A） | `391D:1A25 / 1028` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN | 蜻蜓 3 Pro Max（F7） | `391D:1A04` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
 | VGN | Falcon 3 Extreme REV_0129（LD 64B） | `391D:1A2A` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
@@ -71,9 +72,10 @@
 | CHERRY | PIXIU75（2.4G / 有线） | `046A:01E4` / `01E2` | [cherry.md](brands/cherry.md) | 贡献者真机 |
 | 派世 PULSAR | X2 V2 | `3554:F508` | [pulsar.md](brands/pulsar.md) | 贡献者真机 |
 | 寸渊影弑 DARKRIM | SHADOW | `3654:6901` | [darkrim.md](brands/darkrim.md) | 贡献者真机 |
-| 盖世小鸡 GameSir | G7 Pro CE | `3537` | [gamesir.md](brands/gamesir.md) | 贡献者真机 |
+| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 | `3537:10B9` / `3537:0575`；启明星2 `3537:1098` | [gamesir.md](brands/gamesir.md) | G7 Pro CE 贡献者真机；启明星2 待取证 |
 | ATK / VXE | VXE R1SE+ | `3554:F58E` | [atk.md](brands/atk.md) §12 | 见支持矩阵 |
-| ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 本机验证 |
+| ATK / VXE | VXE R1 星闪（Nearlink） | `373B:10C9` / `373B:10C7` | [atk.md](brands/atk.md) §9 | 无线、有线与拔线后重扫有实测 |
+| ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 各型号见支持矩阵 |
 | ATK | A9 2.0 NK / NK NANO | `373B:1223` / `1216` | [atk.md](brands/atk.md) §11 | FF05 寄存器读 |
 | ATK | A98 Pro 键盘（VIA） | `373B:1152` | [atk.md](brands/atk.md) §7 | 贡献者声明 |
 | HyperX | Cloud Flight 2 飓风炫彩版 | `03F0:0AC1` | [hyperx-cf2.md](brands/hyperx-cf2.md) | 纯被动，默认开；维护者未复测 |

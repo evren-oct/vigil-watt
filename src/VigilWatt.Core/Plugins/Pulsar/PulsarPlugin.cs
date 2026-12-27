@@ -37,6 +37,30 @@ public sealed class PulsarPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(PulsarCodec.BuildFrame(PulsarCodec.CmdStatus)) || r.IsOutput(PulsarCodec.BuildFrame(PulsarCodec.CmdPower));
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && AllowsQuery(info);
+
+    private static readonly string QueryIdentity = LoadIdentity();
+
+    private static string LoadIdentity()
+    {
+        using var stream = typeof(PulsarPlugin).Assembly.GetManifestResourceStream(
+            "VigilWatt.Core.Plugins.Pulsar.pulsar-catalog.json") ?? throw new InvalidDataException();
+        using var document = System.Text.Json.JsonDocument.Parse(stream);
+        var root = document.RootElement;
+        if (!root.EnumerateObject().Select(p => p.Name).Order().SequenceEqual(new[] { "evidence", "id", "model" })
+            || string.IsNullOrWhiteSpace(root.GetProperty("evidence").GetString())
+            || string.IsNullOrWhiteSpace(root.GetProperty("model").GetString()))
+            throw new InvalidDataException();
+        return root.GetProperty("id").GetString() ?? throw new InvalidDataException();
+    }
+
+    internal bool AllowsQuery(HidDeviceInfo info)
+        => $"{info.VendorId:X4}:{info.ProductId:X4}" == QueryIdentity && IsCandidate(info);
+
     /// <summary>同品牌其它接口（键盘/consumer/system）是标准用途，只有 17 字节双向 vendor 通道说 Pulsar 协议。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {
@@ -46,6 +70,9 @@ public sealed class PulsarPlugin : BatteryPluginBase
         if (info.UsagePage != VendorUsagePage && info.Usage != VendorUsagePage) return false;
         return info.InputReportLength == VendorReportLength && info.OutputReportLength == VendorReportLength;
     }
+
+    internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(HidDeviceInfo info)
+        => AllowsQuery(info) ? base.CreateOwnershipCandidates(info) : Array.Empty<DeviceOwnershipCandidate>();
 
     internal bool IsCandidateForTest(HidDeviceInfo info) => IsCandidate(info);
 

@@ -96,6 +96,9 @@ public class ReadingStateTests : IDisposable
 
         plugin.Mode = PollMode.NoReply;
         for (int i = 0; i < 3; i++) plugin.Poll();
+        Assert.True(plugin.Online);
+        plugin.Mode = PollMode.Disconnected;
+        plugin.Poll();
         Assert.False(plugin.Online);
 
         plugin.Mode = PollMode.InvalidPercent;
@@ -174,10 +177,12 @@ public class ReadingStateTests : IDisposable
         plugin.Poll();                                    // FreshlyClaimed：跳过
         plugin.Poll();                                    // Dev 建立 + 应用一次，产生基线
         var baseline = plugin.LastUpdated;
+        int responses = plugin.InvalidResponses;
 
         plugin.RequestConfirmOnNextPoll = true;
         plugin.Poll();                                    // 只触发 RequestConfirm，不产生读数
-        Assert.True(WaitUntil(() => plugin.LastUpdated > baseline), "核实查询未执行");
+        Assert.True(WaitUntil(() => Volatile.Read(ref plugin.InvalidResponses) > responses), "核实查询未执行");
+        Assert.Equal(baseline, plugin.LastUpdated);
 
         Assert.Equal(55, plugin.Percent);
         Assert.True(plugin.Online);
@@ -432,7 +437,7 @@ public class ReadingStateTests : IDisposable
         return new HidDeviceHandle(info, stream);
     }
 
-    private enum PollMode { Valid, ValidUnknownCharging, InvalidPercent, ChargingOnly, NoReply }
+    private enum PollMode { Valid, ValidUnknownCharging, InvalidPercent, ChargingOnly, NoReply, Disconnected }
 
     /// <summary>可编排读数、可注入 codec、可当屏障的假插件；只驱动基类，不含协议知识。</summary>
     private sealed class StateFakePlugin : BatteryPluginBase, IDisposable
@@ -488,6 +493,7 @@ public class ReadingStateTests : IDisposable
         public bool Online => Dev?.Status.IsOnline ?? false;
         public bool BreakerTripped => Dev?.WritesDisabled ?? false;
         public int BreakerTier => Dev?.BreakerTrips ?? 0;
+        public int InvalidResponses;
         public int Failures => Dev?.ConsecutiveFailures ?? 0;
         public DateTimeOffset LastUpdated => Dev?.Status.LastUpdated ?? default;
 
@@ -518,7 +524,11 @@ public class ReadingStateTests : IDisposable
                 case PollMode.ValidUnknownCharging:
                     ReportPollAnswered(dev);
                     return (42, ChargingState.Unknown);
+                case PollMode.Disconnected:
+                    RequestOffline(dev);
+                    return null;
                 case PollMode.InvalidPercent:
+                    Interlocked.Increment(ref InvalidResponses);
                     ReportPollAnswered(dev);
                     return (null, ChargingState.Unknown);
                 case PollMode.ChargingOnly:

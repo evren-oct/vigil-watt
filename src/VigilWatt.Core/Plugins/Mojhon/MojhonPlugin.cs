@@ -50,6 +50,21 @@ public sealed class MojhonPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (r.Kind != HidTransfer.Output || r.Length != info.OutputReportLength) return false;
+        bool Matches(byte register)
+        {
+            var expected = MojhonCodec.BuildRead(register);
+            int offset = r.Length - expected.Length;
+            return (offset == 0 || (offset == 1 && r.Id == 0)) && r.Data.Span[offset..].SequenceEqual(expected);
+        }
+        return Matches(MojhonCodec.RegisterBattery) || Matches(MojhonCodec.RegisterDeviceName);
+    }
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>
     /// 候选接口：墨将 VID + 厂商页 0xFFAB。接收器的键盘/鼠标/XInput 接口都在标准页
     /// （0x0001/0x000C），据此天然排除——只有 `MI_02` 一条是 64 字节双向厂商通道。

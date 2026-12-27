@@ -22,6 +22,8 @@ public sealed class AusdomPlugin : BatteryPluginBase
     protected override bool SupportsPassiveListen => true;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
     protected override HidDeviceHandle OpenDevice(HidDeviceInfo info) => info.OpenRead();
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => AusdomCodec.Matches(info);
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
         => IsCandidate(current) && opened.ProductId == current.ProductId &&

@@ -36,6 +36,13 @@ public sealed class CherryPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(CherryCodec.BuildRequest(CherryCodec.BlockBattery, 4))
+            || r.IsOutput(CherryCodec.BuildRequest(CherryCodec.BlockDeviceInfo, 24));
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>同一个品牌的键盘、鼠标、灯控接口都有 vendor usage，必须收窄到 64 字节双向通道才是块通道。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {

@@ -10,7 +10,7 @@ namespace VigilWatt.Core.Plugins.Vgn;
 /// </summary>
 internal static class VgnReadback
 {
-    internal static (int Percent, ChargingState Charging)? Read(HidDeviceHandle handle, VgnRoutes.Entry route)
+    internal static (int Percent, ChargingState Charging)? Read(HidDeviceHandle handle, VgnRoutes.Entry route, Action? exhausted = null)
     {
         if (VgnRoutes.Resolve(handle.Info) != route) return null;
         const ActiveOperation operation = ActiveOperation.BatteryRead;
@@ -35,10 +35,13 @@ internal static class VgnReadback
         int attempts = route.Enabled ? 8 : 4;
         while (attempts-- > 0 && !handle.IsDisposed)
         {
-            var frame = handle.ReadInput(TimeSpan.FromMilliseconds(100));
+            var (frame, timeout) = handle.ReadInputResultAsync(TimeSpan.FromMilliseconds(100)).GetAwaiter().GetResult();
+            if (route.Enabled && !handle.IsOperationAllowed(operation)) return null;
+            if (frame == null && !timeout) return null;
             if (frame != null && DecodeInput(route, frame, handle.Info.InputReportLength) is { } value)
                 return value;
         }
+        if (route.Enabled && attempts < 0 && handle.IsOperationAllowed(operation)) exhausted?.Invoke();
         return null;
     }
 

@@ -36,6 +36,12 @@ public sealed class HecatePlugin : BatteryPluginBase
     // 只有已发出查询但整轮无有效应答时才记一次失败。
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(HecateCodec.CreateQuery());
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == HecateVid && info.ProductId == G5mProPid
            && info.UsagePage == VendorUsagePage && info.Usage == VendorUsage

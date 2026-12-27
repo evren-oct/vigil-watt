@@ -142,7 +142,8 @@ internal sealed class ProtocolEngine
 
     /// <summary>按已知 spec 探测；供已由身份账本定协议、但不走目录 devices 的通道使用。</summary>
     public async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
-        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = false)
+        HidDeviceHandle handle, ProtocolSpec? spec, bool writesEnabled, bool activeAllowed = false,
+        Action<PointerTelemetry>? observePointer = null, Func<FrameReading, bool>? accept = null)
     {
         if (spec is null || spec.Implementation != SpecImplementation.Data) return null;
 
@@ -151,12 +152,14 @@ internal sealed class ProtocolEngine
         _probeLink.TryRemove(handle.Info.DevicePath, out _);
 
         if (spec.Passive is { } passive
-            && await ListenAsync(handle, spec.ProbeWindowMs, passive).ConfigureAwait(false) is { } listened)
+            && await ListenAsync(handle, spec.ProbeWindowMs, passive, accept).ConfigureAwait(false) is { } listened)
         {
             // 认领那一刻就要有连接方式，否则徽标会先按来源显示成 2.4G，等下一帧才纠正。
             // 与插件同一条门槛：电量越界的帧可能是占位帧，[1] 不可信。
             if (listened.Percent is not null)
                 _probeConnection[handle.Info.DevicePath] = ConnectionOf(listened.Mode);
+            if (listened.Percent.HasValue && listened.Pointer.HasAny)
+                observePointer?.Invoke(listened.Pointer.WithObservedAt(DateTimeOffset.Now));
             _probeLink[handle.Info.DevicePath] = listened.Link;
             return (spec.Name, listened.Percent, listened.Charging);
         }
@@ -269,7 +272,7 @@ internal sealed class ProtocolEngine
     }
 
     /// <summary>被动听一个窗口，首个解析成功的帧立即返回。不发任何字节。</summary>
-    private static async Task<FrameReading?> ListenAsync(HidDeviceHandle handle, int windowMs, FrameSpec spec)
+    private static async Task<FrameReading?> ListenAsync(HidDeviceHandle handle, int windowMs, FrameSpec spec, Func<FrameReading, bool>? accept)
     {
         var deadline = DateTime.UtcNow.AddMilliseconds(windowMs);
         while (DateTime.UtcNow < deadline)
@@ -281,7 +284,7 @@ internal sealed class ProtocolEngine
             var input = await handle.ReadInputAsync(slice).ConfigureAwait(false);
             if (input is null) continue;
             if (Log.IsEnabled(LogLevel.Debug)) Log.Debug($"协议探测收到报文: {Log.Hex(input)}");
-            if (FrameReader.Read(spec, input) is { } reading) return reading;
+            if (FrameReader.Read(spec, input) is { } reading && (accept == null || accept(reading))) return reading;
         }
         return null;
     }

@@ -1,0 +1,67 @@
+{
+  "version": "2026-12-26",
+  "vendors": [
+    "0x258A"
+  ],
+  "protocols": {
+    "core2-feature": {
+      "kind": "mouse",
+      "implementation": "none",
+      "interface": {
+        "usagePage": 65535,
+        "usage": 0,
+        "featureLength": 65
+      },
+      "passive": {
+        "tryOffsets": [
+          0
+        ],
+        "reportId": [
+          161
+        ],
+        "prefix": [
+          {
+            "offset": 1,
+            "value": 0
+          },
+          {
+            "offset": 2,
+            "value": 2
+          },
+          {
+            "offset": 3,
+            "value": 2
+          },
+          {
+            "offset": 4,
+            "value": 0
+          },
+          {
+            "offset": 5,
+            "value": 131
+          }
+        ],
+        "length": 64,
+        "requirePercent": true,
+        "validPercent": {
+          "min": 0,
+          "max": 100
+        },
+        "fields": {
+          "percent": {
+            "type": "u8",
+            "offset": 7
+          },
+          "charge": {
+            "type": "u8",
+            "offset": 6,
+            "map": {
+              "0": "discharging",
+              "1": "charging"
+            }
+          }
+        }
+      }
+    }
+  }
+}

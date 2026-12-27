@@ -45,7 +45,7 @@ internal static class MchoseK7UltraProtocol
             spec.WindowMs, spec.Attempts).ConfigureAwait(false);
     }
 
-    /// <summary>查询窗口：echo 只在窗口结束后作为未连接返回，窗口内继续读回。</summary>
+    /// <summary>查询窗口：回显不提供链路证据，保留可辨识的断连应答。</summary>
     internal static async Task<MchoseK7UltraReading?> ReadWindowAsync(
         Func<Task<byte[]?>> readInput,
         Func<byte[]?> readFeature,
@@ -53,16 +53,17 @@ internal static class MchoseK7UltraProtocol
         int attempts)
     {
         MchoseK7UltraReading? lastDisconnected = null;
-        var deadline = DateTime.UtcNow.AddMilliseconds(windowMs);
-        for (int attempt = 0; attempt < attempts && DateTime.UtcNow < deadline; attempt++)
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        for (int attempt = 0; attempt < attempts && timer.ElapsedMilliseconds < windowMs; attempt++)
         {
             // 即使通知没到也轮询 Feature：部分接口不推通知；早读回显不能立刻采信。
             await readInput().ConfigureAwait(false);
+            if (timer.ElapsedMilliseconds >= windowMs) break;
             var input = readFeature();
+            if (input is { Length: > 1 } && input[0] == MchoseK7UltraCodec.ReportId &&
+                input.AsSpan(1).SequenceEqual(MchoseK7UltraCodec.Spec.QueryPayload)) continue;
             if (input != null && MchoseK7UltraCodec.TryParse(input, out var reading))
             {
-                // 全零回显与真实 breakConnect 都解成未连接；不能在窗口内立刻采信，
-                // 否则第一轮早读会把一台已连接的 K7 判成离线。
                 if (!reading.Connected)
                 {
                     lastDisconnected = reading;

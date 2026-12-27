@@ -125,7 +125,7 @@
     "0x20bc:0x516f": "官方注册 BTP-KP20DL；电量未验证",
     "0x20bc:0x5170": "官方注册 BTP-KP20DL；电量未验证",
     "0x20bc:0x5190": "官方注册 BTP-KP20EB；电量未验证",
-    "0x20bc:0x5191": "KP20EB；上游实现（oitsukiii/betop-battery）在该型号真机验证 02 15 查询，本机未复测",
+    "0x20bc:0x5191": "KP20EB；#166 贡献者真机 2.4G 查询 02 15 返回 83% 未充电；上游另验证充电状态",
     "0x20bc:0x5145": "xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证",
     "0x20bc:0x5146": "xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证",
     "0x20bc:0x5154": "xpad 标 KP40D；电量未验证",
@@ -274,7 +274,9 @@
     },
     {
       "vid": "0x20bc", "pid": "0x5191", "model": "鲲鹏20精英版-丁未", "kind": "gamepad", "role": "controller",
-      "protocol": "betop-status15"
+      "protocol": "betop-status15",
+      "activeOperations": ["batteryRead"],
+      "capabilities": { "batteryRead": "supported", "chargingRead": "supported" }
     },
 
     {

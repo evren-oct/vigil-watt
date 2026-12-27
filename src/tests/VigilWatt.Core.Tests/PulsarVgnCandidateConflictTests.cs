@@ -99,6 +99,15 @@ public sealed class PulsarVgnCandidateConflictTests
         => Assert.True(new PulsarPlugin().IsCandidateForTest(Info(pid, page: page, usage: usage)));
 
     [Fact]
+    public void OnlyConfirmedPulsarCanQuery()
+    {
+        var plugin = new PulsarPlugin();
+        Assert.True(plugin.AllowsQuery(Info(0xF508)));
+        Assert.False(plugin.AllowsQuery(Info(0xFA09)));
+        Assert.False(plugin.AllowsQuery(Info(0xFFFF)));
+    }
+
+    [Fact]
     public void SharedFa09Identity_IsNotHardAssignedInThisFix()
         => Assert.True(new PulsarPlugin().IsCandidateForTest(Info(0xFA09)));
 

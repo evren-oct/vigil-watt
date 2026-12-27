@@ -163,7 +163,7 @@
 
 - `ProtocolEngine` 的 `activeAllowed` 改为默认 `false`，北通/迈从调用方显式传许可；
 - 迈从把 Battery / DPI / Rate 操作许可从能力声明中拆开，Pending 轮询先过 `CanWrite`，共享指纹只允许受限身份探测；
-- 北通 `5159` 保持广播解析但静默零发送，`5191` 无主动许可；
+- 北通 `5159` 保持广播解析但静默零发送，仅 `20BC:5158`、`20BC:5191` 允许监听静默后查询电量；
 - `BetopActiveGateTests`、`MchoseActiveQueryPolicyTests` 覆盖未授权、能力与操作分离、零发送和旧读数边界。
 
 验收缺陷收敛（2026-12-21 第二轮）：

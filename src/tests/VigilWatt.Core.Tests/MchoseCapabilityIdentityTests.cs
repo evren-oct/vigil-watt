@@ -47,6 +47,11 @@ public sealed class MchoseCapabilityIdentityTests
         Assert.Equal(CapabilityState.Supported,
             status.Capabilities.Of(DeviceCapability.BatteryRead));
         Assert.Equal("mchose-0x4d", status.Protocol);
+        status.SessionId = handle.SessionId;
+        status.BatteryPercent = 90;
+        status.RecordBatterySample();
+        status.Charging = ChargingState.Charging;
+        var late = status.Clone();
         var published = status.Clone();
         Assert.True(published.Pointer.HasAny);
 
@@ -65,5 +70,15 @@ public sealed class MchoseCapabilityIdentityTests
         Assert.True(published.Capabilities.IsEmpty);
         Assert.False(published.Pointer.HasAny);
         Assert.Equal(status.Reported, published.Reported);
+        Assert.Null(published.BatteryPercent);
+        Assert.Equal(ChargingState.Unknown, published.Charging);
+        Assert.Equal(default(DateTimeOffset), published.BatterySampleAt);
+        DeviceStatusMerger.Apply(published, late);
+        Assert.Null(published.BatteryPercent);
+        status.BatteryPercent = 15;
+        status.RecordBatterySample();
+        DeviceStatusMerger.Apply(published, status);
+        DeviceStatusMerger.Apply(published, late);
+        Assert.Equal(15, published.BatteryPercent);
     }
 }

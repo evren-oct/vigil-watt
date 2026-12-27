@@ -1,0 +1,51 @@
+{
+  "version": "2026-12-26",
+  "brand": "Keychron",
+  "devices": [
+    {
+      "vid": "0x3434",
+      "pid": "0xD060",
+      "model": "M6",
+      "kind": "mouse",
+      "protocol": "launcher-m6"
+    }
+  ],
+  "launcher": {
+    "versionPrefix": "B602",
+    "versionSizes": [
+      21,
+      64
+    ],
+    "versionOffset": 2,
+    "vidOffset": 4,
+    "pidOffset": 6,
+    "modeOffset": 10,
+    "modeMask": 7,
+    "usbMode": 0,
+    "legacyVersion": 5,
+    "currentVersion": 6,
+    "versionFlags": 14,
+    "statusFlags": 61,
+    "separateDpi": 1,
+    "separateRate": 2,
+    "statusPrefix": "B406",
+    "usbLevels": 3,
+    "stageMask": 15,
+    "gearShift": 4,
+    "dpiStart": 6,
+    "stageCount": 17,
+    "maxStages": 5,
+    "minDpi": 100,
+    "dpiStep": 50,
+    "maxDpi": 26000,
+    "ratesStart": 44,
+    "gearCount": 50,
+    "maxGears": 6,
+    "rates": [
+      125,
+      500,
+      1000
+    ],
+    "pairWindowMs": 2000
+  }
+}

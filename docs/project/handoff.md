@@ -19,7 +19,7 @@
 - 设备诊断页（主窗口第 4 项）是未适配设备的 USB/HID 只读采集；流程与边界见 `project/capture.md`。
 - 开发版数据目录在 `bin\x64\Debug\...\win-x64\data\`（`#if DEBUG` 分流，`VIGILWATT_DATA_DIR` 可覆盖）；exe 必须保持 Medium IL，见 `dev/runtime-pitfalls.md` §20。
 - 本机是 Win11 25H2（`10.0.26200.9445`）；基于 Win10 的判断要按新系统重判。
-- **厂商覆盖审计（2026-12-25）**：`scripts/check-vendor-coverage.py --all --strict` 已通过（雷柏 / 北通 / 迈从 / ATK-VXE / 狼蛛 AULA / VGN 六家）；迈从账本 100 条 / 129 身份（运行态 11 + 被动 4，另 4 条运行目录例外），VGN 双端 344 条 / 171 组（active 13 / passive 92 / reference 66），ATK 15 身份、AULA 3 身份。逐品牌账目见 `docs/hardware/reference/coverage-audit.md`。
+- **厂商覆盖审计（2026-12-25）**：`scripts/check-vendor-coverage.py --all --strict` 已通过（雷柏 / 北通 / 迈从 / ATK-VXE / 狼蛛 AULA / VGN，以及雷蛇参考账本和罗技运行目录）；迈从账本 100 条 / 129 身份（运行态 11 + 被动 4，另 4 条运行目录例外），VGN 双端 344 条 / 171 组（active 14 / passive 91 / reference 66），ATK 15 身份、AULA 3 身份。逐品牌账目见 `docs/hardware/reference/coverage-audit.md`。
 - **K7 Ultra 官方 Feature 路径（2026-12-05）**：新增 `MchoseK7UltraCodec` / `MchoseK7UltraProtocol` 与 `specs/mchose-k7-ultra.protocols.json`，按官方 `0x11/0x06` 读四个身份（`3837:1001` / `4150`、`5253:1020` / `1021`）；K7 已作为 `MchosePlugin` 内的协议族分派，不再单独成插件。官方客户端完整实现经维护者认可作为 S3 支持证据，`batteryRead` 已标 `supported`，真机复测待做；不恢复 `MouseV2 >= 60` 或未知接口 `0x4D` 兜底。见 `hardware/brands/mchose.md` §7。
 - **迈从协议族兼容矩阵（2026-12-08）**：新增 `hardware/reference/mchose-compatibility-matrix.md`，并落 `MchoseProtocolFamily` 映射、目录族属性、已知协议分派与完整性测试；后续按 BY/CZ/0x4D/V2/Gmouse/A5/K7/V9/X9/WCH/音频族推进，不按型号追加 C# 特例。未改帧、探测顺序或审计脚本。
 - **迈从收尾（2026-12-08）**：A5/K7 `ProbeCooldown` 改 30 秒；K7 `ReadWindowAsync` 覆盖 echo→有效帧/只有 echo/无帧；probe 脚本同步窗口；`DeviceCapability` 证据口径对齐 S1/S2/S3。构建/目标单测未跑。

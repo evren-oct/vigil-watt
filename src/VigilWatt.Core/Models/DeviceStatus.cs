@@ -38,6 +38,15 @@ public class DeviceStatus
 
     /// <summary>产生这条状态的 HID 会话；非 HID 或合成状态为 0。</summary>
     public long SessionId { get; set; }
+    internal long BodyGeneration { get; set; }
+    internal long BatterySample { get; set; }
+    internal DateTimeOffset BatterySampleAt { get; set; }
+
+    internal void RecordBatterySample()
+    {
+        BatterySampleAt = LastUpdated = DateTimeOffset.Now;
+        BatterySample++;
+    }
 
     /// <summary>设备类型（选图标用）；插件/监视器声明，未知时 UI 退回按名字猜。</summary>
     public DeviceKind Kind { get; set; } = DeviceKind.Unknown;
@@ -85,6 +94,9 @@ public class DeviceStatus
         Name = Name,
         Source = Source,
         SessionId = SessionId,
+        BodyGeneration = BodyGeneration,
+        BatterySample = BatterySample,
+        BatterySampleAt = BatterySampleAt,
         Kind = Kind,
         BatteryPercent = BatteryPercent,
         Charging = Charging,

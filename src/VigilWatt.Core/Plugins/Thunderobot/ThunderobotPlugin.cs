@@ -14,6 +14,12 @@ public sealed class ThunderobotPlugin : BatteryPluginBase
     public override string DisplayNameEn => "THUNDEROBOT";
     public override DeviceKind Kind => DeviceKind.Mouse;
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(ThunderobotCodec.CreateQuery());
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) =>
         info.VendorId == 0x369B && info.ProductId == 0x0234
         && info.UsagePage == 0xFFA0 && info.Usage == 2

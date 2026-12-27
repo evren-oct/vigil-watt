@@ -15,6 +15,10 @@ public sealed class PluginDiscoveryTests
     private static readonly string[] RequiredPluginTypes =
     [
         "AjazzPlugin",
+        "AttackSharkPlugin",
+        "DareuPlugin",
+        "KeychronPlugin",
+        "SteelSeriesPlugin",
         "AkgPlugin",
         "AsusPlugin",
         "AtkPlugin",
@@ -53,6 +57,18 @@ public sealed class PluginDiscoveryTests
         "ValkyriePlugin",
         "VgnPlugin",
     ];
+
+    [Fact]
+    public void SettingsCoverEveryImplementationWithoutNewDefaults()
+    {
+        var enabled = new VigilWatt.Core.Settings.AppSettings().PluginEnabled;
+        var groups = DeviceManager.DiscoverPlugins().GroupBy(plugin => plugin.Name).ToArray();
+        Assert.Equal(enabled.Keys.Order(), groups.Select(group => group.Key).Order());
+        Assert.Equal(new[] { "Aula", "Inphic", "Langtu", "Razer" },
+            groups.Where(group => group.Count() > 1).Select(group => group.Key).Order());
+        Assert.Equal(new[] { "Betop", "DualSense", "HyperX", "Ilovbee", "Rapoo" },
+            enabled.Where(pair => pair.Value).Select(pair => pair.Key).Order());
+    }
 
     [Fact]
     public void DiscoverPluginsReturnsEveryConcreteCorePlugin()

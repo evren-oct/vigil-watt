@@ -17,6 +17,15 @@ public class BetopSettleTests
     private static readonly DateTimeOffset T0 = new(2026, 10, 31, 12, 0, 0, TimeSpan.FromHours(8));
 
     [Fact]
+    public void ExactBoundary()
+    {
+        var path = NewPath();
+        Assert.False(BetopPlugin.IsSettled(path, 20, T0));
+        Assert.False(BetopPlugin.IsSettled(path, 20, T0.AddMilliseconds(499)));
+        Assert.True(BetopPlugin.IsSettled(path, 20, T0.AddMilliseconds(500)));
+    }
+
+    [Fact]
     public void S1_换值重新计时_同一值持续满窗口才采信()
     {
         string path = NewPath();

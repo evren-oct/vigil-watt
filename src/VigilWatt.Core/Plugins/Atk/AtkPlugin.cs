@@ -49,6 +49,19 @@ public sealed class AtkPlugin : BatteryPluginBase
     protected override TimeSpan ResolveProbeCooldown(HidDeviceInfo info)
         => AtkRoutes.Reserved(info) ? TimeSpan.FromSeconds(60) : base.ResolveProbeCooldown(info);
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        var route = AtkRoutes.Resolve(info);
+        if (route == null) return false;
+        if (route.Family == AtkRoutes.Family.Via) return r.IsOutput(AtkViaCodec.CreateQuery(info.OutputReportLength));
+        var expected = route.Request is { } query ? AtkFf05Codec.BuildQuery(query) : AtkCodec.BuildQuery();
+        return r.IsOutput(expected) || (!AtkRoutes.Reserved(info) && r.Kind == HidTransfer.ControlOutput &&
+            r.Data.Span.SequenceEqual(expected));
+    }
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => AtkRoutes.Resolve(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
@@ -59,11 +72,12 @@ public sealed class AtkPlugin : BatteryPluginBase
     protected override IReadOnlyCollection<string> SkipPathsForThisPass(
         IReadOnlyList<HidDeviceInfo> availableDevices)
     {
-        var bodies = availableDevices.Select(AtkRoutes.Resolve)
-            .Where(row => row is { Receiver: false, Group.Length: > 0 })
-            .Select(row => row!.Group).ToHashSet();
-        return availableDevices
-            .Where(info => AtkRoutes.Resolve(info) is { Receiver: true } row && bodies.Contains(row.Group))
+        var routes = availableDevices.Select(info => (Info: info, Row: AtkRoutes.Resolve(info)))
+            .Where(item => item.Row is { Group.Length: > 0 }).ToArray();
+        return routes.Where(item => item.Row!.Receiver && UniqueCablePair(item.Info,
+                routes.Where(x => x.Row!.Receiver && x.Row.Group == item.Row!.Group).Select(x => x.Info),
+                routes.Where(x => !x.Row!.Receiver && x.Row.Group == item.Row!.Group).Select(x => x.Info)))
+            .Select(item => item.Info)
             .Select(info => info.DevicePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 

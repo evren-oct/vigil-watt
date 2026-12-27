@@ -30,7 +30,10 @@ internal sealed record DeviceOwnershipCandidate(
     string DeviceKey,
     OwnershipMatchKind MatchKind,
     string? SharedSessionGroup = null,
-    int SharedPriority = 0);
+    int SharedPriority = 0)
+{
+    internal string? Implementation { get; init; }
+}
 
 internal sealed record DeviceOwnershipDecision(
     string DevicePath,
@@ -94,6 +97,11 @@ internal sealed class DeviceOwnershipSnapshot
         if (found.Count == 0)
             return new(info.DevicePath, DeviceOwnershipOutcome.Unknown, null, null,
                 DeviceOwnershipReason.None);
+
+        if (found.GroupBy(c => c.PluginName, StringComparer.OrdinalIgnoreCase)
+            .Any(group => group.Select(c => c.Implementation).Distinct().Count() > 1))
+            return new(info.DevicePath, DeviceOwnershipOutcome.Ambiguous, null, null,
+                DeviceOwnershipReason.Conflict);
 
         var byPlugin = found
             .GroupBy(candidate => candidate.PluginName, StringComparer.OrdinalIgnoreCase)

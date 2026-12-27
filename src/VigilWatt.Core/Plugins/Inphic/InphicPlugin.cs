@@ -30,6 +30,8 @@ public sealed class InphicPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == InphicVid && info.ProductId == ZhenPid
            && info.UsagePage == 0xFF00 && info.Usage == 0x0001

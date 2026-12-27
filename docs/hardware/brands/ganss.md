@@ -3,6 +3,8 @@
 > 接收器 `VID_05AC&PID_024F`。帧样本来自贡献者 luze258 的抓包（PR #15），**本仓库维护者没有这台设备，未复测**。
 > 狼蛛 F108 Pro 于 2026-10-21 由 PR #34 作者真机复核为同一硅方案，见 §7。索引与其它设备见 [protocols.md](../protocols.md)。
 
+> [瓦尔基里 VK99](valkyrie.md) 也使用相同接口。产品名包含 VK99 或 VALKYRIE 时，优先排除 GANSS 查询，不受 MI_03 兜底和瓦尔基里开关影响。
+
 ## 1. 实测身份
 
 接收器枚举出多个 HID collection，电量只在厂商自定义集合上，且该集合**不是** `mi_00`。认领必须同时满足下表全部条件（`GanssCodec.IsSupportedInterface`）：
@@ -107,3 +109,7 @@ PR #34（haihuang0506）真机复核：AULA F108 Pro 与 GS3104T-Pro 在 HID 层
 （`AGENTS.md` §9：品牌级开关，一行；两个插件抢同一接口是更糟的选择）。
 
 **未验证**：F108 Pro 的充电语义（与 GS3104T-Pro 一样恒为 `Unknown`）、其它批次是否仍自报 `F108Pro`、低电量档位。
+
+## 8. GS3108T-PRO
+
+[#120](https://github.com/evren-oct/vigil-watt/pull/120) 报告接收器 `05AC:024F` 在 MI_03 上应答 100%。沿用 FF60/0061、33/33 和报告 ID 0。精确产品串 `GS3108T-PRO 2.4G` 可在接口序号变化时识别，显示本机型名称。充电保持未知，低电量档位待测。

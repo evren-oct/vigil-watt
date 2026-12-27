@@ -52,8 +52,11 @@ public abstract class RazerPluginBase : BatteryPluginBase
             .SelectMany(groupPaths => groupPaths).ToArray();
         // 同系列双通道同时在场，优先有线；不合并跨 PID 设备身份或历史。
         var pairedReceivers = availableDevices.Where(info => Binding(info)?.Wire.CablePeerPid is { } peer
-            && availableDevices.Any(other => other.VendorId == info.VendorId && other.ProductId == peer
-                && Binding(other) is not null)).Select(info => info.DevicePath);
+            && UniqueCablePair(info,
+                availableDevices.Where(other => other.VendorId == info.VendorId && other.ProductId == info.ProductId
+                    && Binding(other) is not null),
+                availableDevices.Where(other => other.VendorId == info.VendorId && other.ProductId == peer
+                    && Binding(other) is not null))).Select(info => info.DevicePath);
         lock (_gate) return ambiguous.Concat(pairedReceivers).Concat(_blockedPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
@@ -62,6 +65,18 @@ public abstract class RazerPluginBase : BatteryPluginBase
     public override bool IsKnownMatchCandidate(HidDeviceInfo info) => Binding(info) is not null;
     protected override bool FeatureOnly(HidDeviceInfo info) => Binding(info)?.Wire.FeatureOnly == true;
     protected override int MinValidPercent(HidDeviceInfo info) => Binding(info)?.Wire.MinPercent ?? 2;
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (Binding(info)?.Wire is not { } wire) return false;
+        if (r.Kind == HidTransfer.GetInput)
+            return wire.Advanced == RazerAdvancedKind.RaceYs && r.Id == 2 && r.Length == info.InputReportLength;
+        if (wire.Transport == RazerTransportKind.Feature)
+            return r.Id == wire.FeatureReportId && r.Length == wire.Response.Length &&
+                (r.Kind == HidTransfer.GetFeature || (r.Kind == HidTransfer.SetFeature &&
+                 r.Data.Length == wire.Request.Length));
+        return r.Kind == HidTransfer.Output && r.Length == wire.Request.Length && r.Id == info.OutputReportId;
+    }
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => Binding(info)?.Allows(operation) == true;
     protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info)

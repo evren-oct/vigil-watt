@@ -1,0 +1,5 @@
+{
+  "id": "A8A5:2255", "collection": "MI_02", "product": "USB Receiver",
+  "protocol": "gmouse", "model": "蝰蛇 X11", "reply": "AA30A50B0A010101",
+  "evidence": "PR #108: 80% discharging and 81% charging, 2.4 GHz receiver"
+}

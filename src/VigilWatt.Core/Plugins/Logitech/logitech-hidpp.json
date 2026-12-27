@@ -1,6 +1,9 @@
 {
+  "directDevices": [
+    { "pid": "C08D", "receiverPid": "C539", "modelId": "407FC08D0000" }
+  ],
   "receivers": [
-    { "pid": "C52B", "family": "unifying", "familyIcon": "unifying", "familyDisplay": "Unifying", "maxSlots": 6, "reportPreference": "short" },
+    { "pid": "C52B", "allowLongRetry": true, "family": "unifying", "familyIcon": "unifying", "familyDisplay": "Unifying", "maxSlots": 6, "reportPreference": "short" },
     { "pid": "C532", "family": "unifying", "familyIcon": "unifying", "familyDisplay": "Unifying", "maxSlots": 6, "reportPreference": "short" },
     { "pid": "C517", "family": "27mhz", "familyIcon": "wireless", "familyDisplay": "27MHz", "maxSlots": 4, "reportPreference": "short" },
     { "pid": "C518", "family": "nano", "familyIcon": "nano", "familyDisplay": "Nano", "maxSlots": 1, "reportPreference": "short" },

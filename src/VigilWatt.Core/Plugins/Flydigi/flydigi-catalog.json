@@ -1,0 +1,5 @@
+{
+  "pid": "2502", "product": "Flydigi APEX 6", "size": 33, "report": 0,
+  "modelOffset": 5, "model": 150, "levelMask": 15, "stateShift": 4,
+  "maxLevel": 10, "charging": 1, "full": 2, "evidence": "vigil-watt#124:bc25a52"
+}

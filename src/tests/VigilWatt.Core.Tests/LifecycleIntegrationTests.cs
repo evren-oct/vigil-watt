@@ -111,6 +111,8 @@ public sealed class LifecycleIntegrationTests
         public override DeviceKind Kind => DeviceKind.Mouse;
         protected override bool ProbeWrites => false;
         protected override bool WritesEnabled => true;
+        protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+            => operation == ActiveOperation.BatteryRead;
 
         public List<HidDeviceHandle> Handles { get; } = [];
         public List<MemoryStream> Streams { get; } = [];

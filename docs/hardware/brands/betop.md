@@ -299,9 +299,14 @@ caps：in=64 out=64 feat=0 outId=0x02）上**每秒自推**一条状态帧：
 「**先纯听、听不到再查询兜底**」——dongle 在线时永远命中纯听（零写入不变），静默接口才写；
 写入受北通开关闸门管（§1.7；熔断对该插件当前不生效，见该节说明）。
 
-主动查询许可与电量能力分开记录：目录只为 `5158` 声明 `activeOperations: ["batteryRead"]`。
-`5159` 保留 `batteryRead=supported` 与每秒广播解析，但静默时不发查询；`5191` 仍只有历史待复核线索，
-没有主动查询许可。实现与零发送回归见 `BetopActiveGateTests`。
+主动查询许可与电量能力分开记录。仅 `20BC:5158` 和 `20BC:5191` 允许在监听静默后查询电量。
+`20BC:5159` 保留每秒广播解析，静默时也不发查询。
+
+[#166](https://github.com/evren-oct/vigil-watt/issues/166) 的贡献者在 BTP-KP20EB 2.4G 接收器
+`20BC:5191` 的 `00FF/0003` 接口上实测，输入和输出均为 64 字节。`02 15` 补零查询返回
+`02 15 53 00 50 01 …`，电量 83%，未充电。充电状态另有 §1 的上游验证。仅授权电量查询，
+充电位来自同一响应。`20BC:5190` 和 `20DD:5190/5191` 未提供对应回包，不授权查询，不按型号合并身份。
+离线用例见 `BetopActiveGateTests`，响应前六字节之后为测试补零。
 
 #### 1.8.2 身份归一：一个设备位（`betop:kunpeng20`）
 
@@ -406,23 +411,18 @@ else if (cmdtype == 0xd) {
 - 与官方开关无关、跟取放手柄同步 → ②：改法完全不同（按底座身份做 ID 归一，不是让位）
 - 只在长时间无输入后出现 → ③：查 USB 电源管理（设备管理器里该 dongle 的「允许计算机关闭此设备以节约电源」）
 
-### 1.10 品牌目录与身份（2026-11-16 P1）
+### 1.10 品牌目录与身份（2026-12-27 核对）
 
-北通从“T9 / 鲲鹏20 型号补丁”升级为**品牌目录**：`Plugins/Betop/betop-catalog.json` 收录 33 条
-VID:PID（`20BC` 30 条、`20DD` 3 条），协议判据在 `Plugins/Betop/specs/betop.protocols.json`
-（三套 `implementation=data`，帧解析在 `betop.protocols.json`）。完整表与逐型号验证状态见
-[reference/betop-catalog.md](../reference/betop-catalog.md)。
+[北通目录](../../../src/VigilWatt.Core/Plugins/Betop/betop-catalog.json) 分两层。同一 PID 可能出现在两个 VID 下，核对时使用完整的 VID:PID。
 
-**同一份 JSON 分两层（2026-11-16 P1-A）**：
-
-| 键 | 内容 | 是否参与认领 |
+| 数据 | 范围 | 用途 |
 |---|---|---|
-| `devices[]` | 33 条运行时目录，`ProtocolEngine` 只读这段 | 是 |
-| `officialDevices[]` | 官方 2.6.2 注册表：66 个 PID / 118 条身份，含型号代码、官方标题、接口三元组、电量/充电字节、证据与验证状态 | **否**，加载器忽略该键 |
+| `devices[]` | 110 条身份，20BC 为 60 条，20DD 为 50 条 | 运行时选择协议、名称和能力 |
+| `officialDevices[]` | 66 个 PID，118 条 USB 身份 | 官方脚本注册记录，不参与认领 |
+| `batteryRead=supported` | 20BC 下的 5073、5158、5159、5191 | 对应电量证据见 §1.4 和 §1.8 |
+| `activeOperations` 含 `batteryRead` | 仅 20BC:5158、20BC:5191 | 仍需匹配接口、报告编号和会话许可 |
 
-本阶段**只补目录**：认领集合、`group` 归一、能力声明、协议判据、轮询与离线策略全部未动。
-为什么 66 个 PID 不直接进 `devices[]`（会让未验证型号被认领、并改掉宙斯系的显示名），
-见 [reference/betop-official-client.md](../reference/betop-official-client.md) §10.3。
+其余 8 条官方身份尚未进入运行目录，详见[覆盖审计](../reference/coverage-audit.md)。未登记设备即使通过接口形态匹配，也不会因此得到主动查询许可。
 
 **第三个 VID**：鲲鹏50 在官方客户端里还注册了 `0x0517:0x5350`（`0xFF00` 页 + 64 字节）。
 `betop.protocols.json` 的 `vendors` 只有 `0x20BC` / `0x20DD`，**当前不会认领**；目录里只记录这条关系，
@@ -434,9 +434,7 @@ VID:PID（`20BC` 30 条、`20DD` 3 条），协议判据在 `Plugins/Betop/specs
 电量读法**已按厂商口径更正**（2026-11-16，见 §1.4 开头的更正块）：电量 = `raw[1] & 0x07`
 映射 `[0,50,80,100,100]`，byte23 只作占位/标志位用。
 
-**目录只解决身份，不证明电量支持**：`devices[]` 的 PID 线索来自 Linux xpad 补丁，只证明 XInput 身份；
-除 T9、鲲鹏20 2.4G/有线外，运行目录条目均未声明 `batteryRead=supported`。T9 的 `chargingRead=unsupported`
-是“已确认没有充电标志”，不是“未验证”。
+T9 的 `chargingRead=unsupported` 表示该状态帧没有充电标志。其电量档位不能证明充电状态。鲲鹏20 精英版的查询验证仅覆盖 `20BC:5191`，不外推到 `20DD:5191` 或 `20BC:5190`。
 
 **官方有解析代码 ≠ 我们能读**：`officialDevices[]` 里 66 个 PID 全都有官方电量解析（53 个 `byte2`、
 1 个 `byte5`、12 个宙斯位域），但我们只在 7 个身份上留过证据（3 个 `BatteryVerified`、1 个
@@ -459,3 +457,8 @@ VID:PID（`20BC` 30 条、`20DD` 3 条），协议判据在 `Plugins/Betop/specs
 - 代价：`20BC:5128` 与 `20DD:5128` 现在同名「北通 鲲鹏20智控游戏手柄」（官方不区分本体/接收器），
   原来「鲲鹏20 接收器」的后缀没了——需要区分就看连接方式徽标，不要靠名字。
 
+### 2026-12-27 证据与适用范围
+
+- [官方客户端分析记录](../reference/betop-official-client.md) §4.1、审查补充和附录 A 中，KP20A 的解析记录相互矛盾，kp40dk、kp40df、kp40e 仅知字段位置。20DD 的 5128、5163–5166、5194、5195 暂停低四位解码。未登记接口也不输出充电结论。无充电字段时 100% 仍保留未知状态。
+- [目录角色说明](../reference/betop-catalog.md) 区分注册通道和物理角色。仅保留 §1.4 真机记录所示 20BC:5073 接收器的原有推断徽标，其他宙斯身份不从接口或注册标签推断。未更改离线判据，尚无非零 byte[1] 配合 byte[23] 为 0x10 时在线的实测反例。
+- officialDevices 中的 inRuntimeCatalog 和 protocol 按 VID/PID 与运行目录核对，保留原 verification。目录匹配不等于真机验证。上述依据为仓库归档，未重新提取官方脚本。

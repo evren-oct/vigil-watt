@@ -28,20 +28,17 @@ internal static class RapooDeviceIdentity
     public static IReadOnlyCollection<string> WirelessPathsToSkip(
         ProtocolEngine engine, IReadOnlyList<HidDeviceInfo> availableDevices)
     {
-        var wiredGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var info in availableDevices)
+        var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var groups = availableDevices.Where(engine.Matches)
+            .Where(info => !string.IsNullOrWhiteSpace(info.SerialNumber))
+            .Select(info => (Info: info, Entry: engine.DeviceOf(info)))
+            .Where(item => item.Entry != null && GroupKey(item.Entry) != null)
+            .GroupBy(item => (GroupKey(item.Entry!), item.Entry!.Model, item.Info.SerialNumber));
+        foreach (var group in groups)
         {
-            if (engine.DeviceOf(info) is not { Wired: true } entry) continue;
-            if (!engine.Matches(info)) continue;
-            if (GroupKey(entry) is { } key) wiredGroups.Add(key);
+            if (group.Count() != 2 || group.Count(x => x.Entry!.Wired) != 1) continue;
+            skip.Add(group.Single(x => !x.Entry!.Wired).Info.DevicePath);
         }
-        if (wiredGroups.Count == 0) return Array.Empty<string>();
-
-        return availableDevices
-            .Where(info => engine.DeviceOf(info) is { Wired: false } entry
-                           && GroupKey(entry) is { } key
-                           && wiredGroups.Contains(key))
-            .Select(info => info.DevicePath)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return skip;
     }
 }

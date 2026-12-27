@@ -75,7 +75,6 @@
         "reportId": [4],
         "length": { "min": 24 },
         "validPercent": { "min": 0 },
-        "chargeWhenMissing": "discharging",
         "fields": {
           "percent": { "offset": 1, "mask": 7, "map": [0, 50, 80, 100, 100] },
           "link":    { "offset": 23,

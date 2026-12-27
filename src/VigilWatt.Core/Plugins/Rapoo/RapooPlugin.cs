@@ -69,6 +69,9 @@ public sealed class RapooPlugin : BatteryPluginBase
     };
 
     /// <summary>认领判据完全由 JSON 的 interface 段决定：目录命中先定协议，未收录才按注册顺序比形态。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => _engine.DeviceOf(info) != null && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => _engine.Matches(info);
 
     /// <summary>测试接缝：直接验证目录命中与未收录兜底，不打开真实设备。</summary>
@@ -78,10 +81,10 @@ public sealed class RapooPlugin : BatteryPluginBase
     protected override string BuildDeviceId(HidDeviceInfo info)
         => RapooDeviceIdentity.StableId(_engine, info, Name.ToLowerInvariant()) ?? base.BuildDeviceId(info);
 
-    /// <summary>有线本体在场且可认领时先摘掉接收器；否则基类会保留先枚举的接收器、丢掉能读的本体。</summary>
-    protected override IReadOnlyCollection<string> SkipPathsForThisPass(
-        IReadOnlyList<HidDeviceInfo> availableDevices)
-        => RapooDeviceIdentity.WirelessPathsToSkip(_engine, availableDevices);
+    protected override bool PreferConfirmedInterface(HidDeviceInfo incoming, HidDeviceInfo existing,
+        IReadOnlyList<HidDeviceInfo> available)
+        => _engine.DeviceOf(incoming)?.Wired == true &&
+           RapooDeviceIdentity.WirelessPathsToSkip(_engine, available).Contains(existing.DevicePath);
 
     /// <summary>同步入口（基类要求）：转调异步版本，逻辑只有一份。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
@@ -90,7 +93,18 @@ public sealed class RapooPlugin : BatteryPluginBase
     /// <summary>探测 = 被动听一个窗口（纯被动协议没有主动查询段），听不到 = 鼠标睡着。</summary>
     protected override Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
-        => _engine.ProbeAsync(handle, WritesEnabled);
+        => _engine.ProbeAsync(handle, _engine.Resolve(handle.Info), WritesEnabled,
+            observePointer: pointer => _first.Add(handle, new FirstFrame(pointer)));
+
+    private sealed record FirstFrame(PointerTelemetry Pointer);
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, FirstFrame> _first = new();
+
+    protected override void FillIdentitySnapshot(DeviceStatus status, HidDeviceHandle handle)
+    {
+        base.FillIdentitySnapshot(status, handle);
+        if (_first.TryGetValue(handle, out var frame)) status.Pointer = frame.Pointer;
+        _first.Remove(handle);
+    }
 
     /// <summary>
     /// 读数由后台被动监听负责；轮询不再占 ReadInput（避免与监听抢同一悬空读）。

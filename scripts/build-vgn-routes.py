@@ -11,6 +11,7 @@ OUTPUT = ROOT / "src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json"
 # Exact product-specific evidence, reviewed independently from the official identity list.
 # Neither a family match nor a receiver flag grants permission.
 QUERIES = {
+    "3554:F503": ("f1pro", "vigil-watt#103:b310c95"),
     "391D:1A25": ("ryMouse", "vgn-hub-linux:2b93e87"),
     "391D:1028": ("ryCable", "vgn-hub-linux:2b93e87"),
     "391D:1A04": ("ryMouse", "myfinder:43ea590"),
@@ -20,7 +21,7 @@ QUERIES = {
     "391D:2A03": ("v4", "myfinder#530"),
 }
 # Windows frame prefixes include the report ID. No configuration commands.
-PREFIX = dict(ryMouse="00F700000000000008", ryKeyboard="00F700000000000008",
+PREFIX = dict(f1pro="0804000000000000000000000000000049", ryMouse="00F700000000000008", ryKeyboard="00F700000000000008",
               ryCable="008A00000000000075", falcon="A00225", v3="134A01", v4="0987000001")
 # A constraint is [offset, min, max] or [offset, min, max, ...permitted values].
 # The length includes the report ID, even for an unnumbered Windows Feature.
@@ -38,6 +39,7 @@ RULES = {
     "v3": rule("134A0100", 20, 5, checksum="sum", charge=6, mask=240, charging=16, kind="Keyboard"),
     "v4": rule("098700", 64, 7, [4, 1, 1], [5, 0, 0], [6, 2, 56], kind="Keyboard", requestChecksum="complement"),
     "kc2": rule("B406", 64, 20, levelMask=127),
+    "f1pro": rule("080400", 17, 6, [5, 2, 2], checksum="vendor17", charge=7, charging=1),
     "compx": rule("080400", 17, 6, checksum="vendor17", outputSize=17),
     "yjx": rule("005530", 65, 9, [10, 0, 0]),
     "ld": rule("A00225", 33, 3, alternate="falcon"),
@@ -79,6 +81,8 @@ def catalog():
             page, usage = 140, 1
         if key == '372E:10BB':
             page, usage = 12, 1
+        if key == '3554:F503':
+            names = ['VGN F1 Pro']
         row = dict(id=key, family=family, models=names, path=path, page=page, usage=usage,
                    web=[n for src, n, _ in entries if src == 'web'],
                    desktop=[n for src, n, _ in entries if src == 'desktop'])

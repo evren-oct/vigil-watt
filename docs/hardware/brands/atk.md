@@ -658,7 +658,7 @@ manufacturer 为 `Compx`；电量口 `MI_01&COL05`，usage `0xFF02`，进出均 
 - [BITMOUSE](https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-CbCTsNWP.js) 列出 4643 本体和 4630 接收器，均为 FF05/0001。GetBatteryLevel 为 7，GetBatteryChargingStatus 为 15。接收器名称不证明配对的具体型号。
 - [键盘](https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/useDevice-BxUJL1w1.js) 本次仅核对 A98 Pro 的 4434 过滤器。其他 VIA 或 Bytech 键盘不继承该查询。
 
-两组鼠标过滤器与一个键盘过滤器去重后共 288 条，涉及 287 个 VID/PID。12AF 同时指向旧协议 Y9 Ultimate + 与新协议接收器，保留两条，不选路。仅运行目录内 15 个身份可按各自接口参与查询。清单不覆盖整个品牌，尤其不含其他 VID 的 VXE 设备。
+两组鼠标过滤器与一个键盘过滤器去重后共 288 条，涉及 287 个 VID/PID。12AF 同时指向旧协议 Y9 Ultimate + 与新协议接收器，保留两条，不选路。该官方快照中仅 15 个身份可按各自接口参与查询。清单不覆盖整个品牌，尤其不含其他 VID 的 VXE 设备。
 
 [社区 #105](https://github.com/evren-oct/vigil-watt/issues/105) 的附件提供了具体集合、路由和录制数据。两条路径均为 64 字节输入输出，报告 ID 08。打开后再次核对输入和输出描述符。以下请求补零到 64 字节。
 
@@ -668,3 +668,9 @@ manufacturer 为 `Compx`；电量口 `MI_01&COL05`，usage `0xFF02`，进出均 
 | 1223 有线本体 | MI_02&Col02 | `08 7D 72 00 00 00 07 01` | `08 72 00 3B 00 07 01 4D A0 0F`，77% |
 
 两条路径共用原有 nkff05 设备 ID。同组本体接口满足条件时优先本体。每周期仅查询 0107，电压按小端读取，0 和 1 暂按占位值过滤。010F 需要单独请求，本轮不发送。充电状态保持 Unknown，100% 也不推断充满。读取失败不判离线。未新增 DPI、回报率、配置写入或蓝牙路径。
+
+## 12. VXE R1SE+ 的 Compx 接收器
+
+[#120](https://github.com/evren-oct/vigil-watt/pull/120) 记录了 `3554:F58E` 的三次查询应答。产品串为 `VXE Mouse 1K Dongle`，集合为 MI_01&Col05，FF02/0002、17/17、报告 ID 08。复用 §2 的电量查询，样本 `08040000000214000DF100000000000035` 对应 20%、3569 mV。
+
+该身份单列在 `community`，不计入 §11 的 HUB 过滤器。派世插件为该 VID/PID 让路。仅通过已核对的中断 OUT 查询，不走控制传输后备或半开探活。未收到应答时保留原状态。有线本体、充电变化及睡眠恢复均待验证。

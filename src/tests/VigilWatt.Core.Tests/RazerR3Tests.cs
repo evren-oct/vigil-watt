@@ -13,12 +13,12 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public class RazerR3Tests
 {
-    private static HidDeviceInfo Info(ushort pid, ushort page, ushort usage, int mi = 0, ushort feature = 0, byte id = 2) => new()
+    private static HidDeviceInfo Info(ushort pid, ushort page, ushort usage, int mi = 0, ushort feature = 0, byte id = 2, string serial = "") => new()
     {
         VendorId = 0x1532, ProductId = pid, UsagePage = page, Usage = usage,
         FeatureReportLength = feature, InputReportLength = feature == 0 ? (ushort)64 : (ushort)0,
         OutputReportLength = feature == 0 ? (ushort)64 : (ushort)0,
-        OutputReportId = id, DevicePath = $"hid&pid_{pid:X4}&mi_{mi:X2}#device",
+        OutputReportId = id, SerialNumber = serial, DevicePath = $"hid&pid_{pid:X4}&mi_{mi:X2}#device",
     };
     private static RazerBinding Bind(HidDeviceInfo info) => Assert.IsType<RazerBinding>(RazerCatalog.Instance.Resolve(info));
     private static HidDeviceInfo V3(ushort pid) => Info(pid, 0xFF14, 1, 5);
@@ -92,6 +92,8 @@ public class RazerR3Tests
         Assert.True(plugin.BeginForTest(V3(0x0577)));
         Assert.False(plugin.BeginForTest(V3(0x0577)));
         Assert.False(plugin.BeginForTest(V3(0x0576)));
+        Assert.Empty(plugin.SkipsForTest([Info(0x0576, 0xFF14, 1, 5, serial: "A"),
+            Info(0x0577, 0xFF14, 1, 5, serial: "B")]));
         Assert.Contains(V3(0x0577).DevicePath, plugin.SkipsForTest([V3(0x0576), V3(0x0577)]));
     }
 

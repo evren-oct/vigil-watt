@@ -32,6 +32,10 @@ EXPECTED_CAPTURE_LINKS = {
 }
 REQUIRED_CORE_RESOURCES = {
     CORE_DIR / "Plugins" / "Vgn" / "vgn-mice.json",
+    CORE_DIR / "Plugins" / "Ausdom" / "ausdom-catalog.json",
+    CORE_DIR / "Plugins" / "Ksnake" / "ksnake-catalog.json",
+    CORE_DIR / "Plugins" / "Langtu" / "langtu-catalog.json",
+    CORE_DIR / "Plugins" / "Flydigi" / "flydigi-catalog.json",
     CORE_DIR / "Plugins" / "Atk" / "atk-catalog.json",
     CORE_DIR / "Plugins" / "Aula" / "aula-catalog.json",
     CORE_DIR / "Plugins" / "Vgn" / "vgn-catalog.json",

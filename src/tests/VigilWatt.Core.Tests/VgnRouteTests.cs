@@ -1,6 +1,8 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.Vgn;
+using VigilWatt.Core.Plugins.Mchose;
+using VigilWatt.Core.Plugins.Rapoo;
 using Xunit;
 
 namespace VigilWatt.Core.Tests;
@@ -20,6 +22,36 @@ public sealed class VgnRouteTests
             OutputReportLength = output, OutputReportId = report, FeatureReportLength = feature,
             Product = product, Version = version,
         };
+
+    [Fact]
+    public void F1ProRequiresExactBatteryCollectionAndKeepsOtherReceiversPassive()
+    {
+        HidDeviceInfo Mouse(string path = "mi_01&col05", ushort pid = 0xF503, byte? id = 8,
+            ushort page = 0xFF02, ushort usage = 2, ushort input = 17, ushort output = 17)
+            => Interface(0x3554, pid, path, page, usage, input, output, id);
+        var info = Mouse();
+        var route = VgnRoutes.Resolve(info)!;
+        Assert.True(VgnPlugin.CanQuery(info));
+        Assert.Equal("VGN F1 Pro", VgnRoutes.Display(info));
+        Assert.Equal("0804000000000000000000000000000049", Convert.ToHexString(VgnRoutes.Request(route)));
+        var reply = Convert.FromHexString("0804000000025F001005000000000000D3");
+        Assert.Equal(95, VgnReadback.DecodeInput(route, reply, 17)?.Percent);
+        Assert.True(VgnY2Codec.TryParseBattery(reply, out _, out var state, out int mv));
+        Assert.Equal(ChargingState.Discharging, state);
+        Assert.Equal(4101, mv);
+        reply[^1] ^= 1;
+        Assert.Null(VgnReadback.DecodeInput(route, reply, 17));
+        Assert.Equal("compx", VgnRoutes.Resolve(Mouse(pid: 0xF502))?.Listen);
+        foreach (var bad in new[] { Mouse("mi_01&col050"), Mouse("mi_02#mi_01&col05"),
+            Mouse(pid: 0xF502), Mouse(id: null), Mouse(id: 1), Mouse(usage: 1), Mouse(page: 0xFF04),
+            Mouse(input: 20), Mouse(output: 20) })
+            Assert.False(VgnPlugin.CanQuery(bad));
+        using var stream = new MemoryStream();
+        using var handle = new HidDeviceHandle(info, stream);
+        handle.Authorize(_ => true);
+        Assert.Null(VgnReadback.Read(handle, route));
+        Assert.Equal(0, stream.Length);
+    }
 
     [Theory]
     [InlineData(0x391D, 0x1A25, "ryMouse", "00F700000000000008", 65, 0)]
@@ -102,6 +134,23 @@ public sealed class VgnRouteTests
     }
 
     [Fact]
+    public void SharedCatalogIdsDoNotGrantAnotherBrandAccess()
+    {
+        var ace = Interface(0x3837, 0x3026, "mi_01", 1, 0, 8, 0);
+        var dragonfly = Interface(0x3837, 0x4042, "mi_02", 0xFF01, 16, 65, 0);
+        var shared = Interface(0x3554, 0xFA09, "mi_01&col01", 0xFF02, 2, 20, 20, 0x13);
+        var rapoo = new RapooPlugin();
+        Assert.True(rapoo.IsCandidateForTest(ace));
+        Assert.False(rapoo.IsCandidateForTest(dragonfly));
+        Assert.False(MchoseIdentityResolver.Default.Resolve(ace).Claimable);
+        Assert.False(MchoseIdentityResolver.Default.Resolve(dragonfly).Claimable);
+        Assert.Equal("yjx", VgnRoutes.Resolve(dragonfly)?.Listen);
+        Assert.Null(VgnPlugin.ProtocolFor(shared));
+        foreach (var info in new[] { ace, dragonfly, shared })
+            Assert.False(VgnPlugin.CanQuery(info));
+    }
+
+    [Fact]
     public void Issue109AndNearbyInterfacesHaveNoAuthorization()
     {
         foreach (var info in new[] {
@@ -177,7 +226,7 @@ public sealed class VgnRouteTests
             Assert.False(VgnPlugin.CanQuery(info));
             Assert.Null(VgnReadback.DecodeInput(route, new byte[size], size));
         }
-        Assert.Equal((7, 92, 66, 6), (active, passive, reference, legacy));
+        Assert.Equal((8, 91, 66, 6), (active, passive, reference, legacy));
     }
 
     [Fact]

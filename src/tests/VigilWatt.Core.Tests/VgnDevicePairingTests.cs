@@ -17,6 +17,15 @@ public sealed class VgnDevicePairingTests
     private const string Sn = "541505796617";
 
     [Fact]
+    public void ReusedSerialDoesNotSuppressAnotherMouse()
+    {
+        var receiver = new VgnInterfaceRef(WirelessPath, 0x3554, 0xFB56, "F2", Sn);
+        var cable = new VgnInterfaceRef(WiredPath, 0x3554, 0xFB57, "F2", Sn);
+        Assert.Empty(VgnDevicePairing.WirelessPathsToSkip([receiver, cable, receiver with { Path = "second" }]));
+        Assert.Empty(VgnDevicePairing.WirelessPathsToSkip([cable with { Path = "second" }, receiver, cable]));
+    }
+
+    [Fact]
     public void SameDeviceWithAndWithoutCableSkipsWireless()
     {
         var devices = new List<VgnInterfaceRef>

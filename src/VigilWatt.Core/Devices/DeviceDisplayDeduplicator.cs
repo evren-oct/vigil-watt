@@ -37,6 +37,18 @@ public static class DeviceDisplayDeduplicator
             // 全离线：留 LastUpdated 最新的一条（入参顺序不稳定，显式取 max）
             result.Add(group.OrderByDescending(d => d.LastUpdated).First());
         }
+        // 一对一且有同一单机的证据才收起另一条在线链路，不能靠同名或接收器序列号猜。
+        var links = result.Select(d => (Device: d, Link: d.Link)).Where(x => x.Link != null);
+        foreach (var group in links.GroupBy(x => x.Link!.Key).ToArray())
+        {
+            var pair = group.ToArray();
+            if (pair.Length != 2 || pair[0].Link!.Direct == pair[1].Link!.Direct) continue;
+            var keep = pair.OrderByDescending(x => x.Device.IsOnline)
+                .ThenByDescending(x => x.Device.BatteryPercent.HasValue)
+                .ThenByDescending(x => x.Device.LastUpdated)
+                .ThenByDescending(x => x.Link!.Direct).First();
+            result.Remove(ReferenceEquals(keep.Device, pair[0].Device) ? pair[1].Device : pair[0].Device);
+        }
         return result;
     }
 }

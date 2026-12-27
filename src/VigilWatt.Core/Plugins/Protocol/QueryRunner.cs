@@ -28,39 +28,7 @@ internal static class QueryRunner
     /// <summary>同步版：给 <c>PollDevice</c> 这类不能 await 的入口用。</summary>
     public static QueryOutcome Run(
         HidDeviceHandle handle, ActiveSpec spec, ActiveOperation operation, int? windowMs = null)
-    {
-        var frame = BuildFrame(spec.Query, handle.GetOutputReportId(), handle.Info.OutputReportLength);
-        if (frame is null) return new(QueryAttempt.NotAttempted);
-        int window = windowMs ?? spec.WindowMs;
-        bool sent = false;
-
-        for (int attempt = 1; attempt <= spec.Attempts; attempt++)
-        {
-            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
-            if (!write.Completed)
-            {
-                if (write.Outcome == HidWriteOutcome.FailedBeforeSend
-                    && handle.IsOperationAllowed(operation)) continue;
-                return Failure(write.Outcome, sent);
-            }
-            sent = true;
-
-            var deadline = DateTime.UtcNow.AddMilliseconds(window);
-            while (DateTime.UtcNow < deadline)
-            {
-                var slice = Remaining(deadline);
-                if (slice <= TimeSpan.Zero) break;
-
-                var input = handle.ReadInput(slice);
-                if (input is null) continue;
-                if (TryParse(spec, frame, input) is { } reading)
-                    return handle.IsOperationAllowed(operation)
-                        ? new(QueryAttempt.Answered, reading) : new(QueryAttempt.NotAttempted);
-            }
-            if (!handle.IsOperationAllowed(operation)) return new(QueryAttempt.NotAttempted);
-        }
-        return new(sent ? QueryAttempt.NoResponse : QueryAttempt.FailedBeforeSend);
-    }
+        => RunAsync(handle, spec, operation, windowMs).GetAwaiter().GetResult();
 
     /// <summary>异步版：给探测用，避免阻塞其它插件的扫描。</summary>
     public static async Task<QueryOutcome> RunAsync(
@@ -70,10 +38,14 @@ internal static class QueryRunner
         if (frame is null) return new(QueryAttempt.NotAttempted);
         int window = windowMs ?? spec.WindowMs;
         bool sent = false;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var total = TimeSpan.FromMilliseconds((WriteTimeout.TotalMilliseconds + window) * spec.Attempts);
 
         for (int attempt = 1; attempt <= spec.Attempts; attempt++)
         {
-            var write = handle.WriteOutputDetailed(frame, WriteTimeout, operation, quiet: true);
+            var budget = total - timer.Elapsed;
+            if (budget <= TimeSpan.Zero) break;
+            var write = handle.WriteOutputDetailed(frame, budget < WriteTimeout ? budget : WriteTimeout, operation, quiet: true);
             if (!write.Completed)
             {
                 if (write.Outcome == HidWriteOutcome.FailedBeforeSend
@@ -82,14 +54,18 @@ internal static class QueryRunner
             }
             sent = true;
 
-            var deadline = DateTime.UtcNow.AddMilliseconds(window);
-            while (DateTime.UtcNow < deadline)
+            var deadline = timer.Elapsed + TimeSpan.FromMilliseconds(window);
+            if (deadline > total) deadline = total;
+            while (timer.Elapsed < deadline)
             {
-                var slice = Remaining(deadline);
+                var slice = deadline - timer.Elapsed;
+                if (slice > Slice) slice = Slice;
                 if (slice <= TimeSpan.Zero) break;
 
-                var input = await handle.ReadInputAsync(slice).ConfigureAwait(false);
-                if (input is null) continue;
+                var (input, timedOut) = await handle.ReadInputResultAsync(slice).ConfigureAwait(false);
+                if (!handle.IsOperationAllowed(operation)) return new(QueryAttempt.NotAttempted);
+                if (timedOut) continue;
+                if (input is null) return new(QueryAttempt.TransportUnknown);
                 if (TryParse(spec, frame, input) is { } reading)
                     return handle.IsOperationAllowed(operation)
                         ? new(QueryAttempt.Answered, reading) : new(QueryAttempt.NotAttempted);
@@ -140,11 +116,5 @@ internal static class QueryRunner
         if (hasReportId) frame[index++] = rid;
         frame[index] = spec.Header ?? 0x15;
         return frame;
-    }
-
-    private static TimeSpan Remaining(DateTime deadline)
-    {
-        var remaining = deadline - DateTime.UtcNow;
-        return remaining < Slice ? remaining : Slice;
     }
 }

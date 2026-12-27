@@ -4,7 +4,27 @@ namespace VigilWatt.Core.Media;
 
 /// <summary>一次远端下载的结果；失败时 Error 说明原因，Data 为空。</summary>
 public readonly record struct DeviceImageDownloadResult(
-    bool Success, byte[]? Data, string? SourceName, string? Error);
+    bool Success, byte[]? Data, string? SourceName, string? Error)
+{
+    public DeviceImageFailureKind Failure { get; init; }
+}
+
+/// <summary>下载失败的种类；判断分支看它，不要匹配 Error 里的中文。</summary>
+public enum DeviceImageFailureKind
+{
+    None,
+    InvalidPath,
+    InsecureSource,
+    NotConfigured,
+    Http,
+    InsecureRedirect,
+    TooLarge,
+    NotImage,
+    Timeout,
+    Cancelled,
+    Network,
+    Other,
+}
 
 /// <summary>
 /// 功 能： 按来源模式下载产品图，自动在主源与备源之间对冲/回退。
@@ -44,12 +64,12 @@ public sealed class DeviceImageDownloader : IDisposable
     public async Task<DeviceImageDownloadResult> DownloadAsync(
         string relativePath, string version, DeviceImageSourceMode mode, CancellationToken ct = default)
     {
-        if (_disposed) return Fail("下载器已释放");
+        if (_disposed) return Fail(DeviceImageFailureKind.Other, "下载器已释放");
         if (!TryEncodePath(relativePath, out var encodedPath))
-            return Fail("图片路径非法");
+            return Fail(DeviceImageFailureKind.InvalidPath, "图片路径非法");
 
         var (preferred, fallback) = PickOrder(mode);
-        if (preferred is null) return Fail("未配置产品图远端源");
+        if (preferred is null) return Fail(DeviceImageFailureKind.NotConfigured, "未配置产品图远端源");
         if (fallback is null)
             return ToResult(await AttemptAsync(preferred, encodedPath, version, ct).ConfigureAwait(false));
 
@@ -71,19 +91,25 @@ public sealed class DeviceImageDownloader : IDisposable
             : Task.WhenAny(Task.Delay(_fallbackDelay, raceCts.Token), fallbackStart.Task);
         var fallbackTask = RunAfterGateAsync(fallback, gate, encodedPath, version, raceCts.Token);
 
-        var pending = new List<Task<Attempt>> { preferredTask, fallbackTask };
-        while (pending.Count > 0)
+        var first = await Task.WhenAny(preferredTask, fallbackTask).ConfigureAwait(false);
+        var result = await first.ConfigureAwait(false);
+        if (result.Success)
         {
-            var done = (Task<Attempt>)await Task.WhenAny(pending).ConfigureAwait(false);
-            pending.Remove(done);
-            var result = await done.ConfigureAwait(false);
-            if (!result.Success) continue;
-
             raceCts.Cancel();
             return ToResult(result);
         }
 
-        return Fail("两个源都不可用");
+        // 按源顺序保留诊断信息，避免网络快慢决定报错类型。
+        var primary = await preferredTask.ConfigureAwait(false);
+        if (primary.Success) return ToResult(primary);
+        var secondary = await fallbackTask.ConfigureAwait(false);
+        if (secondary.Success) return ToResult(secondary);
+
+        var failure = primary.Failure == DeviceImageFailureKind.Cancelled
+            ? secondary.Failure : primary.Failure;
+        var reasons = string.Join("；", new[] { primary.Error, secondary.Error }
+            .Where(error => !string.IsNullOrWhiteSpace(error)).Distinct());
+        return Fail(failure, string.IsNullOrEmpty(reasons) ? "两个源都不可用" : reasons);
     }
 
     private async Task<Attempt> RunAfterGateAsync(
@@ -95,10 +121,10 @@ public sealed class DeviceImageDownloader : IDisposable
         }
         catch (OperationCanceledException)
         {
-            return Attempt.Fail("已取消");
+            return Attempt.Fail(DeviceImageFailureKind.Cancelled, "已取消");
         }
 
-        if (ct.IsCancellationRequested) return Attempt.Fail("已取消");
+        if (ct.IsCancellationRequested) return Attempt.Fail(DeviceImageFailureKind.Cancelled, "已取消");
         return await AttemptAsync(source, encodedPath, version, ct).ConfigureAwait(false);
     }
 
@@ -106,7 +132,11 @@ public sealed class DeviceImageDownloader : IDisposable
         DeviceImageSource source, string encodedPath, string version, CancellationToken ct)
     {
         if (!TryBuildUrl(source, encodedPath, version, out var uri))
-            return Attempt.Fail($"{source.Name} 地址非法");
+            return Attempt.Fail(DeviceImageFailureKind.InvalidPath, $"{source.Name} 地址非法");
+
+        // 配置里写 http:// 与路径非法是两回事：前者要用户改配置，后者是数据问题。
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            return Attempt.Fail(DeviceImageFailureKind.InsecureSource, $"{source.Name} 不是 HTTPS 源");
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(PerSourceTimeout);
@@ -119,32 +149,36 @@ public sealed class DeviceImageDownloader : IDisposable
             using var response = await _http.SendAsync(
                 request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
-                return Attempt.Fail($"{source.Name} HTTP {(int)response.StatusCode}");
+                return Attempt.Fail(DeviceImageFailureKind.Http, $"{source.Name} HTTP {(int)response.StatusCode}");
 
             if (response.RequestMessage?.RequestUri is { } finalUri &&
                 !string.Equals(finalUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
-                return Attempt.Fail($"{source.Name} 重定向到了非 HTTPS");
+                return Attempt.Fail(DeviceImageFailureKind.InsecureRedirect, $"{source.Name} 重定向到了非 HTTPS");
 
             if (response.Content.Headers.ContentLength is > MaxBytes)
-                return Attempt.Fail($"{source.Name} 响应超过 2 MB");
+                return Attempt.Fail(DeviceImageFailureKind.TooLarge, $"{source.Name} 响应超过 2 MB");
 
             await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
             var data = await ReadAtMostAsync(stream, MaxBytes, timeout.Token).ConfigureAwait(false);
-            if (data is null) return Attempt.Fail($"{source.Name} 响应超过 2 MB");
-            if (!IsSupportedImage(data)) return Attempt.Fail($"{source.Name} 返回的不是图片");
+            if (data is null) return Attempt.Fail(DeviceImageFailureKind.TooLarge, $"{source.Name} 响应超过 2 MB");
+            if (!IsSupportedImage(data))
+                return Attempt.Fail(DeviceImageFailureKind.NotImage, $"{source.Name} 返回的不是图片");
             return Attempt.Ok(data, source.Name);
         }
         catch (OperationCanceledException)
         {
-            return Attempt.Fail(timeout.IsCancellationRequested ? $"{source.Name} 超时" : "已取消");
+            // 关联令牌也会随调用方取消，须先判定上游令牌。
+            if (ct.IsCancellationRequested || !timeout.IsCancellationRequested)
+                return Attempt.Fail(DeviceImageFailureKind.Cancelled, "已取消");
+            return Attempt.Fail(DeviceImageFailureKind.Timeout, $"{source.Name} 超时");
         }
         catch (HttpRequestException ex)
         {
-            return Attempt.Fail($"{source.Name} 网络错误: {ex.Message}");
+            return Attempt.Fail(DeviceImageFailureKind.Network, $"{source.Name} 网络错误: {ex.Message}");
         }
         catch (Exception ex)
         {
-            return Attempt.Fail($"{source.Name} 下载失败: {ex.Message}");
+            return Attempt.Fail(DeviceImageFailureKind.Other, $"{source.Name} 下载失败: {ex.Message}");
         }
     }
 
@@ -170,7 +204,7 @@ public sealed class DeviceImageDownloader : IDisposable
             return false;
         }
         uri = parsed;
-        return string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+        return true;
     }
 
     private static bool TryEncodePath(string relativePath, out string encoded)
@@ -225,10 +259,10 @@ public sealed class DeviceImageDownloader : IDisposable
     private static DeviceImageDownloadResult ToResult(Attempt attempt) =>
         attempt.Success
             ? new DeviceImageDownloadResult(true, attempt.Data, attempt.SourceName, null)
-            : new DeviceImageDownloadResult(false, null, null, attempt.Error);
+            : Fail(attempt.Failure, attempt.Error ?? "下载失败");
 
-    private static DeviceImageDownloadResult Fail(string error) =>
-        new(false, null, null, error);
+    private static DeviceImageDownloadResult Fail(DeviceImageFailureKind kind, string error) =>
+        new(false, null, null, error) { Failure = kind };
 
     public void Dispose()
     {
@@ -237,9 +271,13 @@ public sealed class DeviceImageDownloader : IDisposable
         _http.Dispose();
     }
 
-    private readonly record struct Attempt(bool Success, byte[]? Data, string? SourceName, string? Error)
+    private readonly record struct Attempt(
+        bool Success, byte[]? Data, string? SourceName, DeviceImageFailureKind Failure, string? Error)
     {
-        public static Attempt Ok(byte[] data, string source) => new(true, data, source, null);
-        public static Attempt Fail(string error) => new(false, null, null, error);
+        public static Attempt Ok(byte[] data, string source) =>
+            new(true, data, source, DeviceImageFailureKind.None, null);
+
+        public static Attempt Fail(DeviceImageFailureKind kind, string error) =>
+            new(false, null, null, kind, error);
     }
 }

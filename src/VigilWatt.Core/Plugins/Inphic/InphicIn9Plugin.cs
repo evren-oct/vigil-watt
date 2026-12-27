@@ -43,6 +43,15 @@ public sealed class InphicIn9Plugin : BatteryPluginBase
     private int _commandSeq;
     private readonly ConditionalWeakTable<HidDeviceHandle, string> _names = new();
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.Length == InphicIn9Codec.ReportLength && r.Id == InphicIn9Codec.ReportId &&
+            (r.Kind == HidTransfer.GetFeature || (r.Kind == HidTransfer.SetFeature &&
+             r.Data.Length == r.Length - 1 && r.Data.Span[InphicIn9Codec.CommandOffset - 1] != 0 &&
+             r.Data.Span.SequenceEqual(InphicIn9Codec.BuildRefreshPayload(r.Data.Span[InphicIn9Codec.CommandOffset - 1]))));
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == InphicIn9Codec.VendorId && info.ProductId == InphicIn9Codec.DonglePid
            && info.UsagePage == 0xFF00 && info.Usage == 0x0001

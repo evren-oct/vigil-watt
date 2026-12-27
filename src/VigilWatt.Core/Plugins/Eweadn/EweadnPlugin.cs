@@ -62,12 +62,21 @@ public sealed class EweadnPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
+            ? r.IsOutput(EweadnKeyboardCodec.BuildQuery())
+            : r.IsFeature(EweadnMouseCodec.FeatureReportId, EweadnMouseCodec.BuildBasicsQuery());
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>两套接口指纹：键盘靠输出报文长度分 MI_03/MI_04，鼠标只认带 feature 0x03 的厂商集合。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
             && info.UsagePage == KeyboardUsagePage && info.Usage == KeyboardUsage)
-            return !Aula.AulaCatalog.Reserved(info.VendorId, info.ProductId, info.Product)
+            return !info.Product.Contains("Langtu", StringComparison.OrdinalIgnoreCase)
+                && !Aula.AulaCatalog.Reserved(info.VendorId, info.ProductId, info.Product)
                 && info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
 
         return info.VendorId == MouseVid && info.ProductId == MousePid

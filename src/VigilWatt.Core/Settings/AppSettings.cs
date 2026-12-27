@@ -12,10 +12,28 @@ namespace VigilWatt.Core.Settings;
 /// 2026/10/06 15:53:36 xliu
 /// </summary>
 
-public class AppSettings
+public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;
+
+    // 旧版的 Langtu=true 只允许被动监听，不能作为 T87 的查询授权。
+    public int LangtuPolicyVersion { get; set; } = 1;
+
+    void IJsonOnDeserializing.OnDeserializing() => LangtuPolicyVersion = 0;
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (LangtuPolicyVersion == 1) return;
+        if (PluginEnabled != null)
+        {
+            foreach (string key in PluginEnabled.Keys.Where(k =>
+                k.Equals("Langtu", StringComparison.OrdinalIgnoreCase)).ToArray())
+                PluginEnabled.Remove(key);
+            PluginEnabled["Langtu"] = false;
+        }
+        LangtuPolicyVersion = 1;
+    }
 
     public bool RemainingTimeEstimateEnabled { get; set; } = true;
 
@@ -82,6 +100,7 @@ public class AppSettings
     /// 不再有独立的"写入许可"开关（CR-37）。会写帧的插件默认关闭（见各项注释）。</summary>
     public Dictionary<string, bool> PluginEnabled { get; set; } = new()
     {
+        ["SteelSeries"] = false,
         ["Asus"] = false,      // Omni 配对身份与键盘电量需要查询，默认关闭
         ["Logitech"] = false,   // 罗技 HID++ 的发现与读数全靠写帧（自建闸门见 CR-01）
         ["Mchose"] = false,   // 迈从 dongle 协议未破解，探测写入可能干扰设备
@@ -90,12 +109,15 @@ public class AppSettings
         ["Ajazz"] = false,
         ["Thunderobot"] = false,
         ["Inphic"] = false,   // 英菲克：ZHEN 只被动读 report 0x03（零写入），但 IN9 需要发刷新帧，共用这一行开关故按"会写帧"处理（inphic.md §2）
+        ["Dareu"] = false,
         ["Darkrim"] = false,  // 寸渊影弑：发官方同款 GetBasicInfo(0x09) 才拿得到电量，会写帧（darkrim.md §1.6）
         ["GameSir"] = false,  // 盖世小鸡：要发心跳帧才能读到电量，属主动通信（gamesir.md §1.4）
         ["Hecate"] = false,   // HECATE/漫步者电竞：主动查询会向设备写帧，默认关闭需手动开启（hecate.md §3）
         ["HecateWireless"] = false, // HECATE Wireless Receiver 35BB:D3FB：17 字节 STATUS/POWER 查询，要写帧，默认关闭（hecate.md §2）
+        ["AttackShark"] = false,
         ["Delux"] = false,    // 与英菲克同为 1D57:FA65，只读 0x000A；本机尚未扫到该接收器，默认关
         ["Aula"] = false,     // 狼蛛键盘电量查询需要发帧，默认关闭
+        ["Keychron"] = false,
         ["Akg"] = false,      // AKG 接收器电量查询需要发帧，默认关闭
         ["DualSense"] = true, // 索尼手柄蓝牙 HID 只读，不发送报告（见 docs/hardware/devices/dualsense.md）
         ["Ganss"] = false,   // GANSS GS3104T-Pro / 狼蛛 F108 Pro（同硅方案）：发固定查询帧才能读电量（会写），默认关闭
@@ -107,11 +129,14 @@ public class AppSettings
         ["Atk"] = false,        // ATK 8K 接收器（FF02 口 17B）：发 08 04…49 只读查询，要写帧，默认关闭（atk.md）
         ["HyperX"] = true,      // HyperX CF2（03F0:0AC1 FF90 口）：零写入，纯被动监听（hyperx-cf2.md）
         ["Lingbao"] = false,    // 凌豹：M5PRO Max 的 feature 查询与 K98 的会话帧都要写，默认关闭（lingbao.md §1 §2）
+        ["Ausdom"] = false,
+        ["Ksnake"] = false,
+        ["Valkyrie"] = false,
         ["Vgn"] = false,        // VGN 蜻蜓：kc2 配置帧 / y2 电量查询都要写帧，默认关闭（vgn.md）
         ["Haute42Gaming"] = false, // Haute42 Adapter 4DS：只读 feature，零写入，默认关闭（haute42.md）
         ["Mojhon"] = false,     // 墨将烈风2 手柄：发 A5 帧读寄存器 0x04 取电量，要写帧，默认关闭（mojhon.md §6）
         ["Flydigi"] = false,  // 飞智 APEX5：发官方同款心跳（帧出自官方 service_log），会写，默认关闭（flydigi.md §2）
-        ["Langtu"] = true,      // 狼途 T98：只听 2.4G 接收器主动推的状态帧，零写入，默认开启（langtu.md §1）
+        ["Langtu"] = false,     // 品牌包含需要只读查询的 T87。
         ["Ilovbee"] = true,     // ilovbee b98：只听 2.4G 接收器主动推的 20 字节帧，零写入，默认开启（ilovbee.md §1）
     };
 

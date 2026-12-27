@@ -21,7 +21,7 @@ public class BetopCatalogTests
         "VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json",
         CatalogResource);
 
-    /// <summary>P1-B2 之前的 33 条目录快照；只允许追加和改 20BC 的 protocol。</summary>
+    /// <summary>原有 33 条身份的关键字段快照，含 20DD:5128 的充电降级。</summary>
 private static readonly string[] FrozenOriginalDevices =
     [
         "0x20bc|0x5073|宙斯2|gamepad|controller|betop-zeus-keyevent||||batteryRead=supported;chargingRead=unsupported|本机真机；Col04 被动状态流，无充电标志字节",
@@ -31,7 +31,7 @@ private static readonly string[] FrozenOriginalDevices =
         "0x20bc|0x5128|鲲鹏20智控游戏手柄|gamepad|controller|betop-status15-nocharge|||||xpad 标 KP20A；电量未验证",
         "0x20bc|0x5158|鲲鹏20 绝尘白|gamepad|controller|betop-status15|kunpeng20|0x5159|true|batteryRead=supported;chargingRead=supported|贡献者真机，有线 02 15 查询 78% 充电中",
         "0x20bc|0x5159|鲲鹏20 绝尘白|gamepad|controller|betop-status15|kunpeng20|0x5158|false|batteryRead=supported;chargingRead=supported|贡献者真机，2.4G 杂项页每秒广播",
-        "0x20bc|0x5191|鲲鹏20精英版-丁未|gamepad|controller|betop-status15|||||KP20EB；上游实现（oitsukiii/betop-battery）在该型号真机验证 02 15 查询，本机未复测",
+        "0x20bc|0x5191|鲲鹏20精英版-丁未|gamepad|controller|betop-status15||||batteryRead=supported;chargingRead=supported|KP20EB；#166 贡献者真机 2.4G 查询 02 15 返回 83% 未充电；上游另验证充电状态",
         "0x20bc|0x5145||gamepad|controller|betop-status15-nocharge|||||xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证",
         "0x20bc|0x5146||gamepad|controller|betop-status15-nocharge|||||xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证",
         "0x20bc|0x5154|鲲鹏40 明末联动款|gamepad|controller|betop-status15-nocharge|||||xpad 标 KP40D；电量未验证",
@@ -54,7 +54,7 @@ private static readonly string[] FrozenOriginalDevices =
         "0x20bc|0x5130|鲲鹏70 AI旗舰|gamepad|controller|betop-status15|||||xpad 标 KP70A XInput Dongle；用户日志广播 02 15 80%",
         "0x20bc|0x515f|鲲鹏70AI智控旗舰手柄|gamepad|controller|betop-status15|||||xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证",
         "0x20bc|0x5160|鲲鹏70AI智控旗舰手柄|gamepad|controller|betop-status15|||||xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证",
-        "0x20dd|0x5128|鲲鹏20智控游戏手柄|unknown|dongle|betop-status15|||||KP20 DONGLE；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
+        "0x20dd|0x5128|鲲鹏20智控游戏手柄|unknown|dongle|betop-status15-nocharge|||||KP20 DONGLE；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
         "0x20dd|0x5130|鲲鹏70 AI旗舰|unknown|dock|betop-status15|||||BTP-KP70A DONGLE 底座；只回 02 CD（cmd 0xD 全局配置，不是电量帧；CR-106 待结案）",
         "0x20dd|0x515c|鲲鹏40 御铠白|unknown|dongle|betop-status15|||||xpad 的 KP40D HID receiver；电量未验证",
     ];
@@ -179,7 +179,7 @@ private static readonly string[] FrozenOriginalDevices =
         }
     }
 
-    /// <summary>原有 33 条：30 条 20BC 只改 protocol，3 条 20DD 完全不变。</summary>
+    /// <summary>原有 33 条的运行目录快照。</summary>
     [Fact]
     public void Catalog_OriginalEntriesKeepTheirFields()
     {
@@ -195,6 +195,28 @@ private static readonly string[] FrozenOriginalDevices =
             var hit = Assert.Single(devices, d => DeviceKey(d) == key);
             Assert.Null(hit!["note"]);
             Assert.Equal(expected, Signature(hit, notes));
+        }
+    }
+
+    [Fact]
+    public void RuntimeProtocolMatchesOfficialEvidenceByIdentity()
+    {
+        var runtime = Devices().ToDictionary(d => DeviceKey(d));
+        foreach (var device in Catalog()["officialDevices"]!.AsArray())
+        {
+            var pid = device!["pid"]!.GetValue<string>();
+            foreach (var identity in device["usbIdentities"]!.AsArray())
+            {
+                var key = identity!["vid"]!.GetValue<string>() + ":" + pid;
+                var metadata = identity["vigilWatt"]!;
+                var found = runtime.TryGetValue(key, out var entry);
+                Assert.Equal(found, metadata["inRuntimeCatalog"]!.GetValue<bool>());
+                Assert.Equal(entry?["protocol"]?.GetValue<string>(), metadata["protocol"]?.GetValue<string>());
+                if (!found || device["protocolFamily"]!.GetValue<string>() != "kunpeng") continue;
+                var mask = device["officialBatterySupport"]!["charge"]!["mask"]?.GetValue<string>();
+                Assert.Equal(mask == "low4" ? "betop-status15" : "betop-status15-nocharge",
+                    entry!["protocol"]!.GetValue<string>());
+            }
         }
     }
 
@@ -315,7 +337,7 @@ private static readonly string[] FrozenOriginalDevices =
             var pid = Hex(device["pid"]);
             var (page, usage, length) = InterfaceOf(device);
             var info = Info(vid, pid, page, usage, length);
-            var expected = vid == 0x20BC && pid is 0x5073 or 0x5158 or 0x5159
+            var expected = vid == 0x20BC && pid is 0x5073 or 0x5158 or 0x5159 or 0x5191
                 ? CapabilityState.Supported
                 : CapabilityState.Unverified;
             Assert.Equal(expected, Engine.CapabilityOf(info, DeviceCapability.BatteryRead));

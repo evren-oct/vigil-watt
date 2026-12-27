@@ -152,7 +152,7 @@ public sealed class MchoseK7UltraCodecTests
     }
 
     [Fact]
-    public async Task ReadWindowReturnsEchoAsDisconnectedAfterWindow()
+    public async Task ReadWindowDoesNotPublishEchoAsLinkEvidence()
     {
         var result = await MchoseK7UltraProtocol.ReadWindowAsync(
             () => Task.FromResult<byte[]?>(null),
@@ -160,8 +160,7 @@ public sealed class MchoseK7UltraCodecTests
             windowMs: 1000,
             attempts: 1);
 
-        Assert.True(result.HasValue);
-        Assert.False(result.GetValueOrDefault().Connected);
+        Assert.Null(result);
     }
 
     [Fact]

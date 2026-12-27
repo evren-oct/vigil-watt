@@ -240,7 +240,7 @@ public sealed class HidWriteLifecycleTests
             QueryRunner.Run(beforeSend, active, ActiveOperation.BatteryRead).Attempt);
         Assert.Equal(0, nonWritable.WriteCount);
 
-        using var silent = new MemoryStream();
+        using var silent = new SilentReadStream();
         using var noResponse = new HidDeviceHandle(Info(), silent);
         noResponse.Authorize(_ => true);
         Assert.Equal(QueryAttempt.NoResponse,
@@ -267,6 +267,15 @@ public sealed class HidWriteLifecycleTests
             WriteCount++;
             return base.WriteAsync(buffer, offset, count, cancellationToken);
         }
+    }
+
+    private sealed class SilentReadStream : MemoryStream
+    {
+        private readonly Task<int> _pendingRead = new TaskCompletionSource<int>().Task;
+
+        public override Task<int> ReadAsync(
+            byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => _pendingRead;
     }
 
     private sealed class FailingWriteStream : MemoryStream

@@ -5,6 +5,9 @@
     "Via":      { "protocol": "atk-keyboard-via", "page": 65376, "usage": 97, "size": 33, "report": 0 },
     "Register": { "protocol": "atk-ff05",         "page": 65285, "usage": 1,  "size": 64, "report": 8 }
   },
+  "community": [
+    {"vendor": "3554", "pid": "F58E", "family": "Mouse", "group": "r1se", "receiver": true, "model": "VXE R1SE+", "product": "VXE Mouse 1K Dongle", "collection": "mi_01&col05", "evidence": "vigil-watt#120:853a029"}
+  ],
   "devices": [
     {"pid": "101B", "family": "Mouse", "group": "promax", "receiver": true},
     {"pid": "101A", "family": "Mouse", "group": "promax", "receiver": true},

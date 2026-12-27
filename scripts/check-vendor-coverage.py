@@ -289,9 +289,18 @@ def collect_atk(brand: dict[str, Any]) -> dict[str, Any]:
         rows = list(csv.DictReader(source))
     counts = Counter(row["vid_pid"] for row in rows)
     devices = catalog["devices"]
+    # HUB 之外的社区样本单独核对，不能增加官方过滤器的命中数。
+    community = catalog.get("community", [])
+    external = Counter(row["vendor"] + ":" + row["pid"] for row in community)
     keys = Counter(catalog["vendor"] + ":" + row["pid"] for row in devices)
     ids, active = set(counts), set(keys)
     invalid = []
+    for device in community:
+        key = device["vendor"] + ":" + device["pid"]
+        if (key in ids or key in active or external[key] != 1 or device["family"] != "Mouse"
+                or not device.get("receiver") or not all(device.get(field)
+                    for field in ("product", "collection", "evidence", "model", "group"))):
+            invalid.append(key)
     for device in devices:
         key = catalog["vendor"] + ":" + device["pid"]
         matches = [row for row in rows if row["vid_pid"] == key]
@@ -307,6 +316,7 @@ def collect_atk(brand: dict[str, Any]) -> dict[str, Any]:
         "runtimeExtra": len(active - ids), "missingEvidence": invalid,
         "unaccounted": [], "duplicateKeys": [key for key, n in keys.items() if n > 1],
         "statusCounts": dict(Counter(row["family"] for row in devices)),
+        "community": sorted(external),
         "conflicts": sorted(key for key, n in counts.items() if n > 1), "note": brand["note"],
     }
 
@@ -496,7 +506,51 @@ def collect_official_ledger(brand: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def collect_sessions(brand: dict[str, Any]) -> dict[str, Any]:
+    data = load_json(ROOT / brand["catalog"])
+    issues = []
+    result = dict(id=brand["id"], display=brand["display"], note=brand["note"], auditStatus="ready")
+    if brand["id"] == "Razer":
+        protocols = load_json(ROOT / brand["protocols"])["protocols"]
+        ledger = data["identityLedger"]
+        devices = data["devices"]
+        keys = [row["vid"] + ":" + row["pid"] for row in devices]
+        reference = [row["vid"] + ":" + row["pid"] for row in ledger]
+        expected = {key for key, row in zip(reference, ledger) if row["adaptationStatus"] == "supported"}
+        issues.extend(sorted(expected.symmetric_difference(keys)))
+        if len(set(reference)) != len(reference):
+            issues.append("duplicate ledger identity")
+        for row, key in zip(devices, keys):
+            if row["protocol"] not in protocols or not row["activeOperations"] or key == "1532:0552":
+                issues.append(key)
+        result.update(referenceIdentities=len(reference),
+                      statusCounts=dict(Counter(row["adaptationStatus"] for row in ledger)),
+                      transactions=dict(Counter(row["protocol"] for row in devices)),
+                      verification=dict(Counter(row["verificationStatus"] for row in ledger)))
+    else:
+        receivers = data["receivers"]
+        direct = data["directDevices"]
+        keys = [row["pid"] for row in receivers + direct]
+        pids = {row["pid"] for row in receivers}
+        for row in receivers:
+            if (not row.get("family") or row.get("reportPreference") not in ("short", "long")
+                    or not 1 <= row.get("maxSlots", 0) <= 6
+                    or (row.get("allowLongRetry") and row["pid"] != "C52B")):
+                issues.append(row["pid"])
+        for row in direct:
+            if row["receiverPid"] not in pids or not row.get("modelId"):
+                issues.append(row["pid"])
+        result.update(statusCounts={"receiver": len(receivers), "direct": len(direct)},
+                      slots=dict(Counter(row["maxSlots"] for row in receivers)),
+                      reports=dict(Counter(row["reportPreference"] for row in receivers)))
+    result.update(runtimeEntries=len(keys), runtimeIdentities=len(set(keys)), unaccounted=issues,
+                  duplicateKeys=[key for key, count in Counter(keys).items() if count > 1])
+    return result
+
+
 def summarize(brand: dict[str, Any]) -> dict[str, Any]:
+    if brand["id"] in ("Razer", "Logitech"):
+        return collect_sessions(brand)
     if brand.get("auditStatus") == "blocked" and not brand.get("catalog"):
         return collect_code_only(brand)
     if brand["id"] == "Atk":
@@ -642,6 +696,7 @@ def render_report(results: list[dict[str, Any]]) -> str:
         elif result["id"] == "Atk":
             lines.extend([
                 f"- 运行目录按协议统计为 `{result['statusCounts']}`。",
+                f"- 另有社区实测身份 `{'、'.join(result['community'])}`，单独校验，不计入 HUB 命中数。",
                 f"- 官方过滤器重号为 `{result['conflicts']}`。未登记身份不发查询，详见 ATK 品牌文档 §11。",
             ])
         elif result["id"] == "Aula":
@@ -659,6 +714,13 @@ def render_report(results: list[dict[str, Any]]) -> str:
                     "- 共享接收器仍需产品串、集合等条件。仅接收不保证有帧，详见 VGN 品牌文档。",
                 ]
             )
+        elif result["id"] == "Razer":
+            lines.extend([f"- 参考身份 {result['referenceIdentities']}，分类为 `{result['statusCounts']}`。",
+                          f"- 账本验证状态为 `{result['verification']}`，独立于运行许可。",
+                          f"- 运行事务分布为 `{result['transactions']}`。"])
+        elif result["id"] == "Logitech":
+            lines.extend([f"- 接口角色为 `{result['statusCounts']}`。",
+                          f"- 最大槽位和报告偏好分布分别为 `{result['slots']}` 和 `{result['reports']}`。"])
         elif result["id"] == "Mchose":
             lines.extend(
                 [

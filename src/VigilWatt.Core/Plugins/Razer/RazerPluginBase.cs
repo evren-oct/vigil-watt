@@ -52,8 +52,11 @@ public abstract class RazerPluginBase : BatteryPluginBase
             .SelectMany(groupPaths => groupPaths).ToArray();
         // 同系列双通道同时在场，优先有线；不合并跨 PID 设备身份或历史。
         var pairedReceivers = availableDevices.Where(info => Binding(info)?.Wire.CablePeerPid is { } peer
-            && availableDevices.Any(other => other.VendorId == info.VendorId && other.ProductId == peer
-                && Binding(other) is not null)).Select(info => info.DevicePath);
+            && UniqueCablePair(info,
+                availableDevices.Where(other => other.VendorId == info.VendorId && other.ProductId == info.ProductId
+                    && Binding(other) is not null),
+                availableDevices.Where(other => other.VendorId == info.VendorId && other.ProductId == peer
+                    && Binding(other) is not null))).Select(info => info.DevicePath);
         lock (_gate) return ambiguous.Concat(pairedReceivers).Concat(_blockedPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }

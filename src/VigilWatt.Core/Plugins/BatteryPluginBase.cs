@@ -159,6 +159,17 @@ public abstract class BatteryPluginBase : IBatteryPlugin
     protected static bool IsWritesEnabled(string pluginName) =>
         AppSettings.Load().PluginEnabled.TryGetValue(pluginName, out var on) && on;
 
+    // 目录配对只在双方唯一且序列号没有冲突时生效，不能按型号批量隐藏接收器。
+    protected static bool UniqueCablePair(HidDeviceInfo receiver, IEnumerable<HidDeviceInfo> receivers,
+        IEnumerable<HidDeviceInfo> cables)
+    {
+        var peers = cables.Take(2).ToArray();
+        if (peers.Length != 1 || receivers.Take(2).Count() != 1) return false;
+        var cable = peers[0];
+        return string.IsNullOrWhiteSpace(receiver.SerialNumber) || string.IsNullOrWhiteSpace(cable.SerialNumber)
+            || string.Equals(receiver.SerialNumber.Trim(), cable.SerialNumber.Trim(), StringComparison.Ordinal);
+    }
+
     /// <summary>设备 ID：插件名 + 设备路径哈希。认领、黑名单、上报三处必须同一套规则，故只此一处生成。</summary>
     protected virtual string IdFor(string devicePath) => $"{Name.ToLowerInvariant()}:{PluginUtils.StableDeviceHash(devicePath)}";
 

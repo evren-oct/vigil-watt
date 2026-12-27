@@ -38,17 +38,26 @@ public sealed class HautePlugin : BatteryPluginBase
 
     protected override bool AllowsReadOnlyFeature(HidDeviceHandle handle, ActiveOperation operation,
         byte reportId, int length)
-        => length == handle.Info.FeatureReportLength && !DeviceBlocklist.IsBlocked(IdFor(handle.Info.DevicePath))
-            && PermitsReport(operation, reportId, _verified.TryGetValue(handle, out var id)
-                && !DeviceBlocklist.IsBlocked(id));
+    {
+        if (length != handle.Info.FeatureReportLength || DeviceBlocklist.IsBlocked(IdFor(handle.Info.DevicePath))
+            || DeviceBlocklist.IsBlocked(base.IdFor(handle.Info.DevicePath))) return false;
+        if (_verified.TryGetValue(handle, out var id))
+            return !DeviceBlocklist.IsBlocked(id) && operation == ActiveOperation.BatteryRead
+                && reportId == HauteCodec.StatusReportId;
+        return operation == ActiveOperation.IdentityQuery && reportId ==
+            (_readingChip.TryGetValue(handle, out _) ? HauteCodec.DeviceInfoReportId : HauteCodec.FirmwareReportId);
+    }
 
-    internal static bool PermitsReport(ActiveOperation operation, byte reportId, bool verified)
-        => verified
-            ? operation == ActiveOperation.BatteryRead && reportId == HauteCodec.StatusReportId
-            : operation == ActiveOperation.IdentityQuery &&
-              reportId is HauteCodec.FirmwareReportId or HauteCodec.DeviceInfoReportId;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, object> _readingChip = new();
 
-    private static string ReadDeviceId(HidDeviceHandle handle)
+    private string ReadDeviceId(HidDeviceHandle handle)
+    {
+        _readingChip.Add(handle, new object());
+        try { return ReadChip(handle); }
+        finally { _readingChip.Remove(handle); }
+    }
+
+    private static string ReadChip(HidDeviceHandle handle)
     {
         var report = handle.GetFeature(
             HauteCodec.DeviceInfoReportId, ActiveOperation.IdentityQuery, out int error);

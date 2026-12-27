@@ -11,13 +11,13 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public class AtkReceiverTests
 {
-    private static HidDeviceInfo Info(ushort pid, ushort page, ushort input, ushort output)
+    private static HidDeviceInfo Info(ushort pid, ushort page, ushort input, ushort output, string serial = "")
         => new()
         {
             DevicePath = $@"\\?\hid#vid_373b&pid_{pid:x4}&mi_01&col05#test",
             VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2, OutputReportId = 8,
             InputReportLength = input, OutputReportLength = output,
-            Product = "NK mouse NANO dongle",
+            Product = "NK mouse NANO dongle", SerialNumber = serial,
         };
 
     [Fact]
@@ -94,6 +94,8 @@ public class AtkReceiverTests
         var plugin = new AtkPlugin();
         var wireless = Info(0x10C9, 0xFF02, 17, 17);
         var wired = Info(0x10C7, 0xFF02, 17, 17);
+        Assert.Empty(Invoke<IReadOnlyCollection<string>>(plugin, "SkipPathsForThisPass",
+            new[] { Info(0x10C9, 0xFF02, 17, 17, "A"), Info(0x10C7, 0xFF02, 17, 17, "B") }));
         var other = Info(0x101B, 0xFF02, 17, 17);
         Assert.Equal(new[] { wireless.DevicePath }, Invoke<IReadOnlyCollection<string>>(plugin,
             "SkipPathsForThisPass", new[] { wireless, wired, other }));

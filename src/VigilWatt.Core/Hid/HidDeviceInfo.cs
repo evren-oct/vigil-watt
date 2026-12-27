@@ -244,21 +244,28 @@ public sealed class HidDeviceHandle : IDisposable
 
         lock (_ioSync)
         {
-            if (!CanStart(operation, new(HidTransfer.GetFeature, reportId, len, default))) return null;
+            var request = new HidRequest(HidTransfer.GetFeature, reportId, len, default);
+            if (!CanStart(operation, request)) return null;
+            var policy = Volatile.Read(ref _operationPolicy);
             if (!PendingWrites.TryAdd(Info.DevicePath, SessionId)) return null;
+            byte[]? buffer;
             try
             {
-                if (FeatureReaderForTest is { } read) return read(reportId, len);
-                var buffer = new byte[len];
-                buffer[0] = reportId;
-                if (!NativeHid.HidD_GetFeature(_handle!, buffer, (ushort)len))
+                if (FeatureReaderForTest is { } read) buffer = read(reportId, len);
+                else
                 {
-                    error = Marshal.GetLastWin32Error();
-                    return null;
+                    buffer = new byte[len];
+                    buffer[0] = reportId;
+                    if (!NativeHid.HidD_GetFeature(_handle!, buffer, (ushort)len))
+                    {
+                        error = Marshal.GetLastWin32Error();
+                        return null;
+                    }
                 }
-                return buffer;
             }
             finally { PendingWrites.TryRemove(new KeyValuePair<string, long>(Info.DevicePath, SessionId)); }
+            return ReferenceEquals(policy, Volatile.Read(ref _operationPolicy)) && CanStart(operation, request)
+                ? buffer : null;
         }
     }
 

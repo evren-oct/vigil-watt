@@ -14,6 +14,44 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public sealed class HauteProtocolTests
 {
+    [Fact]
+    public void RevokedFeatureDropsLateResultAndReleasesPathForNextLease()
+    {
+        var info = new HidDeviceInfo { DevicePath = "offline-feature-cycle", FeatureReportLength = 64 };
+        var claims = new DeviceClaimRegistry();
+        int calls = 0;
+        for (int cycle = 0; cycle < 100; cycle++)
+        {
+            var owner = new ClaimOwner("test", "test", cycle.ToString());
+            Assert.True(claims.TryClaim(info.DevicePath, owner));
+            using var peer = new HidDeviceHandle(info, new MemoryStream())
+            {
+                FeatureReaderForTest = (_, _) => throw new InvalidOperationException("duplicate request"),
+            };
+            peer.Authorize(_ => true);
+            using var handle = new HidDeviceHandle(info, new MemoryStream())
+            {
+                FeatureReaderForTest = (id, len) =>
+                {
+                    calls++;
+                    Assert.True(HidDeviceHandle.IsWritePending(info.DevicePath));
+                    Assert.Null(peer.GetFeature(id, ActiveOperation.IdentityQuery));
+                    claims.Release(info.DevicePath, owner);
+                    return new byte[len];
+                },
+            };
+            handle.Authorize(_ => claims.IsClaimedBy(info.DevicePath, owner));
+            Assert.Null(handle.GetFeature(0xF8, ActiveOperation.IdentityQuery));
+            Assert.Null(handle.GetFeature(0xFA, ActiveOperation.IdentityQuery));
+            Assert.Null(claims.OwnerOf(info.DevicePath));
+            Assert.False(HidDeviceHandle.IsWritePending(info.DevicePath));
+            handle.Dispose();
+            peer.Dispose();
+            Assert.True(handle.IsDisposed && peer.IsDisposed);
+        }
+        Assert.Equal(100, calls);
+    }
+
     [Theory]
     [InlineData(true, true, "F8FAF9F9")]
     [InlineData(true, false, "F8")]

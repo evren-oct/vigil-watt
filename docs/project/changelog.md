@@ -8,6 +8,7 @@
 
 ## 2026-12-27
 
+- 修复北通鲲鹏20精英版 2.4G 接收器（20BC:5191）静默时无法发现的问题（#166）。
 - 新增 SteelSeries、Keychron、Dareu、AttackShark 被动电量解析，四个品牌默认关闭。
 - 区分 HyperX Haste 2 S 与 CF2 心跳、黑爵 NJ07 MC 与 AK870 查询，避免跨设备套用策略。
 - 补充 Corsair Bragi 和 Glorious CORE 2 离线回放，不启用设备访问。

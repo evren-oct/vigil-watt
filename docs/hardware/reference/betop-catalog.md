@@ -116,7 +116,7 @@ VID/PID、协议、能力、`group`、`pairedPid` **一字未改**。110 条 = `
 | `20BC:5128` | 鲲鹏20智控游戏手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP20A；电量未验证 |
 | `20BC:5158` | 鲲鹏20 绝尘白 | controller | `betop-status15` | `pairedPid=5159` / `group=kunpeng20` / `wired=true` | `batteryRead=supported`、`chargingRead=supported` | 贡献者真机，有线 `02 15` 查询 78% 充电中 |
 | `20BC:5159` | 鲲鹏20 绝尘白 | controller | `betop-status15` | `pairedPid=5158` / `group=kunpeng20` / `wired=false` | `batteryRead=supported`、`chargingRead=supported` | 贡献者真机，2.4G 杂项页每秒广播 |
-| `20BC:5191` | 鲲鹏20精英版-丁未 | controller | `betop-status15` | — | 未声明 | KP20EB；上游实现（oitsukiii/betop-battery）在该型号真机验证 `02 15` 查询，本机未复测 |
+| `20BC:5191` | 鲲鹏20精英版-丁未 | controller | `betop-status15` | — | `batteryRead=supported`、`chargingRead=supported` | #166 贡献者 2.4G 查询 83% 未充电；上游另验证充电状态 |
 | `20BC:5145` | —（歧义） | controller | `betop-status15` | — | 未声明 | xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证 |
 | `20BC:5146` | —（歧义） | controller | `betop-status15` | — | 未声明 | xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证 |
 | `20BC:5154` | 鲲鹏40 明末联动款 | controller | `betop-status15` | — | 未声明 | xpad 标 KP40D；电量未验证 |

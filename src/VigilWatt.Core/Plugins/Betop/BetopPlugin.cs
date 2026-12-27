@@ -102,7 +102,7 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
 
-    /// <summary>探测委托引擎：广播先听、静默再查；只有目录已验证电量读取的设备才允许主动查询。</summary>
+    /// <summary>探测委托引擎：广播先听、静默再查；仅允许目录明确授权的电量查询。</summary>
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
@@ -192,7 +192,11 @@ public sealed class BetopPlugin : BatteryPluginBase
     }
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => _engine.Resolve(info)?.Active is { } active &&
+        => operation == ActiveOperation.BatteryRead && AllowsBatteryQuery(info) &&
+           _engine.Resolve(info)?.Active is { } active &&
+           // 已验证的状态查询要求收发等长、同编号。仍从输出描述符取 ID，缺失时不发送。
+           info.OutputReportLength == info.InputReportLength && info.OutputReportId is { } outputId &&
+           active.Response.ReportId?.Contains((int)outputId) == true &&
            QueryRunner.BuildFrame(active.Query, info.OutputReportId, info.OutputReportLength) is { } expected &&
            r.IsOutput(expected);
 

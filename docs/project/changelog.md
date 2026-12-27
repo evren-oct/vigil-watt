@@ -8,6 +8,9 @@
 
 ## 2026-12-27
 
+- 新增 SteelSeries、Keychron、Dareu、AttackShark 被动电量解析，四个品牌默认关闭。
+- 区分 HyperX Haste 2 S 与 CF2 心跳、黑爵 NJ07 MC 与 AK870 查询，避免跨设备套用策略。
+- 补充 Corsair Bragi 和 Glorious CORE 2 离线回放，不启用设备访问。
 - 收紧主动请求的接口与报文判据，恢复 Haute42 受限读取，区分查询未响应与明确断连。
 - 雷柏保留首帧指针，北通按句柄观察稳定窗口，迈从换绑清除旧本体读数，罗技复用已解析的特性索引。
 

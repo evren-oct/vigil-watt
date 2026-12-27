@@ -15,6 +15,10 @@ public sealed class PluginDiscoveryTests
     private static readonly string[] RequiredPluginTypes =
     [
         "AjazzPlugin",
+        "AttackSharkPlugin",
+        "DareuPlugin",
+        "KeychronPlugin",
+        "SteelSeriesPlugin",
         "AkgPlugin",
         "AsusPlugin",
         "AtkPlugin",

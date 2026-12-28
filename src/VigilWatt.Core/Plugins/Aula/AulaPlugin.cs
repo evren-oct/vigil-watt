@@ -55,7 +55,10 @@ public sealed class AulaPlugin : BatteryPluginBase
     private sealed class Model { public ushort Code; }
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => ReferenceEquals(AulaCatalog.Match(opened), AulaCatalog.Match(current));
+        => opened.VendorId == current.VendorId && opened.ProductId == current.ProductId
+            && opened.SerialNumber == current.SerialNumber && opened.Product == current.Product
+            && opened.Version == current.Version && opened.OutputReportId == current.OutputReportId
+            && ReferenceEquals(AulaCatalog.Match(opened), AulaCatalog.Match(current));
 
     protected override bool FeatureOnly(HidDeviceInfo info) => AulaCatalog.Match(info)?.Feature == true;
 

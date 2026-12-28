@@ -20,10 +20,13 @@ public sealed class GanssPlugin : BatteryPluginBase
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => r.IsOutput(GanssCodec.CreateQuery());
+        => AllowsActiveOperation(info, operation) && r.Length == info.OutputReportLength
+            && r.IsOutput(GanssCodec.CreateQuery());
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => GanssCodec.LooksLikeGanss(info.Product) && IsCandidate(info);
 
     protected override bool IsCandidate(HidDeviceInfo info)
     {
@@ -35,7 +38,7 @@ public sealed class GanssPlugin : BatteryPluginBase
         // 五条判据全部硬绑，换固件或批次就静默认领失败；同 VID/PID 留一条诊断，否则用户只看到"键盘没出现"。
         if (info.VendorId == GanssCodec.VendorId && info.ProductId == GanssCodec.ProductId)
             Log.InfoThrottled($"ganss-nomatch:{info.DevicePath}",
-                $"GANSS 接口判据不符，未认领: {info} path={info.DevicePath}", TimeSpan.FromMinutes(10));
+                $"GANSS 接口判据不符，未认领: {info.VidPid}", TimeSpan.FromMinutes(10));
         return false;
     }
 

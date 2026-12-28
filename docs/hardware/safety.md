@@ -72,6 +72,8 @@
 | 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 保留专用会话，并把 Battery / Identity / DPI / Rate / Discovery 分项送入句柄级操作许可 |
 | 雷柏 | `PluginEnabled["Rapoo"]` | **true** | `WritesEnabled => false` + `ProbeWrites => false`，零写入 |
 | 黑爵 | `PluginEnabled["Ajazz"]` | **false** | AK870 使用 F7 查询，NJ07 MC 仅监听。见 [ajazz.md](brands/ajazz.md) |
+| 机械师 | `PluginEnabled["Machenike"]` | **false** | 仅 L7 Mix，Feature 51 长度固定 21。 |
+| 游狼 | 无运行插件 | **未启用** | 仅离线回放，待逐身份核实 USB 来源、报告和电量。 |
 | 雷神 | `PluginEnabled["Thunderobot"]` | **false** | 369B:0234 官方 02 设备信息查询；见 `ak870-ml903.md` |
 | 樱桃 | `PluginEnabled["Cherry"]` | **false** | 046A 块通道读 `0x1A` 必须发帧；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s；见 `cherry.md` §1.7 |
 | 派世 | `PluginEnabled["Pulsar"]` | **false** | 3554:F508 的 STATUS/POWER 两帧查询；同上节拍；见 `pulsar.md` §1.6 |
@@ -96,13 +98,15 @@
 | 狼途 | `PluginEnabled["Langtu"]` | **false** | T98 仅被动监听，T87 仅限已登记产品串的 MI_03 单次读取首包。升级需重新开启，见 [langtu.md](devices/langtu.md) §4 |
 | ilovbee | `PluginEnabled["Ilovbee"]` | **true** | `WritesEnabled => false` + `ProbeWrites => false`；只读 `258A:01BB` 的 `0xFF02` 20 字节 `0x13` 推送帧，校验和不过即丢，见 [ilovbee.md](devices/ilovbee.md) §1 |
 | 赛睿 | `PluginEnabled["SteelSeries"]` | **false** | Aerox 3 Wireless 仅监听。 |
+| 因科特 | `PluginEnabled["Incott"]` | **false** | 仅 G23 指定集合，Feature 09 先 8F 确认型号，本轮才允许 89。 |
+| 达摩鲨 | 无运行插件 | **未启用** | FF30 仅离线回放。 |
 | 达尔优 | `PluginEnabled["Dareu"]` | **false** | A950 PRO Mg / Wing 仅监听。 |
 | 渴创 | `PluginEnabled["Keychron"]` | **false** | M6 仅监听。 |
 | 鲨鱼 | `PluginEnabled["AttackShark"]` | **false** | X11 仅在匹配的 HID 集合被动监听，电量帧待真机验证。 |
 | 索尼 INZONE | `PluginEnabled["SonyInzone"]` | **false** | H9 II 使用 FF04 状态请求，独立于 DualSense。 |
 | 前行者 | `PluginEnabled["Eweadn"]` | **false** | X87 使用 33 字节查询，S9 使用 Feature 03。 |
 | 寸渊影弑 | `PluginEnabled["Darkrim"]` | **false** | SHADOW 使用 GetBasicInfo。 |
-| 盖世小鸡 | `PluginEnabled["GameSir"]` | **false** | G7 Pro CE 需要心跳启动状态流，启明星2 未验证。 |
+| 盖世小鸡 | `PluginEnabled["GameSir"]` | **false** | G7 Pro CE 需要心跳启动状态流，启明星2 仅离线解析。 |
 
 六条硬约束：
 

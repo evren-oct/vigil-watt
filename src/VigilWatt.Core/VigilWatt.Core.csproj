@@ -29,10 +29,13 @@
     <EmbeddedResource Include="Plugins\HyperX\specs\hyperx.protocols.json" />
     <EmbeddedResource Include="Plugins\Langtu\langtu-catalog.json" />
     <EmbeddedResource Include="Plugins\Flydigi\flydigi-catalog.json" />
+    <EmbeddedResource Include="Plugins\GameSir\gamesir-catalog.json" />
     <EmbeddedResource Include="Plugins\Glorious\glorious-catalog.json" />
     <EmbeddedResource Include="Plugins\Glorious\specs\glorious.protocols.json" />
     <EmbeddedResource Include="Plugins\Atk\atk-catalog.json" />
     <EmbeddedResource Include="Plugins\Aula\aula-catalog.json" />
+    <EmbeddedResource Include="Plugins\Incott\incott-catalog.json" />
+    <EmbeddedResource Include="Plugins\Darmoshark\darmoshark-catalog.json" />
     <EmbeddedResource Include="Plugins\Dareu\dareu-catalog.json" />
     <EmbeddedResource Include="Plugins\Dareu\specs\dareu.protocols.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />
@@ -51,6 +54,8 @@
     <EmbeddedResource Include="Plugins\Mchose\specs\mchose-k7-ultra.protocols.json" />
     <EmbeddedResource Include="Plugins\Razer\razer-catalog.json" />
     <EmbeddedResource Include="Plugins\Razer\specs\razer.protocols.json" />
+    <EmbeddedResource Include="Plugins\Machenike\machenike-catalog.json" />
+    <EmbeddedResource Include="Plugins\GWolves\gwolves-catalog.json" />
     <EmbeddedResource Include="Plugins\Rapoo\rapoo-catalog.json" />
     <EmbeddedResource Include="Plugins\Rapoo\specs\rapoo.protocols.json" />
     <EmbeddedResource Include="Plugins\Mchose\specs\mchose.protocols.json" />

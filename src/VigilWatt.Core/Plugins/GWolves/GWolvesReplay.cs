@@ -1,0 +1,59 @@
+using System.Text.Json;
+using VigilWatt.Core.Models;
+using VigilWatt.Core.Utils;
+
+namespace VigilWatt.Core.Plugins.GWolves;
+
+/// <summary>
+/// 功 能： GWolves 离线协议回放，不注册 HID 插件。
+/// 2026/12/28 08:50:00 Codex
+/// </summary>
+internal static class GWolvesReplay
+{
+    private sealed record Route(string Protocol, string Command, int Wait, string Format);
+    private sealed record Layout(string[] Headers, string Mask, int Level, int Charge);
+    private sealed record Catalog(int Vendor, int Page, int Usage, int Length, byte Report,
+        Dictionary<string, string[]> Devices, Dictionary<string, Route> Routes,
+        Dictionary<string, Layout> Formats, byte Charging, byte Discharging);
+    private sealed record Device(string Model, Route Route, Layout Layout, byte[] Payload, byte[][] Headers, byte[] Mask);
+
+    private static Catalog Load()
+    {
+        using var file = typeof(GWolvesReplay).Assembly.GetManifestResourceStream(
+            "VigilWatt.Core.Plugins.GWolves.gwolves-catalog.json")!;
+        return JsonSerializer.Deserialize<Catalog>(file)!;
+    }
+
+    private static readonly Catalog S = Load();
+    private static readonly Dictionary<ushort, Device> Devices = S.Devices.ToDictionary(
+        item => Convert.ToUInt16(item.Key, 16), item =>
+        {
+            var route = S.Routes[item.Value[1]];
+            var layout = S.Formats[route.Format];
+            if (layout.Headers.Length == 0 || layout.Headers.Any(h => h.Length != layout.Mask.Length)
+                || layout.Mask.Length > (S.Length - 1) * 2 || layout.Level <= 0 || layout.Level >= S.Length
+                || layout.Charge <= 0 || layout.Charge >= S.Length)
+                throw new InvalidDataException("Invalid G-Wolves layout");
+            var payload = new byte[S.Length - 1];
+            Convert.FromHexString(route.Command).CopyTo(payload, 0);
+            return new Device(item.Value[0], route, layout, payload,
+                layout.Headers.Select(h => Convert.FromHexString(h)).ToArray(), Convert.FromHexString(layout.Mask));
+        });
+
+    internal static byte[] Request(ushort pid) => [S.Report, .. Devices[pid].Payload];
+
+    internal static (int? Percent, ChargingState Charging)? Parse(ushort pid, byte[] frame)
+    {
+        if (!Devices.TryGetValue(pid, out var device) || frame.Length != S.Length || frame[0] != S.Report) return null;
+        bool matches = device.Headers.Any(header =>
+        {
+            for (int i = 0; i < header.Length; i++)
+                if ((frame[i + 1] & device.Mask[i]) != header[i]) return false;
+            return true;
+        });
+        if (!matches) return null;
+        byte level = frame[device.Layout.Level], charge = frame[device.Layout.Charge];
+        if (level is < 1 or > 100 || (charge != S.Charging && charge != S.Discharging)) return null;
+        return (level, ChargingStateMap.FromChargingFlag(charge == S.Charging, level));
+    }
+}

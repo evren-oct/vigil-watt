@@ -187,6 +187,10 @@ public class AulaCatalogTests
         Assert.Equal(2, count);
         Assert.Null(AulaBatteryReader.Exchange(r, _ => true, () => first));
         count = 0;
+        var overlap = new Queue<byte[]>([first, first, last]);
+        Assert.Null(AulaBatteryReader.Exchange(r, _ => true, overlap.Dequeue));
+        var stale = new Queue<byte[]>([last, first, last[..^1]]);
+        Assert.Null(AulaBatteryReader.Exchange(r, _ => true, () => stale.TryDequeue(out var page) ? page : null));
         first[13] = 0;
         Assert.Null(AulaBatteryReader.Exchange(r, _ => ++count > 0, () => first));
         Assert.Equal(1, count);

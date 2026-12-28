@@ -54,7 +54,7 @@ public static class FlydigiCodec
     }
 
     private sealed record Apex6Route(string Pid, string Product, int Size, byte Report, int ModelOffset,
-        byte Model, byte LevelMask, int StateShift, int MaxLevel, byte Charging, byte Full, string Evidence);
+        byte Apex5Model, byte Model, byte LevelMask, int StateShift, int MaxLevel, byte Charging, byte Full, string Evidence);
 
     private static readonly Apex6Route Apex6 = LoadApex6();
     internal static readonly ushort Apex6DonglePid = Convert.ToUInt16(Apex6.Pid, 16);
@@ -75,11 +75,20 @@ public static class FlydigiCodec
         return route;
     }
 
+    internal static bool TryParseInput(byte[] input, HidDeviceInfo info, out Status status)
+    {
+        status = default;
+        return Matches(info) && input.Length == info.InputReportLength &&
+            TryParse(input, info.ProductId, out status);
+    }
+
     internal static bool Matches(HidDeviceInfo info)
         => IsSupportedInterface(info.VendorId, info.ProductId, info.UsagePage, info.Usage,
             info.InputReportLength, info.OutputReportLength) &&
-           (info.ProductId == Apex5DonglePid || (info.OutputReportId == Apex6.Report &&
-            Apex6.Product.Equals(info.Product.Trim(), StringComparison.OrdinalIgnoreCase)));
+           (info.ProductId == Apex5DonglePid
+               ? info.OutputReportId == null || info.OutputReportId == FallbackWriteReportId
+               : info.OutputReportId == Apex6.Report &&
+                 Apex6.Product.Equals(info.Product.Trim(), StringComparison.OrdinalIgnoreCase));
 
     public static bool IsSupportedInterface(ushort vendorId, ushort productId, ushort usagePage, ushort usage,
         ushort inputLength, ushort outputLength)
@@ -117,7 +126,7 @@ public static class FlydigiCodec
             status = new Status(percent, level, flags == Apex6.Charging);
             return true;
         }
-        if (pid != Apex5DonglePid || report[start + Apex6.ModelOffset] == Apex6.Model) return false;
+        if (pid != Apex5DonglePid || start > 1 || report[start + Apex6.ModelOffset] != Apex6.Apex5Model) return false;
 
         // 充电时设备不再上报档位，而是把这个字节整体换成 0x11。
         // 按档位算会得到 17×20=340%，按低 4 位算会得到 20%（实际是 40%）——两种都错。

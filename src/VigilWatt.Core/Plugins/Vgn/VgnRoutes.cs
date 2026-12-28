@@ -25,7 +25,7 @@ internal static class VgnRoutes
     internal sealed record Entry(string Id, string Family, string[] Models, string Path,
         ushort? Page, ushort? Usage, int[] Web, int[] Desktop, string? Legacy = null,
         string? Listen = null, string? Query = null, string? Evidence = null, string? BatteryRead = null,
-        string? Product = null, ushort? Version = null)
+        string? Product = null, ushort? Version = null, string? PassiveFallback = null)
     {
         public string Protocol => "vgn/" + (Query ?? Listen);
         public bool Feature => Query != null && Data.Rules[Query].Feature;
@@ -100,15 +100,19 @@ internal static class VgnRoutes
         var row = Find(info.VendorId, info.ProductId);
         if (row == null || row.Legacy != null || row.Page != info.UsagePage || row.Usage != info.Usage ||
             !MatchesPath(row, info.DevicePath) || (row.Version != null && row.Version != info.Version) ||
-            (row.Product != null && !row.Product.Equals(info.Product.Trim(), StringComparison.OrdinalIgnoreCase)))
+            (row.Product != null && !row.Product.Equals(info.Product.Trim(), StringComparison.OrdinalIgnoreCase)
+                && (row.PassiveFallback == null || !string.IsNullOrWhiteSpace(info.Product))))
             return null;
 
         if (row.Enabled)
         {
             var rule = Data.Rules[row.Query!];
             if (rule.Feature) return info.FeatureReportLength == rule.MinSize ? row : null;
-            return info.InputReportLength == rule.MinSize && info.OutputReportLength == rule.MinSize &&
-                info.OutputReportId == Convert.FromHexString(rule.Request!)[0] ? row : null;
+            if (info.InputReportLength == rule.MinSize && info.OutputReportLength == rule.MinSize &&
+                info.OutputReportId == Convert.FromHexString(rule.Request!)[0] &&
+                (row.Product == null || !string.IsNullOrWhiteSpace(info.Product))) return row;
+            if (row.PassiveFallback == null) return null;
+            row = row with { Query = null, BatteryRead = null, Listen = row.PassiveFallback };
         }
         if (row.Listen == null || ForInput(row.Listen, info.InputReportLength) is not { } passive) return null;
         return passive.OutputSize == null || passive.OutputSize == info.OutputReportLength ? row : null;

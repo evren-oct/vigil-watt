@@ -166,4 +166,21 @@ public sealed class FlydigiCodecTests
     public void InterfaceCriteria(ushort vid, ushort pid, ushort usagePage, ushort usage,
         ushort inLen, ushort outLen, bool expected)
         => Assert.Equal(expected, FlydigiCodec.IsSupportedInterface(vid, pid, usagePage, usage, inLen, outLen));
+
+    [Fact]
+    public void TransportRejectsTruncatedAndCrossGenerationReports()
+    {
+        HidDeviceInfo Port(ushort pid, byte id) => new()
+        {
+            DevicePath = "test", VendorId = 0x37D7, ProductId = pid, UsagePage = 0xFFA0,
+            Usage = 1, InputReportLength = 32, OutputReportLength = 32, OutputReportId = id
+        };
+        var frame = Convert.FromHexString(Captured40);
+        Assert.True(FlydigiCodec.TryParseInput(frame, Port(0x2501, 3), out _));
+        Assert.False(FlydigiCodec.TryParseInput(frame[..20], Port(0x2501, 3), out _));
+        Assert.False(FlydigiCodec.TryParseInput(frame, Port(0x2501, 4), out _));
+        Assert.False(FlydigiCodec.TryParseInput(frame, Port(0x2502, 0), out _));
+        frame[6] = 149;
+        Assert.False(FlydigiCodec.TryParseInput(frame, Port(0x2501, 3), out _));
+    }
 }

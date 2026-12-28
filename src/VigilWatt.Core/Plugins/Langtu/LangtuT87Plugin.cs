@@ -21,10 +21,13 @@ public sealed class LangtuT87Plugin : BatteryPluginBase
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => r.IsOutput(LangtuT87Codec.BuildInfoRequest());
+        => AllowsActiveOperation(info, operation) && r.Length == info.OutputReportLength
+            && r.IsOutput(LangtuT87Codec.BuildInfoRequest());
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
 
     protected override bool IsCandidate(HidDeviceInfo info) => LangtuT87Codec.Matches(info);
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)

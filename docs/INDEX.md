@@ -66,6 +66,7 @@
 | [ausdom.md](hardware/brands/ausdom.md) | 阿斯盾 AUSDOM G04 系列 | — | 2026-12-26 |
 | [betop.md](hardware/brands/betop.md) | 北通手柄 BETOP（接收器 20BC / 20DD） | — | 2026-12-21 |
 | [cherry.md](hardware/brands/cherry.md) | CHERRY PIXIU75（dongle 046A:01E4 / 有线 046A:01E2） | — | 2026-11-11 |
+| [darmoshark.md](hardware/brands/darmoshark.md) | 达摩鲨 M3 | — | 2026-12-28 |
 | [darkrim.md](hardware/brands/darkrim.md) | 寸渊影弑 DARKRIM SHADOW（dongle 3654:6901） | — | 2026-11-11 |
 | [delux.md](hardware/brands/delux.md) | DELUX M900 Pro（接收器 1D57:FA65） | — | 2026-11-11 |
 | [eweadn.md](hardware/brands/eweadn.md) | 前行者 EWEADN X87 键盘 / S9 鼠标 | — | 2026-12-26 |
@@ -74,6 +75,7 @@
 | [ganss.md](hardware/brands/ganss.md) | GANSS GS3104T-Pro / 狼蛛 F108 Pro 2.4G 电量 | — | 2026-12-26 |
 | [hecate.md](hardware/brands/hecate.md) | HECATE 漫步者电竞（接收器 35BB:D00B） | — | 2026-12-26 |
 | [hyperx-cf2.md](hardware/brands/hyperx-cf2.md) | HyperX Cloud Flight 2 飓风炫彩版（dongle VID_03F0&PID_0AC1） | — | 2026-11-11 |
+| [incott.md](hardware/brands/incott.md) | 因科特 G23 | — | 2026-12-28 |
 | [inphic.md](hardware/brands/inphic.md) | 英菲克（ZHEN 1D57:FA65 / IN9 248A:5B2F） | — | 2026-11-11 |
 | [ksnake.md](hardware/brands/ksnake.md) | 蝰蛇 K-snake X11 电量与充电状态 | — | 2026-12-26 |
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-12-21 |

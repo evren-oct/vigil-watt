@@ -1,0 +1,10 @@
+{
+  "Protocol": "incott-g23-feature09",
+  "Model": "G23",
+  "Vid": 2362, "Pid": 21036, "Page": 65285, "Usage": 1,
+  "Collection": "&MI_02&Col02#", "Maker": "PIXART", "Product": "Wireless Gaming Mouse",
+  "Input": 33, "Output": 33, "Feature": 9, "Report": 9,
+  "Identity": "8F00000000000000", "Battery": "8900000000000000",
+  "Echo": 1, "ModelOffset": 3, "ModelCode": 2,
+  "OnlineOffset": 7, "OnlineCode": 1, "LevelOffset": 2, "LevelMask": 127
+}

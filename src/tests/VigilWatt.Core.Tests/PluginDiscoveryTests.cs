@@ -17,6 +17,8 @@ public sealed class PluginDiscoveryTests
         "AjazzPlugin",
         "AttackSharkPlugin",
         "DareuPlugin",
+        "IncottPlugin",
+        "DarmosharkPlugin",
         "KeychronPlugin",
         "SteelSeriesPlugin",
         "AkgPlugin",

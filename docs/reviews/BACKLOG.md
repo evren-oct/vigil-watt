@@ -41,6 +41,7 @@
 | **CR-16** | P2 | 多个文件超过 400 行。拆分见下面的 D 项，不要先按行数硬拆。`MchosePlugin` 已从 1136 降到 1027：gmouse/V9/X9 走解释器、静态缓存改实例、`qhw-push` 改显式状态。**剩下的活**：`Probe` 的形态优先级 if 链、`TryKnownProtocol`、`PollDevice`、`TryParsePassiveInput`、`ResolveKind` 五处仍各认一遍协议名，抽成一张 `protocol → (探测/轮询/被动解析/图标)` 的表即可收成一处；本机只有 G87 可验，其余 5 套协议得逐字搬运 + diff 复核 | `WidgetWindow.xaml.cs`、`LogitechPlugin.cs`、`BatteryPluginBase.cs`、`MchosePlugin.cs`、`DeviceManager.cs`、`BatteryChartControl.xaml.cs` | `open` |
 | **CR-198** | P1 | C52B 已加同一接口长集合重试，待 M590 及短接口正常的接收器交叉验证 | #128、`HidppDiscovery.cs:Plan` | `doing` |
 | **CR-200** | P1 | 北通充电及连接推断、罗技 ADC 未知状态、鲨鱼接口匹配待 Windows 回归。离线、ADC 有效位和低电量下限仍需真机证据。 | `BetopPlugin.cs`、`HidppCodec.cs`、`AttackSharkPlugin.cs` | `doing` |
+| **CR-201** | P1 | #127 G23 需 Windows 插拔与撤权复测。#152 M3 需真实配对及电量应答、换绑回归。#110 A5 Pro 与 #94 X7 Ultra Max 缺少电量对照，#87 沿用 CR-134。 | [支持矩阵](../hardware/support-matrix.md) | `open` |
 | **CR-199** | P1 | 全厂商协议专项待 Windows x64 构建、离线专项与全量、跨代发布及性能回放验收。静态目录计数不代表实机通过。 | `BatteryPluginBase.cs`、`DeviceManager.cs`、`HauteProtocolTests.cs` | `doing` |
 | **CR-36** | P2 | `TryEnqueue` 失败时 `_refreshQueued` 不会复位。窗口关掉后不再收请求，当前无实际后果 | `WidgetWindow.xaml.cs:RequestRefresh`、`DevicesPage.xaml.cs:RequestRefresh` | `open` |
 | **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮。**2026-11-27 已避让第三方任务栏窗口（TrafficMonitor 等），任务按钮区（`MSTaskSwWClass`）仍未避让** | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `open` |

@@ -33,6 +33,8 @@
     <EmbeddedResource Include="Plugins\Glorious\specs\glorious.protocols.json" />
     <EmbeddedResource Include="Plugins\Atk\atk-catalog.json" />
     <EmbeddedResource Include="Plugins\Aula\aula-catalog.json" />
+    <EmbeddedResource Include="Plugins\Incott\incott-catalog.json" />
+    <EmbeddedResource Include="Plugins\Darmoshark\darmoshark-catalog.json" />
     <EmbeddedResource Include="Plugins\Dareu\dareu-catalog.json" />
     <EmbeddedResource Include="Plugins\Dareu\specs\dareu.protocols.json" />
     <EmbeddedResource Include="Plugins\Vgn\vgn-catalog.json" />

@@ -9,6 +9,8 @@
 
 | 品牌 | 型号 | VID:PID | 文档 | 验证备注 |
 |---|---|---|---|---|
+| 因科特 Incott | G23 | `093A:522C` | [incott.md](brands/incott.md) | 型号确认后读取 |
+| 达摩鲨 Darmoshark | M3 | `248A:FF30` | [darmoshark.md](brands/darmoshark.md) | 配对和本体双重确认 |
 | 迈从 MCHOSE | G87 键盘 | `41E4:2001` | [mchose.md](brands/mchose.md) | 本机验证 |
 | 赛睿 SteelSeries | Aerox 3 Wireless | `1038:183A/1838` | [steelseries.md](brands/steelseries.md) | aerox3-gen1 |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | [mchose.md](brands/mchose.md) §2.4 | 本机验证（走 CZ 分块读 `cz-block`；不认 0x4D） |

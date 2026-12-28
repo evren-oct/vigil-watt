@@ -96,6 +96,8 @@
 | 狼途 | `PluginEnabled["Langtu"]` | **false** | T98 仅被动监听，T87 仅限已登记产品串的 MI_03 单次读取首包。升级需重新开启，见 [langtu.md](devices/langtu.md) §4 |
 | ilovbee | `PluginEnabled["Ilovbee"]` | **true** | `WritesEnabled => false` + `ProbeWrites => false`；只读 `258A:01BB` 的 `0xFF02` 20 字节 `0x13` 推送帧，校验和不过即丢，见 [ilovbee.md](devices/ilovbee.md) §1 |
 | 赛睿 | `PluginEnabled["SteelSeries"]` | **false** | Aerox 3 Wireless 仅监听。 |
+| 因科特 | `PluginEnabled["Incott"]` | **false** | 仅 G23 指定集合，Feature 09 先 8F 再 89。 |
+| 达摩鲨 | `PluginEnabled["Darmoshark"]` | **false** | 仅 FF30 指定接口，Feature 51 先 03 再 06。 |
 | 达尔优 | `PluginEnabled["Dareu"]` | **false** | A950 PRO Mg / Wing 仅监听。 |
 | 渴创 | `PluginEnabled["Keychron"]` | **false** | M6 仅监听。 |
 | 鲨鱼 | `PluginEnabled["AttackShark"]` | **false** | X11 仅在匹配的 HID 集合被动监听，电量帧待真机验证。 |

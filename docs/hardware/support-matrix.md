@@ -50,6 +50,8 @@
 | 迈从 MCHOSE | G87 V3 | `3837:1015` + 自报 `2029/202A` | `keyboard-v3`，flags `0x03` | 贡献者真机（PR #138） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | G98 V3 | `3837:1015` + 自报 `2025/2026` | `keyboard-v3`，flags `0x01` | 贡献者真机（PR #121） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | K87 V3 | `3837:1015` + 自报 `2023/2024` | `keyboard-v3`，flags 待定 | candidate；缺真机 | 关 | [mchose.md](brands/mchose.md) §8 |
+| 因科特 Incott | G23 2.4G | `093A:522C` | Feature 09 | 贡献者实测 67%、68%，本实现待 Windows 复测，充电未知 | 关 | [协议](brands/incott.md) |
+| 达摩鲨 Darmoshark | M3 2.4G TYPE-A | `248A:FF30` | Feature 51 | 接口实录，配对与电量应答待真机验证，充电未知 | 关 | [协议](brands/darmoshark.md) |
 | 达尔优 Dareu | A950 PRO Mg / Wing | `260D:1117/1196` | jm | 电量、充电、档位和回报率待验证 | 关 | [dareu.md](brands/dareu.md) |
 | 迈从 MCHOSE | 0x1017（待确认） | `3837:1017` | 未确认 | candidate；不假定与 0x1015 并存 | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-v9-pro.md](devices/mchose-v9-pro.md) |
@@ -233,6 +235,9 @@
 | 设备 | 反馈身份 | 当前结论与下一步 |
 |---|---|---|
 | [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | 采集的是游戏控制器接口，19,600 帧内容相同。需确认是否另有[厂商接口](brands/gamesir.md)，不能套用 G7 Pro CE 结论 |
+| [前行者 A5 Pro](https://github.com/evren-oct/vigil-watt/issues/110) | `258A:0136` | [只有 DPI 事件](brands/eweadn.md)，需官方软件读取电量的请求和应答 |
+| [西伯利亚 X7 Ultra Max](https://github.com/evren-oct/vigil-watt/issues/94) | `36F9:AA20` | MI_03，FF0A:0001，29 帧中出现 00 55 12 和 00 55 14，需两个已知电量下的同类帧及插拔时间，不能以零填充判离线 |
+| [IQUNIX Q101](https://github.com/evren-oct/vigil-watt/issues/87) | `369B:0184` | FFA0:0002，25 帧。A1 50 帧参考 36% 时偏移 7/8 为 37/36，另见偏移 8 为 BC。需第二电量点及充电对照，见 CR-134 |
 | [华为 FreeBuds SE 2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKTOIU) | 蓝牙 RFCOMM / SPP | 已有方案，示例为构造数据。未接入专用协议，需左右耳及充电盒真实响应和同步读数 |
 
 ### 社区贡献的六款外设

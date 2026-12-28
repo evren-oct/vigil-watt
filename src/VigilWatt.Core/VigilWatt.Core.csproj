@@ -51,6 +51,8 @@
     <EmbeddedResource Include="Plugins\Mchose\specs\mchose-k7-ultra.protocols.json" />
     <EmbeddedResource Include="Plugins\Razer\razer-catalog.json" />
     <EmbeddedResource Include="Plugins\Razer\specs\razer.protocols.json" />
+    <EmbeddedResource Include="Plugins\Machenike\machenike-catalog.json" />
+    <EmbeddedResource Include="Plugins\GWolves\gwolves-catalog.json" />
     <EmbeddedResource Include="Plugins\Rapoo\rapoo-catalog.json" />
     <EmbeddedResource Include="Plugins\Rapoo\specs\rapoo.protocols.json" />
     <EmbeddedResource Include="Plugins\Mchose\specs\mchose.protocols.json" />

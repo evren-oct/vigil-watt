@@ -88,6 +88,8 @@
 | 华硕 ASUS ROG | Strix Scope II 96（Omni 接收器） | `0B05:1ACE` | [asus-rog.md](brands/asus-rog.md) | 贡献者真机 95% |
 | 前行者 EWEADN | X87 键盘 / S9 鼠标 | `0C45:FEFE` / `372E:1026` | [eweadn.md](brands/eweadn.md) | 贡献者真机 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
+| 机械师 | L7 Arctic / L7 Mix | `248A:FF4C/FF4E` | [机械师](brands/machenike.md) | 接收器缓存过滤 |
+| 游狼 | VUK、HTX Mini 等 | `33E4` | [游狼](brands/gwolves.md) | 按具体 PID 分流 |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
 | 飞智 FLYDIGI | APEX6（型号 ID 150） | `37D7:2502` | [flydigi.md](brands/flydigi.md) §7 | 见支持矩阵 |
@@ -109,6 +111,7 @@
 
 ## 2. 共用号段的陷阱（认领前必读）
 
+- 御斧 R87 的 `25A7:2420` 也见于[其他键盘](https://github.com/battery-hub/battery-hub/issues/456)。[实录](https://github.com/s0ng1v/Octans/issues/142)为 FB，[后续实现](https://github.com/s0ng1v/Octans/blob/75248a1fb9c81a87fe3dc4f0b968c84eb89c3fee/engine/family_request.c#L3256)为 83 加校验。放电、充电、休眠前缀分别为 `00 01 5A 00 01 00 01`、`00 01 5F 01 01 00 01`、`00 00 55 00 00 00 00`。休眠仍保留旧电量。不能依次尝试两条命令来辨认型号。
 - `0C45:FEFE` 同时见于前行者、狼蛛和狼途。T87 必须匹配完整产品串和 MI_03，前行者排除狼途产品串。
 - `3554:F503` 和 `3554:F58E` 分别对应 VGN 与 VXE 的已登记接口，不能因某一品牌关闭而改用派世查询。
 - **`3554` 是 Compx 共用号段**：AULA F99 Pro（`FA09`）、派世 X2 V2（`F508`）、VGN 蜻蜓 F2（`FB56`/`FB57`）都在这里。

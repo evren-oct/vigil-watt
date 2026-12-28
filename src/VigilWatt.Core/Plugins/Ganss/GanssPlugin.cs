@@ -20,10 +20,13 @@ public sealed class GanssPlugin : BatteryPluginBase
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => r.IsOutput(GanssCodec.CreateQuery());
+        => AllowsActiveOperation(info, operation) && r.Length == info.OutputReportLength
+            && r.IsOutput(GanssCodec.CreateQuery());
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => GanssCodec.LooksLikeGanss(info.Product) && IsCandidate(info);
 
     protected override bool IsCandidate(HidDeviceInfo info)
     {

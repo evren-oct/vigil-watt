@@ -30,6 +30,8 @@ public sealed class PluginDiscoveryTests
         "DeluxPlugin",
         "DualSensePlugin",
         "EweadnPlugin",
+        "MachenikePlugin",
+        "GWolvesPlugin",
         "FlydigiPlugin",
         "GameSirPlugin",
         "GanssPlugin",

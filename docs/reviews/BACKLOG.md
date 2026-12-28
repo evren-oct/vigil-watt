@@ -42,6 +42,7 @@
 | **CR-198** | P1 | C52B 已加同一接口长集合重试，待 M590 及短接口正常的接收器交叉验证 | #128、`HidppDiscovery.cs:Plan` | `doing` |
 | **CR-200** | P1 | 北通充电及连接推断、罗技 ADC 未知状态、鲨鱼接口匹配待 Windows 回归。离线、ADC 有效位和低电量下限仍需真机证据。 | `BetopPlugin.cs`、`HidppCodec.cs`、`AttackSharkPlugin.cs` | `doing` |
 | **CR-199** | P1 | 全厂商协议专项待 Windows x64 构建、离线专项与全量、跨代发布及性能回放验收。静态目录计数不代表实机通过。 | `BatteryPluginBase.cs`、`DeviceManager.cs`、`HauteProtocolTests.cs` | `doing` |
+| **CR-202** | P1 | 机械师和游狼需 Windows 实机验证，御斧 R87 需同固件请求与接收器身份。机械革命、Zifriend 尚缺可定位到具体外设接口及状态应答的资料。 | [支持矩阵](../hardware/support-matrix.md)、[社区需求](https://github.com/evren-oct/vigil-watt/issues/131) | `open` |
 | **CR-36** | P2 | `TryEnqueue` 失败时 `_refreshQueued` 不会复位。窗口关掉后不再收请求，当前无实际后果 | `WidgetWindow.xaml.cs:RequestRefresh`、`DevicesPage.xaml.cs:RequestRefresh` | `open` |
 | **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮。**2026-11-27 已避让第三方任务栏窗口（TrafficMonitor 等），任务按钮区（`MSTaskSwWClass`）仍未避让** | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `open` |
 | **CR-41** | P1 | 竖向任务栏、多屏、自动隐藏没有真机看过 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place` | `open` |

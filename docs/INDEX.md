@@ -72,12 +72,14 @@
 | [flydigi.md](hardware/brands/flydigi.md) | 飞智 FLYDIGI APEX5 / APEX6 电量 | — | 2026-12-26 |
 | [gamesir.md](hardware/brands/gamesir.md) | 盖世小鸡 GameSir G7 Pro CE（dongle 3537） | — | 2026-11-11 |
 | [ganss.md](hardware/brands/ganss.md) | GANSS GS3104T-Pro / 狼蛛 F108 Pro 2.4G 电量 | — | 2026-12-26 |
+| [gwolves.md](hardware/brands/gwolves.md) | 游狼 G-Wolves | — | 2026-12-28 |
 | [hecate.md](hardware/brands/hecate.md) | HECATE 漫步者电竞（接收器 35BB:D00B） | — | 2026-12-26 |
 | [hyperx-cf2.md](hardware/brands/hyperx-cf2.md) | HyperX Cloud Flight 2 飓风炫彩版（dongle VID_03F0&PID_0AC1） | — | 2026-11-11 |
 | [inphic.md](hardware/brands/inphic.md) | 英菲克（ZHEN 1D57:FA65 / IN9 248A:5B2F） | — | 2026-11-11 |
 | [ksnake.md](hardware/brands/ksnake.md) | 蝰蛇 K-snake X11 电量与充电状态 | — | 2026-12-26 |
 | [lingbao.md](hardware/brands/lingbao.md) | 凌豹 LINGBAO（M5PRO Max `3151:402D` / K98 `3554:FA09`） | — | 2026-12-21 |
 | [logitech.md](hardware/brands/logitech.md) | 罗技 Logitech (VID_046D) —— ✅ Bolt 真机验证（2026-10-08）；协议驱动 + 嵌入目录 | — | 2026-12-26 |
+| [machenike.md](hardware/brands/machenike.md) | 机械师 L7 Arctic / L7 Mix | — | 2026-12-28 |
 | [mchose.md](hardware/brands/mchose.md) | 迈从 MCHOSE（G87 键盘 / 0x4D 鼠标通道 / Gmouse G3 V2 / 耳机） | — | 2026-12-26 |
 | [mojhon.md](hardware/brands/mojhon.md) | 墨将（MOJHON / 原 BIGBIGWON）手柄：调查记录 | **插件已实现并通过真机验证**——电量（§6.7）与充电标志（§6.8）均已定案；仅「满电标志」未实测（§8.1） | 2026-11-30 |
 | [pulsar.md](hardware/brands/pulsar.md) | 派世 Pulsar X2 V2（dongle 3554:F508） | — | 2026-12-25 |

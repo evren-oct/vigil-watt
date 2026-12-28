@@ -1,0 +1,10 @@
+{
+  "Protocol": "machenike-l7-status", "Product": "L7 Mix",
+  "Receiver": "248A:FF4C", "Cable": "248A:FF4E",
+  "ReceiverInterface": "MI_01", "CableInterface": "MI_02",
+  "UsagePage": 140, "Usage": 1, "Input": 33, "Output": 33, "FeatureMax": 1001,
+  "Query": "510600000000000000000000000000000000000000",
+  "Prefix": "5106", "Identity": "8A244EFF", "IdentityOffset": 4,
+  "ModeOffset": 10, "ModeMask": 7, "CableMode": 0, "ReceiverMode": 1,
+  "LinkMask": 8, "LevelOffset": 11, "ChargeOffset": 12, "Charging": 1, "Discharging": 0
+}

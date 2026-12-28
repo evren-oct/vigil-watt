@@ -87,6 +87,9 @@
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | Feature `F7` 状态查询 | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
+| 机械师 Machenike | L7 Arctic（产品串 L7 Mix） | `248A:FF4C/FF4E` | Feature 51 | 外部真机帧回放，无线 64%、有线 74% 充电，本项目待实测 | 关 | [协议](brands/machenike.md) |
+| 游狼 G-Wolves | VUK、HTX Mini | `33E4:3917/3908/2717/2708` | 旧协议 | 外部实现及构造帧，待实测 | 关 | [协议](brands/gwolves.md) |
+| 游狼 G-Wolves | Fenrir Pro、HSK Pro 2.0、HTXU、HTM Plus（仅有线） | `33E4:3617/3608/6817/6808/5617/5608/3808` | 新协议 | 外部实现及构造帧，待实测，排除共享 3817 | 关 | [协议](brands/gwolves.md) |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | `0xA0` 设备信息 TLV | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | DELUX | M900 Pro | `1D57:FA65` | 被动 `0x000A` | 贡献者真机 | 关 | [delux.md](brands/delux.md) |
 | 索尼 SONY | DualSense（蓝牙） | `054C:0CE6` | 蓝牙 HID `0x31` | 贡献者真机 | 开 | [dualsense.md](devices/dualsense.md) |
@@ -234,6 +237,10 @@
 |---|---|---|
 | [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | 采集的是游戏控制器接口，19,600 帧内容相同。需确认是否另有[厂商接口](brands/gamesir.md)，不能套用 G7 Pro CE 结论 |
 | [华为 FreeBuds SE 2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKTOIU) | 蓝牙 RFCOMM / SPP | 已有方案，示例为构造数据。未接入专用协议，需左右耳及充电盒真实响应和同步读数 |
+
+### 御斧 R87
+
+[实机反馈](https://github.com/s0ng1v/Octans/issues/142)报告 `25A7:2420`、MI_00、0001:0006、Feature 65。暂不认领、不查询。需在同一固件确认查询帧，并区分[共享接收器](protocols.md#2-共用号段的陷阱认领前必读)。
 
 ### 社区贡献的六款外设
 

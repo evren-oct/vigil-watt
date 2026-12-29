@@ -70,6 +70,7 @@
 | 北通 BETOP | 宙斯2（T9） | `20BC:5073` | Col04 被动流 | 本机已验证电量档位；无充电字段 | 开 | [betop.md](brands/betop.md) §1.4 |
 | 北通 BETOP | 鲲鹏20 2.4G | `20BC:5159` | 杂项页广播 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 鲲鹏20 有线 | `20BC:5158` | `02 15` 查询 | 贡献者真机 | 开 | [betop.md](brands/betop.md) §1.8 |
+| 北通 BETOP | 鲲鹏20精英版 BTP-KP20EB 有线 | `20BC:5190` | 先监听，静默后 `02 15` 查询 | 贡献者真机（#172），充电时读数可能偏高 | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 鲲鹏20精英版 BTP-KP20EB 2.4G | `20BC:5191` | 先监听，静默后 `02 15` 查询 | 贡献者真机（#166） | 开 | [betop.md](brands/betop.md) §1.8 |
 | 北通 BETOP | 新批次 `20DD`（5128 / 5130） | `20DD:5128` / `20DD:5130` | 已观察到 `02 CD` 配置帧 | 已登记，未确认电量回包 | 开 | [betop.md](brands/betop.md) §1.8.4 |
 | 英菲克 Inphic | ZHEN | `1D57:FA65` | 被动 report `0x03` | 本机已验证 | 关 | [inphic.md](brands/inphic.md) §1 |

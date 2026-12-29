@@ -57,7 +57,7 @@ public sealed partial class SettingsPage
         screens.TryAdd(old.Screen, "原显示器（暂未连接）");
         var screen = Choice("显示器", screens.Keys.ToList().IndexOf(old.Screen), screens.Values.ToArray());
         var devices = new Dictionary<string,string> { [""] = "自动选择在线设备" };
-        foreach (var d in App.Services.Manager.Devices) devices[d.Id] = DevicePresentation.Apply(d, settings).DisplayName;
+        foreach (var d in App.Services.Manager.Devices.Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System)) devices[d.Id] = DevicePresentation.Apply(d, settings).DisplayName;
         devices.TryAdd(old.Preferred, "原设备（暂未连接）");
         var preferred = Choice("首选设备", devices.Keys.ToList().IndexOf(old.Preferred), devices.Values.ToArray());
         var theme = Choice("主题", old.Theme, "跟随系统", "浅色", "深色");
@@ -101,7 +101,7 @@ public sealed partial class SettingsPage
             Content = new ScrollViewer { MaxHeight = 480, Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-        settings.Island = (old with
+        var options = (old with
         {
             Enabled = enable.IsOn, Mini = mode.SelectedIndex == 1,
             Screen = screens.Keys.ElementAt(screen.SelectedIndex), Preferred = devices.Keys.ElementAt(preferred.SelectedIndex),
@@ -110,7 +110,7 @@ public sealed partial class SettingsPage
             SystemBatteryAlert = battery.SelectedIndex == 1, UpdateChannel = update.SelectedIndex,
             Seconds = durations[duration.SelectedIndex], Components = order.Where(enabled.Contains).ToArray()
         }).Normalize();
-        if (!TrySaveSettings()) { settings.Island = old; return; }
+        if (!TrySaveSettings(options)) return;
         App.Services.Island.Apply();
     }
 }

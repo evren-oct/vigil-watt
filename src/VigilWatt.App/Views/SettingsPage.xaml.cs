@@ -286,9 +286,10 @@ public sealed partial class SettingsPage : Page
     }
 
     /// <summary>落盘并把失败原因说出来。弹窗的"确定即生效"和底部「保存设置」共用同一条路径。</summary>
-    private bool TrySaveSettings()
+    private bool TrySaveSettings(IslandOptions? island = null)
     {
-        if (App.Services.Settings.Save()) return true;
+        var settings = App.Services.Settings;
+        if (island == null ? settings.Save() : settings.TrySaveIsland(island)) return true;
 
         Native.MessageBoxW(
             IntPtr.Zero,

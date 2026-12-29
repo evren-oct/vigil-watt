@@ -8,7 +8,7 @@ using VigilWatt.Core.Utils;
 namespace VigilWatt.App.Services;
 
 /// <summary>
-/// 功 能： 更新下载共用 UI（进度对话框 + 状态/托盘提示）。
+/// 功 能： 更新下载共用 UI（可选进度对话框和状态事件）。
 /// 2026/10/16 14:40:00 xliu
 /// 确认框关掉后原先只剩状态一行小字，用户不知道是否在下。
 /// </summary>
@@ -24,38 +24,28 @@ internal static class UpdateDownloadUi
         var dispatcher = DispatcherQueue.GetForCurrentThread()
             ?? throw new InvalidOperationException("更新下载必须在 UI 线程启动");
 
-        var statusText = new TextBlock
-        {
-            Text = "正在准备下载…",
-            TextWrapping = TextWrapping.Wrap,
-        };
-        var bar = new ProgressBar
-        {
-            Minimum = 0,
-            Maximum = 100,
-            IsIndeterminate = true,
-            Height = 8,
-        };
-        var panel = new StackPanel { Spacing = 12 };
-        panel.Children.Add(statusText);
-        panel.Children.Add(bar);
-
-        var dialog = new ContentDialog
-        {
-            Title = "正在下载版本 " + version,
-            Content = panel,
-            XamlRoot = xamlRoot,
-        };
+        TextBlock? statusText = null;
+        ProgressBar? bar = null;
+        ContentDialog? dialog = null;
         var allowClose = false;
-        dialog.Closing += (_, e) =>
+        int lastDisplay = -1;
+        Task showTask = Task.CompletedTask;
+        if (xamlRoot != null)
         {
-            if (!allowClose) e.Cancel = true;
-        };
+            statusText = new TextBlock { Text = "正在准备下载…", TextWrapping = TextWrapping.Wrap };
+            bar = new ProgressBar { IsIndeterminate = true, Height = 8 };
+            dialog = new ContentDialog
+            {
+                Title = "正在下载版本 " + version,
+                Content = new StackPanel { Spacing = 12, Children = { statusText, bar } },
+                XamlRoot = xamlRoot
+            };
+            dialog.Closing += (_, e) => { if (!allowClose) e.Cancel = true; };
+            showTask = dialog.ShowAsync().AsTask();
+        }
 
         Publish(true, 0, $"正在下载版本 {version}…");
         App.UpdateStatusMessage = $"正在下载版本 {version}…";
-
-        Task showTask = xamlRoot == null ? Task.CompletedTask : dialog.ShowAsync().AsTask();
         var sw = Stopwatch.StartNew();
         var lastUiMs = -1L;
         var lastLogBucket = -1;
@@ -80,20 +70,19 @@ internal static class UpdateDownloadUi
                     if (pct > highWater) highWater = pct;
                     display = highWater;
                     stageNow = stage;
-                }
+                    var now = sw.ElapsedMilliseconds;
+                    var bucket = display / 10;
+                    if (bucket != lastLogBucket)
+                    {
+                        lastLogBucket = bucket;
+                        Log.Info(stageNow > 1
+                            ? $"更新下载进度 {display}%（原始 {pct}%，第 {stageNow} 段）"
+                            : $"更新下载进度 {display}%");
+                    }
+                    if (display < 100 && lastUiMs >= 0 && now - lastUiMs < 300) return;
+                    lastUiMs = now;
 
-                var now = sw.ElapsedMilliseconds;
-                var bucket = display / 10;
-                if (bucket != lastLogBucket)
-                {
-                    lastLogBucket = bucket;
-                    Log.Info(stageNow > 1
-                        ? $"更新下载进度 {display}%（原始 {pct}%，第 {stageNow} 段）"
-                        : $"更新下载进度 {display}%");
                 }
-                if (display < 100 && lastUiMs >= 0 && now - lastUiMs < 300) return;
-                lastUiMs = now;
-
                 var msg = stageNow > 1
                     ? $"正在下载版本 {version}… {display}%（第 {stageNow} 段）"
                     : $"正在下载版本 {version}… {display}%";
@@ -101,17 +90,21 @@ internal static class UpdateDownloadUi
                 dispatcher.TryEnqueue(() =>
                 {
                     // 队列乱序时拒绝把条往回调退
-                    if (allowClose || (!bar.IsIndeterminate && displayCopy < bar.Value)) return;
-                    bar.IsIndeterminate = false;
-                    bar.Value = Math.Clamp(displayCopy, 0, 100);
-                    statusText.Text = msg;
+                    if (allowClose || displayCopy < lastDisplay) return;
+                    lastDisplay = displayCopy;
+                    if (bar != null && statusText != null)
+                    {
+                        bar.IsIndeterminate = false;
+                        bar.Value = Math.Clamp(displayCopy, 0, 100);
+                        statusText.Text = msg;
+                    }
                     Publish(true, displayCopy, msg);
                     App.UpdateStatusMessage = msg;
                 });
             }).ConfigureAwait(true);
 
             allowClose = true;
-            if (xamlRoot != null) dialog.Hide();
+            dialog?.Hide();
             try { await showTask.ConfigureAwait(true); } catch { /* Hide 后偶发取消 */ }
 
             var done = $"版本 {version} 下载完成，正在重启应用…";
@@ -124,7 +117,7 @@ internal static class UpdateDownloadUi
         catch (Exception ex)
         {
             allowClose = true;
-            try { if (xamlRoot != null) dialog.Hide(); } catch { /* 对话框可能已关 */ }
+            try { dialog?.Hide(); } catch { /* 对话框可能已关 */ }
             try { await showTask.ConfigureAwait(true); } catch { /* ignore */ }
 
             var fail = "更新安装失败：" + ex.Message;

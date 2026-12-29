@@ -49,13 +49,13 @@ public sealed partial class IslandWindow
         return grid;
     }
 
-    private static Button ActionButton(string name, Action click, object? content = null, bool primary = false)
+    private Button ActionButton(string name, Action click, object? content = null, bool primary = false)
     {
         var button = new Button
         {
             Content = content ?? Label(name), Padding = new Thickness(8, 4, 8, 4),
             CornerRadius = new CornerRadius(8), MinWidth = 0,
-            Style = (Style)Application.Current.Resources[primary ? "AccentButtonStyle" : "SubtleButtonStyle"]
+            Style = (Style)Root.Resources[primary ? "IslandPrimary" : "IslandAction"]
         };
         AutomationProperties.SetName(button, name);
         ToolTipService.SetToolTip(button, name);
@@ -63,7 +63,7 @@ public sealed partial class IslandWindow
         return button;
     }
 
-    private static Button Glyph(string name, string code, Action action) =>
+    private Button Glyph(string name, string code, Action action) =>
         ActionButton(name, action, new FontIcon { Glyph = code, FontSize = 15 });
 
     private void Render()
@@ -127,7 +127,8 @@ public sealed partial class IslandWindow
             {
                 var d = Preferred();
                 var value = Percent(d) + (d is { IsOnline: true, Charging: ChargingState.Charging } ? " ⚡" : "");
-                var stamp = $"{d?.Id}/{value}/{d?.Charging}/{d?.DisplayName}/{d?.Kind}";
+                var stamp = $"{d?.Id}/{value}/{d?.Charging}/{d?.DisplayName}/{d?.Kind}/" +
+                    (d == null ? "" : DevicePresentation.ResolveIcon(d, App.Services.Settings).ToString());
                 if (stamp == previous) return;
                 previous = stamp;
                 number.Text = value;
@@ -250,10 +251,31 @@ public sealed partial class IslandWindow
             var d = _devices.First(x => x.Id == device.Id);
             description.Text = $"{d.Source} · {d.Protocol} · 更新于 {d.LastUpdated.LocalDateTime:HH:mm:ss}";
             var values = PointerTelemetryFormatter.DetailMetrics(d, DateTimeOffset.Now);
-            var stamp = string.Join("|", values);
+            var missing = new List<string>();
+            if (d.Kind == DeviceKind.Mouse)
+            {
+                foreach (var (kind, cap, title) in new[]
+                {
+                    (PointerMetricKind.Dpi, DeviceCapability.DpiRead, "DPI"),
+                    (PointerMetricKind.Level, DeviceCapability.DpiLevelRead, "档位"),
+                    (PointerMetricKind.Rate, DeviceCapability.RateRead, "回报率")
+                })
+                {
+                    if (values.Any(v => v.Kind == kind)) continue;
+                    var state = d.Capabilities[cap] switch
+                    {
+                        CapabilityState.Unsupported => "不适用",
+                        CapabilityState.Supported => "暂无读数",
+                        _ => "待验证"
+                    };
+                    missing.Add($"{title} · {state}");
+                }
+            }
+            var stamp = string.Join("|", values) + string.Join("|", missing);
             if (stamp == previous) return;
             previous = stamp;
             metrics.Children.Clear();
+            if (missing.Count != 0) metrics.Children.Add(Label(string.Join("    ", missing), 11));
             foreach (var metric in values)
             {
                 var title = Label(metric.Label);

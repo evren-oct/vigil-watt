@@ -87,6 +87,7 @@ internal sealed class IslandController : IDisposable
         if (SHQueryUserNotificationState(out var state) != 0 || state is not (5 or 7)) return true;
         var hwnd = GetForegroundWindow();
         if (hwnd == 0 || hwnd == GetShellWindow() || hwnd == _window?.Handle) return false;
+        if (Native.ClassNameOf(hwnd) is "WorkerW" or "Progman" or "Shell_TrayWnd") return false;
         if (!Native.GetWindowRect(hwnd, out var rect)) return true;
         var area = _window?.Screen.Bounds;
         return area is { } b && rect.Left <= b.Left && rect.Top <= b.Top &&
@@ -152,7 +153,7 @@ internal sealed class IslandController : IDisposable
         if (!Visible) return;
         try
         {
-            var devices = _app.Manager.Devices.Select(d => DevicePresentation.Apply(d.Clone(), _app.Settings)).ToArray();
+            var devices = _app.Manager.Devices.Where(d => d.Source != DeviceSource.System).Select(d => DevicePresentation.Apply(d.Clone(), _app.Settings)).ToArray();
             _window!.Refresh(devices);
         }
         catch (Exception ex) { Fail(ex); }

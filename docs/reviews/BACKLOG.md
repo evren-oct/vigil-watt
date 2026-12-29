@@ -106,6 +106,7 @@
 | **CR-196** | P0 | **B+ 独立验收缺陷收敛**：P0-1/P0-2 操作授权与写隔离、P1-1～P1-4 通用归属/会话/重试、P2-1/P2-2 能力与测试、P3-1 提交边界；R4 又收敛完整枚举/过滤分离、旧接口离线发布和查询终态传递；逐项证据见 `docs/reviews/2026-12-21-protocol-governance-trace.md`，仍待维护者最终构建与测试确认 | `Plugins/BatteryPluginBase.cs`、`Hid/HidDeviceInfo.cs`、`Plugins/DeviceOwnershipResolver.cs`、`Devices/DeviceManager.cs` | `doing` |
 | **CR-197** | P1 | **雷蛇厂商治理待最终验收**：V4 回包 XOR 历史证据冲突；PA 释放以传输提交为界且未知终态隔离，RACE 有来源 ACK 保留、Macronix app mode 确认丢失直接隔离；V3 协议组限频与路径阻断、首次休眠重试、充电/电量独立发布已收敛；0552 估算电压暂停运行，当前 119 条运行身份；R2 93 条、R3 20 条运行身份待真机；RACE 模式恢复、V3 线缆请求差异、Avnera 粗读数仍需真机复核，6 个剩余身份仅按 §8.7 证据接入 | [razer.md](../hardware/brands/razer.md) §8、RazerR3Tests、RazerR4SafetyTests | `doing` |
 | **CR-203** | P1 | 系统监控待实机核对睡眠、VPN、多卡切换、独显唤醒、温度功耗来源与多屏贴片，外设回归按[验收表](../project/system-telemetry-progress.md)执行 | `SystemTelemetryService:Configure`、`TaskbarPillWindow:Render` | `doing` |
+| **CR-204** | P1 | 灵动岛需 Win10/11 真机验证跨屏、焦点、免打扰、通知身份、更新事务、无障碍和性能预算。 | [验收矩阵](../project/island-progress.md) | `doing` |
 
 ## 重构候选（未做）
 纯结构调整，没有对应的界面自动化。顺序：D1 剩下的基类 → D3 → D4 / D5 → 再处理 CR-16。

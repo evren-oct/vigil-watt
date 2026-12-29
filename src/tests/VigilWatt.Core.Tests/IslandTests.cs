@@ -138,4 +138,42 @@ public sealed class IslandTests
         Assert.Equal(4, IslandDemand.Combine(settings, false, 0));
         Assert.Equal(4, settings.ActiveMetrics);
     }
+
+    [Fact]
+    public void PositionHandlesNegativeOriginsDpiAndShortScreens()
+    {
+        Assert.Equal((-1308, -76, 696, 300), IslandLayout.Place(-1920, -100, 1920, 1040, 1.5, 464, 200));
+        Assert.Equal((24, 70, 320, 180), IslandLayout.Place(24, 70, 320, 180, 2, 464, 500));
+    }
+
+    [Fact]
+    public void HoverExitHonorsPinAndKeyboard()
+    {
+        Assert.Equal(330, IslandLayout.PointerDelay(true, true, true, false, false));
+        Assert.Equal(0, IslandLayout.PointerDelay(true, false, true, false, false));
+        Assert.Equal(400, IslandLayout.PointerDelay(false, true, false, false, false));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, true, false));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, false, true));
+    }
+
+    [Fact]
+    public void SavingIslandPreservesOtherFieldsAndRejectsInvalidSnapshot()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(directory.FullName, "settings.json");
+            File.WriteAllText(path, """{"LowBatteryThreshold":17,"Island":{"Future":42}}""");
+            var settings = new AppSettings();
+            Assert.True(settings.TrySaveIslandAt(path, new IslandOptions { Enabled = true }));
+            using var saved = JsonDocument.Parse(File.ReadAllText(path));
+            Assert.Equal(17, saved.RootElement.GetProperty("LowBatteryThreshold").GetInt32());
+            Assert.Equal(42, saved.RootElement.GetProperty("Island").GetProperty("Future").GetInt32());
+            File.WriteAllText(path, "{");
+            Assert.False(settings.TrySaveIslandAt(path, new IslandOptions()));
+            Assert.True(settings.Island.Enabled);
+            Assert.Equal("{", File.ReadAllText(path));
+        }
+        finally { directory.Delete(true); }
+    }
 }

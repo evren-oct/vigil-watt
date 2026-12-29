@@ -18,6 +18,12 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet build VigilWatt.sln -c Debug -p:Platform=x64
+      - name: Native Island smoke
+        timeout-minutes: 3
+        shell: powershell
+        run: |
+          $script = Get-Content scripts/check-island-window.ps1 -Encoding UTF8 -Raw
+          & ([scriptblock]::Create($script))
       - run: dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build
       - run: dotnet build VigilWatt.sln -c Release -p:Platform=x64
       - run: python scripts/check-test-architecture.py

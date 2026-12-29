@@ -169,11 +169,10 @@ public sealed partial class IslandWindow : Window
         Shell.Measure(new Windows.Foundation.Size(maxWidth, maxHeight));
         Zoom.Width = Shell.DesiredSize.Width * scale;
         Zoom.Height = Shell.DesiredSize.Height * scale;
-        int w = Math.Clamp((int)Math.Ceiling(Zoom.Width * _dpi), 1, work.Width);
-        int h = Math.Clamp((int)Math.Ceiling(Zoom.Height * _dpi), 1, work.Height);
+        var (x, y, w, h) = IslandLayout.Place(work.Left, work.Top, work.Width, work.Height,
+            _dpi, Zoom.Width, Zoom.Height);
         TransparentWindowSurface.Corners[Handle] = Math.Min(Math.Min(w,h)/2, (int)(24 * unit));
-        if (!Native.SetWindowPos(Handle, Native.HWND_TOPMOST, work.Left + (work.Width - w) / 2,
-            work.Top + Math.Min(work.Height - h, (int)(16 * _dpi)), w, h, Native.SWP_NOACTIVATE))
+        if (!Native.SetWindowPos(Handle, Native.HWND_TOPMOST, x, y, w, h, Native.SWP_NOACTIVATE))
             throw new InvalidOperationException("无法定位桌面岛");
     }
 
@@ -228,9 +227,10 @@ public sealed partial class IslandWindow : Window
             }
             return;
         }
-        if (inside ? Options.Hover && _mode == Mode.Capsule : !_pinned && !_keyboard && _mode != Mode.Capsule)
+        int delay = IslandLayout.PointerDelay(inside, Options.Hover, _mode == Mode.Capsule, _pinned, _keyboard);
+        if (delay > 0)
         {
-            _hover.Interval = TimeSpan.FromMilliseconds(inside ? 330 : 400);
+            _hover.Interval = TimeSpan.FromMilliseconds(delay);
             _hover.Start();
         }
     }
@@ -289,7 +289,7 @@ public sealed partial class IslandWindow : Window
     {
         if (_overlay == Overlay.Update && !Compact) return false;
         if (_overlay == Overlay.Update) _owner.Updates.Defer();
-        _low = low.Concat(_low).DistinctBy(d => d.Id).OrderBy(d => d.BatteryPercent).ToArray();
+        _low = low.Concat(_low.Select(_owner.CurrentLow).OfType<DeviceStatus>()).DistinctBy(d => d.Id).OrderBy(d => d.BatteryPercent).ToArray();
         Show(Overlay.Low);
         return !_closed;
     }
@@ -342,6 +342,12 @@ public sealed partial class IslandWindow : Window
             Render();
             WatchSystem();
             Reflow();
+            if (_keyboard)
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_closed && _keyboard && _shown)
+                        (FocusManager.FindFirstFocusableElement(Body) as UIElement)?.Focus(FocusState.Keyboard);
+                });
             if (!animate || Options.ReduceMotion || !_ui.AnimationsEnabled) return;
             var visual = ElementCompositionPreview.GetElementVisual(Body);
             var compositor = visual.Compositor;

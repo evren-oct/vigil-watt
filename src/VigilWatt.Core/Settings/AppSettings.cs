@@ -306,6 +306,30 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
             return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error);
     }
 
+    public bool TrySaveIsland(IslandOptions options) => TrySaveIslandAt(SettingsPath, options);
+
+    internal bool TrySaveIslandAt(string path, IslandOptions options)
+    {
+        lock (SaveGate)
+        {
+            LastSaveError = "";
+            try
+            {
+                var snapshot = File.Exists(path) ? ReadSnapshot(path) : Clone(this);
+                snapshot.Island = options.Normalize() with { Extra = snapshot.Island.Extra };
+                WriteSnapshot(path, snapshot);
+                Island = snapshot.Island;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastSaveError = $"{ex.GetType().Name}: {ex.Message}";
+                Log.Error("灵动岛设置保存失败", ex);
+                return false;
+            }
+        }
+    }
+
     internal static bool SaveAt(string path, AppSettings settings, out string error)
     {
         lock (SaveGate)

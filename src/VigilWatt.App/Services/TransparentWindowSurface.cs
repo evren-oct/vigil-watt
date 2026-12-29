@@ -72,7 +72,7 @@ internal static class TransparentWindowSurface
 
     private static IntPtr SurfaceWndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        if ((msg == 0x007E || msg == 0x001A || msg == 0x02E0) && LayoutChanged.TryGetValue(hwnd, out var changed))
+        if ((msg == Native.WM_DISPLAYCHANGE || msg == Native.WM_SETTINGCHANGE || msg == Native.WM_DPICHANGED) && LayoutChanged.TryGetValue(hwnd, out var changed))
             changed();
         if (msg == 0x0084 && Corners.TryGetValue(hwnd, out int radius) && Native.GetWindowRect(hwnd, out var bounds))
         {

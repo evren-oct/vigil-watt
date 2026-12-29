@@ -1,3 +1,6 @@
+using VigilWatt.Core.Hid;
+using VigilWatt.Core.Models;
+using VigilWatt.Core.Plugins.GameSir;
 using VigilWatt.Core.Plugins.Darmoshark;
 using VigilWatt.Core.Plugins.GWolves;
 using Xunit;
@@ -55,5 +58,24 @@ public sealed class VendorExpansionTests
         Assert.Null(DarmosharkReplay.ParseNordic(0x1915, pid, 0xFF0A, 1, frame[..^1]));
         frame[^1]++;
         Assert.Null(DarmosharkReplay.ParseNordic(0x1915, pid, 0xFF0A, 1, frame));
+    }
+
+    [Fact]
+    public void SuperNovaIsReplayOnly()
+    {
+        var info = new HidDeviceInfo { DevicePath = "test", VendorId = 0x3537, ProductId = 0x103E,
+            UsagePage = 0xFFA0, Usage = 1, InputReportLength = 64, OutputReportLength = 32, OutputReportId = 7 };
+        Assert.False(GameSirPlugin.Matches(info));
+        var request = Convert.FromHexString("07030A01".PadRight(64, '0'));
+        var reply = Convert.FromHexString("063F0A01".PadRight(128, '0'));
+        Assert.Null(GameSirPlugin.ReplaySuperNova(info, request, reply));
+        reply[13] = 81;
+        Assert.Equal(81, GameSirPlugin.ReplaySuperNova(info, request, reply)?.Percent);
+        reply[13] = 101;
+        Assert.Null(GameSirPlugin.ReplaySuperNova(info, request, reply));
+        reply[13] = 255;
+        Assert.Equal(ChargingState.Charging, GameSirPlugin.ReplaySuperNova(info, request, reply)?.Charging);
+        reply[2] = 0;
+        Assert.Null(GameSirPlugin.ReplaySuperNova(info, request, reply));
     }
 }

@@ -9,4 +9,6 @@
 - 公共层已有显式 Feature 长度、逐次 CanStart 与 PendingWrites。同步原生调用仍可能阻塞，未增加查询或重试。
 - 基线 2569 通过，第一阶段 2581 通过。两次同为 2 失败（hid.dll 的 QueryRunner_WriteFailureReturnsNull、EnginePoll_InvalidPercent_ReturnsAnsweredWithNullPercent）及 1 跳过（Darkrim CRC）。新增均为构造测试。
 
-下一步从因科特开始，第二至五阶段未完成。
+## 第二阶段
+
+第一阶段提交 a6ec438。因科特改为按型号代码维护能力和许可，已确认 G23 才允许第二步，换型重探。机械师显式验证 21 字节传输并删除完整报文日志。新增 Super Nova 接收器 3537:103E 只读离线匹配，未启用新操作。第二阶段 2582 通过，失败与跳过同基线。下一步核查共享键盘归属。

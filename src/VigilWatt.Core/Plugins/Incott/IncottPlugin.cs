@@ -11,20 +11,34 @@ namespace VigilWatt.Core.Plugins.Incott;
 /// </summary>
 public sealed class IncottPlugin : BatteryPluginBase
 {
-    private sealed record Spec(string BatteryRead, string Evidence, string Protocol, string Model, ushort Vid, ushort Pid, ushort Page,
+    private sealed record Model(byte Code, string Name, string Protocol, string BatteryRead,
+        bool AllowBatteryQuery, string Evidence)
+    {
+        internal bool Verified => BatteryRead == "supported" && !string.IsNullOrWhiteSpace(Evidence);
+    }
+
+    private sealed record Spec(bool IdentityQuery, Model[] Models, ushort Vid, ushort Pid, ushort Page,
         ushort Usage, string Collection, string Maker, string Product, int Input, int Output,
         int Feature, byte Report, string Identity, string Battery, int Echo, int ModelOffset,
-        byte ModelCode, int OnlineOffset, byte OnlineCode, int LevelOffset, byte LevelMask);
+        int OnlineOffset, byte OnlineCode, int LevelOffset, byte LevelMask);
 
     private static Spec Load()
     {
         using var stream = typeof(IncottPlugin).Assembly.GetManifestResourceStream(
             "VigilWatt.Core.Plugins.Incott.incott-catalog.json")!;
-        var spec = JsonSerializer.Deserialize<Spec>(stream) ?? throw new InvalidDataException();
-        if (spec.Feature < 2 || Convert.FromHexString(spec.Identity).Length != spec.Feature - 1 ||
-            Convert.FromHexString(spec.Battery).Length != spec.Feature - 1 || spec.Identity == spec.Battery ||
+        var spec = JsonSerializer.Deserialize<Spec>(stream, new JsonSerializerOptions
+        {
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+        }) ?? throw new InvalidDataException();
+        if (spec.Models is not { Length: > 0 } ||
+            spec.Models.DistinctBy(m => m.Code).Count() != spec.Models.Length ||
+            spec.Models.Any(m => string.IsNullOrWhiteSpace(m.Name) || string.IsNullOrWhiteSpace(m.Protocol) ||
+                m.BatteryRead is not ("supported" or "unsupported" or "unverified") ||
+                (m.AllowBatteryQuery && !m.Verified)) ||
+            spec.Feature < 2 || Convert.FromHexString(spec.Identity).Length != spec.Feature - 1 ||
+            Convert.FromHexString(spec.Battery).Length != spec.Feature - 1 || Convert.FromHexString(spec.Identity)[0] == Convert.FromHexString(spec.Battery)[0] ||
             new[] { spec.Echo, spec.ModelOffset, spec.OnlineOffset, spec.LevelOffset }.Any(i => i <= 0 || i >= spec.Feature))
-            throw new InvalidDataException("Invalid G23 report");
+            throw new InvalidDataException("Invalid Incott report");
         return spec;
     }
 
@@ -39,7 +53,8 @@ public sealed class IncottPlugin : BatteryPluginBase
     public override bool SupportsDiscoveryProbe => true;
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(12);
     protected override OfflinePolicy Offline { get; } = new() { Silence = TimeSpan.Zero, CountPollFailures = false };
-    protected override string BuildDisplayName(HidDeviceInfo info) => $"{DisplayName} {S.Model}";
+    protected override string BuildDisplayName(HidDeviceHandle handle)
+        => _bound.TryGetValue(handle, out var model) ? $"{DisplayName} {model.Name}" : DisplayName;
 
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == S.Vid && info.ProductId == S.Pid && info.UsagePage == S.Page
@@ -51,26 +66,27 @@ public sealed class IncottPlugin : BatteryPluginBase
             && string.Equals(info.Product, S.Product, StringComparison.OrdinalIgnoreCase);
 
     private static readonly CapabilitySet BatteryCapability =
-        S.BatteryRead == "supported" && !string.IsNullOrWhiteSpace(S.Evidence) ? CapabilitySet.Create(
-        new Dictionary<DeviceCapability, CapabilityState> { [DeviceCapability.BatteryRead] = CapabilityState.Supported }) : CapabilitySet.Empty;
+        CapabilitySet.Create(
+        new Dictionary<DeviceCapability, CapabilityState> { [DeviceCapability.BatteryRead] = CapabilityState.Supported });
 
     // 许可只属于本次已通过型号检查的句柄，不从接收器 PID 推导。
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, object> _confirmed = new();
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, Model> _bound = new();
 
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, object> _reading = new();
 
     protected override CapabilitySet CapabilitiesOf(HidDeviceHandle handle)
-        => _confirmed.TryGetValue(handle, out _) ? BatteryCapability : CapabilitySet.Empty;
+        => _bound.TryGetValue(handle, out var model) && model.Verified ? BatteryCapability : CapabilitySet.Empty;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => IsCandidate(current) && opened.SerialNumber == current.SerialNumber;
+        => IsCandidate(current) && opened.Version == current.Version && opened.SerialNumber == current.SerialNumber;
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
-        => operation == ActiveOperation.IdentityQuery && IsCandidate(info) && !BatteryCapability.IsEmpty;
+        => operation == ActiveOperation.IdentityQuery && IsCandidate(info) && S.IdentityQuery && S.Models.Any(m => m.AllowBatteryQuery && m.Verified);
 
     protected override bool AllowsActiveOperation(HidDeviceHandle handle, ActiveOperation operation)
         => AllowsActiveOperation(handle.Info, operation) || (operation == ActiveOperation.BatteryRead &&
-            _reading.TryGetValue(handle, out _) && IsCandidate(handle.Info) && CapabilitiesOf(handle).Of(DeviceCapability.BatteryRead) == CapabilityState.Supported);
+            _reading.TryGetValue(handle, out _) && _bound.TryGetValue(handle, out var model) &&
+            model.AllowBatteryQuery && IsCandidate(handle.Info) && CapabilitiesOf(handle).Of(DeviceCapability.BatteryRead) == CapabilityState.Supported);
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest request)
         => AllowsActiveOperation(info, operation) && request.Length == S.Feature && request.IsFeature(S.Report, Identity);
@@ -80,7 +96,8 @@ public sealed class IncottPlugin : BatteryPluginBase
             request.IsFeature(S.Report, operation == ActiveOperation.IdentityQuery ? Identity : Battery);
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
-        => ReadDevice(handle) is int percent ? (S.Protocol, percent, ChargingState.Unknown) : null;
+        => ReadDevice(handle) is int percent && _bound.TryGetValue(handle, out var model)
+            ? (model.Protocol, percent, ChargingState.Unknown) : null;
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
@@ -93,29 +110,37 @@ public sealed class IncottPlugin : BatteryPluginBase
 
     private int? ReadDevice(HidDeviceHandle handle, Action? exhausted = null, Action? replaced = null)
     {
-        _confirmed.Remove(handle);
+        _bound.TryGetValue(handle, out var previous);
         var op = ActiveOperation.IdentityQuery;
         try
         {
-            return Read(command => handle.SetFeature(S.Report, command, op),
+            return ReadCore(command => handle.SetFeature(S.Report, command, op),
                 () => handle.GetFeature(S.Report, op), Thread.Sleep,
-                () =>
+                model =>
                 {
-                    _confirmed.GetOrCreateValue(handle);
+                    _bound.GetValue(handle, _ => model);
                     _reading.GetOrCreateValue(handle);
                     op = ActiveOperation.BatteryRead;
                 },
-                () => { if (handle.IsOperationAllowed(op)) exhausted?.Invoke(); }, replaced);
+                () => { if (handle.IsOperationAllowed(op)) exhausted?.Invoke(); }, () =>
+                {
+                    _bound.Remove(handle);
+                    replaced?.Invoke();
+                }, previous);
         }
         finally { _reading.Remove(handle); }
     }
 
     internal static int? Read(Func<byte[], bool> send, Func<byte[]?> receive, Action<int> wait,
         Action? confirmed = null, Action? exhausted = null, Action? replaced = null)
+        => ReadCore(send, receive, wait, _ => confirmed?.Invoke(), exhausted, replaced, null);
+
+    private static int? ReadCore(Func<byte[], bool> send, Func<byte[]?> receive, Action<int> wait,
+        Action<Model> confirmed, Action? exhausted, Action? replaced, Model? previous)
     {
         byte[]? Exchange(byte[] command)
         {
-            if (!send(command)) return null;
+            if (!send([.. command])) return null;
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 wait(attempt == 0 ? 30 : 20);
@@ -127,15 +152,17 @@ public sealed class IncottPlugin : BatteryPluginBase
             return null;
         }
 
-        var model = Exchange(Identity);
-        if (model == null) return null;
-        if (model[S.ModelOffset] != S.ModelCode)
+        var reply = Exchange(Identity);
+        if (reply == null) return null;
+        var model = S.Models.SingleOrDefault(m => m.Code == reply[S.ModelOffset]);
+        if (model == null || !model.Verified || !model.AllowBatteryQuery ||
+            (previous != null && previous.Code != model.Code))
         {
             // 单次异常不判离线，释放本体并重新探测。
             replaced?.Invoke();
             return null;
         }
-        confirmed?.Invoke();
+        confirmed(model);
         var status = Exchange(Battery);
         if (status == null || status[S.OnlineOffset] != S.OnlineCode) return null;
         int level = status[S.LevelOffset] & S.LevelMask;

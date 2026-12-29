@@ -51,6 +51,40 @@ VigilWatt：Windows 无线设备电量监控（WinUI 3 / .NET 8，个人自用�
 - 确认后：提交信息**从简**；一轮改动（哪怕跨几个主题）**合并成一个提交**，不拆分。
 - 中文提交信息先写文件，再 `git commit -F <文件>`（避免 Git Bash 传中文乱码）。
 
+### 1.2 AI 贡献署名（不扩大 §1.0 / §1.1 的操作授权）
+
+**适用于所有 AI 开发工具**（本地 IDE、CLI、云端 Agent、GitHub App 等），不绑定模型、厂商或执行环境。署名用于记录真实开发贡献，不代表登录、签名、法律作者身份或维护者授权。
+
+#### 1.2.1 统一规则
+
+- AI 实质参与并被采纳的代码、测试、文档编写、修复、重构，应在相应提交中明确署名。仅咨询、未采纳的审查建议、简单补全/格式化、生成提交消息或代执行 Git 命令，不单独计为实质贡献。
+- 默认保留实际 Git Author / Committer 与原社区贡献者署名；AI 作为共同作者，在提交消息末尾空一行后写 `Co-authored-by: 名称 <已核实邮箱>`。参见 [GitHub 共同作者规范](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors)。
+- 每个实际参与且身份已核实的工具独立一行，同一身份只保留一条；多个工具实际贡献可并列。按工具身份而非底层模型署名（例如 Cursor 使用 Claude 模型，不自动再署名 Claude Code）。同一工具换模型、换环境不重复计名。
+- 优先保留工具原生且正确的 Git 署名，包括云端 Agent 已作为 Author 的情形；不要重复添加自身共同作者、覆盖人类作者，也不要用第三方集成 Bot 假冒工具本身。若工具原生署名无法关联 GitHub，按下表和验证规则处理，不直接猜邮箱。
+- 对尚无可靠 GitHub 身份或无法确认邮箱归属的工具，使用提交尾注 `AI-Assisted-by: 工具名`，也可在 PR 说明实际贡献；这是透明记录，不是 GitHub 共同作者关联，不应声称已计入 Contributors。
+
+#### 1.2.2 工具身份登记（可扩展）
+
+统一采用已核对的工具原生邮箱或 [GitHub ID-based noreply 格式](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference#your-noreply-email-address)。以下登记区分本仓库实测与尚待首次真实贡献验证的候选身份；**并非要求在每次提交中写入整张表**。
+
+| 工具 / 身份 | GitHub 账户（可核对 ID） | 共同作者尾注 | 关联验证状态 |
+|---|---|---|---|
+| OpenAI Codex | [codex](https://github.com/codex)（[ID 267193182](https://api.github.com/users/codex)） | `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>` | 本仓库提交详情已验证 |
+| Anthropic Claude / Claude Code | [claude](https://github.com/claude)（[ID 81847](https://api.github.com/users/claude)） | `Co-authored-by: Claude <81847+claude@users.noreply.github.com>` | 公开身份及[署名示例](https://github.com/thejaustin/ShizukuPlus/blob/master/AI_ATTRIBUTIONS.md)已核对，待本仓库验证 |
+| Cursor | [cursoragent](https://github.com/cursoragent)（[ID 199161495](https://api.github.com/users/cursoragent)） | `Co-authored-by: Cursor <199161495+cursoragent@users.noreply.github.com>` | 公开身份及[署名示例](https://gist.github.com/aarroxellas/a8fcfe06c25a94fa379f60b6dc521798)已核对，待本仓库验证 |
+| GitHub Copilot（适用此 Bot 的场景） | [copilot[bot]](https://api.github.com/users/copilot%5Bbot%5D)（ID 167198135） | `Co-authored-by: Copilot <167198135+copilot[bot]@users.noreply.github.com>` | 公开身份已核对，待本仓库验证；[云端 Agent](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/manage-and-track-agents) 优先保留原生署名 |
+| Google Gemini Code Assist（对应 GitHub App 时） | [gemini-code-assist[bot]](https://api.github.com/users/gemini-code-assist%5Bbot%5D)（ID 176961590） | `Co-authored-by: Gemini Code Assist <176961590+gemini-code-assist[bot]@users.noreply.github.com>` | 公开身份及[署名示例](https://github.com/google-gemini/gemini-cli/discussions/11447)已核对，待本仓库验证 |
+| Gemini CLI / Antigravity、Windsurf、Devin、OpenCode、Qwen Code、WorkBuddy、ZCode 及其他工具 | 按实际产品核实 | 未核实前使用 `AI-Assisted-by: 工具名` | 待登记；不得借用其他产品或模型身份 |
+
+新工具接入：优先查厂商官方说明、GitHub 账户和实际原生提交署名；交叉核对账号归属、账户 ID 与邮箱。公开示例仅作为辅助证据，不等于厂商官方确认。取得可信证据才使用对应共同作者尾注，并按既有授权流程补充登记；无法核实时继续使用透明记录。产品或 Bot 身份有区别时分开登记，不凭名称推断。
+
+#### 1.2.3 提交与验收
+
+- 提交前核对实际贡献、完整提交消息、原作者与尾注；本地可用 `git interpret-trailers --parse` 检查格式。提交后用 `git show -s --format=fuller HEAD` 或 GitHub 提交详情复核；首次使用候选身份时确认 GitHub 是否关联到预期账号，未关联则记录并重新核实，不伪称通过。
+- PR 合并遵循 §1.1 和 §3 的既有规则，保留原提交及真实署名；不得为署名改写历史。仅在既有规则允许的 squash 场景中保留全部真实共同作者尾注，不以本节放宽社区贡献合并约束。
+- 首次进入默认分支后核对 GitHub Contributors；账号关联成功不等于榜单必然立即显示。不得补造历史、制造空提交、虚增贡献次数或替未实际参与的工具署名。
+
+
 ## 2. 代码注释
 
 - 严格按 `docs/dev/comment-style.md`。注释只回答"**为什么**"，且只在不写就会踩坑时才写。

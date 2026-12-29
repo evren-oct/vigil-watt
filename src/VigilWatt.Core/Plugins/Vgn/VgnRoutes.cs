@@ -64,7 +64,12 @@ internal static class VgnRoutes
         foreach (var row in table.Devices)
         {
             if (row.Id.Length != 9 || row.Id[4] != ':' ||
-                (row.Query != null && (!row.Enabled || table.Rules[row.Query].Request == null)) ||
+                ((row.Query != null || row.Listen != null) &&
+                    (row.Page == null || row.Usage == null || string.IsNullOrWhiteSpace(row.Path))) ||
+                (row.Query != null && (!row.Enabled || !table.Rules.TryGetValue(row.Query, out var query) ||
+                    query.Request == null)) ||
+                (row.PassiveFallback != null && (!row.Enabled || string.IsNullOrWhiteSpace(row.Product) ||
+                    !table.Rules.TryGetValue(row.PassiveFallback, out var fallback) || fallback.Feature)) ||
                 (row.Listen != null && (row.Legacy != null || !table.Rules.ContainsKey(row.Listen))))
                 throw new InvalidDataException($"Invalid VGN entry {row.Id}");
         }
@@ -91,8 +96,8 @@ internal static class VgnRoutes
         var tokens = parts[1].ToLowerInvariant().Split('&');
         if (tokens.Length < 3 || tokens[0] != "vid_" + row.Id[..4].ToLowerInvariant() ||
             tokens[1] != "pid_" + row.Id[5..].ToLowerInvariant()) return false;
-        var actual = tokens.Where(t => t.StartsWith("mi_") || t.StartsWith("col")).ToArray();
-        return actual.SequenceEqual(row.Path.Split('&'));
+        // 未知附加集合或总线标记不能丢弃后继续命中。
+        return tokens.Skip(2).SequenceEqual(row.Path.Split('&'));
     }
 
     internal static Entry? Resolve(HidDeviceInfo info)

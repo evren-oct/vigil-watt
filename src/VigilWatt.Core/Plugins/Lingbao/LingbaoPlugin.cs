@@ -82,7 +82,8 @@ public sealed class LingbaoPlugin : BatteryPluginBase
     public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsM5ProMaxInterface(info);
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => IsCandidate(current) && opened.SerialNumber == current.SerialNumber;
+        => IsCandidate(current) && IsM5ProMaxInterface(opened) == IsM5ProMaxInterface(current)
+           && opened.SerialNumber == current.SerialNumber;
 
     protected override bool IsCandidate(HidDeviceInfo info)
         => IsM5ProMaxInterface(info) || IsK98Interface(info);

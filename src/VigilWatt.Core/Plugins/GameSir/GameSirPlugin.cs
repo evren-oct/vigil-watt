@@ -49,7 +49,10 @@ public sealed class GameSirPlugin : BatteryPluginBase
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 
-    private sealed record Catalog(string[] G7Pids, string Pid, string Collection, ushort Page,
+    private sealed record NovaSpec(string Pid, ushort Page, ushort Usage, int Input, int Output,
+        string Query, byte Report, int Echo, int Level, byte Charging);
+
+    private sealed record Catalog(NovaSpec SuperNova, string[] G7Pids, string Pid, string Collection, ushort Page,
         int Size, string Protocol, string Request, int Address, int AddressLength, int Percent, string Evidence);
 
     private static readonly Catalog Routes = LoadRoutes();
@@ -64,11 +67,31 @@ public sealed class GameSirPlugin : BatteryPluginBase
                 PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
                 UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
             });
-        if (data == null || data.Address < 1 || data.AddressLength < 1 ||
+        if (data?.SuperNova is not { } n || n.Echo < 1 || n.Echo >= n.Query.Length / 2 ||
+            n.Query.Length / 2 > n.Output || n.Level < n.Query.Length / 2 || n.Level >= n.Input ||
+            data.G7Pids.Contains(n.Pid) || data.Address < 1 || data.AddressLength < 1 ||
             data.Address + data.AddressLength > data.Percent || data.Percent >= data.Size ||
             Convert.FromHexString(data.Request).Length > data.Size || string.IsNullOrWhiteSpace(data.Evidence))
             throw new InvalidDataException("GameSir route");
         return data;
+    }
+
+    // 仅回放带命令回显的厂商报告，普通手柄输入和无请求的状态流均无效。
+    internal static (int? Percent, ChargingState Charging)? ReplaySuperNova(HidDeviceInfo info,
+        ReadOnlySpan<byte> request, ReadOnlySpan<byte> reply)
+    {
+        var n = Routes.SuperNova;
+        if (info.VendorId != GameSirVid || info.ProductId != Convert.ToUInt16(n.Pid, 16) ||
+            info.UsagePage != n.Page || info.Usage != n.Usage || info.InputReportLength != n.Input ||
+            info.OutputReportLength != n.Output || request.Length != n.Output || reply.Length != n.Input ||
+            reply[0] != n.Report) return null;
+        var query = Convert.FromHexString(n.Query);
+        if (info.OutputReportId != query[0] || !request.StartsWith(query) ||
+            request[query.Length..].ContainsAnyExcept((byte)0) ||
+            !reply[n.Echo..].StartsWith(query.AsSpan(n.Echo))) return null;
+        byte value = reply[n.Level];
+        if (value == n.Charging) return (null, ChargingState.Charging);
+        return value is >= 1 and <= 100 ? (value, ChargingState.Unknown) : null;
     }
 
     internal static bool IsNova(HidDeviceInfo info)

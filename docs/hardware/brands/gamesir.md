@@ -72,3 +72,7 @@ parseGamepadState(e){
 [Gitee 采集摘要](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) 的 IG_00、0001/0005 只有 19,600 条相同的 15 字节输入，不适用。另据 [GamesirBatteryTray 源码](https://github.com/WWWyyy452/GamesirBatteryTray/blob/bab189d29a7b60305ce57552067f0eeb5c713aa7/GamesirBatteryTray/GameSirDevice.cs) 与同版 README 的官方日志比对，2.4G 使用 MI_02、FF7A、65/65 字节。未公开具体 Usage，不推断。目前只做离线回放，无法区分迟到回复，不开放自动查询。参考实现的设备信息查询 00 01 01 00 补零。回包按含 ID 计，1–6 非全零，19 为 0–100 百分比。拒绝请求回显，不保存地址，不推断充电或在线。未观察到应答序号，不能据此鉴别同句柄迟到的有效旧包。
 
 有线与其它模式不继承。复测时分别记录两个官方电量读数、断开手柄但保留接收器、重连及插拔充电线的接口和应答。未验证前不声明 Supported。
+
+## Super Nova 仅离线
+
+[接口记录](https://github.com/battery-hub/battery-hub/issues/430)与[参考实现](https://github.com/battery-hub/battery-hub/blob/b4062f7d57128b92d819fd7f989e29a7dbc31002/src/main/hid/drivers/table.js)。3537:103E、FFA0:0001，32 字节输出 07 03 0A 01 补零，64 字节输入 06 要求偏移 2 回显 0A 01。偏移 13 为 FF 只表示充电，1–100 只取电量。拒绝普通状态流，缺少迟到应答关联。

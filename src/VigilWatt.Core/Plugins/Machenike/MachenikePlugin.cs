@@ -13,7 +13,7 @@ public sealed class MachenikePlugin : BatteryPluginBase
 {
     private sealed record Spec(string BatteryRead, string Evidence, string Protocol, string Product, string Receiver, string Cable,
         string ReceiverInterface, string CableInterface, int UsagePage, int Usage, int Input, int Output,
-        int FeatureMax, string Query, string Prefix, string Identity, int IdentityOffset,
+        int FeatureMax, int TransferLength, bool AllowBatteryQuery, string Query, string Prefix, string Identity, int IdentityOffset,
         int ModeOffset, byte ModeMask, byte CableMode, byte ReceiverMode, byte LinkMask,
         int LevelOffset, int ChargeOffset, byte Charging, byte Discharging);
 
@@ -23,11 +23,11 @@ public sealed class MachenikePlugin : BatteryPluginBase
             "VigilWatt.Core.Plugins.Machenike.machenike-catalog.json")!;
         var spec = JsonSerializer.Deserialize<Spec>(stream) ?? throw new InvalidDataException();
         int length = Convert.FromHexString(spec.Query).Length;
-        if (length < 2 || length > spec.FeatureMax || spec.Prefix.Length < 4 ||
+        if (length != spec.TransferLength || length < 2 || length > spec.FeatureMax || spec.Prefix.Length < 4 ||
             !spec.Query.StartsWith(spec.Prefix, StringComparison.Ordinal) ||
-            spec.IdentityOffset < 0 || spec.IdentityOffset + Convert.FromHexString(spec.Identity).Length > length ||
+            string.IsNullOrWhiteSpace(spec.Identity) || spec.IdentityOffset < spec.Prefix.Length / 2 || spec.IdentityOffset + Convert.FromHexString(spec.Identity).Length > length ||
             new[] { spec.ModeOffset, spec.LevelOffset, spec.ChargeOffset }.Any(i => i < 0 || i >= length)
-            || spec.Receiver == spec.Cable || spec.LinkMask == 0 || (spec.LinkMask & spec.ModeMask) != 0)
+            || spec.Charging == spec.Discharging || spec.CableMode == spec.ReceiverMode || spec.Receiver == spec.Cable || spec.LinkMask == 0 || (spec.LinkMask & spec.ModeMask) != 0)
             throw new InvalidDataException("Invalid L7 report");
         return spec;
     }
@@ -63,7 +63,7 @@ public sealed class MachenikePlugin : BatteryPluginBase
     protected override bool IsCandidate(HidDeviceInfo info) => Cable(info).HasValue;
     public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => IsCandidate(current) && opened.SerialNumber == current.SerialNumber;
+        => IsCandidate(current) && opened.Version == current.Version && opened.ProductId == current.ProductId && opened.SerialNumber == current.SerialNumber;
     private static readonly CapabilitySet BatteryCapability =
         S.BatteryRead == "supported" && !string.IsNullOrWhiteSpace(S.Evidence) ? CapabilitySet.Create(
         new Dictionary<DeviceCapability, CapabilityState> { [DeviceCapability.BatteryRead] = CapabilityState.Supported }) : CapabilitySet.Empty;
@@ -74,7 +74,7 @@ public sealed class MachenikePlugin : BatteryPluginBase
     protected override int MinValidPercent(HidDeviceInfo info) => IsCandidate(info) ? 0 : base.MinValidPercent(info);
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
-        => operation == ActiveOperation.BatteryRead && BatteryReadVerified(info);
+        => operation == ActiveOperation.BatteryRead && S.AllowBatteryQuery && BatteryReadVerified(info);
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest request)
         => AllowsActiveOperation(info, operation) && request.Length == Query.Length && request.IsFeature(Query[0], Payload);
 
@@ -120,7 +120,7 @@ public sealed class MachenikePlugin : BatteryPluginBase
             var state = Parse(frame, cable);
             if (state is { } value)
                 Log.InfoOnChange($"machenike:{handle.Info.DevicePath}", $"{value.Percent}/{value.Charging}",
-                    $"机械师 {S.Product} 电量={value.Percent}% 充电={value.Charging} 原始={Log.Hex(frame)}");
+                    $"机械师 {S.Product} 电量={value.Percent}% 充电={value.Charging}");
             return state;
         }
         if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();

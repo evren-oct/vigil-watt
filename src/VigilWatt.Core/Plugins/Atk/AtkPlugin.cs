@@ -55,7 +55,7 @@ public sealed class AtkPlugin : BatteryPluginBase
         if (route.Family == AtkRoutes.Family.Via) return r.IsOutput(AtkViaCodec.CreateQuery(info.OutputReportLength));
         var expected = route.Request is { } query ? AtkFf05Codec.BuildQuery(query) : AtkCodec.BuildQuery();
         return r.IsOutput(expected) || (!AtkRoutes.Reserved(info) && r.Kind == HidTransfer.ControlOutput &&
-            r.Data.Span.SequenceEqual(expected));
+            r.Id == expected[0] && r.Length == expected.Length && r.Data.Span.SequenceEqual(expected));
     }
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)

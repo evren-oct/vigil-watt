@@ -10,7 +10,7 @@ using VigilWatt.Core.Models;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
 using Windows.UI.ViewManagement;
-using Windows.System;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace VigilWatt.App;
 
@@ -129,7 +129,7 @@ public sealed partial class IslandWindow : Window
         if (_overlay == Overlay.None) Open(Mode.Panel);
         Activate();
         Native.SetForegroundWindow(Handle);
-        FocusManager.FindFirstFocusableElement(Body)?.Focus(FocusState.Keyboard);
+        (FocusManager.FindFirstFocusableElement(Body) as UIElement)?.Focus(FocusState.Keyboard);
     }
 
     internal bool ResolveScreen()
@@ -179,6 +179,7 @@ public sealed partial class IslandWindow : Window
     internal void Suspend()
     {
         _shown = false;
+        StopSystem();
         _hover.Stop();
         _expire.Stop();
         _inside = false;
@@ -190,6 +191,8 @@ public sealed partial class IslandWindow : Window
     internal void Shutdown()
     {
         _closed = true;
+        StopSystem();
+        if (_overlay == Overlay.Update) _owner.Updates.Later();
         _hover?.Stop();
         _expire?.Stop();
         TransparentWindowSurface.LayoutChanged.TryRemove(Handle, out _);
@@ -323,6 +326,7 @@ public sealed partial class IslandWindow : Window
         try
         {
             Render();
+            WatchSystem();
             Reflow();
             if (!animate || Options.ReduceMotion || !_ui.AnimationsEnabled) return;
             var visual = ElementCompositionPreview.GetElementVisual(Body);

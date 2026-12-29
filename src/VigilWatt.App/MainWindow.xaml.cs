@@ -81,9 +81,9 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>从其它页面跳设置页：走 NavigationView 选中项，左侧高亮才不会和内容对不上。</summary>
-    public void ShowSettings() => SelectPage("settings");
+    public void ShowSettings() => SelectMenu("settings");
 
-    private void SelectPage(string tag)
+    public void SelectMenu(string tag)
     {
         foreach (var item in Nav.MenuItems.Concat(Nav.FooterMenuItems))
             if (item is NavigationViewItem target && Equals(target.Tag, tag))
@@ -103,13 +103,13 @@ public sealed partial class MainWindow : Window
     internal void ShowAbout()
     {
         TrayService.ShowMainWindow();
-        SelectPage("about");
+        SelectMenu("about");
     }
 
     internal void ShowDevice(string? id)
     {
         TrayService.ShowMainWindow();
-        SelectPage("devices");
+        SelectMenu("devices");
         if (ContentFrame.Content is not DevicesPage) ContentFrame.Navigate(typeof(DevicesPage));
         if (id != null && App.Services.Manager.Devices.Any(d => d.Id == id))
             ContentFrame.Navigate(typeof(DeviceDetailPage), id);
@@ -203,6 +203,7 @@ public sealed partial class MainWindow : Window
         var page = tag switch
         {
             "devices" => typeof(DevicesPage),
+            "system" => typeof(SystemMonitorPage),
             "stats" => typeof(StatsPage),
             "history" => typeof(HistoryPage),
             "capture" => typeof(CapturePage),

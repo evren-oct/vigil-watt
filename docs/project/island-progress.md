@@ -23,3 +23,7 @@
 ## M1–M5 独立开发检查点
 
 首轮 CI 52552810619 通过，仅覆盖配置及校验基线。M1 IslandWindow 与 TransparentWindowSurface，M2 IslandController、NotificationPolicy，M3 IslandWindow.Views，M4 UpdateCoordinator、UpdateDownloadUi、TrayService，M5 SettingsPage.Island 已接线，待编译和实测。此阶段系统页明示未接入。下一步整合系统分支、补回归测试并复审。
+
+## M6 系统集成
+
+授权时段内整合 #157 分支 5ddc751，保留历史，未操作两个原 PR。主窗导航冲突已统一为 SelectMenu。IslandDemand 与 SystemTelemetryService 合并需求，IslandWindow.System 消费共享发布，显示监控关闭、未知、多源和流量覆盖。未新增系统采样器。CI 52553852630 在 M1–M5 编译发现 DispatcherQueueTimer 名称冲突，已收窄引用，等待复测。

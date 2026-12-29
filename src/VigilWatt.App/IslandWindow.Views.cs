@@ -68,6 +68,7 @@ public sealed partial class IslandWindow
 
     private void Render()
     {
+        _systemRefresh.Clear();
         _refresh.Clear();
         _progress = null;
         _progressText = null;
@@ -326,8 +327,4 @@ public sealed partial class IslandWindow
         _progressText!.Text = u.Message;
     }
 
-    private void MetricChip(StackPanel strip, string key) =>
-        strip.Children.Add(ActionButton(key + " —", () => Open(Mode.QuickSystem)));
-
-    private void SystemSummary(bool full) => Body.Children.Add(Label("系统监控尚未接入"));
 }

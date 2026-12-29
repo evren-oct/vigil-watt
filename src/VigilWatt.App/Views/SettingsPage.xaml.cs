@@ -37,6 +37,9 @@ public sealed partial class SettingsPage : Page
     private Windows.UI.Text.FontWeight _previousTitleWeight;
     private SolidColorBrush? _titleHighlightBrush;
 
+    private void OpenSystemMonitor(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+        => App.Services.MainWindow?.SelectMenu("system");
+
     public SettingsPage()
     {
         InitializeComponent();
@@ -1039,16 +1042,16 @@ public sealed partial class SettingsPage : Page
         }
 
         // 任务栏贴片开关即时生效（与小组件同一条路）
-        if (s.TaskbarBatteryEnabled && App.Services.TaskbarBattery == null)
+        if (s.ShowTaskbarPill && App.Services.TaskbarBattery == null)
         {
             App.Services.TaskbarBattery = new TaskbarPillManager();
         }
-        else if (!s.TaskbarBatteryEnabled && App.Services.TaskbarBattery != null)
+        else if (!s.ShowTaskbarPill && App.Services.TaskbarBattery != null)
         {
             App.Services.TaskbarBattery.Dispose();
             App.Services.TaskbarBattery = null;
         }
-        else if (s.TaskbarBatteryEnabled)
+        else if (s.ShowTaskbarPill)
         {
             App.Services.TaskbarBattery?.RefreshFromSettings();
         }

@@ -31,14 +31,15 @@ internal static class AulaBatteryReader
             if (!handle.SetFeature(frame[0], frame[1..], operation, frame.Length)) return null;
             Thread.Sleep(20);
             var reply = handle.GetFeature(frame[0], operation, frame.Length);
-            return reply == null ? null : AulaCatalog.Decode(route, reply, seq);
+            return reply == null || !handle.IsOperationAllowed(operation) ? null : AulaCatalog.Decode(route, reply, seq);
         }
 
         if (!route.Passive && (!handle.HasReport(Report.HidP_Output, route.Build()[0], route.Size) ||
             !handle.HasReport(Report.HidP_Input, route.Prefix[0], route.Size))) return null;
-        return Exchange(route,
+        var result = Exchange(route,
             frame => handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), operation, quiet: true),
             () => handle.ReadInput(TimeSpan.FromMilliseconds(100)));
+        return route.Passive || handle.IsOperationAllowed(operation) ? result : null;
     }
 
     internal static (int? Percent, ChargingState Charging)? Exchange(AulaCatalog.Route route,
@@ -56,7 +57,10 @@ internal static class AulaBatteryReader
             for (int n = 0; n < 6; n++)
             {
                 var next = receive();
-                if (next?.Length == route.Size && next.AsSpan().StartsWith(end)) return first;
+                if (next?.Length != route.Size) continue;
+                // 再次出现首页意味着事务边界不明，不拼接后续尾页。
+                if (next.AsSpan().StartsWith(route.Prefix)) return null;
+                if (next.AsSpan().StartsWith(end)) return first;
             }
             return null;
         }

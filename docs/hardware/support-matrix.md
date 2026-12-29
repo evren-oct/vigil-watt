@@ -50,6 +50,10 @@
 | 迈从 MCHOSE | G87 V3 | `3837:1015` + 自报 `2029/202A` | `keyboard-v3`，flags `0x03` | 贡献者真机（PR #138） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | G98 V3 | `3837:1015` + 自报 `2025/2026` | `keyboard-v3`，flags `0x01` | 贡献者真机（PR #121） | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | K87 V3 | `3837:1015` + 自报 `2023/2024` | `keyboard-v3`，flags 待定 | candidate；缺真机 | 关 | [mchose.md](brands/mchose.md) §8 |
+| 因科特 Incott | G23 2.4G | `093A:522C` | Feature 09 | 贡献者实测 67%、68%，本实现待 Windows 复测，充电未知 | 关 | [协议](brands/incott.md) |
+| 达摩鲨 Darmoshark | N3、M3S | `248A:FF30/FF31` | Telink 双应答 | 仅离线，21 字节与描述符分离 | 未启用 | [协议](brands/darmoshark.md) |
+| 达摩鲨 Darmoshark | M3S Pro、M3 Pro Max、M3 Pro | `1915:0723/0725/0734` | Nordic | 仅离线，需校验尾和 | 未启用 | [协议](brands/darmoshark.md) |
+| 达摩鲨 Darmoshark | M3 2.4G TYPE-A | `248A:FF30` | Feature 51 | 仅离线，接口实录，配对与电量应答待真机验证，充电未知 | 未启用 | [协议](brands/darmoshark.md) |
 | 达尔优 Dareu | A950 PRO Mg / Wing | `260D:1117/1196` | jm | 电量、充电、档位和回报率待验证 | 关 | [dareu.md](brands/dareu.md) |
 | 迈从 MCHOSE | 0x1017（待确认） | `3837:1017` | 未确认 | candidate；不假定与 0x1015 并存 | 关 | [mchose.md](brands/mchose.md) §8 |
 | 迈从 MCHOSE | V9 Pro 耳机 | `291D:385D` | 64 字节查询帧 | 贡献者真机 | 关 | [mchose-v9-pro.md](devices/mchose-v9-pro.md) |
@@ -87,6 +91,10 @@
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | Feature `F7` 状态查询 | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
+| 机械师 Machenike | L7 Arctic（产品串 L7 Mix） | `248A:FF4C/FF4E` | Feature 51 | 外部真机帧回放，无线 64%、有线 74% 充电，本项目待实测 | 关 | [协议](brands/machenike.md) |
+| 游狼 G-Wolves | 其余 17 款及共享 8K 接收器 | `33E4` 目录 | Feature / 17 字节 | 仅回放，接收器不代表具体鼠标 | 未启用 | [协议](brands/gwolves.md) |
+| 游狼 G-Wolves | VUK、HTX Mini | `33E4:3917/3908/2717/2708` | 旧协议 | 仅离线，外部实现及构造帧，待实测 | 未启用 | [协议](brands/gwolves.md) |
+| 游狼 G-Wolves | Fenrir Pro、HSK Pro 2.0、HTXU、HTM Plus（仅有线） | `33E4:3617/3608/6817/6808/5617/5608/3808` | 新协议 | 仅离线，外部实现及构造帧，待实测，排除共享 3817 | 未启用 | [协议](brands/gwolves.md) |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | `0xA0` 设备信息 TLV | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | DELUX | M900 Pro | `1D57:FA65` | 被动 `0x000A` | 贡献者真机 | 关 | [delux.md](brands/delux.md) |
 | 索尼 SONY | DualSense（蓝牙） | `054C:0CE6` | 蓝牙 HID `0x31` | 贡献者真机 | 开 | [dualsense.md](devices/dualsense.md) |
@@ -95,16 +103,20 @@
 | 阿斯盾 AUSDOM | G04 Ultra 有线、Pro / AIR 接收器及有线 | `363C:FF9C / FF9B / FF9A / FF93 / FF92` | 只接收 | 已适配、待验证 | 关 | [ausdom.md](brands/ausdom.md) |
 | 蝰蛇 K-snake | X11 | `A8A5:2255` | Gmouse 单次查询 | 贡献者真机，电量与充电 | 关 | [ksnake.md](brands/ksnake.md) |
 | 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | 只接收 VK99Pro Wireless Receiver 推送 | 贡献者真机，充电未知 | 关 | [valkyrie.md](brands/valkyrie.md) |
+| 高斯 GANSS | GS3075T | `0C45:FEFE` | SONiX AA 10 18 | 外部真机，项目待验 | 关 | [协议](brands/ganss.md) §9 |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | 33 字节查询帧 | 贡献者真机，充电未知 | 关 | [ganss.md](brands/ganss.md) §8 |
 | 高斯 GANSS | GS3104T-Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
 | CHERRY | PIXIU75 | `046A:01E4` / `01E2` | 64 字节块 `0x1A` | 贡献者真机 | 关 | [cherry.md](brands/cherry.md) §1.5 |
 | 派世 Pulsar | X2 V2 | `3554:F508` | 17 字节 STATUS/POWER | 贡献者真机 | 关 | [pulsar.md](brands/pulsar.md) |
 | 寸渊影弑 Darkrim | SHADOW | `3654:6901` | `0x11/0x01` + GetBasicInfo | 贡献者真机 | 关 | [darkrim.md](brands/darkrim.md) §1.3 |
+| 盖世小鸡 GameSir | Super Nova | `3537:103E` | FFA0 厂商接口 | 仅离线，充电哨兵无电量 | 未启用 | [协议](brands/gamesir.md) |
+| 盖世小鸡 GameSir | 启明星 2 接收器 | `3537:1098` | MI_02、FF7A 设备信息百分比 | 仅离线，外部实现，本项目待验 | 未启用 | [gamesir.md](brands/gamesir.md) §2 |
 | 盖世小鸡 GameSir | G7 Pro CE | `3537:10B9` / `3537:0575` | 心跳 `0F F2 00` + 0x12 状态流 | 贡献者真机 | 关 | [gamesir.md](brands/gamesir.md) §1 |
 | 前行者 EWEADN | X87 键盘 | `0C45:FEFE` | 33 字节查询帧 | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.1 |
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |
 | 凌豹 Lingbao | K98 | `3554:FA09` | 0x13 会话 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §2 |
+| VGN | F1 MOBA 有线 / Dragonfly 4K 接收器 | `3554:F506` / `3554:F505` | 17 字节电量及充电位 | 贡献者读数，本项目切换待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN | F1 Pro | `3554:F503` | 17 字节电量查询 | 贡献者真机，充电切换待验 | 关 | [vgn.md](brands/vgn.md) §6 |
 | VGN / VXE | 蜻蜓 3 Pro（Dragonfly 3 Pro） | `391D:1A03` / `391D:1003` | 永嘉信 yjx，仅被动监听 | 已实现，待真机验证；[反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKX47T) 无原始帧 | 关 | [vgn.md](brands/vgn.md) §7 |
 | VGN | 蜻蜓 3 Ultra | `391D:1A25 / 1028` | F7 / 8A | 外部证据，本项目待验 | 关 | [vgn.md](brands/vgn.md) §6 |
@@ -121,7 +133,7 @@
 | ATK / VXE | VXE R1SE+ | `3554:F58E` | 17 字节电量查询 | 贡献者真机，仅接收器 | 关 | [atk.md](brands/atk.md) §12 |
 | ATK / VXE | VXE R1 星闪（Nearlink） | `373B:10C9` 接收器 / `373B:10C7` 有线 | `FF02` 17 字节 | 本机已验证无线电量、有线充电及拔线后重扫；[反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKQ7A6) | 关 | [atk.md](brands/atk.md) §9 |
 | ATK | F1 Pro Max | `373B:101B` / `101A`（本体 `1015`） | `FF02` 17 字节 | 本机已验证 | 关 | [atk.md](brands/atk.md) §2 |
-| ATK | F1 Ultimate 2.0 | `373B:11D9` / `11E4` | `FF02` 17 字节 | 贡献者真机 | 关 | [atk.md](brands/atk.md) §4.3 |
+| ATK | 8K 通用接收器 / F1 Ultimate 2.0 本体（独立） | `373B:11D9` / `373B:11E4` | `FF02` 17 字节 | 贡献者真机 | 关 | [atk.md](brands/atk.md) §4.3 |
 | ATK | F1 V3 ULTIMATE+ | `373B:1303`（本体 `12A9`） | `FF02` 17 字节 | 贡献者真机（上游真机，维护者未复测） | 关 | [atk.md](brands/atk.md) §4 |
 | ATK | A9 Air 大师版+ | `373B:1278`（本体 `1293`） | `FF02` 17 字节 | 贡献者真机（充电读数虚高约 15pp） | 关 | [atk.md](brands/atk.md) §2.2 |
 | ATK | A9 Ultra Max 2.0 | `373B:11FE` | `FF02` 17 字节 | 仅实现待验 | 关 | [atk.md](brands/atk.md) §10 |
@@ -232,8 +244,16 @@
 
 | 设备 | 反馈身份 | 当前结论与下一步 |
 |---|---|---|
-| [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | 采集的是游戏控制器接口，19,600 帧内容相同。需确认是否另有[厂商接口](brands/gamesir.md)，不能套用 G7 Pro CE 结论 |
+| [飞智 APEX4](https://github.com/evren-oct/vigil-watt/issues/135) | 未确认 | ZIP 仅含雷柏，需飞智厂商接口及带充电切换的采集 |
+| [盖世小鸡 启明星2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) | `3537:1098` | IG_00 游戏接口不适用，另见 [MI_02 厂商接口](brands/gamesir.md)，有线及充电待证 |
+| [前行者 A5 Pro](https://github.com/evren-oct/vigil-watt/issues/110) | `258A:0136` | [只有 DPI 事件](brands/eweadn.md)，需官方软件读取电量的请求和应答 |
+| [西伯利亚 X7 Ultra Max](https://github.com/evren-oct/vigil-watt/issues/94) | `36F9:AA20` | MI_03，FF0A:0001，29 帧中出现 00 55 12 和 00 55 14，需两个已知电量下的同类帧及插拔时间，不能以零填充判离线 |
+| [IQUNIX Q101](https://github.com/evren-oct/vigil-watt/issues/87) | `369B:0184` | FFA0:0002，25 帧。A1 50 帧参考 36% 时偏移 7/8 为 37/36，另见偏移 8 为 BC。需第二电量点及充电对照，见 CR-134 |
 | [华为 FreeBuds SE 2](https://gitee.com/YGWG-LX/vigil-watt/issues/IKTOIU) | 蓝牙 RFCOMM / SPP | 已有方案，示例为构造数据。未接入专用协议，需左右耳及充电盒真实响应和同步读数 |
+
+### 御斧 R87
+
+[实机反馈](https://github.com/s0ng1v/Octans/issues/142)报告 `25A7:2420`、MI_00、0001:0006、Feature 65。暂不认领、不查询。需在同一固件确认查询帧，并区分[共享接收器](protocols.md#2-共用号段的陷阱认领前必读)。
 
 ### 社区贡献的六款外设
 
@@ -244,7 +264,7 @@
 | 黑爵 AJ199 | `25A7:FA7B` / `25A7:FA7C` | 分开核实有线与接收器查询、回包 |
 | 达尔优 EK75 | `260D:0045` / `260D:0042` | 键盘 Feature 通道，不能沿用 A950 鼠标结论 |
 | 迈从 K99 | `05AC:024F` | 与狼蛛、高斯、瓦尔基里等设备共用编号，需接口和产品串；与 K99 V3 的共享接收器分开 |
-| ATK A9 Ultimate | `373B:11B6` / `373B:11D9` | 现有目录将 11D9 关联 F1 Ultimate 2.0，需核对实际配对本体 |
+| ATK A9 Ultimate | `373B:11B6` / `373B:11D9` | 11D9 只作接收器，11B6 缺电量口与应答，需核对配对本体 |
 | 雷柏 VT1 PRO MAX | `24AE:1233` / `24AE:4433` | 核实两种连接下的心跳与充电变化 |
 | LEOBOG GM3 | `258A:0138` / `258A:0136` | 核实 Feature 报告长度、ID 和读数来源 |
 

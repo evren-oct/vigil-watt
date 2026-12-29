@@ -334,8 +334,8 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 gone.Status.LastUpdated = DateTimeOffset.Now;
                 _claims.Release(path, gone.Claim);
                 Log.Info(reconcile
-                    ? $"{DisplayName} 设备已移除: {path}"
-                    : $"{DisplayName} 接口不再匹配或路由，释放旧会话: {path}");
+                    ? $"{DisplayName} 设备已移除: {PluginUtils.StableHash(path)}"
+                    : $"{DisplayName} 接口不再匹配或路由，释放旧会话: {PluginUtils.StableHash(path)}");
                 claimed.Add(gone.Status);
             }
         }
@@ -352,7 +352,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             dropped.Status.IsOnline = false;
             dropped.Status.LastUpdated = DateTimeOffset.Now;
             _claims.Release(path, dropped.Claim);
-            Log.Info($"{DisplayName} 同一设备的另一条接口已接管，释放: {path}");
+            Log.Info($"{DisplayName} 同一设备的另一条接口已接管，释放: {PluginUtils.StableHash(path)}");
             claimed.Add(dropped.Status);
         }
 
@@ -382,7 +382,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                     StopPassiveListen(blocked);
                     DisposeDeviceHandle(blocked.Handle);
                     _claims.Release(info.DevicePath, blocked.Claim);
-                    Log.Info($"{DisplayName} 设备已永久移除，释放接口: {info.DevicePath}");
+                    Log.Info($"{DisplayName} 设备已永久移除，释放接口: {PluginUtils.StableHash(info.DevicePath)}");
                 }
                 continue;
             }
@@ -408,7 +408,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                     known.Status.IsOnline = false;
                     claimed.Add(known.Status);
                     _claims.Release(info.DevicePath, known.Claim);
-                    Log.Info($"{DisplayName} 句柄已失效或设备身份变化，重新打开: {info.DevicePath}");
+                    Log.Info($"{DisplayName} 句柄已失效或设备身份变化，重新打开: {PluginUtils.StableHash(info.DevicePath)}");
                 }
                 else
                 {
@@ -480,7 +480,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
                 DisposeDeviceHandle(dev.Handle);
                 dev.Status.IsOnline = false;
                 _claims.Release(path, dev.Claim);
-                Log.Info($"{DisplayName} 设备已移除: {path}");
+                Log.Info($"{DisplayName} 设备已移除: {PluginUtils.StableHash(path)}");
                 // DeviceManager 只收返回列表；不上报则拔出后条目永远在线。
                 gone.Add(dev.Status);
             }
@@ -534,7 +534,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
         }
         catch (Exception ex)
         {
-            Log.Error($"{DisplayName} 探测异常: {info.DevicePath}", ex);
+            Log.Error($"{DisplayName} 探测异常: {PluginUtils.StableHash(info.DevicePath)}", ex);
             if (handle is not null) DisposeDeviceHandle(handle);
             return new ProbeOutcome(info, null, null, claim);
         }
@@ -594,7 +594,7 @@ public abstract class BatteryPluginBase : IBatteryPlugin
             }
             catch (Exception ex)
             {
-                Log.Warn($"{DisplayName} 设备 ID 读取失败，本轮放弃: {o.Info.DevicePath}（{ex.Message}）");
+                Log.Warn($"{DisplayName} 设备 ID 读取失败，本轮放弃: {PluginUtils.StableHash(o.Info.DevicePath)}（{ex.Message}）");
                 DisposeDeviceHandle(o.Handle!);
                 _claims.Release(o.Info.DevicePath, o.Claim);
                 _probeFailedAt[o.Info.DevicePath] = DateTimeOffset.Now;

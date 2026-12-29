@@ -18,11 +18,12 @@ public sealed class LingbaoPlugin : BatteryPluginBase
         if (IsK98Interface(info))
             return operation == ActiveOperation.IdentityQuery && r.IsOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 1));
         return IsM5ProMaxInterface(info) && operation == ActiveOperation.BatteryRead &&
-            r.IsFeature(LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery());
+            r.Length == LingbaoCodec.ReportLength && r.IsFeature(LingbaoCodec.ReportId, LingbaoCodec.BuildStatusQuery());
     }
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
-        => operation is ActiveOperation.BatteryRead or ActiveOperation.IdentityQuery;
+        => (operation == ActiveOperation.BatteryRead && IsM5ProMaxInterface(info))
+            || (operation == ActiveOperation.IdentityQuery && IsK98Interface(info));
 
     internal override IReadOnlyList<DeviceOwnershipCandidate> CreateOwnershipCandidates(
         HidDeviceInfo info)
@@ -78,13 +79,19 @@ public sealed class LingbaoPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsM5ProMaxInterface(info);
+
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => IsCandidate(current) && IsM5ProMaxInterface(opened) == IsM5ProMaxInterface(current)
+           && opened.SerialNumber == current.SerialNumber;
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => IsM5ProMaxInterface(info) || IsK98Interface(info);
 
     private static bool IsM5ProMaxInterface(HidDeviceInfo info)
         => info.VendorId == LingbaoVid && info.ProductId == M5ProMaxDonglePid
            && info.UsagePage == VendorUsagePage && info.Usage == VendorUsage
-           && info.FeatureReportLength >= LingbaoCodec.ReportLength;
+           && info.FeatureReportLength == LingbaoCodec.ReportLength;
 
     /// <summary>只认 3554:FA09 的 0x13 vendor 接口（0xFF02/0x0002，20/20）。</summary>
     private static bool IsK98Interface(HidDeviceInfo info)

@@ -114,4 +114,15 @@ public class AtkReceiverTests
         Assert.Equal(wireless, wired);
         Assert.NotEqual(wireless, Invoke<string>(plugin, "IdFor", Info(0x101B, 0xFF02, 17, 17).DevicePath));
     }
+
+    [Fact]
+    public void SharedReceiverDoesNotIdentifyAttachedMouse()
+    {
+        var plugin = new AtkPlugin();
+        var receiver = Info(0x11D9, 0xFF02, 17, 17);
+        var cable = Info(0x11E4, 0xFF02, 17, 17);
+        Assert.NotEqual(AtkRoutes.Resolve(cable)!.Group, AtkRoutes.Resolve(receiver)!.Group);
+        Assert.Equal(receiver.Product, Invoke<string>(plugin, "BuildDisplayName", receiver));
+        Assert.Null(AtkRoutes.Resolve(Info(0x11B6, 0xFF04, 17, 17)));
+    }
 }

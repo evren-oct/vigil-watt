@@ -59,17 +59,25 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// <summary>参与 15 秒快速发现：插上 dongle 后不必等满 60 秒才出现。</summary>
     public override bool SupportsDiscoveryProbe => true;
 
+    private static readonly CapabilitySet BatteryCapability = CapabilitySet.Create(
+        new Dictionary<DeviceCapability, CapabilityState> { [DeviceCapability.BatteryRead] = CapabilityState.Supported });
+
+    protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info)
+        => VgnRoutes.Resolve(info)?.Enabled == true ? BatteryCapability : CapabilitySet.Empty;
+
     public override bool IsKnownMatchCandidate(HidDeviceInfo info)
         => VgnRoutes.Resolve(info)?.Listen != null && IsCandidate(info);
 
     protected override bool IsCandidate(HidDeviceInfo info) => ProtocolFor(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
+        => opened.VendorId == current.VendorId && opened.ProductId == current.ProductId
+           && opened.SerialNumber == current.SerialNumber && opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
            && opened.Version == current.Version && ProtocolFor(opened) == ProtocolFor(current);
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
     {
+        if (operation != ActiveOperation.BatteryRead) return false;
         if (VgnRoutes.Resolve(info) is { Enabled: true } route)
         {
             var frame = VgnRoutes.Request(route);
@@ -132,18 +140,18 @@ public sealed class VgnPlugin : BatteryPluginBase
     {
         if (CanQuery(handle.Info) && !IsWritesEnabled(SettingsKey))
         {
-            Log.Once(LogLevel.Info, $"{handle.Info.DevicePath}|vgn-no-permit",
-                $"VGN: 未开启写入许可，跳过主动查询: {handle.Info.DevicePath}");
+            Log.Once(LogLevel.Info, $"{PluginUtils.StableHash(handle.Info.DevicePath)}|vgn-no-permit",
+                $"VGN: 未开启写入许可，跳过主动查询: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
-        Log.ResetOnce($"{handle.Info.DevicePath}|vgn-no-permit");
+        Log.ResetOnce($"{PluginUtils.StableHash(handle.Info.DevicePath)}|vgn-no-permit");
 
         var protocol = ProtocolFor(handle.Info);
         if (protocol is null) return null;
         var reading = QueryProtocol(handle, protocol);
         if (reading == null)
         {
-            Log.Debug($"VGN 探测无应答: {handle.Info.DevicePath}");
+            Log.Debug($"VGN 探测无应答: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
@@ -209,7 +217,7 @@ public sealed class VgnPlugin : BatteryPluginBase
         if (!handle.WriteOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel),
                 TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
         {
-            Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {handle.Info.DevicePath}");
+            Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
@@ -235,7 +243,7 @@ public sealed class VgnPlugin : BatteryPluginBase
             // 收到了却解不出来：最常见的两种是"报错回显"和"长度/首字节不对"，必须留证才排得动
             Log.Debug($"VGN y2 忽略非电量帧（{input.Length} 字节）: {Log.Hex(input)}");
         }
-        Log.Debug($"VGN y2 窗口内无任何应答: {handle.Info.DevicePath}");
+        Log.Debug($"VGN y2 窗口内无任何应答: {PluginUtils.StableHash(handle.Info.DevicePath)}");
         if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();
         return null;
     }

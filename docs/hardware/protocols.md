@@ -9,6 +9,8 @@
 
 | 品牌 | 型号 | VID:PID | 文档 | 验证备注 |
 |---|---|---|---|---|
+| 因科特 Incott | G23 | `093A:522C` | [incott.md](brands/incott.md) | 型号确认后读取 |
+| 达摩鲨 Darmoshark | Telink / Nordic | `248A:FF30/FF31`、`1915:0723/0725/0734` | [darmoshark.md](brands/darmoshark.md) | 仅离线验证配对和本体 |
 | 迈从 MCHOSE | G87 键盘 | `41E4:2001` | [mchose.md](brands/mchose.md) | 本机验证 |
 | 赛睿 SteelSeries | Aerox 3 Wireless | `1038:183A/1838` | [steelseries.md](brands/steelseries.md) | aerox3-gen1 |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | [mchose.md](brands/mchose.md) §2.4 | 本机验证（走 CZ 分块读 `cz-block`；不认 0x4D） |
@@ -47,6 +49,7 @@
 | AULA | HERO 68 Air（2.4G） | `372E:106C` + UUID `12000000000A` | [aula.md](brands/aula.md) §2 | 贡献者真机 10% 放电/充电 |
 | AKG | N9 Hybrid（接收器） | `0ECB:20D9` | [akg.md](devices/akg.md) | 贡献者真机 50%；充电状态未知 |
 | 凌豹 LINGBAO | K98 键盘（与 AULA 共用 `3554:FA09`） | `3554:FA09` | [lingbao.md](brands/lingbao.md) §2 | 贡献者真机 100% |
+| VGN | F1 MOBA 有线 / Dragonfly 4K 接收器 | `3554:F506` / `3554:F505` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
 | VGN | F1 Pro | `3554:F503` | [vgn.md](brands/vgn.md) §6 | 见支持矩阵 |
 | VGN / VXE | 蜻蜓 3 Pro（yjx 被动监听） | `391D:1A03` / `391D:1003` | [vgn.md](brands/vgn.md) §7 | 待真机验证 |
 | VGN | 蜻蜓 3 Ultra（F7 / 8A） | `391D:1A25 / 1028` | [vgn.md](brands/vgn.md) §6 | 外部证据，本项目待验 |
@@ -67,12 +70,13 @@
 | 阿斯盾 AUSDOM | G04 系列 | `363C:FF9D / FF9C / FF9B / FF9A / FF93 / FF92` | [ausdom.md](brands/ausdom.md) | 只接收 0A |
 | 蝰蛇 K-snake | X11 | `A8A5:2255` | [ksnake.md](brands/ksnake.md) | 独立开关，复用 Gmouse |
 | 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | [valkyrie.md](brands/valkyrie.md) | 只接收 20 01 00 |
+| 高斯 GANSS | GS3075T | `0C45:FEFE` | [高斯](brands/ganss.md) §9 | 实录对应的厂商集合 |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | [ganss.md](brands/ganss.md) §8 | 见支持矩阵 |
 | GANSS | GS3104T-Pro | `05AC:024F` | [ganss.md](brands/ganss.md) | 贡献者真机 |
 | CHERRY | PIXIU75（2.4G / 有线） | `046A:01E4` / `01E2` | [cherry.md](brands/cherry.md) | 贡献者真机 |
 | 派世 PULSAR | X2 V2 | `3554:F508` | [pulsar.md](brands/pulsar.md) | 贡献者真机 |
 | 寸渊影弑 DARKRIM | SHADOW | `3654:6901` | [darkrim.md](brands/darkrim.md) | 贡献者真机 |
-| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 | `3537:10B9` / `3537:0575`；启明星2 `3537:1098` | [gamesir.md](brands/gamesir.md) | G7 Pro CE 贡献者真机；启明星2 待取证 |
+| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 / Super Nova | `3537:10B9` / `3537:0575`；启明星2 `3537:1098`、Super Nova `3537:103E`（仅离线） | [gamesir.md](brands/gamesir.md) | G7 状态流、启明星 2 仅离线解析 |
 | ATK / VXE | VXE R1SE+ | `3554:F58E` | [atk.md](brands/atk.md) §12 | 见支持矩阵 |
 | ATK / VXE | VXE R1 星闪（Nearlink） | `373B:10C9` / `373B:10C7` | [atk.md](brands/atk.md) §9 | 无线、有线与拔线后重扫有实测 |
 | ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 各型号见支持矩阵 |
@@ -88,6 +92,8 @@
 | 华硕 ASUS ROG | Strix Scope II 96（Omni 接收器） | `0B05:1ACE` | [asus-rog.md](brands/asus-rog.md) | 贡献者真机 95% |
 | 前行者 EWEADN | X87 键盘 / S9 鼠标 | `0C45:FEFE` / `372E:1026` | [eweadn.md](brands/eweadn.md) | 贡献者真机 |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
+| 机械师 | L7 Arctic / L7 Mix | `248A:FF4C/FF4E` | [机械师](brands/machenike.md) | 接收器缓存过滤 |
+| 游狼 | VUK、HTX Mini 等 | `33E4` | [游狼](brands/gwolves.md) | 仅离线按 PID 分流 |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
 | 飞智 FLYDIGI | APEX6（型号 ID 150） | `37D7:2502` | [flydigi.md](brands/flydigi.md) §7 | 见支持矩阵 |
@@ -109,6 +115,7 @@
 
 ## 2. 共用号段的陷阱（认领前必读）
 
+- 御斧 R87 的 `25A7:2420` 也见于[其他键盘](https://github.com/battery-hub/battery-hub/issues/456)。[实录](https://github.com/s0ng1v/Octans/issues/142)为 FB，[后续实现](https://github.com/s0ng1v/Octans/blob/75248a1fb9c81a87fe3dc4f0b968c84eb89c3fee/engine/family_request.c#L3256)为 83 加校验。放电、充电、休眠前缀分别为 `00 01 5A 00 01 00 01`、`00 01 5F 01 01 00 01`、`00 00 55 00 00 00 00`。休眠仍保留旧电量。不能依次尝试两条命令来辨认型号。
 - `0C45:FEFE` 同时见于前行者、狼蛛和狼途。T87 必须匹配完整产品串和 MI_03，前行者排除狼途产品串。
 - `3554:F503` 和 `3554:F58E` 分别对应 VGN 与 VXE 的已登记接口，不能因某一品牌关闭而改用派世查询。
 - **`3554` 是 Compx 共用号段**：AULA F99 Pro（`FA09`）、派世 X2 V2（`F508`）、VGN 蜻蜓 F2（`FB56`/`FB57`）都在这里。

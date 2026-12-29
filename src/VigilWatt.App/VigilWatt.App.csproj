@@ -10,7 +10,7 @@
     <RootNamespace>VigilWatt.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- 版本号单一来源：正式版由打包脚本从发布 exe 的 FileVersion 读取；Beta 用 -Version 显式传 SemVer2 -->
-    <Version>1.4.1</Version>
+    <Version>1.4.2</Version>
     <Authors>evren-oct</Authors>
     <Company>evren-oct</Company>
     <Product>VigilWatt</Product>

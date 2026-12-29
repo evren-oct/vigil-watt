@@ -167,3 +167,7 @@ UUID       82 01 00 01 00 06 12 00 00 00 00 0A … 50
 | AULA_Driver_v0.9.45 | `470baf931ec7d542390c18ed9a6d61f4fd0d9cf7fcbeec93d483965784098d51` |
 
 执行 `python scripts/audit-aula.py` 做离线核验；加 `--page 下载页路径 --renderer JS路径` 重新比较来源。仅在审核快照变化后使用 `--write`。厂商覆盖脚本中 AULA 统计范围限定在 F99 MAX 软件所带键盘表，其他产品见[支持矩阵](../support-matrix.md)。
+
+### 双页事务与共享集合复核
+
+F99 MAX 首页 00 必须命中 450C0A80，再接受页 18 确认。尾页之前又收到首页时放弃本轮，禁止混用两轮电量。05AC:024F 和 0C45:FEFC/FEFE 仍需现有产品串、集合与内层条件。仅监听项不升级。#115 的 5 条 00 D1 不是 30 查询回复。[#134](https://github.com/evren-oct/vigil-watt/issues/134) 的 SC360 仍走英菲克 M3602，不增加第二个认领者。

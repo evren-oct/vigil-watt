@@ -1,0 +1,10 @@
+{
+  "g7Pids": ["10B9", "0575"],
+  "superNova": {
+    "pid": "103E", "page": 65440, "usage": 1, "input": 64, "output": 32,
+    "query": "07030A01", "report": 6, "echo": 2, "level": 13, "charging": 255
+  },
+  "pid": "1098", "collection": "mi_02", "page": 65402, "size": 65,
+  "protocol": "gamesir-nova2", "request": "00010100", "address": 1, "addressLength": 6,
+  "percent": 19, "evidence": "WWWyyy452/GamesirBatteryTray@bab189d29a7b60305ce57552067f0eeb5c713aa7"
+}

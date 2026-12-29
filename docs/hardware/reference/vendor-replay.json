@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "hub": "https://github.com/battery-hub/battery-hub/blob/b4062f7d57128b92d819fd7f989e29a7dbc31002/src/main/hid/drivers/table.js",
+    "r87": "https://github.com/s0ng1v/Octans/issues/142",
+    "yc300": "https://github.com/s0ng1v/Octans/blob/75248a1fb9c81a87fe3dc4f0b968c84eb89c3fee/engine/family_request.c#L3256",
+    "x7": "https://github.com/evren-oct/vigil-watt/issues/94",
+    "q101": "https://github.com/evren-oct/vigil-watt/issues/87",
+    "a5": "https://github.com/evren-oct/vigil-watt/issues/110"
+  },
+  "replay": [
+    {"source":"r87","model":"ROYALAXE R87","ids":["25A7:2420"],"usage":["0001:0006"],"size":65,"prefix":"0001","checks":{"4":1,"5":0,"6":1},"level":2,"charge":3,"states":{"0":"discharging","1":"charging"}},
+    {"source":"hub","model":"GANSS GS3075T","ids":["0C45:FEFE"],"usage":["FF60:0061"],"size":33,"prefix":"00551018","level":26},
+    {"source":"hub","model":"EWEADN DK87/DK68/DK75/T75","ids":["056D:C077"],"usage":["FF87:*","FF88:*"],"size":33,"prefix":"061F00","level":8,"charge":9,"states":{"1":"charging","0":"discharging"}},
+    {"source":"hub","model":"ATK A9 PRO MAX","ids":["373B:1147","373B:1148","373B:1196"],"usage":["FFA0:0002"],"size":64,"before":"0B14","online":4,"prefix":"0B13","level":18,"charge":17,"states":{"1":"charging"}},
+    {"source":"hub","model":"AULA MINI60 HE","ids":["0C45:8032"],"usage":["FF68:*"],"size":65,"prefix":"005510","checks":{"4":0,"5":0},"level":26}
+  ],
+  "reference": [
+    {"source":"x7","model":"XIBERIA X7 Ultra Max","ids":["36F9:AA20"],"observed":["005512","005514"]},
+    {"source":"q101","model":"IQUNIX Q101 mouse","ids":["369B:0184"],"observed":["A150"]},
+    {"source":"a5","model":"EWEADN A5 Pro","ids":["258A:0136"],"observed":["090A03"]},
+    {"source":"yc300","model":"ROYALAXE R87","ids":["25A7:2420"],"blocked":["FB","83"]},
+    {"source":"hub","model":"ATK X1 NearLink","ids":["373B:108C","373B:108B","373B:1179","373B:11B5","373B:1156"]},
+    {"source":"hub","model":"ATK YOGO 75 PRO","ids":["373B:11FF"]},
+    {"source":"hub","model":"ATK Duckbill ELITE","ids":["373B:1282","373B:1283"]},
+    {"source":"hub","model":"AULA A700","ids":["38A6:0001","38A6:001F"]},
+    {"source":"hub","model":"VGN V98 Pro V4","ids":["391D:2A04","391D:2A0A"]},
+    {"source":"hub","model":"VGN Dragonfly King","ids":["372E:10AC","372E:10AD","9981:6002","9981:7002"]}
+  ]
+}

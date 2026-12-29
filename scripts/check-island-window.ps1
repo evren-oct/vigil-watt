@@ -8,7 +8,8 @@ using System;
 using System.Runtime.InteropServices;
 public static class IslandProbe {
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
-    public static extern IntPtr FindWindow(string cls, string name);
+    private static extern IntPtr FindWindow(string cls, string name);
+    public static IntPtr Island() { return FindWindow(null, "VigilWatt Island"); }
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
@@ -43,7 +44,12 @@ $app = Start-Process -FilePath $exe.Path -PassThru
 try {
     for ($i = 0; $i -lt 60; $i++) {
         if ($app.HasExited) { throw "App exit code $($app.ExitCode)" }
-        $handle = [IslandProbe]::FindWindow($null, 'VigilWatt Island')
+        $handle = [IslandProbe]::Island()
+        if ($handle -eq [IntPtr]::Zero) {
+            $trace = Get-ChildItem $env:VIGILWATT_DATA_DIR -Recurse -Filter '*.log' |
+                Select-String 'Island HWND=(\d+)' | Select-Object -Last 1
+            if ($trace) { $handle = [IntPtr]([long]$trace.Matches[0].Groups[1].Value) }
+        }
         if ([IslandProbe]::IsWindowVisible($handle)) { break }
         Start-Sleep -Milliseconds 500
     }
@@ -65,6 +71,6 @@ try {
 } finally {
     if (!$app.HasExited) { Stop-Process -Id $app.Id }
     Get-ChildItem $env:VIGILWATT_DATA_DIR -Recurse -Filter '*.log' |
-        Select-String '灵动岛显示失败|XAML 未处理异常|启动失败|UnhandledException' -Context 0,4 |
+        Select-String 'Island HWND|灵动岛|XAML 未处理异常|启动失败|UnhandledException|\[ERROR\]' -Context 0,4 |
         ForEach-Object { Write-Host $_.ToString() }
 }

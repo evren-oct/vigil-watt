@@ -181,7 +181,11 @@ public sealed partial class IslandWindow : Window
         _shown = true;
         if (_overlay == Overlay.Low) Dismiss();
         else Draw(false);
-        if (!_closed) AppWindow.Show(false);
+        if (_closed) return;
+        AppWindow.Show(false);
+#if DEBUG
+        Log.Info($"Island HWND={Handle.ToInt64()} visible={AppWindow.IsVisible} size={AppWindow.Size.Width}x{AppWindow.Size.Height}");
+#endif
     }
 
     internal void Suspend()

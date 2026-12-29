@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using VigilWatt.Core.Hid;
+using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
@@ -10,7 +11,7 @@ namespace VigilWatt.Core.Plugins.TurtleBeach;
 /// 2026/10/25 03:30:00 xliu
 /// 接收器（10F5:2275）厂商集合 0xFF13/0x0001（62 字节，出 ID 6 / 入 ID 7）：
 /// 无中断输出端点、应答只走 GET_REPORT 控制传输（中断管道真机实测永远静默），
-/// 故读写用 <see cref="HidDeviceHandle.WriteOutputViaControl"/> / <see cref="HidDeviceHandle.ReadInputViaControl"/>。
+/// 读写走控制传输（<c>SendOutputReport</c> / <c>GetInputReport</c>，经 ActiveOperation 授权）。
 /// 协议细节与真机验证见 docs/hardware/turtlebeach.md。
 /// </summary>
 public sealed class TurtleBeachPlugin : BatteryPluginBase
@@ -81,7 +82,7 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
 
         ushort counter = _counter;
         _counter = (ushort)(_counter == ushort.MaxValue ? 1 : _counter + 1);
-        if (!handle.WriteOutputViaControl(TurtleBeachCodec.BuildSgsi(counter)))
+        if (!handle.SendOutputReport(TurtleBeachCodec.BuildSgsi(counter), ActiveOperation.DiscoveryProbe))
         {
             Log.Warn("乌龟海岸 SGSI 写入失败（SET_REPORT）");
             return null;
@@ -95,7 +96,7 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
         var window = TimeSpan.FromMilliseconds(1200);
         while (elapsed.Elapsed < window)
         {
-            var report = await Task.Run(() => handle.ReadInputViaControl(TurtleBeachCodec.InReportId))
+            var report = await Task.Run(() => handle.GetInputReport(TurtleBeachCodec.InReportId, ActiveOperation.BatteryRead))
                 .ConfigureAwait(false);
             if (report == null) break;
             if (last != null && report.AsSpan().SequenceEqual(last)) continue;

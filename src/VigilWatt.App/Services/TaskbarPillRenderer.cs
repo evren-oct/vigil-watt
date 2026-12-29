@@ -101,6 +101,7 @@ public static class TaskbarPillRenderer
     /// </summary>
     public static Gdi.Bitmap RenderVertical(
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
+        IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
         Skin skin, int widthPx, float scale,
         out int heightPx, out IReadOnlyList<HitChip> hits)
@@ -139,7 +140,7 @@ public static class TaskbarPillRenderer
             {
                 foreach (var d in devices)
                 {
-                    DrawChipVertical(g, d, skin, widthPx, y, tileH, scale, percentFont, sf);
+                    DrawChipVertical(g, d, iconKeys[d.Id], skin, widthPx, y, tileH, scale, percentFont, sf);
                     hitsList.Add(BuildVerticalHit(d, remainingTimeEstimates, y, tileH));
                     y += tileH;
                 }
@@ -162,7 +163,7 @@ public static class TaskbarPillRenderer
 
     /// <summary>竖排单格：图标居中在上（充电时右下角叠闪电），百分比居中在下。</summary>
     private static void DrawChipVertical(
-        Gdi.Graphics g, DeviceStatus d, Skin skin, int widthPx, int y, int tileH, float scale,
+        Gdi.Graphics g, DeviceStatus d, ResolvedDeviceIcon icon, Skin skin, int widthPx, int y, int tileH, float scale,
         Gdi.Font percentFont, Gdi.StringFormat sf)
     {
         var charging = DeviceStatusFormatter.IsCharging(d.Charging);
@@ -170,8 +171,11 @@ public static class TaskbarPillRenderer
 
         float iconBox = (float)(IconBox * scale);
         float iconX = (widthPx - iconBox) / 2f;
-        DeviceIconFactory.DrawGlyph(g, d.Kind, skin.IconStroke,
-            new Gdi.RectangleF(iconX, y + (float)(VIconTextGap * scale), iconBox, iconBox), scale);
+        var iconBoxRect = new Gdi.RectangleF(iconX, y + (float)(VIconTextGap * scale), iconBox, iconBox);
+        if (icon.IsCustom)
+            App.Services.DeviceIcons.DrawGlyph(g, icon, state, iconBoxRect);
+        else
+            DeviceIconFactory.DrawGlyph(g, icon.BuiltInKey, skin.IconStroke, iconBoxRect);
         if (charging)
         {
             // 闪电叠在图标右下角，尺寸略缩避免出格

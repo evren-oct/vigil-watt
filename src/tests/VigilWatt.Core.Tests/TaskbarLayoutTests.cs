@@ -271,7 +271,6 @@ public class TaskbarLayoutTests
         Assert.Equal(-1, TaskbarLayout.HitTestV(regions, 3));
         Assert.Equal(-1, TaskbarLayout.HitTestV(regions, 38 + 34 + 34));  // 三格终点之外
     }
- (任务栏贴片：竖向任务栏竖排布局（子窗口模式，不再被裁剪）)
 }
 
 /// <summary>任务栏贴片的两个设置项收敛（T10–T12）：手改坏了的 settings.json 不能把界面带崩。</summary>

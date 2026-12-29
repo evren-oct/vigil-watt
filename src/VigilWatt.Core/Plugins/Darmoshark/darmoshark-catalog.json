@@ -1,5 +1,9 @@
 {
   "Protocol": "darmoshark-telink-feature51", "Model": "M3",
+  "ShortReport": {
+    "Size": 21, "ModeOffset": 10, "ModeMask": 15, "RadioLinked": 9,
+    "Mice": {"8A2410FF":"N3","8A2412FF":"M3","8A2418FF":"M3S"}
+  },
   "Telink": { "FF30": "8A2412FF", "FF31": "8A2418FF" },
   "Nordic": {
     "Vendor": 6421, "Page": 65290, "Usage": 1, "Report": 0, "Length": 65,

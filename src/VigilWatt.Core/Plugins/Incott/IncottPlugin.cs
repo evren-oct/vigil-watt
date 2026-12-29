@@ -17,7 +17,7 @@ public sealed class IncottPlugin : BatteryPluginBase
         internal bool Verified => BatteryRead == "supported" && !string.IsNullOrWhiteSpace(Evidence);
     }
 
-    private sealed record Spec(bool IdentityQuery, Model[] Models, ushort Vid, ushort Pid, ushort Page,
+    private sealed record Spec(bool IdentityQuery, int GuardOffset, byte Guard, Model[] Models, ushort Vid, ushort Pid, ushort Page,
         ushort Usage, string Collection, string Maker, string Product, int Input, int Output,
         int Feature, byte Report, string Identity, string Battery, int Echo, int ModelOffset,
         int OnlineOffset, byte OnlineCode, int LevelOffset, byte LevelMask);
@@ -37,7 +37,7 @@ public sealed class IncottPlugin : BatteryPluginBase
                 (m.AllowBatteryQuery && !m.Verified)) ||
             spec.Feature < 2 || Convert.FromHexString(spec.Identity).Length != spec.Feature - 1 ||
             Convert.FromHexString(spec.Battery).Length != spec.Feature - 1 || Convert.FromHexString(spec.Identity)[0] == Convert.FromHexString(spec.Battery)[0] ||
-            new[] { spec.Echo, spec.ModelOffset, spec.OnlineOffset, spec.LevelOffset }.Any(i => i <= 0 || i >= spec.Feature))
+            new[] { spec.Echo, spec.GuardOffset, spec.ModelOffset, spec.OnlineOffset, spec.LevelOffset }.Any(i => i <= 0 || i >= spec.Feature))
             throw new InvalidDataException("Invalid Incott report");
         return spec;
     }
@@ -155,7 +155,7 @@ public sealed class IncottPlugin : BatteryPluginBase
         var reply = Exchange(Identity);
         if (reply == null) return null;
         var model = S.Models.SingleOrDefault(m => m.Code == reply[S.ModelOffset]);
-        if (model == null || !model.Verified || !model.AllowBatteryQuery ||
+        if (reply[S.GuardOffset] != S.Guard || model == null || !model.Verified || !model.AllowBatteryQuery ||
             (previous != null && previous.Code != model.Code))
         {
             // 单次异常不判离线，释放本体并重新探测。

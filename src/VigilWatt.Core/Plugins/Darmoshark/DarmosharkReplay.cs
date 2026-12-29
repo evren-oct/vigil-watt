@@ -13,7 +13,11 @@ internal static class DarmosharkReplay
     private sealed record Spec(string Protocol, string Model, ushort Vid, ushort Pid, ushort Page,
         ushort Usage, string Collection, string Maker, string Product, int Input, int Output,
         int Feature, byte OutputId, byte Report, string Bond, string Battery, int Echo, string Disconnected,
-        Dictionary<string, string> Telink, NordicSpec Nordic, int BondOffset, int PairedOffset, int IdentityOffset, int ReadyOffset, byte Ready, int LevelOffset);
+        Dictionary<string, string> Telink, NordicSpec Nordic, TelinkSpec ShortReport,
+        int BondOffset, int PairedOffset, int IdentityOffset, int ReadyOffset, byte Ready, int LevelOffset);
+
+    private sealed record TelinkSpec(int Size, int ModeOffset, byte ModeMask, byte RadioLinked,
+        Dictionary<string, string> Mice);
 
     private sealed record NordicSpec(ushort Vendor, ushort Page, ushort Usage, byte Report, int Length,
         byte Sum, int Level, string Request, Dictionary<string, Dictionary<string, string>> Receivers);
@@ -31,9 +35,12 @@ internal static class DarmosharkReplay
             n.Receivers.Values.Any(routes => routes.Count == 0 || routes.Keys.Any(key =>
                 Convert.FromHexString(key).Length != size || key == n.Request)))
             throw new InvalidDataException("Invalid Darmoshark routes");
-        if (size == 0 || data.Bond == data.Battery ||
-            new[] { data.Echo, data.PairedOffset, data.ReadyOffset, data.LevelOffset }.Any(i => i <= 0 || i >= data.Feature)
-            || new[] { data.BondOffset, data.IdentityOffset }.Any(i => i <= 0 || i + size > data.Feature))
+        var shortReport = data.ShortReport;
+        if (shortReport.Size > data.Feature || shortReport.ModeOffset <= 0 ||
+            shortReport.ModeOffset >= shortReport.Size || shortReport.Mice.Keys.Any(k => Convert.FromHexString(k).Length != size) ||
+            data.Bond == data.Battery ||
+            new[] { data.Echo, data.PairedOffset, data.ReadyOffset, data.LevelOffset }.Any(i => i <= 0 || i >= shortReport.Size)
+            || new[] { data.BondOffset, data.IdentityOffset }.Any(i => i <= 0 || i + size > shortReport.Size))
             throw new InvalidDataException("Invalid Telink replay");
         return data;
     }
@@ -41,6 +48,21 @@ internal static class DarmosharkReplay
     private static readonly Spec S = Load();
     private static readonly byte[] Bond = Convert.FromHexString(S.Bond);
     private static readonly byte[] Battery = Convert.FromHexString(S.Battery);
+
+    // 21 字节单槽录制要求本轮配对和本体完全一致，不把接口上限当作传输长度。
+    internal static (string Model, int Percent)? ParseTelink(ushort receiver, ReadOnlySpan<byte> bond,
+        ReadOnlySpan<byte> status)
+    {
+        var t = S.ShortReport;
+        if (!S.Telink.ContainsKey(receiver.ToString("X4")) || bond.Length != t.Size || status.Length != t.Size ||
+            bond[0] != S.Report || status[0] != S.Report || bond[S.Echo] != Bond[0] || status[S.Echo] != Battery[0] ||
+            bond[S.PairedOffset] != S.Ready || status[S.ReadyOffset] != S.Ready ||
+            (status[t.ModeOffset] & t.ModeMask) != t.RadioLinked || status[S.LevelOffset] is 0 or > 100)
+            return null;
+        var signature = bond.Slice(S.BondOffset, sizeof(ushort) * 2);
+        return status[S.IdentityOffset..].StartsWith(signature) &&
+            t.Mice.TryGetValue(Convert.ToHexString(signature), out var model) ? (model, status[S.LevelOffset]) : null;
+    }
 
     // 只处理含报告 ID 的接收器录制帧，有线回复不具备同一尾校验。
     internal static (string Model, int Percent)? ParseNordic(ushort vid, ushort pid, ushort page,

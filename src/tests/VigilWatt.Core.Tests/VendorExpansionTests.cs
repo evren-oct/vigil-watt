@@ -137,4 +137,99 @@ public sealed class VendorExpansionTests
         Assert.True(VigilWatt.Core.Plugins.Vgn.VgnRoutes.MatchesPath(row, "HID#VID_3554&PID_F505&MI_01&COL05#test"));
         Assert.False(VigilWatt.Core.Plugins.Vgn.VgnRoutes.MatchesPath(row, "HID#VID_3554&PID_F505&BTH&MI_01&COL05#test"));
     }
+
+    [Fact]
+    public void SonixIsExclusiveAndCommandSpecific()
+    {
+        static HidDeviceInfo Info(string product = "GS3075T 2.4G", string collection = "MI_03") => new()
+        {
+            DevicePath = $@"\\?\hid#vid_0c45&pid_fefe&{collection}#test", VendorId = 0x0C45,
+            ProductId = 0xFEFE, Product = product, UsagePage = 0xFF60, Usage = 97,
+            InputReportLength = 33, OutputReportLength = 33, OutputReportId = 0
+        };
+        var plugin = new GanssPlugin();
+        var op = ActiveOperation.BatteryRead;
+        var request = new HidRequest(HidTransfer.Output, 0, 33, Convert.FromHexString("00AA1018".PadRight(66, '0')));
+        Assert.False(new VigilWatt.Core.Settings.AppSettings().PluginEnabled["Ganss"]);
+        Assert.True(plugin.AllowsRequest(Info(), op, request));
+        Assert.Empty(new EweadnPlugin().GetOwnershipCandidates(Info()));
+        Assert.Empty(new AulaPlugin().GetOwnershipCandidates(Info()));
+        Assert.False(plugin.AllowsRequest(Info(), ActiveOperation.IdentityQuery, request));
+        Assert.False(plugin.AllowsRequest(Info(), op, request with { Data = GanssCodec.CreateQuery() }));
+        Assert.False(plugin.AllowsRequest(Info(collection: "MI_04"), op, request));
+        Assert.False(plugin.AllowsRequest(Info("2.4G Dongle"), op, request));
+        Assert.False(plugin.AllowsRequest(Info("GS3075T 2.4G clone"), op, request));
+    }
+
+    [Theory]
+    [InlineData(99, 0, ChargingState.Discharging)]
+    [InlineData(100, 1, ChargingState.Full)]
+    [InlineData(80, 1, ChargingState.Unknown)]
+    [InlineData(80, 2, ChargingState.Charging)]
+    [InlineData(80, 9, ChargingState.Unknown)]
+    public void SonixLevels(byte level, byte state, ChargingState expected)
+    {
+        var frame = Convert.FromHexString("0055101800000000004000000C".PadRight(66, '0'));
+        frame[26] = level;
+        frame[27] = state;
+        Assert.Equal(((int)level, expected), GanssSonix.Decode(frame)!.Value);
+        Assert.Null(GanssSonix.Decode(frame[..^1]));
+        Assert.Null(GanssSonix.Decode(GanssSonix.Query()));
+        frame[26] = 101;
+        Assert.Null(GanssSonix.Decode(frame));
+        frame[26] = 0;
+        Assert.Null(GanssSonix.Decode(frame));
+    }
+
+    [Theory]
+    [InlineData("098F00020100F00000")]
+    [InlineData("098F010E0100F00000")]
+    [InlineData("098F01120100F00000")]
+    public void GuardAndCandidateCodesDoNotAuthorizeBattery(string reply)
+    {
+        int sends = 0;
+        Assert.Null(VigilWatt.Core.Plugins.Incott.IncottPlugin.Read(_ => ++sends == 1,
+            () => Convert.FromHexString(reply), _ => { }));
+        Assert.Equal(1, sends);
+    }
+
+    [Theory]
+    [InlineData("10", "N3")]
+    [InlineData("12", "M3")]
+    [InlineData("18", "M3S")]
+    [InlineData("19", null)]
+    public void ShortTelinkRequiresBothIdsAndLink(string pid, string? name)
+    {
+        var bond = Convert.FromHexString($"5103008A24{pid}FF01".PadRight(42, '0'));
+        var state = Convert.FromHexString($"510601008A24{pid}FF00000949".PadRight(42, '0'));
+        Assert.Equal(name, DarmosharkReplay.ParseTelink(0xFF30, bond, state)?.Model);
+        Assert.Null(DarmosharkReplay.ParseTelink(0xFF30, bond, state[..^1]));
+        state[10] = 1;
+        Assert.Null(DarmosharkReplay.ParseTelink(0xFF30, bond, state));
+        state[10] = 9;
+        bond[5] ^= 1;
+        Assert.Null(DarmosharkReplay.ParseTelink(0xFF30, bond, state));
+    }
+
+    [Fact]
+    public void SharedReceiverReadCannotIdentifyMouse()
+    {
+        var frame = Convert.FromHexString("08040000000250000FAD0000000000003B");
+        Assert.Equal(80, GWolvesReplay.ParseReceiver(0x33E4, 0x3854, 0xFF02, 2, frame));
+        Assert.Null(GWolvesReplay.ParseReceiver(0x33E4, 0x3817, 0xFF02, 2, frame));
+        frame[6]++;
+        Assert.Null(GWolvesReplay.ParseReceiver(0x33E4, 0x3854, 0xFF02, 2, frame));
+        Assert.Equal(GWolvesReplay.Request(0x3917), GWolvesReplay.Request(0x3517));
+        Assert.Equal(GWolvesReplay.Request(0x3908), GWolvesReplay.Request(0x3508));
+    }
+
+    [Fact]
+    public async Task SonixSkipsBusyOrClosedInput()
+    {
+        var info = new HidDeviceInfo { DevicePath = "fake", InputReportLength = 33 };
+        using var busy = new HidDeviceHandle(info, new MemoryStream(new byte[33 * 8]));
+        using var closed = new HidDeviceHandle(info, new MemoryStream());
+        Assert.False(await GanssSonix.WaitForQuietAsync(busy));
+        Assert.False(await GanssSonix.WaitForQuietAsync(closed));
+    }
 }

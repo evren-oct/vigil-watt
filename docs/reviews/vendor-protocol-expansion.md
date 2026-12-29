@@ -20,3 +20,7 @@
 ## 第四阶段
 
 第三阶段提交 886bef6。VGN 验证实际路径全部标记和被动回退规则。ATK 控制路径核对 ID 与长度。狼蛛 HERO 68 Air 逐片和 ACK 沿用本轮操作类型，等待结束复查时限与授权。公共 IsOutput 同时检查 ID、声明长度及实际字节，GetFeature 拒绝额外载荷。两次 2593、2594 通过，失败及跳过同基线。下一步为候选证据、回放与独立复查。
+
+## 第五阶段与跨阶段补证
+
+第四阶段提交 e43cfd5。复查外部实录后新增 GS3075T 运行路由和 23 款游狼 Feature 录制目录。新增独立的 21 字节 Telink 与共享 3854 回放。见[高斯](../hardware/brands/ganss.md)、[游狼](../hardware/brands/gwolves.md)、[达摩鲨](../hardware/brands/darmoshark.md)。候选工具与生产目录隔离。最终 2609 通过、2 失败、1 跳过。待补汇总及验收说明。

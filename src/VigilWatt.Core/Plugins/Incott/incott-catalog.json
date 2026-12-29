@@ -1,6 +1,13 @@
 {
   "IdentityQuery": true,
+  "GuardOffset": 2, "Guard": 1,
   "Models": [
+    { "Code": 1, "Name": "Ghero", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
+    { "Code": 3, "Name": "G24", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
+    { "Code": 6, "Name": "Zero 29", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
+    { "Code": 8, "Name": "G23V2", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
+    { "Code": 14, "Name": "G23V2", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
+    { "Code": 9, "Name": "Zero 39", "Protocol": "incott-push09", "BatteryRead": "unverified", "AllowBatteryQuery": false, "Evidence": "OpenMouse-Project/mouse-protocol@fbb6b751:src/incott/index.ts" },
     { "Code": 2, "Name": "G23", "Protocol": "incott-g23-feature09",
       "BatteryRead": "supported", "AllowBatteryQuery": true,
       "Evidence": "vigil-watt#127:incott-g23-submission.zip/frames.json" }

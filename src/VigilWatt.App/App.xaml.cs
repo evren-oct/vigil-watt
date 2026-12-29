@@ -42,15 +42,19 @@ public sealed class AppServices : IDisposable
             // 设备状态变化时刷新托盘图标/提示。以前只在启动时渲染一次，而启动那会儿设备还没扫出来，
             // 于是托盘永远显示"暂无在线设备"。两个事件都要订：DeviceUpdated 覆盖电量/在线变化，
             // DevicesChanged 覆盖设备增删。
-        Manager.DeviceUpdated += _ => tray.RequestUpdate();
+        Manager.DeviceUpdated += OnDeviceUpdated;
         Manager.DevicesChanged += tray.RequestUpdate;
     }
+
+    private void OnDeviceUpdated(VigilWatt.Core.Models.DeviceStatus _) => Tray.RequestUpdate();
 
     public void Dispose()
     {
         // 幂等：退出路径（TrayService.Exit）与任何未来的显式释放都可能重复调用
         if (_disposed) return;
         _disposed = true;
+        Manager.DeviceUpdated -= OnDeviceUpdated;
+        if (Tray != null) Manager.DevicesChanged -= Tray.RequestUpdate;
         try { Island?.Dispose(); } catch (Exception ex) { Log.Warn($"灵动岛退出失败：{ex.Message}"); }
         // 逐个兜底：释放 HID 句柄 / Timer / SQLite 连接。任一项失败不能连累其余（CR-07）。
         try { Telemetry.Dispose(); } catch (Exception ex) { Log.Warn(ex.Message); }
@@ -191,12 +195,13 @@ public partial class App : Application
 
         Log.Info($"启动 VigilWatt，参数: {args.Arguments}");
         Log.Info("进程身份: " + ProcessIdentity.Describe());
-        Services.Manager.Start();
+
 
         Services.MainWindow = new MainWindow();
 
         Services.AttachTray(new TrayService(Services));
         Services.Tray.Initialize();
+        Services.Manager.Start();
 
         Services.MainWindow.Activate();
         if (Services.Settings.StartMinimized)

@@ -23,3 +23,9 @@ jobs:
       - run: python scripts/check-test-architecture.py
       - run: python scripts/check-doc-links.py
       - run: python scripts/check-doc-health.py
+      - name: Native Island smoke
+        timeout-minutes: 3
+        shell: powershell
+        run: |
+          $script = Get-Content scripts/check-island-window.ps1 -Encoding UTF8 -Raw
+          & ([scriptblock]::Create($script))

@@ -46,6 +46,7 @@ public sealed partial class IslandWindow : Window
     {
         _owner = owner;
         Handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        AppWindow.Title = "VigilWatt Island";
         AppWindow.IsShownInSwitchers = false;
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
@@ -55,6 +56,13 @@ public sealed partial class IslandWindow : Window
         }
         TransparentWindowSurface.Apply(this);
         SetKeyboard(false);
+        Shell.SizeChanged += (_, e) =>
+        {
+            if (!_closed && _shown && e.NewSize.Width > 0 &&
+                (Math.Abs(e.NewSize.Width * Options.Scale / 100 - Zoom.Width) > 0.5 ||
+                 Math.Abs(e.NewSize.Height * Options.Scale / 100 - Zoom.Height) > 0.5))
+                DispatcherQueue.TryEnqueue(() => { if (!_closed && _shown) Reflow(); });
+        };
         Root.RequestedTheme = (ElementTheme)Options.Theme;
         _hover = DispatcherQueue.CreateTimer();
         _hover.IsRepeating = false;
@@ -172,8 +180,9 @@ public sealed partial class IslandWindow : Window
     internal void Present()
     {
         _shown = true;
-        Draw(false);
-        AppWindow.Show(false);
+        if (_overlay == Overlay.Low) Dismiss();
+        else Draw(false);
+        if (!_closed) AppWindow.Show(false);
     }
 
     internal void Suspend()
@@ -184,7 +193,12 @@ public sealed partial class IslandWindow : Window
         _expire.Stop();
         _inside = false;
         if (_keyboard) SetKeyboard(false);
-        if (Compact) Dismiss();
+        if (_overlay == Overlay.Update && Compact)
+        {
+            _overlay = Overlay.None;
+            _owner.Updates.Defer();
+        }
+        else if (Compact) Dismiss();
         AppWindow.Hide();
     }
 
@@ -277,14 +291,14 @@ public sealed partial class IslandWindow : Window
         if (_overlay == Overlay.Update) _owner.Updates.Defer();
         _low = low.Concat(_low).DistinctBy(d => d.Id).OrderBy(d => d.BatteryPercent).ToArray();
         Show(Overlay.Low);
-        return true;
+        return !_closed;
     }
 
     internal bool ShowUpdate()
     {
         if (_overlay == Overlay.Low) { _owner.Updates.Defer(); return true; }
         Show(Overlay.Update);
-        return true;
+        return !_closed;
     }
 
     private void Show(Overlay overlay)

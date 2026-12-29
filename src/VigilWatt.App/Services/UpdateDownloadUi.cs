@@ -18,7 +18,7 @@ internal static class UpdateDownloadUi
     public static event Action<bool, int, string>? ProgressChanged;
 
     /// <summary>弹进度框、下载、成功则 ApplyAndRestart（进程会退出）；失败抛异常。</summary>
-    public static async Task DownloadAndApplyAsync(UpdateService svc, UpdateInfo info, XamlRoot xamlRoot)
+    public static async Task DownloadAndApplyAsync(UpdateService svc, UpdateInfo info, XamlRoot? xamlRoot)
     {
         var version = info.TargetFullRelease.Version.ToString();
         var dispatcher = DispatcherQueue.GetForCurrentThread()
@@ -54,10 +54,8 @@ internal static class UpdateDownloadUi
 
         Publish(true, 0, $"正在下载版本 {version}…");
         App.UpdateStatusMessage = $"正在下载版本 {version}…";
-        try { App.Services.Tray.ShowUpdateDownloading(version); }
-        catch (Exception ex) { Log.Warn($"下载开始托盘提示失败: {ex.Message}"); }
 
-        var showTask = dialog.ShowAsync().AsTask();
+        Task showTask = xamlRoot == null ? Task.CompletedTask : dialog.ShowAsync().AsTask();
         var sw = Stopwatch.StartNew();
         var lastUiMs = -1L;
         var lastLogBucket = -1;
@@ -103,7 +101,7 @@ internal static class UpdateDownloadUi
                 dispatcher.TryEnqueue(() =>
                 {
                     // 队列乱序时拒绝把条往回调退
-                    if (!bar.IsIndeterminate && displayCopy < bar.Value) return;
+                    if (allowClose || (!bar.IsIndeterminate && displayCopy < bar.Value)) return;
                     bar.IsIndeterminate = false;
                     bar.Value = Math.Clamp(displayCopy, 0, 100);
                     statusText.Text = msg;
@@ -113,14 +111,12 @@ internal static class UpdateDownloadUi
             }).ConfigureAwait(true);
 
             allowClose = true;
-            dialog.Hide();
+            if (xamlRoot != null) dialog.Hide();
             try { await showTask.ConfigureAwait(true); } catch { /* Hide 后偶发取消 */ }
 
             var done = $"版本 {version} 下载完成，正在重启应用…";
             Publish(false, 100, done);
             App.UpdateStatusMessage = done;
-            try { App.Services.Tray.ShowUpdateDownloadDone(version); }
-            catch (Exception ex) { Log.Warn($"下载完成托盘提示失败: {ex.Message}"); }
 
             Log.Info($"版本 {version} 下载完成，开始应用并重启");
             svc.ApplyAndRestart(info);
@@ -128,14 +124,12 @@ internal static class UpdateDownloadUi
         catch (Exception ex)
         {
             allowClose = true;
-            try { dialog.Hide(); } catch { /* 对话框可能已关 */ }
+            try { if (xamlRoot != null) dialog.Hide(); } catch { /* 对话框可能已关 */ }
             try { await showTask.ConfigureAwait(true); } catch { /* ignore */ }
 
             var fail = "更新安装失败：" + ex.Message;
             Publish(false, 0, fail);
             App.UpdateStatusMessage = fail;
-            try { App.Services.Tray.ShowUpdateDownloadFailed(ex.Message); }
-            catch (Exception trayEx) { Log.Warn($"下载失败托盘提示失败: {trayEx.Message}"); }
             throw;
         }
     }

@@ -1,0 +1,15 @@
+<Window x:Class="VigilWatt.App.IslandWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="VigilWatt Island">
+    <Grid x:Name="Root" Background="Transparent">
+        <Viewbox x:Name="Zoom" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <Grid x:Name="Shell" CornerRadius="24" BorderThickness="1"
+                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <Border x:Name="Material" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="23"/>
+                <ScrollViewer x:Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel x:Name="Body" Spacing="12"/>
+                </ScrollViewer>
+            </Grid>
+        </Viewbox>
+    </Grid>
+</Window>

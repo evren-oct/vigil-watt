@@ -67,8 +67,20 @@ internal static class TransparentWindowSurface
     }
 
     /// <summary>接管擦背景与重画：默认处理会用类背景刷（COLOR_WINDOW）把客户区铺满。</summary>
+    internal static readonly ConcurrentDictionary<nint, int> Corners = new();
+    internal static readonly ConcurrentDictionary<nint, Action> LayoutChanged = new();
+
     private static IntPtr SurfaceWndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
+        if ((msg == 0x007E || msg == 0x001A || msg == 0x02E0) && LayoutChanged.TryGetValue(hwnd, out var changed))
+            changed();
+        if (msg == 0x0084 && Corners.TryGetValue(hwnd, out int radius) && Native.GetWindowRect(hwnd, out var bounds))
+        {
+            int x = (short)lParam.ToInt64(), y = (short)(lParam.ToInt64() >> 16);
+            int dx = Math.Max(0, radius - Math.Min(x - bounds.Left, bounds.Right - x));
+            int dy = Math.Max(0, radius - Math.Min(y - bounds.Top, bounds.Bottom - y));
+            if (dx * dx + dy * dy > radius * radius) return -1;
+        }
         if (msg == Native.WM_ERASEBKGND) return 1;
 
         if (msg == Native.WM_PAINT)

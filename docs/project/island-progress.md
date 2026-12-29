@@ -19,3 +19,7 @@
 |M7|测试、审查、人工矩阵|独立证据，未通过保持 Draft|
 
 已批准例外：按阶段推送、单一 Draft、Windows CI，保留设计提交，独立开发后再整合系统监控历史。默认跟随系统、92% 不透明、缩放 100%、8 秒、优先岛内。M2 配置与通知纯策略先行，未验。
+
+## M1–M5 独立开发检查点
+
+首轮 CI 52552810619 通过，仅覆盖配置及校验基线。M1 IslandWindow 与 TransparentWindowSurface，M2 IslandController、NotificationPolicy，M3 IslandWindow.Views，M4 UpdateCoordinator、UpdateDownloadUi、TrayService，M5 SettingsPage.Island 已接线，待编译和实测。此阶段系统页明示未接入。下一步整合系统分支、补回归测试并复审。

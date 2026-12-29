@@ -14,7 +14,7 @@
     {"pid": "1015", "family": "Mouse", "group": "promax", "receiver": false},
     {"pid": "1303", "family": "Mouse", "group": "v3", "receiver": true},
     {"pid": "12A9", "family": "Mouse", "group": "v3", "receiver": false},
-    {"pid": "11D9", "family": "Mouse", "group": "f1ult", "receiver": true, "model": "ATK F1 Ultimate 2.0"},
+    {"pid": "11D9", "family": "Mouse", "group": "dongle11d9", "receiver": true},
     {"pid": "11E4", "family": "Mouse", "group": "f1ult", "receiver": false, "model": "ATK F1 Ultimate 2.0"},
     {"pid": "1278", "family": "Mouse", "group": "a9air", "receiver": true},
     {"pid": "1293", "family": "Mouse", "group": "a9air", "receiver": false},

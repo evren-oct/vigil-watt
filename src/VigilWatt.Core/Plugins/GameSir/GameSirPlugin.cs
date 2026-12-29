@@ -43,23 +43,71 @@ public sealed class GameSirPlugin : BatteryPluginBase
     };
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => r.IsOutput(GameSirCodec.BuildHeartbeat(info.OutputReportLength));
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info) &&
+           r.IsOutput(GameSirCodec.BuildHeartbeat(info.OutputReportLength));
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
 
-    /// <summary>
-    /// 候选接口：盖世小鸡 VID + 配置通道 usage_page 0xFFF0。
-    ///
-    /// **不按 PID 白名单硬卡**：同一支 G7 Pro CE 在不同固件/配对模式下会换 PID
-    /// （实测见过 0x10B9 与 0x0575）。VID 已锁定厂商，再按厂商页区分通道，误伤别家硬件风险为零。
-    /// 该设备的鼠标/键盘/consumer 集合都在 usage_page 0x0001，据此天然排除。
-    /// </summary>
-    protected override bool IsCandidate(HidDeviceInfo info)
+    private sealed record Catalog(string[] G7Pids, string Pid, string Collection, ushort Page,
+        int Size, string Protocol, string Request, int Address, int AddressLength, int Percent, string Evidence);
+
+    private static readonly Catalog Routes = LoadRoutes();
+
+    private static Catalog LoadRoutes()
     {
-        if (info.VendorId != GameSirVid) return false;
-        return info.UsagePage == ConfigUsagePage && info.Usage == 64
-            && info.InputReportLength == 64 && info.OutputReportLength == 64;
+        using var stream = typeof(GameSirPlugin).Assembly.GetManifestResourceStream(
+            "VigilWatt.Core.Plugins.GameSir.gamesir-catalog.json") ?? throw new InvalidDataException("GameSir catalog");
+        var data = System.Text.Json.JsonSerializer.Deserialize<Catalog>(stream,
+            new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+            });
+        if (data == null || data.Address < 1 || data.AddressLength < 1 ||
+            data.Address + data.AddressLength > data.Percent || data.Percent >= data.Size ||
+            Convert.FromHexString(data.Request).Length > data.Size || string.IsNullOrWhiteSpace(data.Evidence))
+            throw new InvalidDataException("GameSir route");
+        return data;
+    }
+
+    internal static bool IsNova(HidDeviceInfo info)
+    {
+        var path = info.DevicePath.Split('#');
+        return info.VendorId == GameSirVid && info.ProductId == Convert.ToUInt16(Routes.Pid, 16)
+            && path.Length >= 3 && path[0].Equals(@"\\?\hid", StringComparison.OrdinalIgnoreCase)
+            && path[1].Equals($"vid_{GameSirVid:x4}&pid_{Routes.Pid}&{Routes.Collection}", StringComparison.OrdinalIgnoreCase)
+            && info.UsagePage == Routes.Page && info.InputReportLength == Routes.Size
+            && info.OutputReportLength == Routes.Size && info.OutputReportId is null or 0;
+    }
+
+    internal static bool Matches(HidDeviceInfo info)
+        => (info.VendorId == GameSirVid && Routes.G7Pids.Contains(info.ProductId.ToString("X4"))
+            && info.UsagePage == ConfigUsagePage && info.Usage == 64
+            && info.InputReportLength == 64 && info.OutputReportLength == 64
+            && (info.OutputReportId == null || info.OutputReportId == GameSirCodec.ConfigReportId));
+
+    protected override bool IsCandidate(HidDeviceInfo info) => Matches(info);
+
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => Matches(current) && opened.ProductId == current.ProductId && opened.Product == current.Product
+            && opened.SerialNumber == current.SerialNumber && opened.Version == current.Version
+            && opened.Usage == current.Usage && opened.OutputReportId == current.OutputReportId;
+
+    internal static byte[] NovaRequest()
+    {
+        var request = new byte[Routes.Size];
+        Convert.FromHexString(Routes.Request).CopyTo(request, 0);
+        return request;
+    }
+
+    internal static int? NovaLevel(byte[] input)
+    {
+        if (input.Length != Routes.Size || input[0] != 0 ||
+            !input.AsSpan(Routes.Address, Routes.AddressLength).ContainsAnyExcept((byte)0) ||
+            input.AsSpan().SequenceEqual(NovaRequest())) return null;
+        int percent = input[Routes.Percent];
+        return percent <= 100 ? percent : null;
     }
 
     /// <summary>
@@ -103,7 +151,7 @@ public sealed class GameSirPlugin : BatteryPluginBase
     /// 状态流约 250 帧/秒，窗口只需几十毫秒就能拿到读数；这里给到 2 秒是为了容忍
     /// 手柄刚唤醒、或第一帧电量还是占位值的情况。
     /// </summary>
-    private static async Task<(int Percent, bool Charging)?> HeartbeatAndReadAsync(
+    private static async Task<(int Percent, bool? Charging)?> HeartbeatAndReadAsync(
         HidDeviceHandle handle, TimeSpan window, Action? exhausted = null)
     {
         int length = handle.Info.OutputReportLength;
@@ -135,7 +183,7 @@ public sealed class GameSirPlugin : BatteryPluginBase
             firstId ??= id;
             reportIds[id] = reportIds.TryGetValue(id, out var n) ? n + 1 : 1;
 
-            if (!GameSirCodec.TryParseState(input, out var state)) continue;
+            if (input.Length != handle.Info.InputReportLength || !GameSirCodec.TryParseState(input, out var state)) continue;
 
             Log.Info($"盖世小鸡 状态帧: 电量={state.Percent}% 充电={state.Charging}");
             return (state.Percent, state.Charging);

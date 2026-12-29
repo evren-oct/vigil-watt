@@ -1,0 +1,9 @@
+{
+  "Protocol": "darmoshark-m3-feature51", "Model": "M3",
+  "Vid": 9354, "Pid": 65328, "Page": 140, "Usage": 1,
+  "Collection": "&MI_01#", "Maker": "Darmoshark", "Product": "RF Dongle",
+  "Input": 33, "Output": 33, "Feature": 1001, "OutputId": 178, "Report": 81,
+  "Bond": "03", "Battery": "06", "Echo": 1, "Disconnected": "54E402",
+  "Mouse": "8A2412FF", "BondOffset": 3, "PairedOffset": 7,
+  "IdentityOffset": 4, "ReadyOffset": 2, "Ready": 1, "LevelOffset": 11
+}

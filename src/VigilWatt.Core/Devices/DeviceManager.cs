@@ -552,8 +552,8 @@ public sealed class DeviceManager : IDisposable
         foreach (var decision in snapshot.Decisions)
         {
             if (decision.Outcome is DeviceOwnershipOutcome.Unknown or DeviceOwnershipOutcome.Unique) continue;
-            Log.InfoThrottled($"ownership:{decision.DevicePath}:{decision.Outcome}:{decision.RoutedPlugin}",
-                $"设备归属裁决: {decision.DevicePath} 结果={decision.Outcome} " +
+            Log.InfoThrottled($"ownership:{PluginUtils.StableHash(decision.DevicePath)}:{decision.Outcome}:{decision.RoutedPlugin}",
+                $"设备归属裁决: {PluginUtils.StableHash(decision.DevicePath)} 结果={decision.Outcome} " +
                 $"归属={decision.OwnerPlugin ?? "(未确认)"} 路由={decision.RoutedPlugin ?? "(无)"} " +
                 $"原因={decision.Reason}",
                 TimeSpan.FromMinutes(10));

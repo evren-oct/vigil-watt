@@ -29,7 +29,7 @@ public sealed class FlydigiPlugin : BatteryPluginBase
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(30);
 
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
-        => r.IsOutput(FlydigiCodec.CreateHeartbeat(info.OutputReportId ?? FlydigiCodec.FallbackWriteReportId, info.OutputReportLength));
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info) && r.IsOutput(FlydigiCodec.CreateHeartbeat(info.OutputReportId ?? FlydigiCodec.FallbackWriteReportId, info.OutputReportLength));
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
@@ -38,7 +38,7 @@ public sealed class FlydigiPlugin : BatteryPluginBase
         => FlydigiCodec.Matches(info);
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => IsCandidate(current) && opened.Product == current.Product && opened.Version == current.Version
+        => IsCandidate(current) && opened.ProductId == current.ProductId && opened.Product == current.Product && opened.Version == current.Version
             && opened.OutputReportId == current.OutputReportId && opened.SerialNumber == current.SerialNumber;
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
@@ -53,11 +53,11 @@ public sealed class FlydigiPlugin : BatteryPluginBase
     {
         if (!CanWrite(dev)) return null;
 
-        var read = Query(dev.Handle, TimeSpan.FromSeconds(1.5), out bool sent);
+        var read = Query(dev.Handle, TimeSpan.FromSeconds(1.5), out bool exhausted);
         if (!read.HasValue)
         {
             // APEX6 的休眠与离线行为尚未核实，不继承 APEX5 的离线判据。
-            if (sent && dev.Handle.Info.ProductId == FlydigiCodec.Apex5DonglePid) ReportPollFailure(dev);
+            if (exhausted && dev.Handle.Info.ProductId == FlydigiCodec.Apex5DonglePid) ReportQueryFailure(dev, requestOffline: false);
             return null;
         }
         ReportPollAnswered(dev);
@@ -79,9 +79,9 @@ public sealed class FlydigiPlugin : BatteryPluginBase
             : status.IsCharging ? ChargingState.Charging : ChargingState.Discharging;
 
     /// <summary>发一条心跳并等应答；窗口内收到可解析帧即返回。</summary>
-    private static FlydigiCodec.Status? Query(HidDeviceHandle handle, TimeSpan window, out bool sent)
+    private static FlydigiCodec.Status? Query(HidDeviceHandle handle, TimeSpan window, out bool exhausted)
     {
-        sent = false;
+        exhausted = false;
         var info = handle.Info;
         if (!FlydigiCodec.Matches(info)) return null;
         int length = info.OutputReportLength;
@@ -100,17 +100,18 @@ public sealed class FlydigiPlugin : BatteryPluginBase
             return null;
         }
 
-        sent = true;
         var deadline = DateTime.UtcNow + window;
         while (DateTime.UtcNow < deadline)
         {
-            var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
-            if (input == null) continue;
-            if (!FlydigiCodec.TryParse(input, info.ProductId, out var status)) continue;
+            var (input, timeout) = handle.ReadInputResultAsync(TimeSpan.FromMilliseconds(300)).GetAwaiter().GetResult();
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
+            if (input == null && !timeout) return null;
+            if (input == null || !FlydigiCodec.TryParseInput(input, info, out var status)) continue;
             Log.InfoOnChange($"flydigi:{handle.SessionId}", $"{status.RawLevel}",
                 $"飞智 心跳电量={status.Percent}% 充电={status.IsCharging} 原始={Log.Hex(input)}");
             return status;
         }
+        exhausted = handle.IsOperationAllowed(ActiveOperation.BatteryRead);
         return null;
     }
 }

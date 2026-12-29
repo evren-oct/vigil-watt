@@ -6,6 +6,8 @@
 
 ## 1. 当前状态
 
+- [五厂商只读遥测进度](../reviews/vendor-b2-b3-progress.md)记录 F1 MOBA、启明星 2 及共享接口回归范围。
+
 - 当前 `<Version>` 已改 **1.4.1**（待维护者构建、打包到 `dist/` 并手动上传）；上一正式版 1.4.0；Beta 1.4.0-beta.1 在 `dist-beta/`。发版规则见 `dev/build.md` §8；更新源 GitHub 优先、8 秒不通回退 Gitee。**上传由维护者手动完成（GitHub 主下载、Gitee 镜像），AI 只做本机打包。**
 - [设备支持矩阵](../hardware/support-matrix.md)按型号、连接方式和验证来源列出当前状态。近期 Gitee 反馈、GitHub #106 的六款贡献和待采证项已分别标注。
 - 北通充电及连接判据、罗技 ADC 和鲨鱼 X11 接口匹配待 Windows 回归（CR-200）。接收器有读数不能证明全部配对型号或其他连接方式均可读。

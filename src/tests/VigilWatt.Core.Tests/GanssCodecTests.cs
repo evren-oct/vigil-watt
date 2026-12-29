@@ -79,8 +79,8 @@ public sealed class GanssCodecTests
     }
 
     [Theory]
-    [InlineData(0x05AC, 0x024F, "&mi_03#", 0xFF60, 0x61, 33, 33, 0, true)]
-    [InlineData(0x05AC, 0x024F, "&MI_03#", 0xFF60, 0x61, 33, 33, 0, true)]
+    [InlineData(0x05AC, 0x024F, "&mi_03#", 0xFF60, 0x61, 33, 33, 0, false)]
+    [InlineData(0x05AC, 0x024F, "&MI_03#", 0xFF60, 0x61, 33, 33, 0, false)]
     [InlineData(0x05AC, 0x024F, "&mi_00#", 0xFF60, 0x61, 33, 33, 0, false)]
     [InlineData(0x05AC, 0x024F, "&mi_04#", 0xFF60, 0x61, 33, 33, 0, false)]
     [InlineData(0x05AC, 0x024F, "&mi_030#", 0xFF60, 0x61, 33, 33, 0, false)]
@@ -91,7 +91,7 @@ public sealed class GanssCodecTests
     [InlineData(0x05AC, 0x024F, "&mi_03#", 0xFF60, 0x61, 64, 33, 0, false)]
     [InlineData(0x05AC, 0x024F, "&mi_03#", 0xFF60, 0x61, 33, 64, 0, false)]
     [InlineData(0x05AC, 0x024F, "&mi_03#", 0xFF60, 0x61, 33, 33, 1, false)]
-    public void OnlyCapturedVendorInterfaceIsEligible(ushort vid, ushort pid, string segment,
+    public void MissingProductNeverAuthorizesSharedInterface(ushort vid, ushort pid, string segment,
         ushort page, ushort usage, ushort input, ushort output, byte id, bool eligible)
         => Assert.Equal(eligible, GanssCodec.IsSupportedInterface(vid, pid,
             Path.Replace("&mi_03#", segment), "", page, usage, input, output, id));

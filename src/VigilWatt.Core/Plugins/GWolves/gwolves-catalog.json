@@ -1,0 +1,21 @@
+{
+  "Vendor": 13284, "Page": 65535, "Usage": 1, "Length": 65, "Report": 0,
+  "Devices": {
+    "3917": ["VUK", "oldRadio"], "3908": ["VUK", "oldCable"],
+    "2717": ["HTX Mini", "oldRadio"], "2708": ["HTX Mini", "oldCable"],
+    "3617": ["Fenrir Pro", "new"], "3608": ["Fenrir Pro", "new"],
+    "6817": ["HSK Pro 2.0", "new"], "6808": ["HSK Pro 2.0", "new"],
+    "5617": ["HTXU", "new"], "5608": ["HTXU", "new"],
+    "3808": ["HTM Plus", "new"]
+  },
+  "Routes": {
+    "oldRadio": { "Protocol": "gwolves-old", "Command": "00028F01", "Wait": 50, "Format": "old" },
+    "oldCable": { "Protocol": "gwolves-old", "Command": "00028F00", "Wait": 50, "Format": "old" },
+    "new": { "Protocol": "gwolves-batper", "Command": "000002020083", "Wait": 100, "Format": "new" }
+  },
+  "Formats": {
+    "old": { "Headers": ["A1028F"], "Mask": "FFFFFF", "Level": 6, "Charge": 5 },
+    "new": { "Headers": ["A10000020083", "A20000020083"], "Mask": "FF0000FF00FF", "Level": 8, "Charge": 7 }
+  },
+  "Charging": 1, "Discharging": 0
+}

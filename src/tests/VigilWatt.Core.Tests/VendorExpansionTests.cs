@@ -1,3 +1,6 @@
+using VigilWatt.Core.Plugins;
+using VigilWatt.Core.Plugins.Eweadn;
+using VigilWatt.Core.Plugins.Ganss;
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Plugins.GameSir;
@@ -78,4 +81,31 @@ public sealed class VendorExpansionTests
         reply[2] = 0;
         Assert.Null(GameSirPlugin.ReplaySuperNova(info, request, reply));
     }
+
+    [Theory]
+    [InlineData("X87", "03", true)]
+    [InlineData("2.4G Dongle", "03", true)]
+    [InlineData("X87", "04", false)]
+    [InlineData("Langtu T87-2.4G", "03", false)]
+    [InlineData("GS3075T", "03", false)]
+    [InlineData("AULA F87ProV2D Dongle", "03", false)]
+    [InlineData("", "03", false)]
+    public void X87SharedEndpoint(string product, string mi, bool ok)
+    {
+        var info = new HidDeviceInfo { DevicePath = $"HID#VID_0C45&PID_FEFE&MI_{mi}#test",
+            VendorId = 0x0C45, ProductId = 0xFEFE, Product = product, UsagePage = 0xFF60, Usage = 97,
+            InputReportLength = 33, OutputReportLength = 33, OutputReportId = 0 };
+        var plugin = new EweadnPlugin();
+        var request = new HidRequest(HidTransfer.Output, 0, 33, EweadnKeyboardCodec.BuildQuery());
+        Assert.Equal(ok, plugin.AllowsRequest(info, ActiveOperation.BatteryRead, request));
+        Assert.False(plugin.AllowsRequest(info, ActiveOperation.IdentityQuery, request));
+        Assert.False(plugin.AllowsRequest(info, ActiveOperation.BatteryRead, request with { Length = 65 }));
+    }
+
+    [Theory]
+    [InlineData("GANSS Unknown")]
+    [InlineData("F108Pro V2 Dongle")]
+    [InlineData("GS3104T clone")]
+    public void SharedNameFragmentDoesNotAuthorize(string name)
+        => Assert.False(GanssCodec.IsSupportedInterface(0x05AC, 0x024F, "MI_03", name, 0xFF60, 97, 33, 33, 0));
 }

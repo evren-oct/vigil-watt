@@ -80,10 +80,10 @@ public sealed class GanssPlugin : BatteryPluginBase
             var remaining = window - elapsed.Elapsed;
             if (remaining <= TimeSpan.Zero) break;
             var input = await handle.ReadInputAsync(remaining).ConfigureAwait(false);
-            if (input == null) break;
+            if (input == null || elapsed.Elapsed >= window || !handle.IsOperationAllowed(ActiveOperation.BatteryRead)) break;
             if (!GanssCodec.TryParse(input, out int percent))
             {
-                Log.Debug($"GANSS 忽略非电量响应: {Log.Hex(input)}");
+                // 同一集合可能混入键盘输入，不记录原始内容。
                 continue;
             }
             Log.Info($"GANSS 电量查询: {percent}%");

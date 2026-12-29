@@ -70,6 +70,7 @@
   <ItemGroup>
     <None Update="Assets\VigilWatt.ico" CopyToOutputDirectory="PreserveNewest" />
     <!-- 导航图标字体：Tabler Icons 3.31.0 子集（6 个字形）+ MIT 许可 -->
+    <Content Include="Assets\island-k2.svg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\tabler-icons.ttf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\tabler-icons-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- 设备产品图：manifest 随包分发；PNG 默认一律不带（Debug 也按需下载），

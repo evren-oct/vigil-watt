@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="1018 148 480 480" role="img" aria-labelledby="name">
+  <title id="name">VigilWatt K2</title>
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="1063" y1="211" x2="1175" y2="495">
+      <stop stop-color="#00a2ff"/>
+      <stop offset=".45" stop-color="#0076f9"/>
+      <stop offset=".75" stop-color="#004de0"/>
+      <stop offset="1" stop-color="#0029a5"/>
+    </linearGradient>
+    <radialGradient id="blueFold" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(1196 447) rotate(112) scale(150 71)">
+      <stop stop-color="#001473" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#001473" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aqua" gradientUnits="userSpaceOnUse" x1="1218" y1="273" x2="1162" y2="566">
+      <stop stop-color="#32f3de"/>
+      <stop offset=".24" stop-color="#12e0e8"/>
+      <stop offset=".46" stop-color="#02bbf0"/>
+      <stop offset=".65" stop-color="#0088f1"/>
+      <stop offset=".84" stop-color="#005ee7"/>
+      <stop offset="1" stop-color="#003dcc"/>
+    </linearGradient>
+    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="1302" y1="305" x2="1364" y2="470">
+      <stop stop-color="#008b9f"/>
+      <stop offset=".37" stop-color="#04c5c0"/>
+      <stop offset=".63" stop-color="#0bd7bd"/>
+      <stop offset="1" stop-color="#00a2ae"/>
+    </linearGradient>
+    <radialGradient id="aquaFold" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(1289 330) rotate(114) scale(107 46)">
+      <stop stop-color="#004678" stop-opacity=".82"/>
+      <stop offset=".48" stop-color="#006a8e" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#006a8e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="1411" y1="287" x2="1384" y2="417">
+      <stop stop-color="#84f98a"/>
+      <stop offset=".43" stop-color="#64f396"/>
+      <stop offset=".72" stop-color="#44ed99"/>
+      <stop offset="1" stop-color="#12d68f"/>
+    </linearGradient>
+    <radialGradient id="dotShade" gradientUnits="userSpaceOnUse" cx="1439" cy="285" r="53">
+      <stop offset=".35" stop-color="#038044" stop-opacity=".65"/>
+      <stop offset=".62" stop-color="#03914b" stop-opacity=".51"/>
+      <stop offset="1" stop-color="#03914b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="1435" y1="238" x2="1446" y2="316">
+      <stop stop-color="#ffeb35"/>
+      <stop offset=".47" stop-color="#ffda04"/>
+      <stop offset="1" stop-color="#ffb500"/>
+    </linearGradient>
+  </defs>
+  <g id="ribbon">
+    <path id="downstroke" fill="url(#blue)" d="M1118 506 L1039 289 C1027 256 1044 223 1075 212 C1104 202 1138 216 1150 248 L1199.5 369.5 L1203 404 L1150 534 Z"/>
+    <path fill="url(#blueFold)" d="M1118 506 L1039 289 C1027 256 1044 223 1075 212 C1104 202 1138 216 1150 248 L1199.5 369.5 L1203 404 L1150 534 Z"/>
+    <path id="return" fill="url(#mint)" d="M1362.6 375.5 L1405.7 277 L1439 254 L1476.7 293.3 L1443.2 370 L1412 423 L1376 443 L1355 400 Z"/>
+    <path fill="url(#dotShade)" d="M1362.6 375.5 L1405.7 277 L1439 254 L1476.7 293.3 L1443.2 370 L1412 423 L1376 443 L1355 400 Z"/>
+    <path id="dip" fill="url(#sea)" d="M1261 353 L1300 304 L1326 313 L1335 322 L1362.6 375.5 C1371 392 1379 401 1393 401 C1417 401 1432.7 394 1443.2 370 L1420 423 C1406 455 1387 469 1362 469 C1339 469 1321 459 1305 433 L1280 391 Z"/>
+    <path fill="url(#aquaFold)" d="M1261 353 L1300 304 L1326 313 L1335 322 L1362.6 375.5 C1371 392 1379 401 1393 401 C1417 401 1432.7 394 1443.2 370 L1420 423 C1406 455 1387 469 1362 469 C1339 469 1321 459 1305 433 L1280 391 Z"/>
+    <path id="crest" fill="url(#aqua)" d="M1118 506 C1128 516 1139 510 1146 493 L1199.5 369.5 C1226 310 1236 275.5 1279 275.5 C1308 275.5 1319 291 1335 322 C1323 313 1310 315 1302 335 L1280 391 L1233 528 C1224 554 1207 568 1181 568 C1154 568 1136 555 1127 531 Z"/>
+    <circle id="sample" cx="1441.5" cy="277.5" r="39.5" fill="url(#sun)"/>
+  </g>
+</svg>

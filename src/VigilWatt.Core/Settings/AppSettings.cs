@@ -16,6 +16,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;
+    public IslandOptions Island { get; set; } = new();
 
     // 旧版的 Langtu=true 只允许被动监听，不能作为 T87 的查询授权。
     public int LangtuPolicyVersion { get; set; } = 1;
@@ -24,6 +25,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 
     void IJsonOnDeserialized.OnDeserialized()
     {
+        Island = (Island ?? new()).Normalize();
         if (LangtuPolicyVersion == 1) return;
         if (PluginEnabled != null)
         {

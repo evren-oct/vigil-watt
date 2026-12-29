@@ -1,3 +1,4 @@
+using VigilWatt.Core.Plugins.Aula;
 using VigilWatt.Core.Plugins;
 using VigilWatt.Core.Plugins.Eweadn;
 using VigilWatt.Core.Plugins.Ganss;
@@ -108,4 +109,32 @@ public sealed class VendorExpansionTests
     [InlineData("GS3104T clone")]
     public void SharedNameFragmentDoesNotAuthorize(string name)
         => Assert.False(GanssCodec.IsSupportedInterface(0x05AC, 0x024F, "MI_03", name, 0xFF60, 97, 33, 33, 0));
+
+    [Fact]
+    public void HeroCommandMustMatchOperation()
+    {
+        var info = new HidDeviceInfo { DevicePath = "test", VendorId = 0x372E, ProductId = 0x106C,
+            UsagePage = 0xFF60, Usage = 97, InputReportLength = 20, OutputReportLength = 20, OutputReportId = 9 };
+        var plugin = new AulaPlugin();
+        foreach (bool identity in new[] { true, false })
+        {
+            var packet = identity ? AulaHero68Codec.CreateUuidQuery() : AulaHero68Codec.CreateBatteryQuery();
+            var fragment = AulaHero68Codec.CreateFragment(packet.AsSpan(0, 14), 5, 1, 1);
+            var request = new HidRequest(HidTransfer.Output, 9, 20, fragment);
+            Assert.Equal(identity, plugin.AllowsRequest(info, ActiveOperation.IdentityQuery, request));
+            Assert.Equal(!identity, plugin.AllowsRequest(info, ActiveOperation.BatteryRead, request));
+            Assert.False(plugin.AllowsRequest(info, ActiveOperation.RateRead, request));
+            Assert.False(request.IsOutput([]));
+            Assert.False((request with { Id = 0 }).IsOutput(fragment));
+            Assert.False((request with { Length = 19 }).IsOutput(fragment));
+        }
+    }
+
+    [Fact]
+    public void VgnCollectionRejectsAdditionalTokens()
+    {
+        var row = VigilWatt.Core.Plugins.Vgn.VgnRoutes.Find(0x3554, 0xF505)!;
+        Assert.True(VigilWatt.Core.Plugins.Vgn.VgnRoutes.MatchesPath(row, "HID#VID_3554&PID_F505&MI_01&COL05#test"));
+        Assert.False(VigilWatt.Core.Plugins.Vgn.VgnRoutes.MatchesPath(row, "HID#VID_3554&PID_F505&BTH&MI_01&COL05#test"));
+    }
 }

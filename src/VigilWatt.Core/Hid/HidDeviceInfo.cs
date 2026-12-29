@@ -102,9 +102,10 @@ internal enum HidTransfer { Check, GetFeature, GetInput, SetFeature, ControlOutp
 
 internal readonly record struct HidRequest(HidTransfer Kind, byte Id, int Length, ReadOnlyMemory<byte> Data)
 {
-    internal bool IsOutput(byte[] expected) => Kind == HidTransfer.Output && Data.Span.SequenceEqual(expected);
+    internal bool IsOutput(byte[] expected) => Kind == HidTransfer.Output && expected.Length > 0 &&
+        Id == expected[0] && Length == expected.Length && Data.Span.SequenceEqual(expected);
     internal bool IsFeature(byte id, byte[] payload) => Id == id &&
-        (Kind == HidTransfer.GetFeature || (Kind == HidTransfer.SetFeature && Data.Span.SequenceEqual(payload)));
+        ((Kind == HidTransfer.GetFeature && Data.IsEmpty) || (Kind == HidTransfer.SetFeature && Data.Span.SequenceEqual(payload)));
 }
 
 /// <summary>已打开的 HID 设备句柄，封装 feature/input/output 报文读写。</summary>

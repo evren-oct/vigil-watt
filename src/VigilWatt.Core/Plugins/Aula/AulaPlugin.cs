@@ -16,13 +16,14 @@ public sealed class AulaPlugin : BatteryPluginBase
 {
     internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
     {
+        if (!AllowsActiveOperation(info, operation)) return false;
         if (AulaCatalog.Match(info) is { } route)
         {
             if (route.Passive || r.Length != route.Size) return false;
             if (!route.Feature)
                 return r.IsOutput(route.Build()) || (route.NextRequest != null && r.IsOutput(route.Build(next: true)));
             if (r.Id != route.Prefix[0]) return false;
-            if (r.Kind == HidTransfer.GetFeature) return true;
+            if (r.Kind == HidTransfer.GetFeature) return r.Data.IsEmpty;
             if (r.Kind != HidTransfer.SetFeature || r.Data.Length != route.Size - 1) return false;
             byte sequence = route.Sequence is int pos ? r.Data.Span[pos - 1] : (byte)0;
             var frame = route.Build(sequence);
@@ -31,6 +32,7 @@ public sealed class AulaPlugin : BatteryPluginBase
         if (IsF99Interface(info)) return r.IsOutput(MchoseV1Codec.BuildFrame(MchoseV1Codec.SessionCmd, 1));
         if (IsL9Interface(info)) return r.IsOutput(AulaL9Codec.BuildStatusQuery(info.OutputReportLength));
         if (!IsHeroInterface(info) || r.Kind != HidTransfer.Output ||
+            r.Id != AulaHero68Codec.ReportId || r.Length != AulaHero68Codec.ReportLength ||
             !AulaHero68Codec.TryParseFragment(r.Data.Span, out int total, out int current, out int sync, out int length))
             return false;
         if (length == 0) return r.Data.Span[6..].IndexOfAnyExcept((byte)0) < 0;
@@ -41,7 +43,9 @@ public sealed class AulaPlugin : BatteryPluginBase
             int count = Math.Min(AulaHero68Codec.FragmentPayloadLength, packet.Length - start);
             return count > 0 && r.IsOutput(AulaHero68Codec.CreateFragment(packet.AsSpan(start, count), total, current, sync));
         }
-        return Matches(AulaHero68Codec.CreateUuidQuery()) || Matches(AulaHero68Codec.CreateBatteryQuery());
+        return operation == ActiveOperation.IdentityQuery
+            ? Matches(AulaHero68Codec.CreateUuidQuery())
+            : Matches(AulaHero68Codec.CreateBatteryQuery());
     }
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)

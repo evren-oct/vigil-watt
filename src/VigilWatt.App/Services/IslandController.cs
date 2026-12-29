@@ -1,3 +1,4 @@
+using VigilWatt.Core.Notifications;
 using Microsoft.UI.Dispatching;
 using System.Runtime.InteropServices;
 using VigilWatt.Core.Devices;
@@ -55,7 +56,7 @@ internal sealed class IslandController : IDisposable
             _window.Initialize(this);
             _suppressed = true;
             CheckEnvironment();
-            if (_window != null) _environment.Start();
+            if (_window != null && Options.Quiet) _environment.Start();
         }
         catch (Exception ex) { Fail(ex); }
     }
@@ -183,7 +184,9 @@ internal sealed class IslandController : IDisposable
         if (valid.Length == 0) return;
         try
         {
-            if (!Options.SystemBatteryAlert && Visible && !QuietNow() && _window!.ShowLow(valid)) return;
+            if (NotificationDelivery.Battery(Options.SystemBatteryAlert, Visible && QuietNow(), Visible,
+                Updates.Stage is UpdateStage.Confirming or UpdateStage.Downloading or UpdateStage.Applying)
+                == Delivery.Island && _window!.ShowLow(valid)) return;
         }
         catch (Exception ex) { Fail(ex); }
         _app.Tray.ShowLowBattery(valid[0], valid.Length - 1);

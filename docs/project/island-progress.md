@@ -27,3 +27,5 @@
 ## M6 系统集成
 
 授权时段内整合 #157 分支 5ddc751，保留历史，未操作两个原 PR。主窗导航冲突已统一为 SelectMenu。IslandDemand 与 SystemTelemetryService 合并需求，IslandWindow.System 消费共享发布，显示监控关闭、未知、多源和流量覆盖。未新增系统采样器。CI 52553852630 在 M1–M5 编译发现 DispatcherQueueTimer 名称冲突，已收窄引用，等待复测。
+
+CI 52554232083 编译发现 SetBorderAndTitleBar 缺参数，已显式指定无边框和无标题栏。增加 IslandTests 验证真实 0、失效身份、计时、单选路由、一次性下载许可、配置迁移及需求并集。

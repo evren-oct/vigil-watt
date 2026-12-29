@@ -1,3 +1,4 @@
+using VigilWatt.Core.Notifications;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Velopack;
@@ -13,6 +14,8 @@ internal sealed class UpdateCoordinator : IDisposable
 {
     private readonly IslandController _owner;
     private readonly DispatcherQueueTimer _retry;
+    private readonly UpdateConfirmation _confirmation = new();
+    internal long Ticket { get; private set; }
     private UpdateService? _service;
     private UpdateInfo? _info;
     private bool _manual, _disposed, _island, _deferred;
@@ -94,13 +97,13 @@ internal sealed class UpdateCoordinator : IDisposable
     {
         _deferred = false;
         _retry.Stop();
-        if (_owner.Options.UpdateChannel == 2) return;
-        if (_owner.QuietNow()) { Defer(); return; }
-        if (_owner.Options.UpdateChannel == 0 && _owner.OfferUpdate()) { _island = true; return; }
+        var foreground = !App.Services.Settings.StartMinimized && App.Services.MainWindow?.AppWindow.IsVisible == true;
+        var route = NotificationDelivery.Update(_owner.Options.UpdateChannel, _owner.QuietNow(), _owner.Visible, foreground);
+        if (route == Delivery.Manual) return;
+        if (route == Delivery.Wait) { Defer(); return; }
+        if (route == Delivery.Island && _owner.OfferUpdate()) { _island = true; return; }
         _island = false;
-        if (_owner.Options.UpdateChannel == 1 || App.Services.Settings.StartMinimized ||
-            App.Services.MainWindow?.AppWindow.IsVisible != true)
-            App.Services.Tray.ShowUpdateAvailable(Version);
+        if (route == Delivery.System || !foreground) App.Services.Tray.ShowUpdateAvailable(Version);
         else _ = PromptAsync();
     }
 
@@ -114,6 +117,7 @@ internal sealed class UpdateCoordinator : IDisposable
             Defer();
             return;
         }
+        Ticket = _confirmation.Begin();
         Stage = UpdateStage.Confirming;
         try
         {
@@ -122,7 +126,7 @@ internal sealed class UpdateCoordinator : IDisposable
                 Later();
                 return;
             }
-            await InstallAsync(root);
+            await InstallAsync(Ticket, root);
         }
         catch (Exception ex) { Failed(ex); }
     }
@@ -130,12 +134,14 @@ internal sealed class UpdateCoordinator : IDisposable
     internal void Details()
     {
         if (!_island || Stage != UpdateStage.Available) return;
+        Ticket = _confirmation.Begin();
         Stage = UpdateStage.Confirming;
         _owner.UpdateChanged();
     }
 
     internal void Later()
     {
+        _confirmation.Cancel();
         _island = false;
         if (Stage is UpdateStage.Available or UpdateStage.Confirming)
         {
@@ -144,10 +150,10 @@ internal sealed class UpdateCoordinator : IDisposable
         }
     }
 
-    internal async Task InstallAsync(XamlRoot? modal = null)
+    internal async Task InstallAsync(long ticket, XamlRoot? modal = null)
     {
         if (_disposed || Stage != UpdateStage.Confirming || _info == null || _service?.IsInstalled != true ||
-            (modal == null && !_island)) return;
+            (modal == null && !_island) || !_confirmation.Consume(ticket, _service.IsInstalled)) return;
         Stage = UpdateStage.Downloading;
         Percent = 0;
         Message = "正在准备下载…";
@@ -173,15 +179,17 @@ internal sealed class UpdateCoordinator : IDisposable
     {
         if (_disposed) return;
         Message = (Stage == UpdateStage.Checking ? "检查更新失败：" : "更新安装失败：") + ex.Message;
+        _confirmation.Cancel();
         Stage = UpdateStage.Failed;
         Log.Warn(Message);
         App.UpdateStatusMessage = Message;
         if (_island) _owner.UpdateChanged();
-        else App.Services.Tray.ShowUpdateDownloadFailed(ex.Message);
+        else if (!_manual) App.Services.Tray.ShowUpdateDownloadFailed(ex.Message);
     }
 
     public void Dispose()
     {
+        _confirmation.Cancel();
         _disposed = true;
         _retry.Stop();
         UpdateDownloadUi.ProgressChanged -= Progress;

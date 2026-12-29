@@ -306,10 +306,11 @@ public sealed partial class IslandWindow
         var later = ActionButton("稍后", Dismiss);
         if (u.Stage == UpdateStage.Confirming)
         {
+            long ticket = u.Ticket;
             var notes = ReleaseNotes.FromFeed(u.Notes, u.Version);
             if (ReleaseNotesView.BuildScrollable(notes, 240) is { } content) Body.Children.Add(content);
             Body.Children.Add(Label("安装完成后应用会自动重启"));
-            Body.Children.Add(Pair(later, ActionButton("下载并安装", () => _ = u.InstallAsync(), primary: true)));
+            Body.Children.Add(Pair(later, ActionButton("下载并安装", () => _ = u.InstallAsync(ticket), primary: true)));
         }
         else if (u.Stage == UpdateStage.Failed)
         {

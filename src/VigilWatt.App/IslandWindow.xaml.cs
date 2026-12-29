@@ -49,7 +49,7 @@ public sealed partial class IslandWindow : Window
         AppWindow.IsShownInSwitchers = false;
         if (AppWindow.Presenter is OverlappedPresenter p)
         {
-            p.SetBorderAndTitleBar(false);
+            p.SetBorderAndTitleBar(false, false);
             p.IsResizable = p.IsMinimizable = p.IsMaximizable = false;
             p.IsAlwaysOnTop = true;
         }

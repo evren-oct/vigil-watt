@@ -51,6 +51,18 @@ VigilWatt：Windows 无线设备电量监控（WinUI 3 / .NET 8，个人自用�
 - 确认后：提交信息**从简**；一轮改动（哪怕跨几个主题）**合并成一个提交**，不拆分。
 - 中文提交信息先写文件，再 `git commit -F <文件>`（避免 Git Bash 传中文乱码）。
 
+### 1.2 AI 贡献署名（不扩大 §1.0 / §1.1 的操作授权）
+
+- Codex 实质参与代码、测试或文档的编写、修复、重构时，提交消息末尾须在空行后独立添加共同作者 trailer（本地与云端统一使用同一身份，每次提交仅保留一条 Codex 署名）：
+
+  `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>`
+
+- 该身份对应 [GitHub @codex](https://github.com/codex)（[账户 ID](https://api.github.com/users/codex)：267193182），邮箱采用 [GitHub ID-based noreply 格式](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference#your-noreply-email-address)。不使用未经核实的邮箱，不把模型名或连接器 Bot 混作不同贡献者。
+- 保留实际 Git Author / Committer 和社区贡献者原有署名；AI 共同作者不等同于登录身份、签名或维护者授权。非 Codex 实际参与的提交不得添加该署名，其他 AI 只使用各自已核实的真实身份。
+- 提交前核对完整提交消息，提交后通过 `git show -s --format=fuller HEAD` 或 GitHub 提交详情核查 trailer。合并 PR 优先保留原提交；若按既有规则允许 squash，须保留所有真实共同作者 trailer。
+- 不重写历史、不伪造提交、不为了增加贡献次数制造空提交。首次进入默认分支后检查 GitHub 是否正确关联 Codex 账号及 Contributors；若未关联，记录实际情况并重新核实邮箱，不擅自重写或补造历史。
+
+
 ## 2. 代码注释
 
 - 严格按 `docs/dev/comment-style.md`。注释只回答"**为什么**"，且只在不写就会踩坑时才写。

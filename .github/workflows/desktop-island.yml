@@ -18,7 +18,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet build VigilWatt.sln -c Debug -p:Platform=x64
-      - name: Native Island smoke
+      - name: Debug Island · regular and system
         timeout-minutes: 3
         shell: powershell
         run: |
@@ -31,7 +31,9 @@ jobs:
       - run: python scripts/check-test-architecture.py
       - run: python scripts/check-doc-links.py
       - run: python scripts/check-doc-health.py
-      - name: Native Island smoke
+      - name: Release Island · mini and device
+        env:
+          ISLAND_CONFIGURATION: Release
         timeout-minutes: 3
         shell: powershell
         run: |

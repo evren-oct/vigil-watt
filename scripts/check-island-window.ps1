@@ -15,10 +15,12 @@ public static class IslandProbe {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 }
 '@
-$exe = Resolve-Path 'src/VigilWatt.App/bin/x64/Debug/net8.0-windows10.0.19041.0/win-x64/VigilWatt.App.exe'
+$mini = $env:ISLAND_CONFIGURATION -eq 'Release'
+$configuration = if ($mini) { 'Release' } else { 'Debug' }
+$exe = Resolve-Path "src/VigilWatt.App/bin/x64/$configuration/net8.0-windows10.0.19041.0/win-x64/VigilWatt.App.exe"
 $env:VIGILWATT_DATA_DIR = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $env:VIGILWATT_DATA_DIR | Out-Null
-@{ Island = @{ Enabled = $true; Quiet = $false; Hover = $false; Components = @('device','cpu') }
+@{ Island = @{ Enabled = $true; Mini = $mini; Quiet = $false; Hover = $false; Components = @('device','cpu') }
    DeviceImagesOnline = $false; SystemMonitorEnabled = $true; StartMinimized = $false
 } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $env:VIGILWATT_DATA_DIR 'settings.json') -Encoding UTF8
 function Get-IslandBounds {
@@ -31,10 +33,12 @@ function Get-IslandBounds {
     Write-Host "Island DIP width=$width height=$height"
     return @($width, $height)
 }
-function Invoke-IslandButton([string]$name) {
+function Invoke-IslandButton([string]$name, [switch]$ById) {
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
-    $condition = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::NameProperty, $name)
+    $attribute = if ($ById) { [System.Windows.Automation.AutomationElement]::AutomationIdProperty } else {
+        [System.Windows.Automation.AutomationElement]::NameProperty
+    }
+    $condition = [System.Windows.Automation.PropertyCondition]::new($attribute, $name)
     $button = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
     if (!$button) { throw "Missing island button $name" }
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -57,8 +61,17 @@ try {
     Start-Sleep -Seconds 2
     if ([IslandProbe]::GetForegroundWindow() -eq $handle) { throw 'Island stole foreground' }
     $bounds = Get-IslandBounds
-    if ($bounds[1] -lt 40 -or $bounds[1] -gt 62) { throw 'Unexpected capsule height' }
-    Invoke-IslandButton '展开概览'
+    if ([Math]::Abs($bounds[1] - 48) -gt 2) { throw 'Unexpected capsule height' }
+    if ($mini) {
+        Invoke-IslandButton 'IslandDevice' -ById
+    } else {
+        Invoke-IslandButton 'IslandMetric-cpu' -ById
+    }
+    $bounds = Get-IslandBounds
+    if ([Math]::Abs($bounds[0] - 336) -gt 3) { throw 'Unexpected quick width' }
+    if ($mini) { Invoke-IslandButton '查看全部设备 ›' }
+    else { Invoke-IslandButton '打开系统面板 ›' }
+    Invoke-IslandButton '概览'
     $bounds = Get-IslandBounds
     if ([Math]::Abs($bounds[0] - 464) -gt 3 -or $bounds[1] -lt 140) { throw 'Unexpected panel size' }
     Invoke-IslandButton '系统'
@@ -66,8 +79,13 @@ try {
     Invoke-IslandButton '未来扩展'
     Invoke-IslandButton '收起'
     $bounds = Get-IslandBounds
-    if ($bounds[1] -gt 62) { throw 'Did not collapse' }
+    if ([Math]::Abs($bounds[1] - 48) -gt 2) { throw 'Did not collapse' }
+    Invoke-IslandButton '展开概览'
+    Invoke-IslandButton '收起'
     if ($app.HasExited) { throw 'Unexpected exit' }
+    $errors = Get-ChildItem $env:VIGILWATT_DATA_DIR -Recurse -Filter '*.log' |
+        Select-String '灵动岛显示失败|XAML 未处理异常|启动失败'
+    if ($errors) { throw 'Window error in application logs' }
 } finally {
     if (!$app.HasExited) { Stop-Process -Id $app.Id }
     Get-ChildItem $env:VIGILWATT_DATA_DIR -Recurse -Filter '*.log' |

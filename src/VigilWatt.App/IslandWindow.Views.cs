@@ -112,7 +112,7 @@ public sealed partial class IslandWindow
 
     private void Capsule()
     {
-        Body.Margin = new Thickness(8, 6, 8, 6);
+        Body.Margin = new Thickness(8, 4, 8, 4);
         var strip = Row(ActionButton("展开概览", () => Open(Mode.Panel), Logo()));
         strip.Spacing = 4;
         foreach (var key in Options.Mini ? new[] { "device" } : Options.Components)
@@ -122,6 +122,7 @@ public sealed partial class IslandWindow
             var icon = new ContentControl { MinWidth = 0, Padding = new Thickness(0) };
             var button = ActionButton("快捷设备", () => { _selected = Preferred(); Open(Mode.QuickDevice); },
                 Options.Mini ? number : Row(icon, number));
+            AutomationProperties.SetAutomationId(button, "IslandDevice");
             string? previous = null;
             Bind(() =>
             {

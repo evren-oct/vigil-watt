@@ -65,6 +65,7 @@ public sealed partial class IslandWindow
     {
         var label = Label("");
         var button = ActionButton("快捷系统状态", () => Open(Mode.QuickSystem), label);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "IslandMetric-" + key);
         strip.Children.Add(button);
         _systemRefresh.Add(() =>
         {

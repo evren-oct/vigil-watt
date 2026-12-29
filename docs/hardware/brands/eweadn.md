@@ -43,3 +43,11 @@
 ### 1.3 安全边界
 
 键盘插件会写帧（`ProbeWrites = true`），受 `PluginEnabled["EweadnKeyboard"]` 开关与熔断退避管辖，默认关。鼠标插件只写 feature report 查询帧，同受开关管辖。两者 `Offline` 都是 `Silence = Zero + CountPollFailures = false`：休眠不应答不等于离线，靠熔断表达。
+
+## 2. A5 Pro 接口证据
+
+[#110](https://github.com/evren-oct/vigil-watt/issues/110) 的 258A:0136 MI_01 Col05 是 FF02:0002，输入/输出/Feature 长度 8/0/520。三帧均为 `09 0A 03 xx EF 00 00 00`，xx 依次为 01、02、03。只对应按键操作，不能复用 S9 查询或推导实际 DPI。见[支持矩阵](../support-matrix.md)。
+
+## 共享接口约束
+
+X87 限产品串 X87 或历史 2.4G Dongle、MI_03、33/33 与输出 ID 0。GS3075T 2.4G、狼途、狼蛛等其他名称均拒绝。S9 限输入输出均 0、Feature 上限 64。两路分别核对操作类型与传输长度。通用产品串仍需跨固件排重。

@@ -44,7 +44,7 @@ public class BreakerProbeTests : IDisposable
     }
 
     [Fact]
-    public async Task ProbeSuccessClearsBreakerAndComesBackOnline()
+    public async Task ProbeSuccessClearsBreakerWithoutFalseOffline()
     {
         using var plugin = new ProbeFakePlugin();
         await plugin.AttachAsync([Info("dev")], new DeviceClaimRegistry());
@@ -55,7 +55,8 @@ public class BreakerProbeTests : IDisposable
         plugin.Poll();
         plugin.Poll();
         Assert.True(plugin.BreakerTripped);
-        Assert.False(plugin.Online);
+        Assert.True(plugin.Online);
+        Assert.Equal(60, plugin.Percent);
 
         // 设备睡醒：探活拿到应答 → 立即解除熔断、档位归零、重新在线
         plugin.Reply = true;

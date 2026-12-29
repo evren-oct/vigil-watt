@@ -49,7 +49,7 @@ B4 06 00 20 20 60 90 01 20 03 40 06 80 0C 00 19 01 06 00 05 A4 50 C3 ...
 
 ### 1.4 R2 鼠标身份目录与蜻蜓 3 Turbo+
 
-[鼠标目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json) 按 [R1 网页快照](../reference/vgn-web.json) 收录 KC2 23、Y2 29、F1-PM 9 条。旧鼠标表与新路由表分别核对，F503 只在新路由表启用查询，另有明确 listen 规则时可只读接收，不按名称或接收器继承能力。五条查询路径仍受插件开关、会话许可和接口判据限制。仅登记的 Y2 / F1-PM 身份若命中 3554、FF02/0002、17/17，也不应由 Pulsar 兜底查询。未覆盖 3554 下的其它产品。
+[鼠标目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-mice.json) 按 [R1 网页快照](../reference/vgn-web.json) 收录 KC2 23、Y2 29、F1-PM 9 条。旧鼠标表与新路由表分别核对，F503、F505、F506 只在新路由表启用查询，另有明确 listen 规则时可只读接收，不按名称或接收器继承能力。五条查询路径仍受插件开关、会话许可和接口判据限制。仅登记的 Y2 / F1-PM 身份若命中 3554、FF02/0002、17/17，也不应由 Pulsar 兜底查询。未覆盖 3554 下的其它产品。
 
 新增 391D:1A21 在桌面与网页表均为 Dragonfly 3 Turbo+，接口 mi_01。与 [PhoneBox 真机记录](https://github.com/ersinkoc/phonebox/blob/f5b32cde5757855e5f9051d9ff01dfa553249e26/agent/PhoneBox.Agent/BatteryMonitor.Vgn.cs) 交叉核对。只接受 FFC1/0001、64/64 的目标集合，已知输出 ID 必须是 B3。只发一次 B3 06，禁用 F1 V5 的备用 ID。仅接受 64 字节 B4 06，整帧偏移 20 取低七位，按上游保守接受 1–100，0 暂无读数。充电状态保持未知。1024 有线身份不继承。所有 VGN 设备不再按连续读失败次数标离线，保留接口拔除处理，静默时旧值可能继续显示。
 
@@ -112,6 +112,8 @@ payload[15] = (crc - reportId) & 0xFF
 运行时要求完整 04 00 00 1A 06 前缀并排除请求回显。参考 MyFinder 的慢响应记录，等待上限调到 2.5 秒。
 会写帧，与蜻蜓共用 `PluginEnabled["Vgn"]`、默认关，只在 60 秒主轮询里查。
 
+[V98 Pro 多连接反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKPQCO) 另涉及有线与蓝牙。当前[序列号配对表](../../../src/VigilWatt.Core/Plugins/Vgn/VgnDevicePairing.cs)仅含下节两组鼠标，不能据此认定 V98 Pro 的有线、接收器和两个蓝牙通道已统一。
+
 ## 4. 插线后的双接口去重
 
 以下只适用于 F1 V5 和 F2 大师+。同一只鼠标插线时接收器与本体两条接口同时在场，两条都认领会变成两行互相矛盾的读数（一行充电中、一行还是插线前的旧电量）。
@@ -134,13 +136,18 @@ payload[15] = (crc - reportId) & 0xFF
 | Dragonfly 3 Pro Max 391D:1A04 | F7，状态、百分比和休眠按接收器判断 | [MyFinder 贡献者对照 91–92%](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_ry_ms.py) |
 | Neon75 Air 391D:2A05 | F7 读 [2]，要求已配对键盘、在线且不在更新。官方 17328 行 | [BrimDeck 转引实测](https://github.com/MoFeng2223/BrimDeck/blob/5b2deaef870b5387518df7e44d2f7468b61e68f5/src/BrimDeck.Core/Brands/RongyuanStatus.cs)，插线可能跳至 100%，不推断充电 |
 | Falcon 3 Extreme 391D:1A2A | 仅 REV_0129、产品串 Falcon 3 Extreme、MI_00&Col03、FFA0/0002，64 字节 A0 02 25 → A1 02 25 [3]。官方 37611、38406 行 | [#912](https://github.com/wushuai0802/myfinder-device-battery/issues/912) 87% 实测，排除 33 字节变体 |
+| F1 MOBA 有线 F506 / Dragonfly 4K 接收器 F505（3554） | 目录 MI_01&Col05，FF02/0002、17/17、ID 08，分别要求产品串 VGN F1 MOBA / VGN Dragonfly 4K Receiver | [#172](https://github.com/evren-oct/vigil-watt/issues/172) 的 08 04 应答与 F503 共用解析。偏移 6 为百分比，7 为充电位，8–9 为大端电压。省略字节补零仅用于合成测试。保留原值，不按 PID 配对，不从超时推断离线 |
 | F1 Pro 3554:F503 | MI_01&Col05，FF02/0002，17/17，输出与输入 ID 08。只发 `08 04`、14 个零及 `49` | [#103](https://github.com/evren-oct/vigil-watt/pull/103) 应答 `0804000000025F001005000000000000D3`，95%，4101 mV。未验证有线、充电切换或休眠恢复 |
 | V98 Pro V3 258A:024F | 20 字节 13 4A 01，校验前 19 字节和，[5] 电量，[6] 高半字节 0/1 区分充电。官方 16070、16225 行 | [#190](https://github.com/wushuai0802/myfinder-device-battery/issues/190) 99% 插拔对照，测试含实帧 |
 | V98 Pro V4 391D:2A03 | 64 字节 09 87 直接查询，[7] 电量。官方 35657 行。无 66 分包回退 | [#530](https://github.com/wushuai0802/myfinder-device-battery/issues/530) 57% 反馈、[上游解析](https://github.com/wushuai0802/myfinder-device-battery/blob/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers/vgn_v4_keyboard.py) |
 
 [项目 #109](https://github.com/evren-oct/vigil-watt/issues/109) 的 1A25 采集是 MI_01&Col04、FFFF/0001、输入/输出/Feature 为 4/0/0，无法验证电量。目标为 MI_01&Col01、FFFF/0002、Feature 65。采集摘要会提示目标集合，绝不在错误接口发包。未纳入用户原始日志。
 
+[V98 Pro V4 的 Gitee 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB2T) 记录了 8 条报告号 09、长度 64 的输入，未附可定位电量字段的原始包。当前 `391D:2A03` 查询要求 MI_03、FF60/0061、输入输出均为 64 字节且输出报告号为 09。上表的外部读数不能替代本项目实测。
+
 ## 7. 只接收与仅登记
+
+[蜻蜓 3 Pro 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKX47T) 中的 `391D:1A03` 和 `391D:1003` 在[运行目录](../../../src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json)均为 `listen: yjx`。需匹配 MI_02、FF01/0010 和 65 字节输入。仅监听，未授权主动查询。1A03 也有通用接收器名称，不能单凭 PID 确定配对型号。复测时请记录是否运行官方驱动、设备是否主动发帧及同刻官方电量。
 
 KC2、Y2、F1-PM 复用前述规则。另核对桌面端 King（21844）、LD（37611）、永嘉信（25551）、N87（41575）、微胜（9179）、ZHOU（22918）、Siren V2（28118）及 V3/V4 接收器。耳机分别为 372E:10BB 和 391D:0010，ZHOU 排除请求回显，Siren V2 按十档显示。详见 [MyFinder 的对应实现](https://github.com/wushuai0802/myfinder-device-battery/tree/43ea590cacabd3f365cf6c39f88ce43cf407ed07/engine/providers)。被动规则包含根据官方实现构造的测试样例，不能据此认定所有固件能自发上报。
 

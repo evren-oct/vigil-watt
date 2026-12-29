@@ -189,6 +189,8 @@ VigilWatt 旧实现曾按 `0x0904` 发送（且 flags / 校验范围也不对）
 
 协议名 `cz-block`，帧与解析全在 `specs/mchose.protocols.json`（`implementation` 缺省 `data`），插件只负责分流。
 
+[G87 V2-1 反馈](https://gitee.com/YGWG-LX/vigil-watt/issues/IKOQJ0) 使用 `3837:3033`。本机 G87 V2 的验证覆盖下表中的 CZ 通道；反馈者的 V2-1 仍需复测。另一个 `3837:201B` 登记为 `keyboard-v1`，两条路径分开核对。
+
 接口地图（本机 `3837:3033`，G87 V2 2.4G）：
 
 | 接口 | usagePage/usage | 长度 | 读电量的结果 |
@@ -629,7 +631,7 @@ dongle `3837:100C`、回包自报本体 `41E4:1101/1102`。
 - 官方代码已确认：`newMouseFilters` / `ryMouseFilters` 的 usagePage、`readCommandEntrance`
   的 `0x11` + `F9 FF×19`、600ms 窗口与最多 6 次读回、`readState` 的
   `pid==0`/`battery<=0` 未连接判据、`resolveHomeCardConnectionMode` 的 `0/1` 连接映射。
-- 查询窗口内的全零回显不会立即采信；`ReadWindowAsync` 在窗口结束后才把 echo 当未连接，
+- 查询窗口内与请求逐字节一致的回显不提供断连证据。`ReadWindowAsync` 只保留可区分的断连应答，
   单测覆盖“echo → 有效帧”“只有 echo”“没有 Feature 帧”三条路径。
 - 官方 UI 对 `connectMode=0` 会直接画充电图标；VigilWatt 仍以 `chargeStatus` 为准，
   不因为有线就推断充电（数据原则：不伪造设备状态）。

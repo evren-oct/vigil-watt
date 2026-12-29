@@ -29,6 +29,18 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     [JsonIgnore]
     public bool ShowTaskbarPill => TaskbarBatteryEnabled || ActiveMetrics != 0;
 
+    public static int VisibleMetricCount(int available, IReadOnlyList<int> widths)
+    {
+        int count = 0;
+        foreach (int width in widths)
+        {
+            if (available < width) break;
+            available -= width;
+            count++;
+        }
+        return count;
+    }
+
     public IEnumerable<int> OrderedMetrics() => (PillOrder ?? []).Concat(Enumerable.Range(0, 10))
         .Where(i => i is >= 0 and < 10).Distinct();
 
@@ -118,6 +130,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// 不再有独立的"写入许可"开关（CR-37）。会写帧的插件默认关闭（见各项注释）。</summary>
     public Dictionary<string, bool> PluginEnabled { get; set; } = new()
     {
+        ["SteelSeries"] = false,
         ["Asus"] = false,      // Omni 配对身份与键盘电量需要查询，默认关闭
         ["Logitech"] = false,   // 罗技 HID++ 的发现与读数全靠写帧（自建闸门见 CR-01）
         ["Mchose"] = false,   // 迈从 dongle 协议未破解，探测写入可能干扰设备
@@ -126,18 +139,23 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
         ["Ajazz"] = false,
         ["Thunderobot"] = false,
         ["Inphic"] = false,   // 英菲克：ZHEN 只被动读 report 0x03（零写入），但 IN9 需要发刷新帧，共用这一行开关故按"会写帧"处理（inphic.md §2）
+        ["Dareu"] = false,
+        ["Incott"] = false,
         ["Darkrim"] = false,  // 寸渊影弑：发官方同款 GetBasicInfo(0x09) 才拿得到电量，会写帧（darkrim.md §1.6）
         ["GameSir"] = false,  // 盖世小鸡：要发心跳帧才能读到电量，属主动通信（gamesir.md §1.4）
         ["Hecate"] = false,   // HECATE/漫步者电竞：主动查询会向设备写帧，默认关闭需手动开启（hecate.md §3）
         ["HecateWireless"] = false, // HECATE Wireless Receiver 35BB:D3FB：17 字节 STATUS/POWER 查询，要写帧，默认关闭（hecate.md §2）
+        ["AttackShark"] = false,
         ["Delux"] = false,    // 与英菲克同为 1D57:FA65，只读 0x000A；本机尚未扫到该接收器，默认关
         ["Aula"] = false,     // 狼蛛键盘电量查询需要发帧，默认关闭
+        ["Keychron"] = false,
         ["Akg"] = false,      // AKG 接收器电量查询需要发帧，默认关闭
         ["DualSense"] = true, // 索尼手柄蓝牙 HID 只读，不发送报告（见 docs/hardware/devices/dualsense.md）
         ["Ganss"] = false,   // GANSS GS3104T-Pro / 狼蛛 F108 Pro（同硅方案）：发固定查询帧才能读电量（会写），默认关闭
         ["Cherry"] = false,   // CHERRY PIXIU75：64 字节块通道读块 0x1A，要写帧，默认关闭
         ["Pulsar"] = false,   // 派世 X2 V2：17 字节 STATUS/POWER 查询，要写帧，默认关闭
         ["Eweadn"] = false,   // 前行者 X87 键盘 / S9 鼠标：两套协议都要发查询帧，默认关闭（eweadn.md §1）
+        ["Machenike"] = false,
         ["Razer"] = false,      // 雷蛇鼠标 Feature 与耳机 PA 电量查询需要发帧，默认关闭（razer.md）
         ["SonyInzone"] = false, // 索尼 INZONE H9 II：0xFF04 控制传输查询，要写帧，默认关闭（inzone-h9.md）
         ["Atk"] = false,        // ATK 8K 接收器（FF02 口 17B）：发 08 04…49 只读查询，要写帧，默认关闭（atk.md）

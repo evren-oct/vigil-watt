@@ -67,7 +67,7 @@ officialDevices[]  官方注册表（66 条，一条 = 一个 PID）
 两条硬规矩：
 
 1. **官方支持电量 ≠ `BatteryVerified`**。官方脚本里 66 个 PID 全都有电量解析代码，我们只把 3 个身份标到
-   `BatteryVerified`（另有 1 个 `ProtocolVerified`、3 个 `Identified`）。
+   `BatteryVerified`（另有 3 个 `ProtocolVerified`、3 个 `Identified`）。
 2. **目录里的 PID 不等于 VigilWatt 支持**。`inRuntimeCatalog=false` 的身份，插件连认领都不会发生。
 
 ### 2.2 与官方冲突时怎么裁（2026-11-16 定）
@@ -98,7 +98,9 @@ officialDevices[]  官方注册表（66 条，一条 = 一个 PID）
 
 ## 3. 运行时认领目录（`devices[]`，110 条）
 
-本阶段改了两类：**29 条 `model` 换成官方标题**（去掉开头「北通」，因为代码会再加品牌前缀）、
+下表只列早期的 33 条记录，保留当时的型号和协议供追溯。当前 110 条身份以 `betop-catalog.json` 为准，充电判据见[北通协议说明](../brands/betop.md)。
+
+名称整理阶段改了两类：**29 条 `model` 换成官方标题**（去掉开头「北通」，因为代码会再加品牌前缀）、
 **6 条 `note` 文案**（上游验证说明、`02 CD` 定性、`KP70B`、`KUNPThirty`）。
 2026-11-19 起，`devices[].note` 已迁到顶层 `deviceNotes`（键为 `VID:PID`），下表「来源与验证」列文本不变；
 运行时 JSON 的设备条目不再含 `note`。
@@ -116,7 +118,7 @@ VID/PID、协议、能力、`group`、`pairedPid` **一字未改**。110 条 = `
 | `20BC:5128` | 鲲鹏20智控游戏手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP20A；电量未验证 |
 | `20BC:5158` | 鲲鹏20 绝尘白 | controller | `betop-status15` | `pairedPid=5159` / `group=kunpeng20` / `wired=true` | `batteryRead=supported`、`chargingRead=supported` | 贡献者真机，有线 `02 15` 查询 78% 充电中 |
 | `20BC:5159` | 鲲鹏20 绝尘白 | controller | `betop-status15` | `pairedPid=5158` / `group=kunpeng20` / `wired=false` | `batteryRead=supported`、`chargingRead=supported` | 贡献者真机，2.4G 杂项页每秒广播 |
-| `20BC:5191` | 鲲鹏20精英版-丁未 | controller | `betop-status15` | — | 未声明 | KP20EB；上游实现（oitsukiii/betop-battery）在该型号真机验证 `02 15` 查询，本机未复测 |
+| `20BC:5191` | 鲲鹏20精英版-丁未 | controller | `betop-status15` | — | `batteryRead=supported`、`chargingRead=supported` | #166 贡献者 2.4G 查询 83% 未充电；上游另验证充电状态 |
 | `20BC:5145` | —（歧义） | controller | `betop-status15` | — | 未声明 | xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证 |
 | `20BC:5146` | —（歧义） | controller | `betop-status15` | — | 未声明 | xpad 标 KP40A/KP40B 共用；型号由产品串判定，电量未验证 |
 | `20BC:5154` | 鲲鹏40 明末联动款 | controller | `betop-status15` | — | 未声明 | xpad 标 KP40D；电量未验证 |
@@ -139,7 +141,7 @@ VID/PID、协议、能力、`group`、`pairedPid` **一字未改**。110 条 = `
 | `20BC:5130` | 鲲鹏70 AI旗舰 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A XInput Dongle；用户日志广播 `02 15` 80% |
 | `20BC:515F` | 鲲鹏70AI智控旗舰手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证 |
 | `20BC:5160` | 鲲鹏70AI智控旗舰手柄 | controller | `betop-status15` | — | 未声明 | xpad 标 KP70A，官方注册为 BTP-KP70B（鲲鹏70AI智控旗舰手柄）；电量未验证 |
-| `20DD:5128` | 鲲鹏20智控游戏手柄 | dongle | `betop-status15` | — | 未声明 | KP20 DONGLE；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
+| `20DD:5128` | 鲲鹏20智控游戏手柄 | dongle | `betop-status15-nocharge` | — | 未声明 | KP20 DONGLE；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
 | `20DD:5130` | 鲲鹏70 AI旗舰 | dock | `betop-status15` | — | 未声明 | BTP-KP70A DONGLE 底座；只回 `02 CD`（cmd 0xD 全局配置，不是电量帧；CR-106 待结案） |
 | `20DD:515C` | 鲲鹏40 御铠白 | dongle | `betop-status15` | — | 未声明 | xpad 的 KP40D HID receiver；电量未验证 |
 
@@ -168,7 +170,7 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 ```
 
 所以 `20BC:5128` 与 `20DD:5128` **不是两个型号**。但这**不等于**可以在 VigilWatt 里合并：
-- 目录里它们是两条独立条目（`20DD:5128` 叫「鲲鹏20 接收器」）；
+- 目录里它们是两条独立条目（目前同名，仍按 VID 区分）；
 - 归一只认显式 `group`，不按 PID 数值跨 VID 推导；
 - 这与 betop.md §1.8.4 的实测吻合：`20BC:5130` 正常广播、`20DD:5130` 只回 `02 CD`。
 
@@ -286,8 +288,8 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 | `0x518b` | BTP-KP70C1（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录 |
 | `0x518c` | BTP-KP70C2（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
 | `0x518d` | BTP-KP70C2（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录 |
-| `0x5190` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
-| `0x5191` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录（运行目录：鲲鹏20精英版-丁未） |
+| `0x5190` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅 20BC 协议已验证 |
+| `0x5191` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅 20BC 协议已验证 |
 | `0x5194` | BTP-KP40E（北通鲲鹏40 精英版） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 掩码未记录 | 0x20bc wired / 0x20dd wired | 仅目录 |
 | `0x5195` | BTP-KP40E（北通鲲鹏40 精英版） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 掩码未记录 | 0x20bc wired / 0x20dd dongle | 仅目录 |
 | `0x519b` | BTP-KP70C3（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
@@ -332,18 +334,20 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 
 充电：49 个 PID 有 byte4、17 个 PID 无充电字段（宙斯 12 + `5125`/`5126`/`5127`/`5128` 4 个 + 海心桥 1）。
 
-**VigilWatt 实际验证（118 个身份里只有 7 个有本地证据）**：
+**VigilWatt 实际验证（118 个身份中有 9 个有本机或贡献者证据）**：
 
 | 身份 | 状态 | 依据 |
 |---|---|---|
 | `20BC:5073`（官方 zs2「宙斯2」，产品串 T9） | `BatteryVerified` | 本机真机 248 条样本；按官方位域改读 `raw[1]` 低 3 位 |
 | `20BC:5158`（鲲鹏20 绝尘白，有线） | `BatteryVerified` | 贡献者真机：`02 15` 查询回 78% 充电中 |
 | `20BC:5159`（鲲鹏20 绝尘白，2.4G） | `BatteryVerified` | 贡献者真机：每秒广播 `02 15 27 00 50` = 39% |
+| `20BC:5190`（鲲鹏20精英版，有线） | `ProtocolVerified` | #172 充电日志 99% / 100%，插线后可能虚高 |
+| `20BC:5191`（鲲鹏20精英版，2.4G） | `ProtocolVerified` | #166 查询返回 83% 未充电，#172 放电日志 93% |
 | `20BC:5130`（鲲鹏70 AI旗舰 dongle） | `ProtocolVerified` | 用户日志广播 `02 15 50 00 50` = 80%，未做界面对照 |
 | `20BC:5128`（鲲鹏20智控游戏手柄，`20BC` 身份） | `Identified` | 设备变更日志里枚举到（两个口），无电量帧记录 |
 | `20DD:5128` / `20DD:5130` | `Identified` | 本机枚举到，只回 `02 CD`（cmd 0xD 全局配置），无电量帧 |
 
-其余 111 个身份是 `CatalogOnly`。**`BatteryVerified` 也不等于与官方界面一致**——三个已验身份都还没做
+其余 109 个身份是 `CatalogOnly`。**`BatteryVerified` 也不等于与官方界面一致**——三个已验身份都还没做
 「官方客户端界面百分比 vs 我们的读数」同刻对照，这是 betop-official-client.md §9 的待办 1。
 
 ## 8. 型号歧义

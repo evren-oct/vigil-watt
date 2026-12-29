@@ -12,9 +12,15 @@ public static class DeviceStatusMerger
     /// <summary>
     /// 把 <paramref name="incoming"/> 的字段同步进已存在的 <paramref name="status"/>（原地改）。⚠️ Kind / Protocol 是"声明覆盖猜测"（非 Unknown / 非空才覆盖）：既防墓碑的错误猜测冻结到永远，也防未声明来源洗掉已知类型——详见 docs/project/architecture.md §6。
     /// </summary>
+    internal static bool IsStale(DeviceStatus stored, DeviceStatus incoming)
+        => incoming.SessionId > 0 && (incoming.SessionId < stored.SessionId ||
+            (incoming.SessionId == stored.SessionId &&
+                (incoming.BodyGeneration < stored.BodyGeneration ||
+                 (incoming.BodyGeneration == stored.BodyGeneration && incoming.BatterySample < stored.BatterySample))));
+
     public static void Apply(DeviceStatus status, DeviceStatus incoming)
     {
-        if (incoming.SessionId > 0 && incoming.SessionId < status.SessionId) return;
+        if (IsStale(status, incoming)) return;
         if (IdentityChanged(status, incoming))
         {
             status.Protocol = "";
@@ -31,6 +37,9 @@ public static class DeviceStatusMerger
         status.Charging = incoming.Charging;
         if (incoming.Protocol.Length > 0) status.Protocol = incoming.Protocol;
         status.LastUpdated = incoming.LastUpdated;
+        status.BodyGeneration = incoming.BodyGeneration;
+        status.BatterySample = incoming.BatterySample;
+        status.BatterySampleAt = incoming.BatterySampleAt;
         status.IsOnline = incoming.IsOnline;
         // 电量是无条件覆盖（既有语义）；Pointer 相反：incoming 没带值就不覆盖，否则轮询会抹掉被动帧读到的值
         status.Pointer = PointerTelemetry.Merge(status.Pointer, incoming.Pointer);
@@ -56,7 +65,8 @@ public static class DeviceStatusMerger
     }
 
     internal static bool IdentityChanged(DeviceStatus stored, DeviceStatus incoming)
-        => (incoming.SessionId > 0 && stored.SessionId > 0 && incoming.SessionId != stored.SessionId)
+        => incoming.BodyGeneration != stored.BodyGeneration
+           || (incoming.SessionId > 0 && stored.SessionId > 0 && incoming.SessionId != stored.SessionId)
            || (incoming.Reported is { IsValid: true } next
                && (stored.Reported is { IsValid: true } old
                    ? !old.SameDevice(next)

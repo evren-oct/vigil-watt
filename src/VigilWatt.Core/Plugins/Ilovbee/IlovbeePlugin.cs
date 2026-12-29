@@ -35,6 +35,8 @@ public sealed class IlovbeePlugin : BatteryPluginBase
     };
 
     /// <summary>只认状态帧所在的厂商集合；接收器是 SINOWEALTH 通用 dongle，真正的门禁是帧校验。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == IlovbeeCodec.VendorId
            && info.ProductId == IlovbeeCodec.ReceiverPid

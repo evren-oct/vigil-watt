@@ -27,10 +27,19 @@ public sealed class SystemSampler
     private Dictionary<string, Counter> _previous = new(StringComparer.OrdinalIgnoreCase);
     private long? _stamp;
     private DateTimeOffset? _wall;
-    private TimeSpan _offset;
+    private TimeSpan _offset, _previousInterval;
+    private readonly Func<IReadOnlySet<string>?, IEnumerable<(string Id, string Name, Counter Value)>> _interfaces;
     private (ulong Idle, ulong Kernel, ulong User)? _cpu;
 
-    public SystemSampler(TimeProvider? clock = null) => _clock = clock ?? TimeProvider.System;
+    public SystemSampler(TimeProvider? clock = null,
+        Func<IReadOnlySet<string>?, IEnumerable<(string Id, string Name, Counter Value)>>? interfaces = null)
+    {
+        _clock = clock ?? TimeProvider.System;
+        _interfaces = interfaces ?? Interfaces;
+    }
+
+    public static bool Fresh(long now, long started, long periodMs) =>
+        now >= started && now - started < 3 * periodMs;
 
     public void Reset()
     {
@@ -60,22 +69,20 @@ public sealed class SystemSampler
         double seconds = _stamp is long last ? _clock.GetElapsedTime(last, stamp).TotalSeconds : 0;
         var now = _clock.GetUtcNow();
         var offset = _clock.LocalTimeZone.GetUtcOffset(now);
-        if (seconds <= 0 || seconds > 3 * interval.TotalSeconds || offset != _offset ||
+        // 先完成枚举，失败时保留同一时刻的计数和时间戳。
+        var next = new Dictionary<string, Counter>(StringComparer.OrdinalIgnoreCase);
+        if (network)
+            foreach (var nic in _interfaces(selected)) next.TryAdd(nic.Id, nic.Value);
+        if (seconds <= 0 || seconds > 3 * _previousInterval.TotalSeconds || offset != _offset ||
             (_wall is { } lastWall && Math.Abs((now - lastWall).TotalSeconds - seconds) > 1)) Reset();
+        var transfers = new List<Transfer>();
+        foreach (var (id, current) in next)
+            if (_previous.TryGetValue(id, out var prior) &&
+                Delta(id, prior, current, seconds) is Transfer delta) transfers.Add(delta);
+        _previousInterval = interval;
         _wall = now;
         _offset = offset;
         _stamp = stamp;
-        var next = new Dictionary<string, Counter>(StringComparer.OrdinalIgnoreCase);
-        var transfers = new List<Transfer>();
-        if (network)
-        {
-            foreach (var nic in Interfaces(selected))
-            {
-                var current = nic.Value;
-                if (next.TryAdd(nic.Id, current) && _previous.TryGetValue(nic.Id, out var prior)
-                    && Delta(nic.Id, prior, current, seconds) is Transfer delta) transfers.Add(delta);
-            }
-        }
         _previous = next;
         double? busy = null;
         if (cpu && GetActiveProcessorGroupCount() == 1 && GetSystemTimes(out var idle, out var kernel, out var user))

@@ -12,6 +12,8 @@ OUTPUT = ROOT / "src/VigilWatt.Core/Plugins/Vgn/vgn-catalog.json"
 # Neither a family match nor a receiver flag grants permission.
 QUERIES = {
     "3554:F503": ("f1pro", "vigil-watt#103:b310c95"),
+    "3554:F505": ("f1pro", "vigil-watt#172:F505"),
+    "3554:F506": ("f1pro", "vigil-watt#172:F506"),
     "391D:1A25": ("ryMouse", "vgn-hub-linux:2b93e87"),
     "391D:1028": ("ryCable", "vgn-hub-linux:2b93e87"),
     "391D:1A04": ("ryMouse", "myfinder:43ea590"),
@@ -88,6 +90,9 @@ def catalog():
                    desktop=[n for src, n, _ in entries if src == 'desktop'])
         if key in QUERIES:
             route, evidence = QUERIES[key]
+            if key in ("3554:F505", "3554:F506"):
+                product = "VGN Dragonfly 4K Receiver" if key == "3554:F505" else "VGN F1 MOBA"
+                row.update(product=product, query=route, passiveFallback="compx")
             row.update(query=route, batteryRead='supported', evidence=evidence)
         elif key == '320F:5088':
             row.update(legacy='vgn-v98pro-1a', product='VGN V98 PRO')

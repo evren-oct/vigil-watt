@@ -19,6 +19,9 @@ public sealed class KsnakePlugin : BatteryPluginBase
     public override DeviceKind Kind => DeviceKind.Mouse;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
     protected override bool IsCandidate(HidDeviceInfo info) => KsnakeX11Codec.Matches(info);
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(MchoseGmouseCodec.CreateQuery());
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && IsCandidate(info);
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)

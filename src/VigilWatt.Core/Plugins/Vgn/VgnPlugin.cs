@@ -59,11 +59,37 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// <summary>参与 15 秒快速发现：插上 dongle 后不必等满 60 秒才出现。</summary>
     public override bool SupportsDiscoveryProbe => true;
 
+    private static readonly CapabilitySet BatteryCapability = CapabilitySet.Create(
+        new Dictionary<DeviceCapability, CapabilityState> { [DeviceCapability.BatteryRead] = CapabilityState.Supported });
+
+    protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info)
+        => VgnRoutes.Resolve(info)?.Enabled == true ? BatteryCapability : CapabilitySet.Empty;
+
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => VgnRoutes.Resolve(info)?.Listen != null && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info) => ProtocolFor(info) != null;
 
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
-        => opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
+        => opened.VendorId == current.VendorId && opened.ProductId == current.ProductId
+           && opened.SerialNumber == current.SerialNumber && opened.Product == current.Product && opened.OutputReportId == current.OutputReportId
            && opened.Version == current.Version && ProtocolFor(opened) == ProtocolFor(current);
+
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (operation != ActiveOperation.BatteryRead) return false;
+        if (VgnRoutes.Resolve(info) is { Enabled: true } route)
+        {
+            var frame = VgnRoutes.Request(route);
+            return route.Feature ? r.Length == frame.Length && r.IsFeature(0, frame[1..]) : r.IsOutput(frame);
+        }
+        if (IsV98ProInterface(info)) return r.IsOutput(VgnV98ProCodec.BuildQueryReport(info.OutputReportLength));
+        if (VgnMouseCatalog.Active(info) is not { } mouse) return false;
+        if (mouse.Family == VgnMouseCatalog.Y2) return r.IsOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel));
+        return mouse.Family == VgnMouseCatalog.Kc2 &&
+            (r.Id == VgnCodec.ReportId || (r.Id == VgnCodec.ReportIdAlt && mouse.Query != "turboPlus")) &&
+            r.IsOutput(VgnCodec.BuildConfigRequest(r.Id));
+    }
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && CanQuery(info);
@@ -114,18 +140,18 @@ public sealed class VgnPlugin : BatteryPluginBase
     {
         if (CanQuery(handle.Info) && !IsWritesEnabled(SettingsKey))
         {
-            Log.Once(LogLevel.Info, $"{handle.Info.DevicePath}|vgn-no-permit",
-                $"VGN: 未开启写入许可，跳过主动查询: {handle.Info.DevicePath}");
+            Log.Once(LogLevel.Info, $"{PluginUtils.StableHash(handle.Info.DevicePath)}|vgn-no-permit",
+                $"VGN: 未开启写入许可，跳过主动查询: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
-        Log.ResetOnce($"{handle.Info.DevicePath}|vgn-no-permit");
+        Log.ResetOnce($"{PluginUtils.StableHash(handle.Info.DevicePath)}|vgn-no-permit");
 
         var protocol = ProtocolFor(handle.Info);
         if (protocol is null) return null;
         var reading = QueryProtocol(handle, protocol);
         if (reading == null)
         {
-            Log.Debug($"VGN 探测无应答: {handle.Info.DevicePath}");
+            Log.Debug($"VGN 探测无应答: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
@@ -137,18 +163,20 @@ public sealed class VgnPlugin : BatteryPluginBase
     {
         if (ShouldListen(dev) || !CanWrite(dev)) return null;
 
-        return QueryProtocol(dev.Handle, dev.Protocol);
+        var reading = QueryProtocol(dev.Handle, dev.Protocol, () => ReportQueryFailure(dev, requestOffline: false));
+        if (reading.HasValue) ReportPollAnswered(dev);
+        return reading;
     }
 
-    internal static (int Percent, ChargingState Charging)? QueryProtocol(HidDeviceHandle handle, string protocol)
+    internal static (int Percent, ChargingState Charging)? QueryProtocol(HidDeviceHandle handle, string protocol, Action? exhausted = null)
     {
         if (ProtocolFor(handle.Info) != protocol) return null;
-        if (VgnRoutes.Resolve(handle.Info) is { } route) return VgnReadback.Read(handle, route);
+        if (VgnRoutes.Resolve(handle.Info) is { } route) return VgnReadback.Read(handle, route, exhausted);
         return protocol switch
         {
-            ProtocolV98Pro => QueryV98Pro(handle),
-            VgnMouseCatalog.Y2 => QueryY2(handle),
-            VgnMouseCatalog.Kc2 => Query(handle),
+            ProtocolV98Pro => QueryV98Pro(handle, exhausted),
+            VgnMouseCatalog.Y2 => QueryY2(handle, exhausted),
+            VgnMouseCatalog.Kc2 => Query(handle, exhausted),
             _ => null,
         };
     }
@@ -161,7 +189,7 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// 写一个该接口没声明的 ID 会直接被驱动拒（ERROR_INVALID_PARAMETER 87），
     /// 所以"写成功"本身就是这道接口能不能用的判据。
     /// </summary>
-    private static (int Percent, ChargingState Charging)? Query(HidDeviceHandle handle)
+    private static (int Percent, ChargingState Charging)? Query(HidDeviceHandle handle, Action? exhausted)
     {
         foreach (byte reportId in ReportIdCandidates(handle))
         {
@@ -169,14 +197,13 @@ public sealed class VgnPlugin : BatteryPluginBase
                 TimeSpan.FromMilliseconds(300), ActiveOperation.BatteryRead, quiet: true);
             if (!write.Completed)
             {
-                if (write.Outcome is HidWriteOutcome.InFlightUnknown or HidWriteOutcome.Quarantined)
+                if (write.Outcome != HidWriteOutcome.FailedBeforeSend || !handle.IsOperationAllowed(ActiveOperation.BatteryRead))
                     return null;
                 // 只有提交前失败才允许按既有协议切换下一个 report ID。
                 continue;
             }
 
-            var reading = ReadBattery(handle);
-            if (reading != null) return reading;
+            return ReadBattery(handle, exhausted);
         }
         return null;
     }
@@ -185,20 +212,27 @@ public sealed class VgnPlugin : BatteryPluginBase
     /// y2 协议（蜻蜓 F2 大师+）：report ID 固定 <c>0x08</c>，发一条 <c>BatteryLevel</c>（cmd 0x04）等应答。
     /// 与 kc2 不同，这里不需要试 report ID——官方驱动写死 8，写别的 ID 会被驱动直接拒。
     /// </summary>
-    private static (int Percent, ChargingState Charging)? QueryY2(HidDeviceHandle handle)
+    private static (int Percent, ChargingState Charging)? QueryY2(HidDeviceHandle handle, Action? exhausted)
     {
         if (!handle.WriteOutput(VgnY2Codec.BuildCommand(VgnY2Codec.CmdBatteryLevel),
                 TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
         {
-            Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {handle.Info.DevicePath}");
+            Log.Debug($"VGN y2 写帧失败（接口不收 17 字节 0x08 帧，或句柄已失效）: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
-        var deadline = DateTime.UtcNow + TimeSpan.FromMilliseconds(1200);
-        while (DateTime.UtcNow < deadline)
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var window = TimeSpan.FromMilliseconds(1200);
+        var slice = TimeSpan.FromMilliseconds(300);
+        while (timer.Elapsed < window)
         {
-            var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
-            if (input == null) continue;
+            var remaining = window - timer.Elapsed;
+            if (remaining <= TimeSpan.Zero) break;
+            var (input, timeout) = handle.ReadInputResultAsync(remaining < slice ? remaining : slice)
+                .GetAwaiter().GetResult();
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
+            if (timeout) continue;
+            if (input == null) return null;
 
             if (VgnY2Codec.TryParseBattery(input, out var percent, out var charging, out int voltageMv))
             {
@@ -209,7 +243,8 @@ public sealed class VgnPlugin : BatteryPluginBase
             // 收到了却解不出来：最常见的两种是"报错回显"和"长度/首字节不对"，必须留证才排得动
             Log.Debug($"VGN y2 忽略非电量帧（{input.Length} 字节）: {Log.Hex(input)}");
         }
-        Log.Debug($"VGN y2 窗口内无任何应答: {handle.Info.DevicePath}");
+        Log.Debug($"VGN y2 窗口内无任何应答: {PluginUtils.StableHash(handle.Info.DevicePath)}");
+        if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();
         return null;
     }
 
@@ -232,13 +267,20 @@ public sealed class VgnPlugin : BatteryPluginBase
     }
 
     /// <summary>在 600ms 窗口里收帧并解析，非电量帧（错误回显、状态广播）直接跳过。</summary>
-    private static (int Percent, ChargingState Charging)? ReadBattery(HidDeviceHandle handle)
+    private static (int Percent, ChargingState Charging)? ReadBattery(HidDeviceHandle handle, Action? exhausted)
     {
-        var deadline = DateTime.UtcNow + TimeSpan.FromMilliseconds(600);
-        while (DateTime.UtcNow < deadline)
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var window = TimeSpan.FromMilliseconds(600);
+        var slice = TimeSpan.FromMilliseconds(200);
+        while (timer.Elapsed < window)
         {
-            var input = handle.ReadInput(TimeSpan.FromMilliseconds(200));
-            if (input == null) continue;
+            var remaining = window - timer.Elapsed;
+            if (remaining <= TimeSpan.Zero) break;
+            var (input, timeout) = handle.ReadInputResultAsync(remaining < slice ? remaining : slice)
+                .GetAwaiter().GetResult();
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
+            if (timeout) continue;
+            if (input == null) return null;
 
             if (VgnMouseCatalog.Active(handle.Info)?.ReplyId is byte replyId)
             {
@@ -252,27 +294,36 @@ public sealed class VgnPlugin : BatteryPluginBase
                 return (percent, charging);
             }
         }
+        if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();
         return null;
     }
 
     /// <summary>V98 Pro：发一条 7 字节 0x1A 查询，在窗口内等电量回包。</summary>
-    private static (int Percent, ChargingState Charging)? QueryV98Pro(HidDeviceHandle handle)
+    private static (int Percent, ChargingState Charging)? QueryV98Pro(HidDeviceHandle handle, Action? exhausted)
     {
         if (!handle.WriteOutput(VgnV98ProCodec.BuildQueryReport(handle.Info.OutputReportLength),
                 TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead, quiet: true))
             return null;
 
-        var deadline = DateTime.UtcNow + TimeSpan.FromMilliseconds(2500);
-        while (DateTime.UtcNow < deadline)
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var window = TimeSpan.FromMilliseconds(2500);
+        var slice = TimeSpan.FromMilliseconds(250);
+        while (timer.Elapsed < window)
         {
-            var input = handle.ReadInput(TimeSpan.FromMilliseconds(250));
-            if (input == null) continue;
+            var remaining = window - timer.Elapsed;
+            if (remaining <= TimeSpan.Zero) break;
+            var (input, timeout) = handle.ReadInputResultAsync(remaining < slice ? remaining : slice)
+                .GetAwaiter().GetResult();
+            if (!handle.IsOperationAllowed(ActiveOperation.BatteryRead)) return null;
+            if (timeout) continue;
+            if (input == null) return null;
             if (input.Length != handle.Info.InputReportLength || VgnRoutes.ForInput("ws", input.Length) is not { } rule ||
                 !input.AsSpan().StartsWith(rule.Signature) ||
                 !VgnV98ProCodec.TryParse(input, out int percent, out var charging)) continue;
             Log.Info($"VGN V98 Pro 电量: {percent}% {charging} 原始={Log.Hex(input)}");
             return (percent, charging);
         }
+        if (handle.IsOperationAllowed(ActiveOperation.BatteryRead)) exhausted?.Invoke();
         return null;
     }
 }

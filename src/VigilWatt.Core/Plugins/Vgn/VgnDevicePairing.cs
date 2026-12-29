@@ -58,7 +58,8 @@ public static class VgnDevicePairing
             foreach (var w in wireless)
             {
                 // SN 相同才是同一只设备；SN 缺失一律不合并。
-                bool paired = wired.Any(x => SameSerial(x, w));
+                bool paired = wired.Count(x => SameSerial(x, w)) == 1
+                    && wireless.Count(x => SameSerial(x, w)) == 1;
                 if (paired) skip.Add(w.Path);
             }
         }

@@ -1,6 +1,6 @@
 # 盖世小鸡 GameSir G7 Pro CE（dongle 3537）
 
-> 从 [protocols.md](../protocols.md) 拆出（2026-10-21）。结论均来自真机验证或官方软件抓包；改协议代码前先读本文。
+> G7 Pro CE 的证据见 §1。启明星2 的采集摘要和未验证范围另见 §2。
 
 ## 1. 盖世小鸡 GameSir G7 Pro CE（dongle VID_3537）—— ✅ 已打通（心跳开流，不依赖官方软件）
 
@@ -8,7 +8,7 @@
 
 dongle 枚举成「Xbox 360 Controller for Windows」+ 一个厂商 HID 集合 `usage_page 0xFFF0 / usage 0x0040`（in=64 / out=64）。这个集合就是官方 Connect 客户端连的那条配置通道（官方日志 `usagePage: 65520, interface: 1`）。
 
-**PID 会变**：实测见过 `0x10B9`（官方设备表 13623:4281）和 `0x0575`。故插件**不按 PID 白名单硬卡**，只按 `VID_3537 + usage_page 0xFFF0` 认领——VID 已锁定厂商，误伤别家硬件风险为零。
+**PID 会变**。实测见过 `0x10B9` 与 `0x0575`。当前[插件候选判定](../../../src/VigilWatt.Core/Plugins/GameSir/GameSirPlugin.cs)要求 VID 3537、上述两个 PID 之一、FFF0/0040、输入输出均为 64 字节。匹配该接口只能说明可进入候选路径。
 **两种 PID 的帧布局完全相同**（2026-10-23 实测）：`0x0575` 的 `Col03` 同样报 `usage=0xFFF0/0x0040`，发一帧心跳后 1.5 秒收到 1516 帧 `0x12`，`[35]=0x00`、`[36]=0x64`（100%），与 `0x10B9` 一致，故 `0x12` 的偏移不随 PID 变化。
 
 > 排查提示：曾出现 `0x0575` 连续 49 次「收到 3002 帧但解析不出」。日志现已记录 report ID 分布（`report=0x12×N`），
@@ -30,7 +30,7 @@ parseGamepadState(e){
 // 渲染层：isCharging: 1 == device.state.chargeState
 ```
 
-- `[35] == 1` ⇒ 充电中；否则放电（100% 且未充电由 `ChargingStateMap` 收尾成"已充满"）。
+- `[35] == 1` ⇒ 充电中；0 表示放电，其他值未知（100% 且未充电由 `ChargingStateMap` 收尾成"已充满"）。
 - `[36]` 直接就是百分比，**不要做 bit7 拆包**——"电量 bit7 = 充电中"是官方另一条 `getDeviceInfo`（`SAPJOYUNI_DEVICEINFO`）路径的编码，套到状态流上会把 100% 之类的高值误读成"充电中 0~27%"。
 
 **真机验证（2026-10-19）**：官方软件运行时抓 1431 帧，`[35]=0x00 / [36]=0x64`，与官方 vuex.json 缓存的 `chargeState:0 / batteryLevel:100` **完全一致**。
@@ -63,6 +63,16 @@ parseGamepadState(e){
 - `ProbeWrites => true`（探测也发心跳），写入受 `PluginEnabled["GameSir"]` + 基类熔断退避双重约束。
 - **默认关闭**：要发心跳帧才读得到电量，属主动通信，按社区指南"主动通信默认关闭"处理（issue #24 §二.2）。
   需要时到设置页打开「盖世小鸡」开关。
-- 离线判据：`CountPollFailures = true`——每轮确实发过帧，连续 3 次读不到状态帧才判离线（约 3 分钟熔断）。
+- 完整窗口无应答仅参与退避，撤权和读取错误不判离线。
   `Silence = 0`：没有常驻被动流，沉默不是判据。
 - 与官方 Connect **可以同时开**（句柄可共享，实测互不干扰）。
+
+## 2. 仅离线回放的启明星2（3537:1098）接收器
+
+[Gitee 采集摘要](https://gitee.com/YGWG-LX/vigil-watt/issues/IKRB3I) 的 IG_00、0001/0005 只有 19,600 条相同的 15 字节输入，不适用。另据 [GamesirBatteryTray 源码](https://github.com/WWWyyy452/GamesirBatteryTray/blob/bab189d29a7b60305ce57552067f0eeb5c713aa7/GamesirBatteryTray/GameSirDevice.cs) 与同版 README 的官方日志比对，2.4G 使用 MI_02、FF7A、65/65 字节。未公开具体 Usage，不推断。目前只做离线回放，无法区分迟到回复，不开放自动查询。参考实现的设备信息查询 00 01 01 00 补零。回包按含 ID 计，1–6 非全零，19 为 0–100 百分比。拒绝请求回显，不保存地址，不推断充电或在线。未观察到应答序号，不能据此鉴别同句柄迟到的有效旧包。
+
+有线与其它模式不继承。复测时分别记录两个官方电量读数、断开手柄但保留接收器、重连及插拔充电线的接口和应答。未验证前不声明 Supported。
+
+## Super Nova 仅离线
+
+[接口记录](https://github.com/battery-hub/battery-hub/issues/430)与[参考实现](https://github.com/battery-hub/battery-hub/blob/b4062f7d57128b92d819fd7f989e29a7dbc31002/src/main/hid/drivers/table.js)。3537:103E、FFA0:0001，32 字节输出 07 03 0A 01 补零，64 字节输入 06 要求偏移 2 回显 0A 01。偏移 13 为 FF 只表示充电，1–100 只取电量。拒绝普通状态流，缺少迟到应答关联。

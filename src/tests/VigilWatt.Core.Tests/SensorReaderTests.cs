@@ -35,4 +35,14 @@ public class SensorReaderTests
         Assert.Equal(42.5, readings[0].Value);
         Assert.Equal(0d, readings[1].Value);
     }
+
+    [Fact]
+    public void SupplementalPowerKeepsItsOwnSourceAndDoesNotDuplicateTemperature()
+    {
+        var local = new SensorReader.Reading("/gpu-nvidia/0/temperature/0", "GPU Core", "GPU", false, 40);
+        var values = SensorReader.Combine([local], SensorReader.ParseNvidia("0, 42, 20\n1, 48, 25"));
+        Assert.Equal(3, values.Length);
+        Assert.Equal(local, Assert.Single(values, x => !x.Power));
+        Assert.All(values.Skip(1), x => Assert.StartsWith("SMI/", x.Id));
+    }
 }

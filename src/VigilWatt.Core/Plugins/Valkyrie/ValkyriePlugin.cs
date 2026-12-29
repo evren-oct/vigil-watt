@@ -24,6 +24,8 @@ public sealed class ValkyriePlugin : BatteryPluginBase
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
     protected override HidDeviceHandle OpenDevice(HidDeviceInfo info) => info.OpenRead();
 
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => ValkyrieCodec.IsSupportedInterface(info.VendorId, info.ProductId, info.Product, info.UsagePage,
             info.Usage, info.InputReportLength, info.OutputReportLength, info.OutputReportId);

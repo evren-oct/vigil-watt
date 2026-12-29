@@ -23,6 +23,12 @@ public sealed class AsusPlugin : BatteryPluginBase
             info.Usage, info.InputReportLength, info.OutputReportLength, info.OutputReportId, info.DevicePath)
         || AsusHeadsetCodec.IsHeadsetInterface(info);
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => AsusHeadsetCodec.IsHeadsetInterface(info)
+            ? (operation == ActiveOperation.BatteryRead && r.IsOutput(AsusHeadsetCodec.BuildRead(AsusHeadsetCodec.CmdPower))) ||
+              (operation == ActiveOperation.ChargingRead && r.IsOutput(AsusHeadsetCodec.BuildRead(AsusHeadsetCodec.CmdCharging)))
+            : operation == ActiveOperation.BatteryRead && r.IsOutput(AsusKeyboardCodec.CreateBatteryQuery());
+
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation is ActiveOperation.BatteryRead
             or ActiveOperation.ChargingRead
@@ -77,7 +83,8 @@ public sealed class AsusPlugin : BatteryPluginBase
     internal static void BindPairingControl(HidDeviceHandle keyboard, HidDeviceHandle control)
     {
         var key = AsusKeyboardCodec.ReceiverKey(keyboard.Info.DevicePath);
-        control.Authorize(operation => operation == ActiveOperation.IdentityQuery
+        control.AuthorizeRequest((operation, request) => operation == ActiveOperation.IdentityQuery
+            && (request.Kind == HidTransfer.Check || request.IsOutput(AsusKeyboardCodec.CreatePairedQuery()))
             && key is not null
             && string.Equals(key, AsusKeyboardCodec.ReceiverKey(control.Info.DevicePath), StringComparison.OrdinalIgnoreCase)
             && keyboard.IsOperationAllowed(operation));

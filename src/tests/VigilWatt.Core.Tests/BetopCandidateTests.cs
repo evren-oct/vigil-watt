@@ -57,18 +57,30 @@ public sealed class BetopCandidateTests
     public void RegisteredKunpeng_IsAccepted()
         => Assert.True(Plugin.IsCandidateForTest(Info(0x20BC, 0x5158, 0x00FF, 0x03, 64)));
 
-    /// <summary>宙斯通道由接收器承载，认领时推断为 2.4G。</summary>
+    [Theory]
+    [InlineData(0x500B)]
+    [InlineData(0x5076)]
+    [InlineData(0x5104)]
+    [InlineData(0x5074)]
+    [InlineData(0x502F)]
+    [InlineData(0x5077)]
+    [InlineData(0x5105)]
+    [InlineData(0x5106)]
+    [InlineData(0x5107)]
+    public void RegistrationAloneDoesNotProveConnection(ushort pid)
+        => Assert.Null(Plugin.ProbeInferredConnection(Info(0x20BC, pid, 0xFF00, 2, 24)));
+
     [Fact]
-    public void ZeusChannel_InfersWireless24G()
+    public void VerifiedT9ReceiverKeepsInferredBadge()
         => Assert.Equal(ConnectionKind.Wireless24G,
-            BetopPlugin.ProbeInferredConnection(Info(0x20BC, 0x5073, 0xFF00, 0x01, 24)));
+            Plugin.ProbeInferredConnection(Info(0x20BC, 0x5073, 0xFF00, 0x01, 24)));
 
     [Theory]
     [InlineData(0x00FF, 0x03, 64)]   // 鲲鹏广播 / 有线
     [InlineData(0x00FF, 0x03, 24)]   // 宙斯杂项集合
     [InlineData(0xFF00, 0x03, 64)]   // 非 24 字节的 0xFF00 接口
     public void NonZeusChannel_DoesNotInferConnection(ushort page, ushort usage, ushort length)
-        => Assert.Null(BetopPlugin.ProbeInferredConnection(Info(0x20BC, 0x5158, page, usage, length)));
+        => Assert.Null(Plugin.ProbeInferredConnection(Info(0x20BC, 0x5158, page, usage, length)));
 
     /// <summary>非北通 VID 维持原有拒绝行为（不进入北通候选）。</summary>
     [Fact]

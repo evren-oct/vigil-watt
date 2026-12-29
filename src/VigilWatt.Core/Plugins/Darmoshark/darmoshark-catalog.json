@@ -1,0 +1,23 @@
+{
+  "Protocol": "darmoshark-telink-feature51", "Model": "M3",
+  "ShortReport": {
+    "Size": 21, "ModeOffset": 10, "ModeMask": 15, "RadioLinked": 9,
+    "Mice": {"8A2410FF":"N3","8A2412FF":"M3","8A2418FF":"M3S"}
+  },
+  "Telink": { "FF30": "8A2412FF", "FF31": "8A2418FF" },
+  "Nordic": {
+    "Vendor": 6421, "Page": 65290, "Usage": 1, "Report": 0, "Length": 65,
+    "Sum": 161, "Level": 7, "Request": "41008101",
+    "Receivers": {
+      "0723": { "41008C01": "M3S Pro", "41008E01": "M3 Pro Max" },
+      "0725": { "41008C01": "M3 Pro" },
+      "0734": { "41008C01": "M3 Pro" }
+    }
+  },
+  "Vid": 9354, "Pid": 65328, "Page": 140, "Usage": 1,
+  "Collection": "&MI_01#", "Maker": "Darmoshark", "Product": "RF Dongle",
+  "Input": 33, "Output": 33, "Feature": 1001, "OutputId": 178, "Report": 81,
+  "Bond": "03", "Battery": "06", "Echo": 1, "Disconnected": "54E402",
+  "BondOffset": 3, "PairedOffset": 7,
+  "IdentityOffset": 4, "ReadyOffset": 2, "Ready": 1, "LevelOffset": 11
+}

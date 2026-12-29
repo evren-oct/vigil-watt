@@ -13,10 +13,6 @@ namespace VigilWatt.Core.Plugins.Betop;
 /// </summary>
 public sealed class BetopPlugin : BatteryPluginBase
 {
-    /// <summary>宙斯通道的接口页与报文长；连接方式推断用，不是帧解析。</summary>
-    private const ushort ZeusPage = 0xFF00;
-    private const int ZeusReportLength = 24;
-
     /// <summary>广播轮询先纯听 1.5s，听不到再查询 1.5s（探测窗口在 JSON）。</summary>
     private static readonly TimeSpan PollListenWindow = TimeSpan.FromSeconds(1.5);
     private const int PollQueryWindowMs = 1500;
@@ -47,6 +43,9 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(30);
 
     /// <summary>北通 VID + 引擎匹配；未登记且只有被动协议的接口只识别不探测。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info)
+        => _engine.DeviceOf(info) != null && _engine.Resolve(info)?.Passive != null && !AllowsBatteryQuery(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         // 观测期：官方软件是否参与 dongle 身份抖动尚无证据，这里只记状态变化，不拦认领。
@@ -80,36 +79,50 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override string BuildDeviceId(HidDeviceInfo info)
         => BetopDeviceIdentity.GroupId(_engine, info, Name.ToLowerInvariant()) ?? base.BuildDeviceId(info);
 
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => _engine.DeviceOf(opened)?.Group != BetopDeviceIdentity.Kp20EbGroup
+           || opened.SerialNumber == current.SerialNumber;
+
+    protected override IReadOnlyCollection<string> SkipPathsForThisPass(IReadOnlyList<HidDeviceInfo> availableDevices)
+        => BetopDeviceIdentity.ReceiversWithCable(_engine, availableDevices);
+
     /// <summary>能力只认目录里逐型号声明的；未声明一律 Unverified（docs/dev/protocol-json.md §2.1）。</summary>
     protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info) => _engine.CapabilitiesOf(info);
 
-    /// <summary>宙斯 `0xFF00`/24 通道推断为 2.4G；其余接口不推断。</summary>
     protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
         => ProbeInferredConnection(info) is { } kind
             ? TelemetryValue<ConnectionKind>.Inferred(kind, DateTimeOffset.Now)
             : TelemetryValue<ConnectionKind>.Unknown;
 
-    /// <summary>测试接缝：宙斯通道 → 2.4G；其它接口 → null（不推断）。</summary>
-    internal static ConnectionKind? ProbeInferredConnection(HidDeviceInfo info)
-        => info.UsagePage == ZeusPage && info.InputReportLength == ZeusReportLength
+    internal ConnectionKind? ProbeInferredConnection(HidDeviceInfo info)
+    {
+        var spec = _engine.Resolve(info);
+        if (spec is null) return null;
+        var entry = _engine.DeviceOf(info);
+        if (entry is { Group: BetopDeviceIdentity.Kp20EbGroup, PairedPid: not 0 })
+            return entry.Wired ? ConnectionKind.Wired : ConnectionKind.Wireless24G;
+        return spec is { Active: null, Passive: not null } && entry is { Wireless24GReceiver: true, Wired: false }
             ? ConnectionKind.Wireless24G
             : null;
+    }
 
-    /// <summary>同步入口（基类要求）：转调异步版本，逻辑只有一份。</summary>
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
 
-    /// <summary>探测委托引擎：广播先听、静默再查；只有目录已验证电量读取的设备才允许主动查询。</summary>
+    /// <summary>探测委托引擎：广播先听、静默再查；仅允许目录明确授权的电量查询。</summary>
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
+        var spec = _engine.Resolve(handle.Info);
         var probe = await _engine.ProbeAsync(
-            handle, WritesEnabled, AllowsBatteryQuery(handle.Info)).ConfigureAwait(false);
+            handle, spec, WritesEnabled, AllowsBatteryQuery(handle.Info),
+            accept: frame => spec?.Active != null || AcceptStream(handle, frame.Link, frame.Percent))
+            .ConfigureAwait(false);
         if (probe is null) return null;
         if (_engine.ProbeLinkOf(handle.Info) == LinkState.Down)
             return (probe.Value.Protocol, null, ChargingState.Unknown);
         return (probe.Value.Protocol, probe.Value.Percent,
-            FinalizeCharging(probe.Value.Charging, probe.Value.Percent));
+            ChargingFor(handle.Info, probe.Value.Charging, probe.Value.Percent));
     }
 
     /// <summary>轮询：有被动帧的协议先听 1.5s，听不到再查 1.5s；宙斯 pollable=false 不轮询。</summary>
@@ -125,14 +138,16 @@ public sealed class BetopPlugin : BatteryPluginBase
                 return null;
             }
             if (listen.Percent is not { } listenedPercent) return null;
-            return (listenedPercent, FinalizeCharging(listen.Charging, listenedPercent));
+            return (listenedPercent, ChargingFor(dev.Info, listen.Charging, listenedPercent));
         }
 
         if (!CanWrite(dev)) return null;
         var outcome = _engine.Poll(dev.Handle, RefOf(dev), dev.Protocol, WritesEnabled, PollQueryWindowMs,
             AllowsBatteryQuery(dev.Info));
+        if (outcome.Attempt == PollAttempt.NoResponse) ReportQueryFailure(dev, requestOffline: false);
+        if (outcome.Attempt == PollAttempt.Answered) ReportPollAnswered(dev);
         if (outcome.Attempt != PollAttempt.Answered || outcome.Percent is not { } queriedPercent) return null;
-        return (queriedPercent, FinalizeCharging(outcome.Charging, queriedPercent));
+        return (queriedPercent, ChargingFor(dev.Info, outcome.Charging, queriedPercent));
     }
 
     /// <summary>被动解析：链路 Down → 离线；电量未知保留旧读数；只有 passive-only 协议做 500ms 稳定判定。</summary>
@@ -140,14 +155,12 @@ public sealed class BetopPlugin : BatteryPluginBase
         TrackedDevice dev, byte[] input)
     {
         if (_engine.Parse(RefOf(dev), dev.Protocol, input) is not { } result) return null;
+        if (_engine.SpecOf(dev.Protocol)?.Active is null && !AcceptStream(dev.Handle, result.Link, result.Percent))
+            return null;
         if (result.Link == LinkState.Down) return (null, ChargingState.Unknown, Offline: true);
         if (result.Percent is not { } percent) return (null, ChargingState.Unknown, Offline: false);
 
-        // status15 是 1Hz 广播，不套 T9 的 250Hz 稳定判定。
-        if (_engine.SpecOf(dev.Protocol)?.Active is null && !IsSettled(dev.Info.DevicePath, percent))
-            return null;
-
-        return (percent, FinalizeCharging(result.Charging, percent), Offline: false);
+        return (percent, ChargingFor(dev.Info, result.Charging, percent), Offline: false);
     }
 
     /// <summary>轮询窗口内读帧；只做传输编排，解析仍走引擎。</summary>
@@ -177,13 +190,26 @@ public sealed class BetopPlugin : BatteryPluginBase
         return null;
     }
 
+    // 未登记接口可被动读取百分比，但接口形态不能证明充电掩码。
+    private ChargingState ChargingFor(HidDeviceInfo info, ChargingState state, int? percent)
+        => _engine.DeviceOf(info) is null ? ChargingState.Unknown : FinalizeCharging(state, percent);
+
     /// <summary>满电收尾：100% + 未充电 → Full；100% + 充电中保持 Charging。</summary>
     internal static ChargingState FinalizeCharging(ChargingState state, int? percent)
     {
         if (percent is not { } p) return ChargingState.Unknown;
-        if (p >= 100 && state != ChargingState.Charging) return ChargingState.Full;
+        if (p >= 100 && state == ChargingState.Discharging) return ChargingState.Full;
         return state;
     }
+
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => operation == ActiveOperation.BatteryRead && AllowsBatteryQuery(info) &&
+           _engine.Resolve(info)?.Active is { } active &&
+           // 已验证的状态查询要求收发等长、同编号。仍从输出描述符取 ID，缺失时不发送。
+           info.OutputReportLength == info.InputReportLength && info.OutputReportId is { } outputId &&
+           active.Response.ReportId?.Contains((int)outputId) == true &&
+           QueryRunner.BuildFrame(active.Query, info.OutputReportId, info.OutputReportLength) is { } expected &&
+           r.IsOutput(expected);
 
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation == ActiveOperation.BatteryRead && AllowsBatteryQuery(info);
@@ -213,6 +239,18 @@ public sealed class BetopPlugin : BatteryPluginBase
         return PollDevice(dev);
     }
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HidDeviceHandle, SettleState> _windows = new();
+
+    private bool AcceptStream(HidDeviceHandle handle, LinkState link, int? percent)
+    {
+        if (link == LinkState.Down || !percent.HasValue)
+        {
+            _windows.Remove(handle);
+            return link == LinkState.Down;
+        }
+        return IsSettled(_windows.GetValue(handle, _ => new SettleState()), percent.Value, DateTimeOffset.UtcNow);
+    }
+
     private sealed class SettleState
     {
         public int Percent;
@@ -227,7 +265,11 @@ public sealed class BetopPlugin : BatteryPluginBase
     /// <summary><paramref name="now"/> 可注入：单测不必 sleep 真实时间。</summary>
     internal static bool IsSettled(string path, int percent, DateTimeOffset now)
     {
-        var state = SettleByPath.GetOrAdd(path, _ => new SettleState());
+        return IsSettled(SettleByPath.GetOrAdd(path, _ => new SettleState()), percent, now);
+    }
+
+    private static bool IsSettled(SettleState state, int percent, DateTimeOffset now)
+    {
         lock (state)
         {
             if (state.Since == DateTimeOffset.MinValue || state.Percent != percent)

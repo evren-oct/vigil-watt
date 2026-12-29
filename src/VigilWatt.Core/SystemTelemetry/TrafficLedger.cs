@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Data.Sqlite;
 
 namespace VigilWatt.Core.SystemTelemetry;
@@ -23,6 +24,10 @@ public sealed class TrafficLedger(string path) : IDisposable
 
     private readonly Dictionary<(DateOnly Day, string Id), Total> _rows = new();
     private readonly HashSet<(DateOnly Day, string Id)> _dirty = new();
+    private ImmutableDictionary<DateOnly, Total> _days = ImmutableDictionary<DateOnly, Total>.Empty;
+    private ImmutableDictionary<(int Year, int Month), Total> _months = ImmutableDictionary<(int, int), Total>.Empty;
+    public Total Lifetime { get; private set; }
+    public IReadOnlyDictionary<(int Year, int Month), Total> Months => _months;
     private FileStream? _lease;
     private long _next;
     public DateTimeOffset? First { get; private set; }
@@ -65,6 +70,8 @@ public sealed class TrafficLedger(string path) : IDisposable
             _rows.Clear();
             while (r.Read()) _rows.Add((DateOnly.ParseExact(r.GetString(0), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 r.GetString(1)), new(r.GetInt64(2), r.GetInt64(3)));
+            ResetTotals();
+            foreach (var (key, value) in _rows) Accumulate(key.Day, value.Rx, value.Tx);
             _lease = lease;
         }
         catch { lease.Dispose(); throw; }
@@ -96,13 +103,31 @@ public sealed class TrafficLedger(string path) : IDisposable
         {
             var key = (date, t.Id);
             var prior = _rows.GetValueOrDefault(key);
+            Accumulate(date, rx, tx);
             _rows[key] = new(checked(prior.Rx + rx), checked(prior.Tx + tx));
             _dirty.Add(key);
         }
     }
 
-    public Dictionary<DateOnly, Total> Days() => _rows.GroupBy(x => x.Key.Day)
-        .ToDictionary(g => g.Key, g => new Total(g.Sum(x => x.Value.Rx), g.Sum(x => x.Value.Tx)));
+    public IReadOnlyDictionary<DateOnly, Total> Days() => _days;
+
+    private void ResetTotals()
+    {
+        _days = _days.Clear();
+        _months = _months.Clear();
+        Lifetime = default;
+    }
+
+    private void Accumulate(DateOnly date, long rx, long tx)
+    {
+        Total Plus(Total t) => new(checked(t.Rx + rx), checked(t.Tx + tx));
+        var month = (date.Year, date.Month);
+        var dayTotal = Plus(_days.GetValueOrDefault(date));
+        var monthTotal = Plus(_months.GetValueOrDefault(month));
+        Lifetime = Plus(Lifetime);
+        _days = _days.SetItem(date, dayTotal);
+        _months = _months.SetItem(month, monthTotal);
+    }
 
     public void Flush(bool force = true)
     {
@@ -149,6 +174,7 @@ public sealed class TrafficLedger(string path) : IDisposable
         First = Last = LastGap = null;
         _dirty.Clear();
         _rows.Clear();
+        ResetTotals();
         Unsaved = false;
         _next = default;
     }

@@ -11,13 +11,13 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public class AtkReceiverTests
 {
-    private static HidDeviceInfo Info(ushort pid, ushort page, ushort input, ushort output)
+    private static HidDeviceInfo Info(ushort pid, ushort page, ushort input, ushort output, string serial = "")
         => new()
         {
             DevicePath = $@"\\?\hid#vid_373b&pid_{pid:x4}&mi_01&col05#test",
             VendorId = 0x373B, ProductId = pid, UsagePage = page, Usage = 2, OutputReportId = 8,
             InputReportLength = input, OutputReportLength = output,
-            Product = "NK mouse NANO dongle",
+            Product = "NK mouse NANO dongle", SerialNumber = serial,
         };
 
     [Fact]
@@ -94,6 +94,8 @@ public class AtkReceiverTests
         var plugin = new AtkPlugin();
         var wireless = Info(0x10C9, 0xFF02, 17, 17);
         var wired = Info(0x10C7, 0xFF02, 17, 17);
+        Assert.Empty(Invoke<IReadOnlyCollection<string>>(plugin, "SkipPathsForThisPass",
+            new[] { Info(0x10C9, 0xFF02, 17, 17, "A"), Info(0x10C7, 0xFF02, 17, 17, "B") }));
         var other = Info(0x101B, 0xFF02, 17, 17);
         Assert.Equal(new[] { wireless.DevicePath }, Invoke<IReadOnlyCollection<string>>(plugin,
             "SkipPathsForThisPass", new[] { wireless, wired, other }));
@@ -111,5 +113,16 @@ public class AtkReceiverTests
         var wired = Invoke<string>(plugin, "IdFor", Info(0x10C7, 0xFF02, 17, 17).DevicePath);
         Assert.Equal(wireless, wired);
         Assert.NotEqual(wireless, Invoke<string>(plugin, "IdFor", Info(0x101B, 0xFF02, 17, 17).DevicePath));
+    }
+
+    [Fact]
+    public void SharedReceiverDoesNotIdentifyAttachedMouse()
+    {
+        var plugin = new AtkPlugin();
+        var receiver = Info(0x11D9, 0xFF02, 17, 17);
+        var cable = Info(0x11E4, 0xFF02, 17, 17);
+        Assert.NotEqual(AtkRoutes.Resolve(cable)!.Group, AtkRoutes.Resolve(receiver)!.Group);
+        Assert.Equal(receiver.Product, Invoke<string>(plugin, "BuildDisplayName", receiver));
+        Assert.Null(AtkRoutes.Resolve(Info(0x11B6, 0xFF04, 17, 17)));
     }
 }

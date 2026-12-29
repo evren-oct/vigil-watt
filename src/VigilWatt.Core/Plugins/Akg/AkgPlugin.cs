@@ -17,6 +17,12 @@ public sealed class AkgPlugin : BatteryPluginBase
     public override DeviceKind Kind => DeviceKind.Headset;
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => r.IsOutput(AkgN9Codec.CreateBatteryQuery()) || (r.Kind == HidTransfer.GetInput && r.Id == AkgN9Codec.InputReportId);
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => AkgN9Codec.IsSupportedInterface(info.VendorId, info.ProductId, info.DevicePath,
             info.UsagePage, info.Usage, info.InputReportLength, info.OutputReportLength,

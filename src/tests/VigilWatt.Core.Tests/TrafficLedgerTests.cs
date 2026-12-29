@@ -91,4 +91,58 @@ public class TrafficLedgerTests
         }
         finally { File.Delete(path); File.Delete(path + ".lock"); }
     }
+
+    [Fact]
+    public void DailySnapshotsStayStableAcrossUpdatesRestartAndClear()
+    {
+        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        var end = new DateTimeOffset(2026, 2, 1, 0, 0, 1, TimeSpan.Zero);
+        try
+        {
+            using (var ledger = new TrafficLedger(path))
+            {
+                ledger.Add(end, new("A", 10, 6, 2));
+                var first = ledger.Days();
+                ledger.Add(end, new("B", 12, 8, 2));
+                Assert.Equal(new TrafficLedger.Total(5, 3), first[new DateOnly(2026, 2, 1)]);
+                Assert.Equal(new TrafficLedger.Total(11, 7), ledger.Months[(2026, 1)]);
+            }
+            using var reopened = new TrafficLedger(path);
+            reopened.Load();
+            Assert.Equal(new TrafficLedger.Total(22, 14), reopened.Lifetime);
+            Assert.Equal(new TrafficLedger.Total(11, 7), reopened.Months[(2026, 2)]);
+            reopened.Clear();
+            Assert.Empty(reopened.Months);
+            Assert.Equal(default(TrafficLedger.Total), reopened.Lifetime);
+        }
+        finally { File.Delete(path); File.Delete(path + ".lock"); }
+    }
+
+    [Fact]
+    public void FailedTransactionCanRetryWithoutDoubleCounting()
+    {
+        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            using (var ledger = new TrafficLedger(path))
+            {
+                ledger.Add(DateTimeOffset.UtcNow, new("A", 12, 6, 1));
+                using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False");
+                db.Open();
+                using var cmd = db.CreateCommand();
+                cmd.CommandText = "CREATE TRIGGER fail BEFORE INSERT ON coverage BEGIN SELECT RAISE(ABORT, 'test'); END;";
+                cmd.ExecuteNonQuery();
+                Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(() => ledger.Flush());
+                Assert.True(ledger.Unsaved);
+                cmd.CommandText = "DROP TRIGGER fail";
+                cmd.ExecuteNonQuery();
+                ledger.Flush();
+                Assert.False(ledger.Unsaved);
+            }
+            using var reopened = new TrafficLedger(path);
+            reopened.Load();
+            Assert.Equal(new TrafficLedger.Total(12, 6), reopened.Lifetime);
+        }
+        finally { File.Delete(path); File.Delete(path + ".lock"); }
+    }
 }

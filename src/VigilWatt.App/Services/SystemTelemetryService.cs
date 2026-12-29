@@ -14,7 +14,58 @@ public sealed class SystemTelemetryService : IDisposable
     private readonly DispatcherQueueTimer _timer;
     private SystemSampler _sampler = new();
     private readonly TrafficLedger _ledger = new(Path.Combine(AppPaths.RootDir, "traffic.db"));
-    public Dictionary<DateOnly, TrafficLedger.Total> History { get; private set; } = new();
+    public IReadOnlyDictionary<DateOnly, TrafficLedger.Total> History { get; private set; } = new Dictionary<DateOnly, TrafficLedger.Total>();
+    public IReadOnlyDictionary<(int Year, int Month), TrafficLedger.Total> Months { get; private set; } = new Dictionary<(int, int), TrafficLedger.Total>();
+    public TrafficLedger.Total Lifetime { get; private set; }
+    private volatile Task _tail = Task.CompletedTask;
+    private bool _recording, _clearing;
+    private string? _adapter;
+    private long _lastGpu, _lastSensors, _lastSample;
+    private bool _storageFailed;
+
+    // UI 线程按顺序入队，数据库和采样器只在工作线程串行访问。
+    private Task<T> Enqueue<T>(Func<T> read)
+    {
+        var task = _tail.ContinueWith(_ => read(), CancellationToken.None,
+            TaskContinuationOptions.None, TaskScheduler.Default);
+        _tail = task;
+        return task;
+    }
+
+    private static HashSet<string>? SelectAdapter(string? id) =>
+        id == null ? null : new(StringComparer.OrdinalIgnoreCase) { id };
+
+    private void Record(SystemSampler.Sample sample)
+    {
+        _ledger.Load();
+        foreach (var item in sample.Transfers) _ledger.Add(sample.At.ToLocalTime(), item);
+    }
+
+    private void SwitchRecording(bool record)
+    {
+        if (_recording == record && string.Equals(_adapter, Options.TrafficAdapter, StringComparison.OrdinalIgnoreCase)) return;
+        if (_recording)
+        {
+            var old = _sampler;
+            var selection = SelectAdapter(_adapter);
+            var interval = _timer.Interval;
+            _ = Enqueue(() =>
+            {
+                lock (_ledger)
+                {
+                    if (_disposed) return false;
+                    try { Record(old.Read(interval, true, false, false, selection)); }
+                    catch (Exception ex) { _storageFailed = true; Log.Warn($"流量结算中断: {ex.Message}"); }
+                    try { _ledger.Flush(); }
+                    catch (Exception ex) { _storageFailed = true; Log.Warn($"流量保存失败: {ex.Message}"); }
+                }
+                return true;
+            });
+        }
+        _recording = record;
+        _adapter = Options.TrafficAdapter;
+        _sampler = new();
+    }
     public string Coverage { get; private set; } = "";
     public string Warning { get; private set; } = "";
     private GpuMeter _gpu = new();
@@ -86,14 +137,16 @@ public sealed class SystemTelemetryService : IDisposable
     {
         if (_page == visible) return;
         _page = visible;
-        Configure(preserveNetwork: Options.SystemMonitorEnabled && Options.RecordTraffic && !_busy);
+        Configure();
     }
 
-    public void Apply() => Configure(false);
+    public void Apply() => Configure();
 
-    private void Configure(bool preserveNetwork)
+    private void Configure()
     {
-        if (_disposed) return;
+        if (_disposed || _clearing) return;
+        var record = Options.SystemMonitorEnabled && Options.RecordTraffic;
+        SwitchRecording(record);
         _generation++;
         _cancel.Cancel();
         _cancel.Dispose();
@@ -107,16 +160,9 @@ public sealed class SystemTelemetryService : IDisposable
         Cards = new();
         _nextGpu = 0;
         _timer.Stop();
-        if (!preserveNetwork) _sampler = new();
+        if (!record) _sampler = new();
         Latest = null;
         Publish();
-        var record = Options.SystemMonitorEnabled && Options.RecordTraffic;
-        if (!record && History.Count > 0) _ = Task.Run(() =>
-        {
-            lock (_ledger)
-                try { if (!_disposed) _ledger.Flush(); }
-                catch (Exception e) { Log.Warn(e.Message); }
-        });
         if (!_page && !record && (!Options.SystemMonitorEnabled || Options.ActiveMetrics == 0)) return;
         _timer.Interval = TimeSpan.FromSeconds(!_page && Options.ActiveMetrics == 0 ? 5 : 1);
         _timer.Start();
@@ -125,7 +171,27 @@ public sealed class SystemTelemetryService : IDisposable
 
     private async void Tick(DispatcherQueueTimer sender, object args)
     {
-        if (_busy || _disposed || !_timer.IsRunning) return;
+        if (_disposed || _clearing || !_timer.IsRunning) return;
+        var now = Environment.TickCount64;
+        bool expired = false;
+        if (Cards.Count != 0 && !SystemSampler.Fresh(now, _lastGpu, 2000))
+        {
+            Cards = new();
+            expired = true;
+        }
+        if (Sensors.Length != 0 && !SystemSampler.Fresh(now, _lastSensors, 5000))
+        {
+            Sensors = [];
+            SensorStatus = "传感器数据已过期";
+            expired = true;
+        }
+        if (Latest != null && !SystemSampler.Fresh(now, _lastSample, (long)_timer.Interval.TotalMilliseconds))
+        {
+            Latest = null;
+            expired = true;
+        }
+        if (expired) Publish();
+        if (_busy) return;
         var generation = _generation;
         var sampler = _sampler;
         var enabled = Options.SystemMonitorEnabled;
@@ -138,29 +204,34 @@ public sealed class SystemTelemetryService : IDisposable
             !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
         var mask = (_page ? 15 : Options.ActiveMetrics) | (record ? 3 : 0);
         bool page = _page;
-        var selected = Options.TrafficAdapter is string id ?
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { id } : null;
+        var selected = SelectAdapter(Options.TrafficAdapter);
         _busy = true;
         try
         {
             var history = History;
+            var months = Months;
+            var lifetime = Lifetime;
             string coverage = Coverage;
             string warning = "";
-            var sample = await Task.Run(() =>
+            var sample = await Enqueue<SystemSampler.Sample?>(() =>
             {
+                if (_disposed) return null;
                 var value = enabled ? sampler.Read(interval,
                     (mask & 3) != 0, (mask & 4) != 0, (mask & 8) != 0, selected) : null;
                 if (record || (page && File.Exists(Path.Combine(AppPaths.RootDir, "traffic.db"))))
                 {
                     lock (_ledger)
                     {
-                        if (_disposed || generation != _generation) return value;
+                        if (_disposed) return value;
                         try
                         {
-                            _ledger.Load();
-                            if (record && value != null)
-                                foreach (var item in value.Transfers) _ledger.Add(value.At.ToLocalTime(), item);
+                            if (record && value != null) Record(value);
+                            else _ledger.Load();
                             history = _ledger.Days();
+                            months = _ledger.Months;
+                            lifetime = _ledger.Lifetime;
+                            if (_storageFailed) warning = "上次流量结算中断，请核对记录";
+                            _storageFailed = false;
                             coverage = _ledger.First == null ? "" : $"从 {_ledger.First?.ToLocalTime():yyyy-MM-dd HH:mm} 起 · 仅含有效采样区间";
                             if (_ledger.LastGap is { } gap) coverage += $" · 最近恢复 {gap.ToLocalTime():MM-dd HH:mm}";
                             _ledger.Flush(false);
@@ -177,7 +248,10 @@ public sealed class SystemTelemetryService : IDisposable
             });
             if (!_disposed && generation == _generation)
             {
-                Latest = sample;
+                _lastSample = now;
+                Latest = SystemSampler.Fresh(Environment.TickCount64, now, (long)interval.TotalMilliseconds) ? sample : null;
+                Months = months;
+                Lifetime = lifetime;
                 History = history;
                 Coverage = coverage;
                 Warning = warning;
@@ -190,14 +264,19 @@ public sealed class SystemTelemetryService : IDisposable
             Latest = null;
             Log.InfoThrottled("system-sample", ex.Message, TimeSpan.FromMinutes(1));
         }
-        finally { _busy = false; }
+        finally
+        {
+            _busy = false;
+            if (generation != _generation && !_disposed && _timer.IsRunning) Tick(_timer, null!);
+        }
         if (!_disposed && generation == _generation) Publish();
     }
 
     private async void ReadSensors(int generation, CancellationToken token)
     {
         _readingSensors = true;
-        _nextSensors = Environment.TickCount64 + 5000;
+        var started = Environment.TickCount64;
+        _nextSensors = started + 5000;
         try
         {
             var local = Task.Run(() => SensorReader.ReadAsync(token), token);
@@ -206,9 +285,9 @@ public sealed class SystemTelemetryService : IDisposable
             try { values = await local; }
             catch (Exception) { values = []; }
             var nvidia = await driver;
-            if (nvidia.Length > 0 && !values.Any(x => x.Id.StartsWith("/gpu-nvidia/", StringComparison.Ordinal)))
-                values = values.Concat(nvidia).ToArray();
-            if (_disposed || generation != _generation) return;
+            values = SensorReader.Combine(values, nvidia);
+            if (_disposed || generation != _generation || !SystemSampler.Fresh(Environment.TickCount64, started, 5000)) return;
+            _lastSensors = started;
             Sensors = values;
             string source = string.Join(" + ", values.Select(v => v.Id.StartsWith("SMI/") ? "NVIDIA SMI" : "LibreHardwareMonitor").Distinct());
             SensorStatus = values.Length == 0 ? "本机服务不可用或无匹配的温度及功耗读数" : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
@@ -228,10 +307,12 @@ public sealed class SystemTelemetryService : IDisposable
     private async void ReadGpu(GpuMeter meter, int generation)
     {
         _readingGpu = true;
-        _nextGpu = Environment.TickCount64 + 2000;
+        var started = Environment.TickCount64;
+        _nextGpu = started + 2000;
         try
         {
             var cards = await Task.Run(meter.Read);
+            if (_disposed || generation != _generation) return;
             if (cards.Count > 0 && !cards.Keys.ToHashSet().SetEquals(Cards.Keys))
             {
                 var adapters = await Task.Run(ResolveAdapters).WaitAsync(TimeSpan.FromSeconds(3));
@@ -239,12 +320,14 @@ public sealed class SystemTelemetryService : IDisposable
             }
             if (!_disposed && generation == _generation)
             {
-                Cards = cards;
+                _lastGpu = started;
+                Cards = SystemSampler.Fresh(Environment.TickCount64, started, 2000) ? cards : new();
                 Publish();
             }
         }
-        catch (TimeoutException)
+        catch (Exception ex)
         {
+            Log.InfoThrottled("gpu-read", ex.Message, TimeSpan.FromMinutes(1));
             if (!_disposed && generation == _generation)
             {
                 Cards = new();
@@ -313,16 +396,30 @@ public sealed class SystemTelemetryService : IDisposable
 
     public async Task ClearHistoryAsync()
     {
+        if (_clearing || _disposed) return;
+        _clearing = true;
         _timer.Stop();
         _generation++;
         try
         {
-            await Task.Run(() => { lock (_ledger) { if (!_disposed) _ledger.Clear(); } });
-            History = new();
+            await Enqueue(() =>
+            {
+                lock (_ledger)
+                {
+                    if (_disposed) return false;
+                    _ledger.Clear();
+                    _storageFailed = false;
+                    return true;
+                }
+            });
+            _sampler = new();
+            History = new Dictionary<DateOnly, TrafficLedger.Total>();
+            Months = new Dictionary<(int, int), TrafficLedger.Total>();
+            Lifetime = default;
             Coverage = "";
             Warning = "";
         }
-        finally { Apply(); }
+        finally { _clearing = false; Apply(); }
     }
 
     private int _closing;
@@ -330,6 +427,11 @@ public sealed class SystemTelemetryService : IDisposable
     internal void FinishRecording()
     {
         if (Interlocked.Exchange(ref _closing, 1) != 0) return;
+        try
+        {
+            if (!_tail.Wait(TimeSpan.FromMilliseconds(750))) Log.Warn("退出时仍有采样未完成");
+        }
+        catch (AggregateException ex) { Log.Warn(ex.GetBaseException().Message); }
         _disposed = true;
         if (!Monitor.TryEnter(_ledger, TimeSpan.FromSeconds(1)))
         {

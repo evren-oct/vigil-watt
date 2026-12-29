@@ -43,6 +43,8 @@ public sealed class DeluxPlugin : BatteryPluginBase
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(5);
 
     /// <summary>候选接口：1D57:FA65 的 0x000A/0x0000 集合（5 字节输入、无输出、无 feature）。</summary>
+    public override bool IsKnownMatchCandidate(HidDeviceInfo info) => IsCandidate(info);
+
     protected override bool IsCandidate(HidDeviceInfo info)
         => info.VendorId == DeluxVid && info.ProductId == M900ProPid
            && info.UsagePage == 0x000A && info.Usage == 0x0000

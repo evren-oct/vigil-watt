@@ -1,0 +1,8 @@
+{
+  "Model": "GANSS GS3075T", "Protocol": "ganss-sonix-info",
+  "Vid": 3141, "Pid": 65278, "Product": "GS3075T 2.4G", "Collection": "MI_03",
+  "Page": 65376, "Usage": 97, "Size": 33, "Query": "00AA1018", "Header": "00551018",
+  "Level": 26, "Charge": 27, "Charging": 2, "Full": 1, "Discharging": 0,
+  "BatteryRead": "supported", "ChargingRead": "supported", "AllowBatteryQuery": true,
+  "Evidence": "https://github.com/HeyOkay/HaloBattery/issues/379#issuecomment-6895453603"
+}

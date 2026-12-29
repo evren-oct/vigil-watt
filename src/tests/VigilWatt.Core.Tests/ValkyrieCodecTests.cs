@@ -152,8 +152,8 @@ public sealed class ValkyrieCodecTests
         Assert.True(GanssCodec.IsSupportedInterface(
             GanssCodec.VendorId, GanssCodec.ProductId, Mi03Path, "GANSS GS3104T-Pro",
             0xFF60, 0x0061, 33, 33, 0));
-        // 产品名为通用串时 GANSS 仍按 mi_03 认领（VK99 排除只挡"名字像 VK99"的设备）
-        Assert.True(GanssCodec.IsSupportedInterface(
+        // 共用集合不能只靠 MI_03 发送查询。
+        Assert.False(GanssCodec.IsSupportedInterface(
             GanssCodec.VendorId, GanssCodec.ProductId, Mi03Path, "2.4G Wireless Receiver",
             0xFF60, 0x0061, 33, 33, 0));
     }

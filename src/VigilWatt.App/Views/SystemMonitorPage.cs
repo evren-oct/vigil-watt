@@ -38,7 +38,6 @@ public sealed partial class SystemMonitorPage : Page
     public SystemMonitorPage()
     {
         InitializeComponent();
-        var panel = BodyPanel;
         HeaderPanel.Children.Add(_enabled);
         HeaderPanel.Children.Add(_status);
         var grid = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
@@ -59,29 +58,28 @@ public sealed partial class SystemMonitorPage : Page
             Grid.SetColumn(card, i % 2);
             grid.Children.Add(card);
         }
-        panel.Children.Add(grid);
-        panel.Children.Add(_gpu);
-        panel.Children.Add(_card);
+        Overview.Children.Add(grid);
+        Hardware.Children.Add(_gpu);
+        HardwareOptions.Children.Add(_card);
         _card.DropDownOpened += (_, _) => PopulateCards((_card.SelectedItem as ComboBoxItem)?.Tag as string);
-        panel.Children.Add(_advanced);
-        panel.Children.Add(_nvidia);
-        panel.Children.Add(_sensors);
-        panel.Children.Add(_nic);
+        HardwareOptions.Children.Add(_advanced);
+        HardwareOptions.Children.Add(_nvidia);
+        Hardware.Children.Add(_sensors);
+        NetworkOptions.Children.Add(_nic);
         _nic.DropDownOpened += (_, _) => PopulateAdapters((_nic.SelectedItem as ComboBoxItem)?.Tag as string, true);
-        panel.Children.Add(_record);
-        panel.Children.Add(_totals);
-        var chart = new StackPanel { Spacing = 8, Padding = new Thickness(16),
-            CornerRadius = new CornerRadius(8), Background = CardSurface.Background };
+        NetworkOptions.Children.Add(_record);
+        Traffic.Children.Add(_totals);
+        var chart = new StackPanel { Spacing = 8 };
         chart.Children.Add(new TextBlock { Text = "近 30 天流量    ·    蓝色 ↓ 下载    绿色 ↑ 上传", TextWrapping = TextWrapping.Wrap });
         chart.Children.Add(_trend);
         chart.Children.Add(_axis);
-        panel.Children.Add(chart);
-        panel.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
+        Traffic.Children.Add(chart);
+        Traffic.Children.Add(new Expander { Header = "近 30 天 · 有记录的日期", Content = _days });
 
         var clear = new Button { Content = "清空流量记录" };
         clear.Click += Clear;
-        panel.Children.Add(clear);
-        panel.Children.Add(new Expander { Header = "任务栏项目与顺序", Content = _order, HorizontalAlignment = HorizontalAlignment.Stretch });
+        NetworkOptions.Children.Add(clear);
+        PillOptions.Children.Add(new Expander { Header = "任务栏项目与顺序", Content = _order, HorizontalAlignment = HorizontalAlignment.Stretch });
         var apply = new Button { Content = "应用设置" };
         apply.Click += Apply;
         ActionPanel.Children.Add(apply);
@@ -266,26 +264,30 @@ public sealed partial class SystemMonitorPage : Page
 
     private void Refresh()
     {
+        _sensors.Visibility = App.Services.Settings is { SystemMonitorEnabled: true, SensorsEnabled: true }
+            ? Visibility.Visible : Visibility.Collapsed;
         _sensors.Text = string.Join("\n", MonitorService.Sensors.Select(x => $"{x.Label}    {x.Display}    ·    {x.Id}")
             .Prepend(MonitorService.SensorStatus));
-        _gpu.Text = MonitorService.Cards.Count == 0 ? "GPU   —   等待有效的引擎计数器" :
+        _gpu.Text = !App.Services.Settings.SystemMonitorEnabled ? "GPU   —" : MonitorService.Cards.Count == 0 ? "GPU   —   等待有效的引擎计数器" :
             string.Join("\n", MonitorService.Cards.Select(x => $"GPU   {Percent(x.Value)}    ·    {MonitorService.CardLabel(x.Key)}"));
         var today = DateOnly.FromDateTime(DateTime.Now);
         var days = MonitorService.History;
         static string Size(double n) => Rate(n).Replace("/s", "");
-        string Line(string name, Func<DateOnly, bool> include)
+        static string Line(string name, TrafficLedger.Total? bytes) => bytes is { } t
+            ? $"{name}    ↓ {Size(t.Rx)}    ↑ {Size(t.Tx)}    合计 {Size((double)t.Rx + t.Tx)}"
+            : name + "    暂无记录";
+        _totals.Text = string.Join("\n",
+            Line("今日", days.TryGetValue(today, out var day) ? day : null),
+            Line("本月", MonitorService.Months.TryGetValue((today.Year, today.Month), out var month) ? month : null),
+            Line("累计", days.Count == 0 ? null : MonitorService.Lifetime),
+            MonitorService.Coverage, MonitorService.Warning).TrimEnd();
+        var bars = TrafficLedger.Trend(days, today);
+        if (!_bars.SequenceEqual(bars))
         {
-            var values = days.Where(x => include(x.Key)).Select(x => x.Value).ToArray();
-            if (values.Length == 0) return name + "    暂无记录";
-            long rx = values.Sum(x => x.Rx), tx = values.Sum(x => x.Tx);
-            return $"{name}    ↓ {Size(rx)}    ↑ {Size(tx)}    合计 {Size((double)rx + tx)}";
+            DrawTrend(bars);
+            _days.Text = string.Join("\n", bars.Reverse().Where(b => b.Bytes.HasValue)
+                .Select(b => Line(b.Day.ToString("MM-dd"), b.Bytes)));
         }
-        _totals.Text = string.Join("\n", Line("今日", d => d == today),
-            Line("本月", d => d.Year == today.Year && d.Month == today.Month),
-            Line("累计", _ => true), MonitorService.Coverage, MonitorService.Warning);
-        DrawTrend(TrafficLedger.Trend(days, today));
-        _days.Text = string.Join("\n", days.Keys.Where(d => d <= today && d > today.AddDays(-30))
-            .OrderDescending().Select(day => Line(day.ToString("MM-dd"), d => d == day)));
         var sample = MonitorService.Latest;
         _values[0].Text = Rate(sample?.Download);
         _values[1].Text = Rate(sample?.Upload);

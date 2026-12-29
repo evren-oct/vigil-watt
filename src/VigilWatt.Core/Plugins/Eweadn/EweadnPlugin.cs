@@ -62,17 +62,33 @@ public sealed class EweadnPlugin : BatteryPluginBase
         CountPollFailures = false,
     };
 
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+        => AllowsActiveOperation(info, operation) && (info.VendorId == KeyboardVid
+            ? r.Length == info.OutputReportLength && r.Id == info.OutputReportId &&
+              r.IsOutput(EweadnKeyboardCodec.BuildQuery())
+            : r.Length == info.FeatureReportLength &&
+              r.IsFeature(EweadnMouseCodec.FeatureReportId, EweadnMouseCodec.BuildBasicsQuery()));
+
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation == ActiveOperation.BatteryRead && IsCandidate(info);
+
     /// <summary>两套接口指纹：键盘靠输出报文长度分 MI_03/MI_04，鼠标只认带 feature 0x03 的厂商集合。</summary>
     protected override bool IsCandidate(HidDeviceInfo info)
     {
         if (info.VendorId == KeyboardVid && info.ProductId == KeyboardPid
             && info.UsagePage == KeyboardUsagePage && info.Usage == KeyboardUsage)
-            return !info.Product.Contains("Langtu", StringComparison.OrdinalIgnoreCase)
+            return (info.Product.Trim().Equals("X87", StringComparison.OrdinalIgnoreCase) ||
+                    info.Product.Trim().Equals("2.4G Dongle", StringComparison.OrdinalIgnoreCase))
+                && info.DevicePath.Split('#') is [_, var id, ..]
+                && id.Equals($"{info.VidPid}&MI_03", StringComparison.OrdinalIgnoreCase)
+                && info.OutputReportId == 0 && info.InputReportLength == EweadnKeyboardCodec.FrameLength
                 && !Aula.AulaCatalog.Reserved(info.VendorId, info.ProductId, info.Product)
                 && info.OutputReportLength == EweadnKeyboardCodec.FrameLength;
 
         return info.VendorId == MouseVid && info.ProductId == MousePid
-            && info.UsagePage == MouseUsagePage && info.Usage == MouseUsage;
+            && info.UsagePage == MouseUsagePage && info.Usage == MouseUsage
+            && info.FeatureReportLength == EweadnMouseCodec.FrameLength + 1
+            && info.InputReportLength == 0 && info.OutputReportLength == 0;
     }
 
     /// <summary>探测按 VID 分流；收不到应答返回 null 进冷却。</summary>
@@ -136,26 +152,22 @@ public sealed class EweadnPlugin : BatteryPluginBase
         int length = handle.Info.OutputReportLength;
         if (length < EweadnKeyboardCodec.FrameLength)
         {
-            Log.Info($"前行者键盘 输出报文长度异常: {length}，跳过: {handle.Info.DevicePath}");
+            Log.Info($"前行者键盘 输出报文长度异常: {length}，跳过: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
         var frame = EweadnKeyboardCodec.BuildQuery();
         if (!handle.WriteOutput(frame, TimeSpan.FromMilliseconds(500), ActiveOperation.BatteryRead))
         {
-            Log.Info($"前行者键盘 查询写失败: {handle.Info.DevicePath}");
+            Log.Info($"前行者键盘 查询写失败: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
         var deadline = DateTime.UtcNow + window;
-        int logged = 0;
         while (DateTime.UtcNow < deadline)
         {
             var input = handle.ReadInput(TimeSpan.FromMilliseconds(300));
             if (input == null) continue;
-
-            if (logged++ == 0)
-                Log.Debug($"前行者键盘 收到报文: {Log.Hex(input)}");
 
             var percent = EweadnKeyboardCodec.ParseBattery(input);
             if (percent != null) return percent;
@@ -170,14 +182,14 @@ public sealed class EweadnPlugin : BatteryPluginBase
     {
         if (handle.Info.FeatureReportLength < EweadnMouseCodec.FrameLength + 1)
         {
-            Log.Info($"前行者鼠标 feature 报文长度异常: {handle.Info.FeatureReportLength}，跳过: {handle.Info.DevicePath}");
+            Log.Info($"前行者鼠标 feature 报文长度异常: {handle.Info.FeatureReportLength}，跳过: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
         var frame = EweadnMouseCodec.BuildBasicsQuery();
         if (!handle.SetFeature(EweadnMouseCodec.FeatureReportId, frame, ActiveOperation.BatteryRead))
         {
-            Log.Info($"前行者鼠标 查询写失败: {handle.Info.DevicePath}");
+            Log.Info($"前行者鼠标 查询写失败: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
@@ -186,14 +198,14 @@ public sealed class EweadnPlugin : BatteryPluginBase
         var response = handle.GetFeature(EweadnMouseCodec.FeatureReportId, ActiveOperation.BatteryRead);
         if (response == null)
         {
-            Log.Info($"前行者鼠标 读 feature 失败: {handle.Info.DevicePath}");
+            Log.Info($"前行者鼠标 读 feature 失败: {PluginUtils.StableHash(handle.Info.DevicePath)}");
             return null;
         }
 
         var parsed = EweadnMouseCodec.ParseBasics(response);
         if (parsed == null)
         {
-            Log.Debug($"前行者鼠标 响应无法解析: {Log.Hex(response)}");
+            Log.Debug("前行者鼠标响应无法解析");
             return null;
         }
         return parsed;

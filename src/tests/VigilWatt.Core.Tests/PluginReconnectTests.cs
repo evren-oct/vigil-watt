@@ -277,8 +277,7 @@ public class PluginReconnectTests : IDisposable
         {
             if (SimulateTimeout)
             {
-                if (RequestOfflineOnTimeout) ReportPollFailure(dev);
-                else ReportQueryFailure(dev, requestOffline: false);
+                ReportQueryFailure(dev, requestOffline: RequestOfflineOnTimeout);
                 BreakerOpen = dev.WritesDisabled;
             }
             if (IdentityChanged) RequestReprobe(dev);

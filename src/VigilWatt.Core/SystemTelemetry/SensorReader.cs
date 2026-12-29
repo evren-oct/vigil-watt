@@ -55,6 +55,14 @@ public static class SensorReader
         }
     }
 
+    public static Reading[] Combine(Reading[] local, Reading[] driver)
+    {
+        // 两个来源的序号不可互认，只补本机服务完全缺失的指标类别，保留来源。
+        var present = local.Where(x => x.Id.StartsWith("/gpu-nvidia/", StringComparison.Ordinal))
+            .Select(x => x.Power).ToHashSet();
+        return local.Concat(driver.Where(x => !present.Contains(x.Power))).ToArray();
+    }
+
     public static Reading[] ParseNvidia(string csv)
     {
         var values = new List<Reading>();

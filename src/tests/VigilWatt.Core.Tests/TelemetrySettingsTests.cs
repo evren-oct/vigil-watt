@@ -27,4 +27,13 @@ public class TelemetrySettingsTests
         settings.PillOrder = [8, -1, 8, 3, 55];
         Assert.Equal(new[] { 8, 3, 0, 1, 2, 4, 5, 6, 7, 9 }, settings.OrderedMetrics().ToArray());
     }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(111, 0)]
+    [InlineData(112, 1)]
+    [InlineData(187, 1)]
+    [InlineData(188, 2)]
+    public void MixedPillRespectsRemainingRoom(int room, int visible) =>
+        Assert.Equal(visible, AppSettings.VisibleMetricCount(room, [112, 76]));
 }

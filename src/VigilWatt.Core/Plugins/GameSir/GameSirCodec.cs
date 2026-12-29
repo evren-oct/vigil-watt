@@ -27,7 +27,7 @@ internal static class GameSirCodec
     /// <summary>解析结果。</summary>
     /// <param name="Percent">电量百分比 0~100。</param>
     /// <param name="Charging">是否充电中。</param>
-    public readonly record struct State(int Percent, bool Charging);
+    public readonly record struct State(int Percent, bool? Charging);
 
     /// <summary>
     /// 解析手柄状态帧（report 0x12）：<c>[35]</c> = 充电状态、<c>[36]</c> = 电量百分比。
@@ -48,13 +48,13 @@ internal static class GameSirCodec
         // 0 = 未就绪/占位（刚上电、刚连上），不是"电量 0%"，拒绝它避免误报低电量。
         if (percent is <= 0 or > 100) return false;
 
-        state = new State(percent, input[ChargeStateOffset] == ChargeStateCharging);
+        state = new State(percent, input[ChargeStateOffset] switch { 0 => false, ChargeStateCharging => true, _ => null });
         return true;
     }
 
     /// <summary>充电标志只有"是否充电"一档：收尾规则（未充电且 100% ⇒ 已充满）见 <see cref="ChargingStateMap"/>。</summary>
-    public static ChargingState MapCharging(int percent, bool charging)
-        => ChargingStateMap.FromChargingFlag(charging, percent);
+    public static ChargingState MapCharging(int percent, bool? charging)
+        => charging is bool known ? ChargingStateMap.FromChargingFlag(known, percent) : ChargingState.Unknown;
 
     /// <summary>配置通道的 report ID（官方命令构造器里数组首元素 = 15 = 0x0F）。</summary>
     public const byte ConfigReportId = 0x0F;

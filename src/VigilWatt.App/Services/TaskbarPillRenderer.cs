@@ -71,12 +71,22 @@ public static class TaskbarPillRenderer
             contentW = 0;
         }
         var cells = new List<HitChip>();
-        foreach (var metric in metrics)
+        int room = budget - SlackPx - (int)Math.Ceiling(PadH * 2 * scale);
+        var widths = metrics.Select(m => (int)Math.Ceiling((m.StartsWith("RAM") ? 76 : 112) * scale)).ToArray();
+        if (metrics.Length > 0 && devices.Count > 1)
         {
-            int cell = (int)Math.Ceiling((metric.StartsWith("RAM") ? 76 : 112) * scale);
-            if (contentW > 0 && contentW + cell > budget) break;
-            cells.Add(new HitChip(":sys:" + cells.Count, metric, (int)(PadH * scale + contentW), cell));
-            contentW += cell;
+            for (int keep = devices.Count - 1; keep >= 1 && contentW + widths[0] > room; keep--)
+            {
+                var hidden = devices.Skip(keep).Select(d => d.DisplayName).Concat(overflowNames).ToArray();
+                pieces = BuildPieces(devices.Take(keep).ToArray(), hidden, scale, percentFont, plainFont, sf, out contentW);
+            }
+        }
+        int visible = AppSettings.VisibleMetricCount(room - (int)Math.Ceiling(contentW), widths);
+        if (devices.Count == 0 && metrics.Length > 0) visible = Math.Max(1, visible);
+        for (int i = 0; i < visible; i++)
+        {
+            cells.Add(new HitChip(":sys:" + i, metrics[i], (int)(PadH * scale + contentW), widths[i]));
+            contentW += widths[i];
         }
         int width = (int)Math.Ceiling(contentW + PadH * 2 * scale) + SlackPx;
         var bmp = new Gdi.Bitmap(width, heightPx, GdiImaging.PixelFormat.Format32bppPArgb);
@@ -98,6 +108,8 @@ public static class TaskbarPillRenderer
         var allHits = BuildHits(pieces, scale, remainingTimeEstimates);
         if (cells.Count > 0 && cells.Count < metrics.Length)
             cells[^1] = cells[^1] with { Tip = string.Join("\n", metrics.Skip(cells.Count - 1)) };
+        if (cells.Count == 0 && metrics.Length > 0 && allHits.Count > 0)
+            allHits[^1] = allHits[^1] with { Tip = allHits[^1].Tip + "\n" + string.Join("\n", metrics) };
         allHits.AddRange(cells);
         hits = allHits;
         return bmp;

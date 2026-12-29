@@ -27,6 +27,8 @@
   "protocol": "status-report7", "pairedPid": "0x4B9A", "wired": true }
 ```
 
+可选字段 `wireless24GReceiver` 默认为 false。北通仅对有独立证据的被动接收器（目前为 `20BC:5073`）显式设为 true，用于显示 2.4G 徽标。`wired: false` 本身不能证明无线连接，该字段也不授权主动查询。
+
 `pairedPid` 非 0 时两组条目都要写 `wired`，且**恰有一条 true**；加载期校验，漏写直接报错。
 有线/无线的官方顺序是 `productId:[有线, 无线]`，不要按 PID 大小猜（V700diy-75 LRV 是反例）。
 

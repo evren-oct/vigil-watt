@@ -285,7 +285,7 @@ public sealed partial class SystemMonitorPage : Page
         if (!_bars.SequenceEqual(bars))
         {
             DrawTrend(bars);
-            _days.Text = string.Join("\n", bars.Reverse().Where(b => b.Bytes.HasValue)
+            _days.Text = string.Join("\n", Enumerable.Reverse(bars).Where(b => b.Bytes.HasValue)
                 .Select(b => Line(b.Day.ToString("MM-dd"), b.Bytes)));
         }
         var sample = MonitorService.Latest;

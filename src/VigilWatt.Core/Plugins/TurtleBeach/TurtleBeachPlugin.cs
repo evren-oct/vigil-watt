@@ -11,7 +11,8 @@ namespace VigilWatt.Core.Plugins.TurtleBeach;
 /// 2026/10/25 03:30:00 xliu
 /// 接收器（10F5:2275）厂商集合 0xFF13/0x0001（62 字节，出 ID 6 / 入 ID 7）：
 /// 无中断输出端点、应答只走 GET_REPORT 控制传输（中断管道真机实测永远静默），
-/// 读写走控制传输（<c>SendOutputReport</c> / <c>GetInputReport</c>，经 ActiveOperation 授权）。
+/// 读写走控制传输（<c>SendOutputReport</c> / <c>GetInputReport</c>）；句柄需先 <c>Authorize</c> 授权
+/// （DiscoveryProbe/BatteryRead，随插件开关联动——新 HID 安全架构下未授权句柄的主动操作一律静默失败）。
 /// 协议细节与真机验证见 docs/hardware/turtlebeach.md。
 /// </summary>
 public sealed class TurtleBeachPlugin : BatteryPluginBase
@@ -53,14 +54,18 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
-        var read = await QueryAsync(handle).ConfigureAwait(false);
+        // 新 HID 安全架构：句柄必须先授权，主动操作才会放行（Logitech HidppIO 同款范式）。
+        // 授权范围 = 本插件需要的两类操作，且受插件开关门控——关开关即纯不可用（本设备无被动流）。
+        handle.Authorize(operation =>
+            operation is ActiveOperation.DiscoveryProbe or ActiveOperation.BatteryRead && WritesEnabled);
+        var read = await QueryAsync(handle, ActiveOperation.DiscoveryProbe).ConfigureAwait(false);
         return read.HasValue ? ("race-sgsi", read.Value.Percent, read.Value.Charging) : null;
     }
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
         if (!CanWrite(dev)) return null;
-        var read = QueryAsync(dev.Handle).GetAwaiter().GetResult();
+        var read = QueryAsync(dev.Handle, ActiveOperation.BatteryRead).GetAwaiter().GetResult();
         if (!read.HasValue)
         {
             ReportPollFailure(dev);
@@ -71,20 +76,25 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
     }
 
     /// <summary>
-    /// 一次 SGSI 问答：写查询（SET_REPORT 控制传输）→ 等 100ms → 紧循环 GET_REPORT 收碎片，
-    /// 累积到能解析出 0x240 电量为止；窗口 1.2 秒（Neap 实测单次读约 100ms、整类 1.2s）。
-    /// 无新数据时设备回显上一份报告，按"与上一份相同即跳过"去重。
+    /// 一次 SGSI 问答：两段式写入（中断 OUT 管道优先，失败仅记"本次未发出"；控制传输 SET_REPORT
+    /// 只在提交前失败时回退——一旦超时/异常，句柄会话会标为未知并隔离，见 HidWriteOutcome）
+    /// → 等 100ms → 紧循环 GET_REPORT 收碎片，累积到能解析出 0x240 电量为止；
+    /// 窗口 1.2 秒（Neap 实测单次读约 100ms、整类 1.2s）。无新数据时设备回显上一份报告，按相同即跳过去重。
     /// </summary>
-    private async Task<(int Percent, ChargingState Charging)?> QueryAsync(HidDeviceHandle handle)
+    private async Task<(int Percent, ChargingState Charging)?> QueryAsync(
+        HidDeviceHandle handle, ActiveOperation operation)
     {
         // 写点再次校验开关与完整接口判据（GANSS 同款纵深防御）
         if (!WritesEnabled || !IsCandidate(handle.Info)) return null;
 
         ushort counter = _counter;
         _counter = (ushort)(_counter == ushort.MaxValue ? 1 : _counter + 1);
-        if (!handle.SendOutputReport(TurtleBeachCodec.BuildSgsi(counter), ActiveOperation.DiscoveryProbe))
+        var frame = TurtleBeachCodec.BuildSgsi(counter);
+        var write = handle.WriteOutputDetailed(frame, TimeSpan.FromMilliseconds(500), operation, quiet: true);
+        if (!write.Completed && write.Outcome == HidWriteOutcome.FailedBeforeSend
+            && !handle.SendOutputReport(frame, operation))
         {
-            Log.Warn("乌龟海岸 SGSI 写入失败（SET_REPORT）");
+            Log.Warn("乌龟海岸 SGSI 写入失败（中断 OUT 与控制传输均未送达）");
             return null;
         }
 

@@ -33,6 +33,10 @@
 - [contributions.md](project/contributions.md)：收进仓库的社区改动、贡献者和没有采纳的部分。
 - [release-notes.md](project/release-notes.md)：用户向更新日志，随安装包分发；关于页与更新确认框读它。
 
+## 产品设计
+
+- [VigilWatt Island 高保真设计与交互规格](design/island/island-design.md)：C 融合风格、离线原型、视觉规则、低电量与更新提醒、后续验收。
+
 ## 架构治理
 
 - [protocol-engine-roadmap.md](architecture/protocol-engine-roadmap.md)：通用协议引擎的定位、当前问题、M1–M6 治理阶段、完成标准与下一步；改协议引擎先读。

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VigilWatt Island · 设计原型</title><meta name="description" content="VigilWatt Island 高保真交互原型，预览桌面设备与系统状态。"><link rel="icon" type="image/svg+xml" href="k2.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="mast"><div class="brand"><img src="k2.svg" alt="VigilWatt K2"><div><strong>VigilWatt <span>Island</span></strong><small>交互设计原型 · v1.2</small></div></div><div class="head-right"><span class="sample"><span></span> 示例数据</span><button class="quiet" id="reset">重置原型</button></div></header>
+<main>
+<div class="intro"><div><h1>灵动岛<span> 交互原型</span></h1><p>选择交互形态，在桌面上体验轻盈的设备与系统状态面板。</p></div><div class="theme-switch" aria-label="预览主题"><button data-theme="dark" class="active">深色</button><button data-theme="light">浅色</button><button data-theme="auto">跟随系统</button></div></div>
+<div class="layout">
+<section class="studio" aria-label="桌面预览">
+<div class="studio-top"><div class="modes" aria-label="交互形态"><button data-mode="mini">极简</button><button data-mode="normal">常规</button><button data-mode="quick">快捷</button><button data-mode="full" class="active">展开</button><button data-mode="alert">提醒</button></div><button class="stage-focus quiet" id="fullView" title="放大桌面预览" aria-label="放大桌面预览"></button></div>
+<div class="desktop" id="desktop"><div class="wallpaper"></div><div class="desktop-topline"><span>桌面预览</span><span id="hiddenStatus"></span></div><div class="island-anchor" id="anchor"><div class="island is-full" id="island" data-look="dark" tabindex="0" aria-label="VigilWatt Island"></div></div><div id="systemNotice" class="system-notice" hidden aria-label="系统通知模拟"></div><div class="desktop-caption"><span id="sceneHint">点击设备查看详情；点击顶部收起</span></div><div class="taskbar"><div class="taskbar-center"><span class="windows-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="task-icon" id="searchIcon" aria-hidden="true"></span><span class="folder-icon" aria-hidden="true"></span><button id="taskIsland" class="task-island" title="显示 / 隐藏灵动岛" aria-label="显示或隐藏灵动岛"><img src="k2.svg" alt=""></button></div><div class="clock"><span id="clockTime">21:36</span><small id="clockDate">12/29</small></div></div></div>
+<div class="studio-bottom"><div><b id="modeTitle">完整展开</b><span id="modeHint">浏览设备与系统详情，点击图钉可保持展开。</span></div><span class="stage-label">桌面模拟</span></div>
+</section>
+<aside class="inspector" aria-label="原型设置">
+<div class="inspector-header"><div><h2>体验设置</h2><p>调整后即时预览</p></div><span class="settings-ico" id="settingsIcon"></span></div>
+<div class="setting-group"><div class="setting-title">显示内容 <span>拖动或使用排序按钮</span></div><div id="widgets"></div></div>
+<div class="setting-group"><div class="setting-title">交互</div><div class="setting-row"><div><b>悬停展开</b><small>移开后自动收起</small></div><button class="toggle on" data-toggle="hover" role="switch" aria-checked="true" aria-label="悬停展开"><i></i></button></div><div class="setting-row"><div><b>全屏免打扰</b><small>全屏场景隐藏面板</small></div><button class="toggle on" data-toggle="hideFull" role="switch" aria-checked="true" aria-label="全屏免打扰"><i></i></button></div><div class="setting-row"><div><b>减少动画</b><small>保持平滑但避免动态变化</small></div><button class="toggle" data-toggle="reduce" role="switch" aria-checked="false" aria-label="减少动画"><i></i></button></div></div>
+<div class="setting-group appearance"><div class="setting-title">外观</div><label class="range-label" for="opacity">面板不透明度 <b id="opacityValue">92%</b></label><input id="opacity" type="range" min="72" max="100" value="92"><label class="range-label" for="scale">界面缩放 <b id="scaleValue">100%</b></label><input id="scale" type="range" min="85" max="125" value="100" step="5"></div>
+<div class="setting-group"><div class="setting-title">场景模拟</div><div class="scene-buttons"><button id="simulateAlert">低电提醒</button><button id="simulateUpdate">软件更新</button><button id="simulateFull">全屏窗口</button></div><label class="select-label">设备情景<select id="scenario"><option value="normal">正常使用</option><option value="unknown">读取失败 / 未知</option><option value="empty">无设备</option><option value="charging">充电中</option></select></label></div>
+<details class="setting-group notification-settings last" id="noticeSettings">
+<summary class="setting-title">提醒偏好 <span>低电量 / 更新</span></summary>
+<div class="notice-settings-body">
+<label class="range-label" for="threshold">低电量提醒阈值 <b id="thresholdValue">20%</b></label>
+<input id="threshold" type="range" min="0" max="80" step="1" value="20" aria-describedby="thresholdHelp">
+<small class="setting-help" id="thresholdHelp">0 为关闭；只提示跨阈值的有效读数。</small>
+<label class="select-label">低电量<select id="lowRoute"><option value="island">灵动岛优先</option><option value="system">系统提醒</option></select></label>
+<label class="select-label">发现更新<select id="updateRoute"><option value="island">灵动岛优先</option><option value="system">系统提醒</option><option value="manual">仅手动查看</option></select></label>
+<label class="select-label">紧凑提醒时长<select id="noticeDuration"><option value="5">5 秒</option><option value="8" selected>8 秒</option><option value="15">15 秒</option></select></label>
+<label class="select-label">更新情景<select id="updatePhase"><option value="available">发现新版本</option><option value="downloading">正在下载</option><option value="ready">下载完成</option><option value="failed">下载失败</option><option value="noNotes">无更新说明</option></select></label>
+<div class="notice-preview-note">仅预览提醒；不会检查或安装更新。</div>
+</div></details>
+</aside>
+</div>
+<footer class="footer"><div><b>外设优先，系统监控次之</b><span>音乐、第三方通知和日程暂不开放；预留独立组件扩展。</span></div><div class="read-only"><span id="shield"></span>仅模拟只读遥测 · 不连接实际设备</div></footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

@@ -1,6 +1,6 @@
 # 厂商目录覆盖审计
 
-> 生成：2026-12-27；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
+> 生成：2026-12-29；来源：[check-vendor-coverage.py](../../../scripts/check-vendor-coverage.py)。
 > 覆盖是目录与证据的核对，不是设备验证状态；逐台状态仍看 `docs/hardware/support-matrix.md`。
 > `PARTIAL` = 未实现/候选已记账；`WARN` = 有未归属身份或缺证据；`BLOCKED` = 缺官方账本。
 

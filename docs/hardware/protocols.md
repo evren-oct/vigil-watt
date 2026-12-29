@@ -10,7 +10,7 @@
 | 品牌 | 型号 | VID:PID | 文档 | 验证备注 |
 |---|---|---|---|---|
 | 因科特 Incott | G23 | `093A:522C` | [incott.md](brands/incott.md) | 型号确认后读取 |
-| 达摩鲨 Darmoshark | M3 | `248A:FF30` | [darmoshark.md](brands/darmoshark.md) | 仅离线验证配对和本体 |
+| 达摩鲨 Darmoshark | Telink / Nordic | `248A:FF30/FF31`、`1915:0723/0725/0734` | [darmoshark.md](brands/darmoshark.md) | 仅离线验证配对和本体 |
 | 迈从 MCHOSE | G87 键盘 | `41E4:2001` | [mchose.md](brands/mchose.md) | 本机验证 |
 | 赛睿 SteelSeries | Aerox 3 Wireless | `1038:183A/1838` | [steelseries.md](brands/steelseries.md) | aerox3-gen1 |
 | 迈从 MCHOSE | 通用 2.4G dongle（G87 V2 / G75 V2 / K87S / K99 V3） | `3837:3033` | [mchose.md](brands/mchose.md) §2.4 | 本机验证（走 CZ 分块读 `cz-block`；不认 0x4D） |
@@ -70,12 +70,13 @@
 | 阿斯盾 AUSDOM | G04 系列 | `363C:FF9D / FF9C / FF9B / FF9A / FF93 / FF92` | [ausdom.md](brands/ausdom.md) | 只接收 0A |
 | 蝰蛇 K-snake | X11 | `A8A5:2255` | [ksnake.md](brands/ksnake.md) | 独立开关，复用 Gmouse |
 | 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | [valkyrie.md](brands/valkyrie.md) | 只接收 20 01 00 |
+| 高斯 GANSS | GS3075T | `0C45:FEFE` | [高斯](brands/ganss.md) §9 | 实录对应的厂商集合 |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | [ganss.md](brands/ganss.md) §8 | 见支持矩阵 |
 | GANSS | GS3104T-Pro | `05AC:024F` | [ganss.md](brands/ganss.md) | 贡献者真机 |
 | CHERRY | PIXIU75（2.4G / 有线） | `046A:01E4` / `01E2` | [cherry.md](brands/cherry.md) | 贡献者真机 |
 | 派世 PULSAR | X2 V2 | `3554:F508` | [pulsar.md](brands/pulsar.md) | 贡献者真机 |
 | 寸渊影弑 DARKRIM | SHADOW | `3654:6901` | [darkrim.md](brands/darkrim.md) | 贡献者真机 |
-| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 | `3537:10B9` / `3537:0575`；启明星2 `3537:1098` | [gamesir.md](brands/gamesir.md) | G7 状态流、启明星 2 仅离线解析 |
+| 盖世小鸡 GameSir | G7 Pro CE / 启明星2 / Super Nova | `3537:10B9` / `3537:0575`；启明星2 `3537:1098`、Super Nova `3537:103E`（仅离线） | [gamesir.md](brands/gamesir.md) | G7 状态流、启明星 2 仅离线解析 |
 | ATK / VXE | VXE R1SE+ | `3554:F58E` | [atk.md](brands/atk.md) §12 | 见支持矩阵 |
 | ATK / VXE | VXE R1 星闪（Nearlink） | `373B:10C9` / `373B:10C7` | [atk.md](brands/atk.md) §9 | 无线、有线与拔线后重扫有实测 |
 | ATK / VXE | 无线鼠标（F1 Pro Max / F1 V3 ULTIMATE+ / F1 Ultimate 2.0） | `373B:101B` / `101A` / `1303` / `11D9` / `11E4` | [atk.md](brands/atk.md) | 各型号见支持矩阵 |

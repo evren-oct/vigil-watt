@@ -67,7 +67,7 @@ officialDevices[]  官方注册表（66 条，一条 = 一个 PID）
 两条硬规矩：
 
 1. **官方支持电量 ≠ `BatteryVerified`**。官方脚本里 66 个 PID 全都有电量解析代码，我们只把 3 个身份标到
-   `BatteryVerified`（另有 1 个 `ProtocolVerified`、3 个 `Identified`）。
+   `BatteryVerified`（另有 3 个 `ProtocolVerified`、3 个 `Identified`）。
 2. **目录里的 PID 不等于 VigilWatt 支持**。`inRuntimeCatalog=false` 的身份，插件连认领都不会发生。
 
 ### 2.2 与官方冲突时怎么裁（2026-11-16 定）
@@ -288,8 +288,8 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 | `0x518b` | BTP-KP70C1（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录 |
 | `0x518c` | BTP-KP70C2（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
 | `0x518d` | BTP-KP70C2（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录 |
-| `0x5190` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
-| `0x5191` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅目录（运行目录：鲲鹏20精英版-丁未） |
+| `0x5190` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅 20BC 协议已验证 |
+| `0x5191` | BTP-KP20EB（北通鲲鹏20精英版-丁未） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd dongle | 仅 20BC 协议已验证 |
 | `0x5194` | BTP-KP40E（北通鲲鹏40 精英版） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 掩码未记录 | 0x20bc wired / 0x20dd wired | 仅目录 |
 | `0x5195` | BTP-KP40E（北通鲲鹏40 精英版） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 掩码未记录 | 0x20bc wired / 0x20dd dongle | 仅目录 |
 | `0x519b` | BTP-KP70C3（北通鲲鹏70 异环联名款） | 鲲鹏 | 0x00ff/0x03/64 | byte2 | byte4 低4位 | 0x20bc wired / 0x20dd wired | 仅目录 |
@@ -334,18 +334,20 @@ RegisterDev2(0x20dd, JOYPAD_PID, ...);                         // 同一 PID 的
 
 充电：49 个 PID 有 byte4、17 个 PID 无充电字段（宙斯 12 + `5125`/`5126`/`5127`/`5128` 4 个 + 海心桥 1）。
 
-**VigilWatt 实际验证（118 个身份里只有 7 个有本地证据）**：
+**VigilWatt 实际验证（118 个身份中有 9 个有本机或贡献者证据）**：
 
 | 身份 | 状态 | 依据 |
 |---|---|---|
 | `20BC:5073`（官方 zs2「宙斯2」，产品串 T9） | `BatteryVerified` | 本机真机 248 条样本；按官方位域改读 `raw[1]` 低 3 位 |
 | `20BC:5158`（鲲鹏20 绝尘白，有线） | `BatteryVerified` | 贡献者真机：`02 15` 查询回 78% 充电中 |
 | `20BC:5159`（鲲鹏20 绝尘白，2.4G） | `BatteryVerified` | 贡献者真机：每秒广播 `02 15 27 00 50` = 39% |
+| `20BC:5190`（鲲鹏20精英版，有线） | `ProtocolVerified` | #172 充电日志 99% / 100%，插线后可能虚高 |
+| `20BC:5191`（鲲鹏20精英版，2.4G） | `ProtocolVerified` | #166 查询返回 83% 未充电，#172 放电日志 93% |
 | `20BC:5130`（鲲鹏70 AI旗舰 dongle） | `ProtocolVerified` | 用户日志广播 `02 15 50 00 50` = 80%，未做界面对照 |
 | `20BC:5128`（鲲鹏20智控游戏手柄，`20BC` 身份） | `Identified` | 设备变更日志里枚举到（两个口），无电量帧记录 |
 | `20DD:5128` / `20DD:5130` | `Identified` | 本机枚举到，只回 `02 CD`（cmd 0xD 全局配置），无电量帧 |
 
-其余 111 个身份是 `CatalogOnly`。**`BatteryVerified` 也不等于与官方界面一致**——三个已验身份都还没做
+其余 109 个身份是 `CatalogOnly`。**`BatteryVerified` 也不等于与官方界面一致**——三个已验身份都还没做
 「官方客户端界面百分比 vs 我们的读数」同刻对照，这是 betop-official-client.md §9 的待办 1。
 
 ## 8. 型号歧义

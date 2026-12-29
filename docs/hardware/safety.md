@@ -68,7 +68,7 @@
 | 雷蛇 | `PluginEnabled["Razer"]` | **false** | 鼠标/毒蝰 SE 走 feature 查询、耳机按目录选择 PA、MediaTek、Avnera、Feature 07、RACE；V3 按协议组至少五分钟一轮（路径、句柄与重开不重置），RACE 至少一分钟一轮；未确认释放或模式确认丢失会隔离路径，只在可信非空完整枚举确认消失后解除；0552 电压估算暂停常规发布。同一开关，见 [razer.md](brands/razer.md) §8.6 |
 | 华硕 | `PluginEnabled["Asus"]` | **false** | Omni 只读配对身份核实与 Scope II 96 的 12/01 查询；耳机 `0x1AFA` 每轮 2 帧（`12 07` 电量 + `12 08` 充电位，2026-10-27 用户批准），见 [asus-rog.md](brands/asus-rog.md) |
 | 迈从（含 X9 耳机） | `PluginEnabled["Mchose"]` | **false** | 按身份和接口选择协议。`3837:3033` 使用 CZ 分块读，不能套用鼠标 0x4D 查询。见 [mchose.md](brands/mchose.md) |
-| 北通 | `PluginEnabled["Betop"]` | **true** | `20BC:5159` 纯监听，仅 `20BC:5158` 有线和 `20BC:5191` 接收器允许静默后发 `02 15` 只读查询 |
+| 北通 | `PluginEnabled["Betop"]` | **true** | `20BC:5159` 纯监听，仅 `20BC:5158`、`20BC:5190` 有线和 `20BC:5191` 接收器允许静默后发 `02 15` 只读查询 |
 | 罗技 | `PluginEnabled["Logitech"]` | **false** | Centurion 新路径继承 `BatteryPluginBase`，复用公共写入闸门、读数过滤和熔断退避；HID++ 保留专用会话，并把 Battery / Identity / DPI / Rate / Discovery 分项送入句柄级操作许可 |
 | 雷柏 | `PluginEnabled["Rapoo"]` | **true** | `WritesEnabled => false` + `ProbeWrites => false`，零写入 |
 | 黑爵 | `PluginEnabled["Ajazz"]` | **false** | AK870 使用 F7 查询，NJ07 MC 仅监听。见 [ajazz.md](brands/ajazz.md) |

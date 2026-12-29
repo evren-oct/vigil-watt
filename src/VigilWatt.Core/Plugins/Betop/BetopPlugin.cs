@@ -79,6 +79,13 @@ public sealed class BetopPlugin : BatteryPluginBase
     protected override string BuildDeviceId(HidDeviceInfo info)
         => BetopDeviceIdentity.GroupId(_engine, info, Name.ToLowerInvariant()) ?? base.BuildDeviceId(info);
 
+    protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
+        => _engine.DeviceOf(opened)?.Group != BetopDeviceIdentity.Kp20EbGroup
+           || opened.SerialNumber == current.SerialNumber;
+
+    protected override IReadOnlyCollection<string> SkipPathsForThisPass(IReadOnlyList<HidDeviceInfo> availableDevices)
+        => BetopDeviceIdentity.ReceiversWithCable(_engine, availableDevices);
+
     /// <summary>能力只认目录里逐型号声明的；未声明一律 Unverified（docs/dev/protocol-json.md §2.1）。</summary>
     protected override CapabilitySet CapabilitiesOf(HidDeviceInfo info) => _engine.CapabilitiesOf(info);
 
@@ -88,10 +95,16 @@ public sealed class BetopPlugin : BatteryPluginBase
             : TelemetryValue<ConnectionKind>.Unknown;
 
     internal ConnectionKind? ProbeInferredConnection(HidDeviceInfo info)
-        => _engine.Resolve(info) is { Active: null, Passive: not null }
-           && _engine.DeviceOf(info) is { Wireless24GReceiver: true, Wired: false }
+    {
+        var spec = _engine.Resolve(info);
+        if (spec is null) return null;
+        var entry = _engine.DeviceOf(info);
+        if (entry is { Group: BetopDeviceIdentity.Kp20EbGroup, PairedPid: not 0 })
+            return entry.Wired ? ConnectionKind.Wired : ConnectionKind.Wireless24G;
+        return spec is { Active: null, Passive: not null } && entry is { Wireless24GReceiver: true, Wired: false }
             ? ConnectionKind.Wireless24G
             : null;
+    }
 
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();

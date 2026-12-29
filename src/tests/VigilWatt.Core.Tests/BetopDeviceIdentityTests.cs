@@ -16,16 +16,18 @@ public class BetopDeviceIdentityTests
         "VigilWatt.Core.Plugins.Betop.specs.betop.protocols.json",
         "VigilWatt.Core.Plugins.Betop.betop-catalog.json");
 
-    private static HidDeviceInfo Info(ushort vid, ushort pid, string path, ushort page = 0xFF00)
+    private static HidDeviceInfo Info(ushort vid, ushort pid, string path, ushort page = 0xFF00, string serial = "")
         => new()
         {
             DevicePath = path,
+            SerialNumber = serial,
             VendorId = vid,
             ProductId = pid,
             UsagePage = page,
             Usage = 0x0003,
             InputReportLength = 64,
             OutputReportLength = 64,
+            OutputReportId = 2,
         };
 
     [Fact]
@@ -39,6 +41,31 @@ public class BetopDeviceIdentityTests
         Assert.NotNull(dongle);
         Assert.Equal("betop:kunpeng20", dongle);
         Assert.Equal(dongle, wired);
+    }
+
+    [Fact]
+    public void Kp20Eb_OnlyMatchingSerialSharesIdentity()
+    {
+        string? Id(ushort pid, string serial) => BetopDeviceIdentity.GroupId(Engine,
+            Info(0x20BC, pid, $"HID#VID_20BC&PID_{pid:X4}", 0x00FF, serial), "betop");
+        var wired = Id(0x5190, "pad-A");
+        Assert.NotNull(wired);
+        Assert.Equal(wired, Id(0x5191, "pad-A"));
+        Assert.NotEqual(wired, Id(0x5191, "pad-B"));
+        Assert.Null(Id(0x5190, ""));
+        Assert.Null(Id(0x5191, "0000"));
+    }
+
+    [Fact]
+    public void Kp20Eb_SkipOnlyMatchingReceiverWhenCableIsPresent()
+    {
+        var cable = Info(0x20BC, 0x5190, "HID#VID_20BC&PID_5190", 0x00FF, "pad-A");
+        var radio = Info(0x20BC, 0x5191, "radio", 0x00FF, "pad-A");
+        var other = Info(0x20BC, 0x5191, "other", 0x00FF, "pad-B");
+        Assert.Equal("radio", Assert.Single(BetopDeviceIdentity.ReceiversWithCable(Engine, [radio, cable, other])));
+        Assert.Empty(BetopDeviceIdentity.ReceiversWithCable(Engine, [radio, other]));
+        Assert.Empty(BetopDeviceIdentity.ReceiversWithCable(Engine, [cable, other]));
+        Assert.Empty(BetopDeviceIdentity.ReceiversWithCable(Engine, [cable, radio, radio]));
     }
 
     [Fact]

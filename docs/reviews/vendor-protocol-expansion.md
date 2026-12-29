@@ -1,0 +1,12 @@
+# 现有厂商协议扩展
+
+基线 dev 54aed683dfeb69872a78fd143e78c8557f2a16a5 含 #176（b9052ed）。分支 feat/vendor-protocol-expansion。只读静态研究及离线验证，未连接硬件。开发环境使用既有 #176 源码快照，按远端核对修改文件，.NET 8 Roslyn 单独编译 Core 和测试程序集并用 VSTest 执行，未执行 Windows 解决方案构建。
+
+## 第一阶段
+
+- 游狼 6 款 11 身份沿用两族，新增 USB 录制条件核对。拒绝 3817、错误集合、长度或报告号。参考 [Battery Hub](https://github.com/battery-hub/battery-hub/blob/b4062f7d57128b92d819fd7f989e29a7dbc31002/src/main/hid/drivers/table.js)，上游通用接收器标签不能证明配对型号。
+- 达摩鲨按[公开实现](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/blob/c46ba83205b33097d26b7e22fb43f7fad679c5ec/src/drivers/darmoshark.cpp)扩展 M3S 与 Nordic 回放。FF31 严格核对 FF18，FF30 仍只认 FF12。N3 缺少协议验证。1915 的 0723 区分 8C/8E，0725、0734 限 8C，拒绝 072D 有线和不同校验布局。共享通道缺少本轮应答归属及驱动共存验证。两品牌无运行授权，无新增 Supported，新增 4 款离线产品、4 个接收器路由，未把有线计作新产品。
+- 公共层已有显式 Feature 长度、逐次 CanStart 与 PendingWrites。同步原生调用仍可能阻塞，未增加查询或重试。
+- 基线 2569 通过，第一阶段 2581 通过。两次同为 2 失败（hid.dll 的 QueryRunner_WriteFailureReturnsNull、EnginePoll_InvalidPercent_ReturnsAnsweredWithNullPercent）及 1 跳过（Darkrim CRC）。新增均为构造测试。
+
+下一步从因科特开始，第二至五阶段未完成。

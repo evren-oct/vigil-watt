@@ -40,6 +40,12 @@ internal static class GWolvesReplay
                 layout.Headers.Select(h => Convert.FromHexString(h)).ToArray(), Convert.FromHexString(layout.Mask));
         });
 
+    // 录制工具必须明确提供 USB 来源，不接受共享或目录外身份。
+    internal static byte[]? MatchRecording(bool usb, ushort vid, ushort pid, ushort page, ushort usage,
+        int featureLength, byte report)
+        => usb && vid == S.Vendor && page == S.Page && usage == S.Usage && featureLength == S.Length &&
+           report == S.Report && Devices.ContainsKey(pid) ? Request(pid) : null;
+
     internal static byte[] Request(ushort pid) => [S.Report, .. Devices[pid].Payload];
 
     internal static (int? Percent, ChargingState Charging)? Parse(ushort pid, byte[] frame)

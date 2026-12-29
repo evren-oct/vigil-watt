@@ -1,0 +1,59 @@
+using VigilWatt.Core.Plugins.Darmoshark;
+using VigilWatt.Core.Plugins.GWolves;
+using Xunit;
+
+namespace VigilWatt.Core.Tests;
+
+/// <summary>
+/// 功 能： 厂商目录及合成报文回归，禁止访问设备。
+/// 2026/12/29 10:00:00 Codex
+/// </summary>
+public sealed class VendorExpansionTests
+{
+    [Fact]
+    public void RecordedUsbRouteRequiresExactCollection()
+    {
+        static byte[]? Match(bool usb = true, ushort pid = 0x3917, ushort usage = 1, int length = 65)
+            => GWolvesReplay.MatchRecording(usb, 0x33E4, pid, 0xFFFF, usage, length, 0);
+        Assert.Equal(GWolvesReplay.Request(0x3917), Match());
+        Assert.Null(Match(false));
+        Assert.Null(Match(pid: 0x3817));
+        Assert.Null(Match(usage: 2));
+        Assert.Null(Match(length: 64));
+    }
+
+    [Theory]
+    [InlineData(0xFF31, "18", "18", 73, 2)]
+    [InlineData(0xFF31, "12", "18", null, 1)]
+    [InlineData(0xFF31, "18", "12", null, 2)]
+    [InlineData(0xFF32, "18", "18", null, 0)]
+    public void TelinkBinding(ushort receiver, string bond, string body, int? level, int sends)
+    {
+        int count = 0;
+        var result = DarmosharkReplay.Read(receiver, _ => ++count <= 2,
+            () => Convert.FromHexString((count == 1 ? $"5103008A24{bond}FF01" :
+                $"510601008A24{body}FF00000049").PadRight(2002, '0')), () => null);
+        Assert.Equal(level, result);
+        Assert.Equal(sends, count);
+    }
+
+    [Theory]
+    [InlineData(0x0723, "8C", "M3S Pro")]
+    [InlineData(0x0723, "8E", "M3 Pro Max")]
+    [InlineData(0x0725, "8C", "M3 Pro")]
+    [InlineData(0x0734, "8C", "M3 Pro")]
+    [InlineData(0x0725, "8E", null)]
+    [InlineData(0x072D, "8C", null)]
+    [InlineData(0x0723, "81", null)]
+    public void NordicReceiver(ushort pid, string type, string? model)
+    {
+        var frame = Convert.FromHexString($"004100{type}01000049".PadRight(130, '0'));
+        frame[^1] = unchecked((byte)(0xA1 - frame.Sum(b => b)));
+        var result = DarmosharkReplay.ParseNordic(0x1915, pid, 0xFF0A, 1, frame);
+        Assert.Equal(model, result?.Model);
+        if (model != null) Assert.Equal(73, result?.Percent);
+        Assert.Null(DarmosharkReplay.ParseNordic(0x1915, pid, 0xFF0A, 1, frame[..^1]));
+        frame[^1]++;
+        Assert.Null(DarmosharkReplay.ParseNordic(0x1915, pid, 0xFF0A, 1, frame));
+    }
+}

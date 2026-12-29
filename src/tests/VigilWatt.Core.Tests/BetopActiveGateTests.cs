@@ -67,10 +67,10 @@ public sealed class BetopActiveGateTests
         """;
 
     private static HidDeviceInfo Info(
-        ushort pid, ushort vid = 0x20BC, ushort page = 0x00FF, ushort usage = 0x0003, ushort length = 64, byte? reportId = null, ushort? outputLength = null)
+        ushort pid, ushort vid = 0x20BC, ushort page = 0x00FF, ushort usage = 0x0003, ushort length = 64, byte? reportId = null, ushort? outputLength = null, string? path = null)
         => new()
         {
-            DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{length}",
+            DevicePath = path ?? $@"\\?\HID#VID_{vid:X4}&PID_{pid:X4}#{page:X4}-{usage:X4}-{length}",
             VendorId = vid,
             ProductId = pid,
             UsagePage = page,
@@ -380,7 +380,6 @@ public sealed class BetopActiveGateTests
     }
 
     [Theory]
-    [InlineData(0x20BC, 0x5190)]
     [InlineData(0x20DD, 0x5190)]
     [InlineData(0x20DD, 0x5191)]
     public void Kp20Eb_OtherIdentitiesDoNotInheritPermission(ushort vid, ushort pid)
@@ -392,46 +391,73 @@ public sealed class BetopActiveGateTests
             new HidRequest(HidTransfer.Output, 2, 64, Status15(0, 0))));
     }
 
-    [Fact]
-    public async Task Kp20Eb_SilentReceiver_QueriesOnceAndReadsIssue166Reply()
+    [Theory]
+    [InlineData(0x5191, 83, 0x50, ChargingState.Discharging, ConnectionKind.Wireless24G)]
+    [InlineData(0x5190, 99, 0x51, ChargingState.Charging, ConnectionKind.Wired)]
+    [InlineData(0x5190, 100, 0x51, ChargingState.Charging, ConnectionKind.Wired)]
+    public async Task Kp20Eb_SilentInterface_QueriesOnceAndKeepsReportedState(
+        ushort pid, byte percent, byte charge, ChargingState state, ConnectionKind connection)
     {
         var plugin = new BetopPlugin();
-        var info = Info(0x5191, reportId: 2);
-        using var stream = new Kp20Exchange();
+        var info = Info(pid, reportId: 2);
+        Assert.Equal(connection, plugin.ProbeInferredConnection(info));
+        Assert.Equal(CapabilityState.Supported, Engine.CapabilityOf(info, DeviceCapability.ChargingRead));
+        using var stream = new Kp20Exchange(percent, charge);
         using var handle = new HidDeviceHandle(info, stream, outputReportId: 2);
         handle.AuthorizeRequest((op, request) => op == ActiveOperation.BatteryRead &&
             (request.Kind == HidTransfer.Check || plugin.AllowsRequest(info, op, request)));
         var result = await plugin.ProbeForTestAsync(handle);
         Assert.Equal(Status15(0, 0), stream.ToArray());
-        Assert.Equal(83, result?.Percent);
-        Assert.Equal(ChargingState.Discharging, result?.Charging);
+        Assert.Equal(percent, result?.Percent);
+        Assert.Equal(state, result?.Charging);
     }
 
-    [Fact]
-    public void Kp20Eb_RequiresExactOutputAndVendorCollection()
+    [Theory]
+    [InlineData(0x5190)]
+    [InlineData(0x5191)]
+    public void Kp20Eb_RequiresExactOutputAndVendorCollection(ushort pid)
     {
         var plugin = new BetopPlugin();
         var request = new HidRequest(HidTransfer.Output, 2, 64, Status15(0, 0));
         bool Allowed(HidDeviceInfo info) => plugin.AllowsRequest(info, ActiveOperation.BatteryRead, request);
-        Assert.True(Allowed(Info(0x5191, reportId: 2)));
-        Assert.False(Allowed(Info(0x5191, page: 1, usage: 5, reportId: 2)));
-        Assert.False(Allowed(Info(0x5191)));
-        Assert.False(Allowed(Info(0x5191, reportId: 2, outputLength: 32)));
+        Assert.True(Allowed(Info(pid, reportId: 2)));
+        Assert.False(Allowed(Info(pid, page: 1, usage: 5, reportId: 2)));
+        Assert.False(Allowed(Info(pid)));
+        Assert.False(Allowed(Info(pid, reportId: 2, outputLength: 32)));
         var wrongId = Status15(0, 0);
         wrongId[0] = 3;
-        Assert.False(plugin.AllowsRequest(Info(0x5191, reportId: 3), ActiveOperation.BatteryRead,
+        Assert.False(plugin.AllowsRequest(Info(pid, reportId: 3), ActiveOperation.BatteryRead,
             request with { Id = 3, Data = wrongId }));
     }
 
-    // #166 仅提供响应前六字节，其余补零。先挂起被动读取，收到 OUT 后才交付响应。
-    private sealed class Kp20Exchange : MemoryStream
+    [Fact]
+    public void Kp20Eb_Wired_RejectsWrongPathOrDescriptor()
+    {
+        var plugin = new BetopPlugin();
+        foreach (var info in new[]
+        {
+            Info(0x5190, reportId: 2, path: @"\\?\HID#{00001812}-VID_20BC&PID_5190"),
+            Info(0x5190, reportId: 2, page: 3, usage: 255),
+            Info(0x5190, reportId: 2, length: 32),
+            Info(0x5190, reportId: 2, outputLength: 32),
+            Info(0x5190, reportId: 3),
+            Info(0x5190)
+        })
+        {
+            Assert.False(Engine.AllowsActiveOperation(info, ActiveOperation.BatteryRead));
+            Assert.Null(plugin.ProbeInferredConnection(info));
+        }
+    }
+
+    // #166 前六字节补零，#172 按充电日志合成测试帧。收到 OUT 后才交付响应。
+    private sealed class Kp20Exchange(byte percent, byte charge) : MemoryStream
     {
         private readonly TaskCompletionSource<bool> _sent = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token)
         {
             await _sent.Task.WaitAsync(token).ConfigureAwait(false);
-            var reply = Status15(0x53);
+            var reply = Status15(percent, charge);
             reply[5] = 1;
             reply.CopyTo(buffer, offset);
             return reply.Length;

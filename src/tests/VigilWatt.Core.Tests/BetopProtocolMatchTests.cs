@@ -22,13 +22,14 @@ public sealed class BetopProtocolMatchTests
     private static HidDeviceInfo Info(ushort vid, ushort pid, ushort page, ushort usage, ushort inputLength)
         => new()
         {
-            DevicePath = $"test-{vid:X4}-{pid:X4}-{page:X4}-{usage:X4}-{inputLength}",
+            DevicePath = $@"\\?\HID#VID_{vid:X4}&PID_{pid:X4}#{page:X4}-{usage:X4}-{inputLength}",
             VendorId = vid,
             ProductId = pid,
             UsagePage = page,
             Usage = usage,
             InputReportLength = inputLength,
             OutputReportLength = inputLength,
+            OutputReportId = pid == 0x5190 ? (byte)2 : null,
         };
 
     private static ushort Hex(string text) => Convert.ToUInt16(text[2..], 16);

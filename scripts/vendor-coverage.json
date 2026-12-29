@@ -60,6 +60,10 @@
           "batteryRead": "S2: docs/hardware/brands/betop.md §1.8.1",
           "chargingRead": "S2: docs/hardware/brands/betop.md §1.8.1"
         },
+        "device:0x20bc:0x5190": {
+          "batteryRead": "S2: docs/hardware/brands/betop.md §1.8.1 (#172, USB 99% / 100%)",
+          "chargingRead": "S2: docs/hardware/brands/betop.md §1.8.1 (#172, Charging)"
+        },
         "device:0x20bc:0x5191": {
           "batteryRead": "S2: docs/hardware/brands/betop.md §1.8.1 (#166, 83%)",
           "chargingRead": "S2: docs/hardware/brands/betop.md §1, §1.8.1 (#166)"

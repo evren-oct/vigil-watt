@@ -153,10 +153,14 @@ public static class IslandLayout
         int dx = 0, dy = 0;
         var anchor = IslandSnapAnchor.None;
 
-        int leftDistance = Math.Abs(visible.X - work.X);
-        int rightDistance = Math.Abs(work.Right - visible.Right);
-        int topDistance = Math.Abs(visible.Y - work.Y);
-        int bottomDistance = Math.Abs(work.Bottom - visible.Bottom);
+        // 跨过边界后仍算贴边；完全移出目标屏的预览不能被旧屏拉回。
+        bool overlaps = visible.X < work.Right && visible.Right > work.X &&
+                        visible.Y < work.Bottom && visible.Bottom > work.Y;
+        var probe = overlaps ? ClampToWork(visible, work) : visible;
+        int leftDistance = Math.Abs(probe.X - work.X);
+        int rightDistance = Math.Abs(work.Right - probe.Right);
+        int topDistance = Math.Abs(probe.Y - work.Y);
+        int bottomDistance = Math.Abs(work.Bottom - probe.Bottom);
         if (pointer is { } p)
         {
             leftDistance = Math.Min(leftDistance, Math.Abs(p.X - work.X));
@@ -250,8 +254,31 @@ public static class IslandLayout
         return normalized.PositionMode == IslandPositionMode.Free && !normalized.LockPosition;
     }
 
-    public static int PointerDelay(bool entered, bool hover, bool capsule, bool pinned, bool keyboard) =>
-        entered ? hover && capsule ? 330 : 0 : !pinned && !keyboard && !capsule ? 400 : 0;
+    public static bool IsDocked(IslandOptions options) =>
+        options.PositionMode == IslandPositionMode.Free && options.SnapEdges &&
+        options.Anchor != IslandSnapAnchor.None &&
+        (options.EdgeDocked ?? (options.Anchor != IslandSnapAnchor.Top || options.PositionX != 0));
+
+    public static IslandRect DockRect(IslandRect work, IslandRect visible, IslandSnapAnchor anchor,
+        double dpi, bool hidden)
+    {
+        if (anchor == IslandSnapAnchor.None) return visible;
+        bool top = (anchor & IslandSnapAnchor.Top) != 0;
+        bool bottom = (anchor & IslandSnapAnchor.Bottom) != 0;
+        bool left = (anchor & IslandSnapAnchor.Left) != 0;
+        bool right = (anchor & IslandSnapAnchor.Right) != 0;
+        int thickness = Math.Max(1, Round(6 * Dpi(dpi)));
+        int length = Math.Max(1, Round(64 * Dpi(dpi)));
+        int w = hidden ? Math.Min(visible.Width, top || bottom ? length : thickness) : visible.Width;
+        int h = hidden ? Math.Min(visible.Height, top || bottom ? thickness : length) : visible.Height;
+        int x = left ? work.X : right ? work.Right - w : visible.X + (visible.Width - w) / 2;
+        int y = top ? work.Y : bottom ? work.Bottom - h : visible.Y + (visible.Height - h) / 2;
+        return ClampToWork(new IslandRect(x, y, w, h), work);
+    }
+
+    public static int PointerDelay(bool entered, bool hover, bool capsule, bool pinned, bool keyboard,
+        bool docked = false) =>
+        entered ? hover && capsule ? 330 : 0 : !pinned && !keyboard && (!capsule || docked) ? 400 : 0;
 
     private enum Axis
     {

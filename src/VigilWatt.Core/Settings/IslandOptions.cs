@@ -30,6 +30,7 @@ public sealed record IslandOptions
     public bool RememberPosition { get; init; } = true;
     public bool LockPosition { get; init; }
     public bool SnapEdges { get; init; } = true;
+    public bool? EdgeDocked { get; init; }
     public double SnapDistance { get; init; } = 16;
     public double EdgeGap { get; init; } = 8;
     public double DragThreshold { get; init; } = 6;

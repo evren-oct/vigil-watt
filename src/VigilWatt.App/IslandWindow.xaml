@@ -42,5 +42,8 @@
                 </Grid>
             </Grid>
         </Viewbox>
+        <Border x:Name="EdgeHandle" Visibility="Collapsed" CornerRadius="3"
+                Background="{ThemeResource AccentButtonBackground}"
+                AutomationProperties.Name="展开灵动岛"/>
     </Grid>
 </Window>

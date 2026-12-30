@@ -233,6 +233,26 @@ public sealed class IslandTests
         Assert.Equal(visible, restored);
     }
 
+    [Theory]
+    [InlineData(3480, 333, 3803, 374, 3132, 333, IslandSnapAnchor.Right)]
+    [InlineData(3171, 284, 3456, 308, 3132, 284, IslandSnapAnchor.Right)]
+    [InlineData(-120, -80, 220, 200, 12, 12, IslandSnapAnchor.TopLeft)]
+    [InlineData(3440, 1500, 3600, 1900, 3132, 1300, IslandSnapAnchor.BottomRight)]
+    [InlineData(3119, 300, 3500, 600, 3119, 300, IslandSnapAnchor.None)]
+    public void SnapPreviewAndReleaseAgreeAfterOvershoot(int x, int y, int px, int py,
+        int expectedX, int expectedY, IslandSnapAnchor anchor)
+    {
+        var work = new IslandRect(0, 0, 3840, 2088);
+        var rect = new IslandRect(x, y, 696, 776);
+        var pointer = new IslandPoint(px, py);
+        var preview = IslandLayout.Snap(rect, work, 1.5, true, 16, 8, false, pointer);
+        var release = IslandLayout.Snap(rect, work, 1.5, true, 16, 8, true, pointer);
+        Assert.Equal(preview, release);
+        Assert.Equal(anchor, release.Anchor);
+        Assert.Equal(new IslandRect(expectedX, expectedY, 696, 776), release.Rect);
+        Assert.Equal(rect, IslandLayout.Snap(rect, work, 1.5, false, 16, 8, false, pointer).Rect);
+    }
+
     [Fact]
     public void SnapHandlesCornersNegativeOriginsDpiAndPointerAtEdge()
     {
@@ -303,6 +323,39 @@ public sealed class IslandTests
     }
 
     [Fact]
+    public void DockingDistinguishesDefaultPlacementFromSavedSnaps()
+    {
+        var defaults = new IslandOptions();
+        Assert.False(IslandLayout.IsDocked(defaults));
+        Assert.True(IslandLayout.IsDocked(defaults with { EdgeDocked = true }));
+        var saved = defaults with { Anchor = IslandSnapAnchor.Left, PositionX = 8 };
+        Assert.True(IslandLayout.IsDocked(saved));
+        Assert.False(IslandLayout.IsDocked(saved with { SnapEdges = false }));
+        Assert.False(IslandLayout.IsDocked(saved with { PositionMode = IslandPositionMode.Fixed }));
+        Assert.False(IslandLayout.IsDocked(saved with { Anchor = IslandSnapAnchor.None }));
+    }
+
+    [Theory]
+    [InlineData(IslandSnapAnchor.Left, -1920, 300, 9, 66)]
+    [InlineData(IslandSnapAnchor.Right, -9, 300, 9, 66)]
+    [InlineData(IslandSnapAnchor.Top, -853, -100, 96, 9)]
+    [InlineData(IslandSnapAnchor.Bottom, -853, 931, 96, 9)]
+    [InlineData(IslandSnapAnchor.TopLeft, -1920, -100, 96, 9)]
+    [InlineData(IslandSnapAnchor.BottomRight, -96, 931, 96, 9)]
+    public void EdgeHandleStaysOnMonitorAndInsideRevealedPanel(IslandSnapAnchor anchor,
+        int x, int y, int width, int height)
+    {
+        var work = new IslandRect(-1920, -100, 1920, 1040);
+        var capsule = new IslandRect(-900, 300, 191, 66);
+        var handle = IslandLayout.DockRect(work, capsule, anchor, 1.5, true);
+        Assert.Equal(new IslandRect(x, y, width, height), handle);
+        var expanded = IslandLayout.Expand(work, capsule, 696, 681, 1.5, new IslandOptions { Anchor = anchor });
+        var panel = IslandLayout.DockRect(work, expanded, anchor, 1.5, false);
+        Assert.True(panel.X <= handle.X && panel.Right >= handle.Right);
+        Assert.True(panel.Y <= handle.Y && panel.Bottom >= handle.Bottom);
+    }
+
+    [Fact]
     public void HoverExitHonorsPinAndKeyboard()
     {
         Assert.Equal(330, IslandLayout.PointerDelay(true, true, true, false, false));
@@ -310,6 +363,9 @@ public sealed class IslandTests
         Assert.Equal(400, IslandLayout.PointerDelay(false, true, false, false, false));
         Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, true, false));
         Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, false, true));
+        Assert.Equal(400, IslandLayout.PointerDelay(false, true, true, false, false, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, true, true, false, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, true, false, true, true));
     }
 
     [Fact]

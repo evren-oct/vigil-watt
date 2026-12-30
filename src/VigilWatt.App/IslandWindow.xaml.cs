@@ -27,6 +27,7 @@ public sealed partial class IslandWindow : Window
     private int _tab;
     private bool _pinned, _inside, _keyboard, _closed, _dirty = true, _shown;
     private bool _dragging, _suppressClick;
+    private bool _edgeHidden;
     private IslandController _owner = null!;
     private IslandOptions Options => _owner.Options;
     private readonly UISettings _ui = new();
@@ -78,9 +79,10 @@ public sealed partial class IslandWindow : Window
         _hover.IsRepeating = false;
         _hover.Tick += (_, _) =>
         {
-            if (_closed || !_shown || _overlay != Overlay.None) return;
+            if (_closed || !_shown || _overlay != Overlay.None || _dragPointerId != null) return;
             if (_inside && _mode == Mode.Capsule) Open(Mode.Panel);
-            else if (!_inside && !_pinned && !_keyboard) Open(Mode.Capsule);
+            else if (!_inside && !_pinned && !_keyboard)
+                Open(Mode.Capsule, hideAtEdge: _positions.Docked && _positionNotice.Length == 0);
         };
         _expire = DispatcherQueue.CreateTimer();
         _expire.IsRepeating = false;
@@ -219,7 +221,18 @@ public sealed partial class IslandWindow : Window
         if (capsule) _positions.SetBaseSize(widthPx, heightPx, _dpi);
         _baseRect = _positions.BaseRect(_dpi);
         _windowRect = capsule ? _baseRect : _positions.Expand(_baseRect, widthPx, heightPx, _dpi);
-        UpdateCornerRegion(_windowRect, _dpi);
+        bool docked = _positions.Docked && _overlay == Overlay.None;
+        _edgeHidden &= docked && capsule && !_keyboard && !_pinned;
+        Zoom.Opacity = _edgeHidden ? 0 : 1;
+        Zoom.IsHitTestVisible = !_edgeHidden;
+        EdgeHandle.Visibility = _edgeHidden ? Visibility.Visible : Visibility.Collapsed;
+        if (docked)
+        {
+            // 保留屏幕边缘的命中区域，避免展开时指针落入圆角或边距后立即触发收起。
+            _windowRect = _positions.DockRect(_windowRect, _dpi, _edgeHidden);
+            TransparentWindowSurface.Corners.TryRemove(Handle, out _);
+        }
+        else UpdateCornerRegion(_windowRect, _dpi);
         if (!Native.SetWindowPos(Handle, Native.HWND_TOPMOST, _windowRect.X, _windowRect.Y,
             _windowRect.Width, _windowRect.Height, Native.SWP_NOACTIVATE))
             throw new InvalidOperationException("无法定位桌面岛");
@@ -299,7 +312,13 @@ public sealed partial class IslandWindow : Window
             }
             return;
         }
-        int delay = IslandLayout.PointerDelay(inside, Options.Hover, _mode == Mode.Capsule, _pinned, _keyboard);
+        if (_edgeHidden)
+        {
+            if (inside) Open(Mode.Panel);
+            return;
+        }
+        int delay = IslandLayout.PointerDelay(inside, Options.Hover, _mode == Mode.Capsule, _pinned, _keyboard,
+            _positions.Docked && _positionNotice.Length == 0);
         if (delay > 0)
         {
             _hover.Interval = TimeSpan.FromMilliseconds(delay);
@@ -321,10 +340,11 @@ public sealed partial class IslandWindow : Window
         _expire.Start();
     }
 
-    private void Open(Mode mode, int tab = 0)
+    private void Open(Mode mode, int tab = 0, bool hideAtEdge = false)
     {
         if (_dragging) return;
         _hover.Stop();
+        _edgeHidden = hideAtEdge;
         _mode = mode;
         _tab = tab;
         Draw();
@@ -437,6 +457,9 @@ public sealed partial class IslandWindow : Window
             Render();
             WatchSystem();
             Reflow();
+            if (_positions.Docked && !_edgeHidden && !_inside && !_hover.IsRunning &&
+                _overlay == Overlay.None && !_dragging && _positionNotice.Length == 0)
+                Pointer(false);
             if (_keyboard)
                 DispatcherQueue.TryEnqueue(() =>
                 {
@@ -515,7 +538,10 @@ public sealed partial class IslandWindow : Window
         Draw(false);
         FlushDeferredAfterDrag();
         ResetSuppressClick();
-        Pointer(_inside);
+        // 拖动捕获期间的进入/离开事件可能早于松手后的窗口重排。
+        var cursor = Native.GetCursorPos();
+        Pointer(cursor.X >= _windowRect.X && cursor.X < _windowRect.Right &&
+                cursor.Y >= _windowRect.Y && cursor.Y < _windowRect.Bottom);
     }
 
     private void RootPointerCaptureLost(object sender, PointerRoutedEventArgs e)

@@ -15,6 +15,8 @@ internal sealed class IslandPositionManager
     private readonly IntPtr _hwnd;
     private MonitorScreen? _screen;
     private IslandSnapAnchor _anchor = IslandSnapAnchor.Top;
+    private bool _docked;
+    private bool? _lastDocked;
     private double _offsetX;
     private double _offsetY = 8;
     private double _baseWidthDip = DefaultWidthDip;
@@ -57,6 +59,10 @@ internal sealed class IslandPositionManager
 
     private IslandOptions Options => _app.Settings.Island;
     internal MonitorScreen Screen => _screen ?? throw new InvalidOperationException("未找到可用工作区");
+    internal bool Docked => _docked && Options.SnapEdges && Options.PositionMode == IslandPositionMode.Free;
+
+    internal IslandRect DockRect(IslandRect visible, double dpi, bool hidden) =>
+        IslandLayout.DockRect(ToIslandRect(Screen.WorkArea), visible, _anchor, dpi, hidden);
 
     internal bool ResolveScreen()
     {
@@ -80,7 +86,7 @@ internal sealed class IslandPositionManager
     {
         var options = Options.Normalize();
         bool positionChanged = !_loaded || _lastMode != options.PositionMode ||
-            _lastFixed != options.FixedPosition || _lastAnchor != options.Anchor ||
+            _lastFixed != options.FixedPosition || _lastAnchor != options.Anchor || _lastDocked != options.EdgeDocked ||
             Math.Abs(_lastX - options.PositionX) > 0.001 ||
             Math.Abs(_lastY - options.PositionY) > 0.001 ||
             !_lastScreen.Equals(options.Screen, StringComparison.OrdinalIgnoreCase);
@@ -90,12 +96,14 @@ internal sealed class IslandPositionManager
             if (options.PositionMode == IslandPositionMode.Free && options.RememberPosition)
             {
                 _anchor = options.Anchor;
+                _docked = IslandLayout.IsDocked(options with { SnapEdges = true });
                 _offsetX = options.PositionX;
                 _offsetY = options.PositionY;
             }
             else
             {
                 _anchor = IslandSnapAnchor.Top;
+                _docked = false;
                 _offsetX = 0;
                 _offsetY = options.EdgeGap;
             }
@@ -104,6 +112,7 @@ internal sealed class IslandPositionManager
         _lastMode = options.PositionMode;
         _lastFixed = options.FixedPosition;
         _lastAnchor = options.Anchor;
+        _lastDocked = options.EdgeDocked;
         _lastX = options.PositionX;
         _lastY = options.PositionY;
         _lastScreen = options.Screen;
@@ -162,6 +171,8 @@ internal sealed class IslandPositionManager
         int dy = pointer.Y - drag.Pointer.Y;
         MoveCandidate(drag, dx, dy, previewSnap: true);
         rect = drag.CandidateVisible;
+        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, rect.X, rect.Y,
+            rect.Width, rect.Height, Native.SWP_NOACTIVATE);
         return true;
     }
 
@@ -210,6 +221,7 @@ internal sealed class IslandPositionManager
                     Screen = target.Id,
                     ScreenLabel = target.Label,
                     Anchor = placement.Anchor,
+                    EdgeDocked = placement.Anchor != IslandSnapAnchor.None,
                     PositionX = placement.OffsetX,
                     PositionY = placement.OffsetY
                 };
@@ -227,6 +239,7 @@ internal sealed class IslandPositionManager
         }
         _screen = target;
         _anchor = placement.Anchor;
+        _docked = placement.Anchor != IslandSnapAnchor.None;
         _offsetX = placement.OffsetX;
         _offsetY = placement.OffsetY;
         _drag = null;
@@ -286,17 +299,17 @@ internal sealed class IslandPositionManager
             var target = Options.CrossMonitor
                 ? TargetScreen(drag.Screens, visible, pointer, drag.Screen)
                 : drag.Screen;
-            visible = IslandLayout.Snap(visible, ToIslandRect(target.WorkArea), target.Dpi,
+            var work = ToIslandRect(target.WorkArea);
+            var snap = IslandLayout.Snap(visible, work, target.Dpi,
                 true, Options.SnapDistance, Options.EdgeGap, clampToWork: false,
-                pointer: new IslandPoint(pointer.X, pointer.Y)).Rect;
+                pointer: new IslandPoint(pointer.X, pointer.Y));
+            visible = IslandLayout.DockRect(work, snap.Rect, snap.Anchor, target.Dpi, false);
         }
         int appliedX = visible.X - drag.Visible.X;
         int appliedY = visible.Y - drag.Visible.Y;
         drag.CandidateVisible = visible;
         drag.CandidateBase = new IslandRect(drag.Base.X + appliedX, drag.Base.Y + appliedY,
             drag.Base.Width, drag.Base.Height);
-        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, visible.X, visible.Y,
-            visible.Width, visible.Height, Native.SWP_NOACTIVATE);
     }
 
     private static MonitorScreen TargetScreen(IReadOnlyList<MonitorScreen> screens,

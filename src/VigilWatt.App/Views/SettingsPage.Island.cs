@@ -340,6 +340,7 @@ public sealed partial class SettingsPage
                 PositionMode = IslandPositionMode.Free,
                 FixedPosition = IslandFixedPosition.Top,
                 Anchor = IslandSnapAnchor.Top,
+                EdgeDocked = false,
                 PositionX = 0,
                 PositionY = o.EdgeGap,
                 Screen = MonitorSelection.PrimaryToken,

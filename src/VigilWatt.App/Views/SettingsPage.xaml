@@ -40,8 +40,8 @@
              焦点一旦落到它（窗口激活、点击空白处），ScrollViewer 会 ScrollIntoView 把页面拽回顶部 -->
         <StackPanel Grid.Row="0" Margin="36,24,36,0" Spacing="12" MaxWidth="900">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <Button x:Name="Back" Content="‹ 设置" Click="Back_Click" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" x:Name="Heading" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <Button x:Name="Back" AutomationProperties.AutomationId="SettingsBack" Content="‹ 设置" Click="Back_Click" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" x:Name="Heading" AutomationProperties.AutomationId="SettingsHeading" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <StackPanel Grid.Column="2" x:Name="SwitchHost" VerticalAlignment="Center"/>
             </Grid>
             <InfoBar x:Name="Notice" Severity="Error"/>

@@ -203,6 +203,7 @@ public sealed partial class SettingsPage
             if (!(name + details + keywords).Contains(query, StringComparison.OrdinalIgnoreCase)) return;
             found++;
             var button = Link(name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "Settings." + name);
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             button.MinHeight = 64;

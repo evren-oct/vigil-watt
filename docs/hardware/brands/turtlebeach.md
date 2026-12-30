@@ -14,7 +14,7 @@
 | 输入 / 输出报告长度 | 62 / 62 | |
 | 输出 report ID | `0x06`（输入为 `0x07`） | 从 value caps 实测读出 |
 
-同设备 mi_03&col01（消费者键 0x000C，2B）不碰。**本协议是全仓库第一个"无中断交互"设备**：
+同设备 mi_03&col01（消费者键 0x000C，2B）不碰。连接方式按结构推断为 2.4G、来源记 `Inferred`：认领的是随机附带的 USB 2.4G 接收器厂商集合，有线连接走另一 PID（Neap 目录，本机未验证）；接收器没有命名体系，不显示体系标签。**本协议是全仓库第一个"无中断交互"设备**：
 接收器控制接口上应答**不经过中断管道**（Swarm II 全程对话期间 ReadFile 零帧），读必须走 `HidDeviceHandle.GetInputReport`
 （`HidD_GetInputReport`，GET_REPORT）；写入先走 `WriteOutput`（WriteFile，12-30 真机验证可得到应答），只有提交前失败才回退
 `SendOutputReport`（`HidD_SetOutputReport`，SET_REPORT）——控制传输一旦超时会把句柄会话标为未知并隔离，所以不把它放在第一位。

@@ -64,6 +64,16 @@ public sealed class ValkyriePlugin : BatteryPluginBase
     protected override bool CanReuseRoute(HidDeviceInfo opened, HidDeviceInfo current)
         => IsCandidate(current) && opened.Version == current.Version && opened.SerialNumber == current.SerialNumber;
 
+    /// <summary>认领的只能是接收器的厂商通道（产品串就是 <c>VK99Pro Wireless Receiver</c>）：电量经 2.4G 无线链路到达，
+    /// 插线 / 蓝牙会枚举成别的接口、不在判据内。按结构推断，来源记 <see cref="TelemetrySource.Inferred"/>——
+    /// 应答帧里没有链路字段，不能冒充设备上报。</summary>
+    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
+        => IsCandidate(info)
+            ? TelemetryValue<ConnectionKind>.Inferred(ConnectionKind.Wireless24G, DateTimeOffset.Now)
+            : TelemetryValue<ConnectionKind>.Unknown;
+
+    internal TelemetryValue<ConnectionKind> ConnectionForTest(HidDeviceInfo info) => ConnectionOfProbe(info);
+
     // 基类只走 ProbeAsync（本类已覆写）；保留转接，万一将来改回同步探测路径也不会失效。
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();

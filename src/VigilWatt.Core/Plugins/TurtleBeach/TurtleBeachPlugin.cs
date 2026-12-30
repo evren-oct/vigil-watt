@@ -61,6 +61,15 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
     protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
         => operation is ActiveOperation.BatteryRead or ActiveOperation.DiscoveryProbe && IsCandidate(info);
 
+    /// <summary>认领的是随机附带的 USB 2.4G 接收器的厂商集合（Neap 目录里有线连接走另一 PID）：按结构推断 2.4G，
+    /// 来源记 <see cref="TelemetrySource.Inferred"/>——SGSI 应答里没有已验证的链路字段。</summary>
+    protected override TelemetryValue<ConnectionKind> ConnectionOfProbe(HidDeviceInfo info)
+        => IsCandidate(info)
+            ? TelemetryValue<ConnectionKind>.Inferred(ConnectionKind.Wireless24G, DateTimeOffset.Now)
+            : TelemetryValue<ConnectionKind>.Unknown;
+
+    internal TelemetryValue<ConnectionKind> ConnectionForTest(HidDeviceInfo info) => ConnectionOfProbe(info);
+
     /// <summary>
     /// 本句柄只许两类请求：出——本协议的 SGSI 查询帧（中断 OUT，或其提交前失败后的 SET_REPORT 控制传输回退）；
     /// 入——仅 7 号输入报告、整报长度的 GET_REPORT（应答不走中断管道；基类默认拒绝 GetInput，这里显式放行）。

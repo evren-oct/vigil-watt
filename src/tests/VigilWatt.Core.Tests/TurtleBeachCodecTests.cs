@@ -7,7 +7,7 @@ namespace VigilWatt.Core.Tests;
 /// <summary>
 /// 功 能： 乌龟海岸 RACE/SGSI 查询帧、报告碎片与电量键解析的回归用例。
 /// 2026/10/25 03:30:00 xliu
-/// 样本帧来自 2026-10-25 本机实测（真机应答流捕获），见 docs/hardware/turtlebeach.md §3。
+/// 样本帧来自 2026-10-25 本机实测（真机应答流捕获），见 docs/hardware/brands/turtlebeach.md §3。
 /// </summary>
 public sealed class TurtleBeachCodecTests
 {

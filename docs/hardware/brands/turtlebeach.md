@@ -15,9 +15,9 @@
 | 输出 report ID | `0x06`（输入为 `0x07`） | 从 value caps 实测读出 |
 
 同设备 mi_03&col01（消费者键 0x000C，2B）不碰。**本协议是全仓库第一个"无中断交互"设备**：
-接收器控制接口只有中断输入没有中断输出，且应答**不经过中断管道**（Swarm II 全程对话期间 ReadFile 零帧）。
-读写都必须走控制传输：写 = `HidD_SetOutputReport`（SET_REPORT），读 = `HidD_GetInputReport`（GET_REPORT），
-为此 HID 层新增 <see cref="HidDeviceHandle.WriteOutputViaControl"/> / <ReadInputViaControl>。
+接收器控制接口上应答**不经过中断管道**（Swarm II 全程对话期间 ReadFile 零帧），读必须走 `HidDeviceHandle.GetInputReport`
+（`HidD_GetInputReport`，GET_REPORT）；写入先走 `WriteOutput`（WriteFile，12-30 真机验证可得到应答），只有提交前失败才回退
+`SendOutputReport`（`HidD_SetOutputReport`，SET_REPORT）——控制传输一旦超时会把句柄会话标为未知并隔离，所以不把它放在第一位。
 另注意 GET_REPORT 无新数据时**回显上一份报告**，调用方按"与上一份相同即跳过"去重。
 
 ## 2. RACE-over-HID 协议（Neap 命名）
@@ -62,16 +62,18 @@ Swarm II / Neap 在 62 字节报告上承载 Airoha RACE 协议，上层是 ASCI
 ## 4. 安全边界
 
 - **会写帧**（SGSI 查询，语义为"读设置"），`PluginEnabled["TurtleBeach"]` 默认 **false**；开插件即授权。
-- 不进 15 秒发现节拍（`SupportsFastDiscovery`/`SupportsDiscoveryProbe` 均默认 false），写入只跟 60 秒主轮询。
+- 进 15 秒发现节拍（`SupportsDiscoveryProbe`，`ProbeCooldown` 10s）：耳机关机后再开最多 15 秒进列表；耳机关着时最坏 1 帧/15 秒，认领后 `Attach` 零写入。熔断期按 `BreakerProbeInterval` 30s 半开探活（失败不记账）。
+- **授权走基类正规入口**：主机主动操作一律经 `AuthorizeHandle` 安装的策略放行，默认全部拒绝（`AllowsActiveOperation => false`）。本插件覆写 `AllowsActiveOperation`（仅 BatteryRead / DiscoveryProbe 且接口判据成立）与 `AllowsRequest`：出——只认 `TurtleBeachCodec.IsSgsiQuery` 的 62 字节帧（中断 OUT，或其提交前失败后的 SET_REPORT 回退）；入——仅 7 号输入报告、整报长度的 GET_REPORT（基类默认拒绝 GetInput，这里显式放行）。
+  2026/12/30 之前只在 `ProbeAsync` 里临时 `Authorize` 一次，认领后策略即被基类换回默认：60 秒轮询每轮都没发帧却记成失败，熔断百余次、电量只在认领那一刻读过。
 - 写点纵深防御：`QueryAsync` 发帧前再校验开关 + 完整接口判据（GANSS 同款）。
-- 熔断/退避沿用基类 + 插件自报失败（`ReportPollFailure`）：连续 3 次无应答 → 停写 + 标离线。
+- 熔断/退避沿用基类 + 插件自报失败（`ReportPollFailure`）：连续 3 次无应答 → 停写退避（不标离线，保留最后一次读数）；许可被拒 / 写入超时隔离的那一轮不计失败。
 - 累积缓冲上限 8192 字节，防异常态无界增长。
 
 ## 5. 未验证项
 
 - **充电语义只有 Neap 的 Pro II 结论**（250=1 充电中、插线满电=0）：本机未采样充电态。插线后看日志
   `乌龟海岸 SGSI 电量: … 充电标志=` 回填即可。
-- **耳机被关闭/超出范围**：接收器还在时 SGSI 的行为未采样（推测无 GSI 应答 → 3 轮失败转离线，60 秒级）。
+- **耳机被关闭/超出范围**：接收器还在时 SGSI 的行为未采样（推测无 GSI 应答 → 3 轮失败停写退避，半开探活 30 秒一次等它回来）。
 - **其它 Stealth Gen 3 型号**（700 Gen 3 等，PID 不同）：判据锁死 `2275`，未验证不放宽。
 - **电量 0 一律丢弃**：无样本区分"真没电"与"休眠占位"，与 GANSS 同策略。
 - 有线连接（耳机插线）走 `10F5:22xx` 另一 PID（Neap 目录里 Pro II 是 229E），未验证。

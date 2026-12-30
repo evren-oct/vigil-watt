@@ -6,7 +6,7 @@ namespace VigilWatt.Core.Plugins.TurtleBeach;
 /// 功 能： 乌龟海岸 RACE-over-HID 协议的纯帧逻辑：SGSI 查询构造、报告碎片提取与电量解析。
 /// 2026/10/25 03:30:00 xliu
 /// 帧布局与键位（0x240=电量、0x250=充电）真机实测 + 开源项目 Neap（lykosapps/Neap）交叉验证，
-/// 见 docs/hardware/turtlebeach.md。不碰句柄、不写日志，便于单测。
+/// 见 docs/hardware/brands/turtlebeach.md。不碰句柄、不写日志，便于单测。
 /// </summary>
 public static class TurtleBeachCodec
 {
@@ -44,8 +44,8 @@ public static class TurtleBeachCodec
         frame[9] = 0x48;
         frame[10] = 0x01;     // 无参数动词
         frame[11] = 0xFB;     // 消息计数器（大端）
-        frame[12] = (byte)(counter >> 8);
-        frame[13] = (byte)(counter & 0xFF);
+        frame[CounterOffset] = (byte)(counter >> 8);
+        frame[CounterOffset + 1] = (byte)(counter & 0xFF);
         frame[21] = 0x61;     // 读 tag
         frame[22] = 0x00;
         frame[23] = (byte)'S';
@@ -54,6 +54,19 @@ public static class TurtleBeachCodec
         frame[26] = (byte)'I';
         return frame;
     }
+
+    /// <summary>
+    /// 是否为本协议的 SGSI 查询帧（计数器任意）：供句柄授权策略判断"这一帧允许发出去"。
+    /// 以 <see cref="BuildSgsi"/> 为唯一真相——按帧内计数器重建一份逐字节比对，不在别处复制协议常量。
+    /// </summary>
+    public static bool IsSgsiQuery(ReadOnlySpan<byte> frame)
+    {
+        if (frame.Length != HidReportLength || frame[0] != OutReportId) return false;
+        ushort counter = (ushort)((frame[CounterOffset] << 8) | frame[CounterOffset + 1]);
+        return frame.SequenceEqual(BuildSgsi(counter));
+    }
+
+    private const int CounterOffset = 12;
 
     /// <summary>
     /// 从一份 62 字节 input 报告里取出有效载荷：剥掉 report ID 后，

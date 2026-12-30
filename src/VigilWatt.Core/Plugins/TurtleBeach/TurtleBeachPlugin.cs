@@ -10,10 +10,13 @@ namespace VigilWatt.Core.Plugins.TurtleBeach;
 /// 功 能： 乌龟海岸 Stealth 600X Gen 3（Stealth 600 MAX）2.4G 耳机电量插件 —— RACE-over-HID 查询型。
 /// 2026/10/25 03:30:00 xliu
 /// 接收器（10F5:2275）厂商集合 0xFF13/0x0001（62 字节，出 ID 6 / 入 ID 7）：
-/// 无中断输出端点、应答只走 GET_REPORT 控制传输（中断管道真机实测永远静默），
-/// 读写走控制传输（<c>SendOutputReport</c> / <c>GetInputReport</c>）；句柄需先 <c>Authorize</c> 授权
-/// （DiscoveryProbe/BatteryRead，随插件开关联动——新 HID 安全架构下未授权句柄的主动操作一律静默失败）。
-/// 协议细节与真机验证见 docs/hardware/turtlebeach.md。
+/// 应答只走 GET_REPORT 控制传输（中断管道真机实测永远静默，读用 <c>GetInputReport</c>）；写入先走 <c>WriteOutput</c>
+/// （真机验证可得到应答），只有提交前失败才回退 <c>SendOutputReport</c>——控制传输超时会隔离句柄会话，不放第一位。
+/// 主机主动操作一律经基类 <c>AuthorizeHandle</c> 安装的策略放行，默认**全部拒绝**（<c>AllowsActiveOperation => false</c>）；
+/// 本类覆写 <see cref="AllowsActiveOperation"/> / <see cref="AllowsRequest"/>，只放行 BatteryRead/DiscoveryProbe 下的
+/// SGSI 查询帧与 7 号输入报告的 GET_REPORT。2026/12/30 之前靠 ProbeAsync 里临时 <c>Authorize</c> 探测一次，
+/// 认领后策略即被基类换回默认 → 60 秒轮询每轮都"没发帧"却记成失败，熔断 100 余次、电量永不刷新。
+/// 协议细节与真机验证见 docs/hardware/brands/turtlebeach.md。
 /// </summary>
 public sealed class TurtleBeachPlugin : BatteryPluginBase
 {
@@ -22,10 +25,18 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
     public override string DisplayNameEn => "TURTLE BEACH";
     public override DeviceKind Kind => DeviceKind.Headset;
 
-    /// <summary>查询失败后 10 秒内不再试。不进 15 秒发现节拍，写入只跟 60 秒主轮询（GANSS 同款约束）。</summary>
+    /// <summary>要写帧的插件进 15 秒发现节拍走这条：耳机关机后再开，最多 15 秒进列表而不是等 60 秒主轮询。
+    /// 写入频率由 <see cref="ProbeCooldown"/> 兜住：耳机关着时最坏 1 帧/15 秒，认领后 Attach 零写入。</summary>
+    public override bool SupportsDiscoveryProbe => true;
+
+    /// <summary>查询失败后 10 秒内不再试（小于 15 秒节拍，每一拍都允许重探）。</summary>
     protected override TimeSpan ProbeCooldown => TimeSpan.FromSeconds(10);
 
-    /// <summary>轮询失败记账交给插件自己：null 也可能是"没开写入"，只有发出过帧才知道该不该算失败。</summary>
+    /// <summary>熔断期半开探活：耳机关机是常态，每关一次就顶高一档退避，开机时正好撞在 4~5 分钟的退避里。
+    /// 30 秒 = 每 30 秒允许一帧探活，失败不记账；一应答就由 <c>ReportPollAnswered</c> 清零档位（ATK 同款）。</summary>
+    protected override TimeSpan BreakerProbeInterval => TimeSpan.FromSeconds(30);
+
+    /// <summary>轮询失败记账交给插件自己：null 也可能是"没开写入 / 许可被拒"，只有发出过帧才知道该不该算失败。</summary>
     protected override OfflinePolicy Offline { get; } = new() { CountPollFailures = false };
 
     /// <summary>SGSI 消息计数器：真机实测 0 被静默丢弃，从 1 起每发一帧递增（Neap 的 NextCounter 同款约定）。</summary>
@@ -47,6 +58,22 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
         return false;
     }
 
+    protected override bool AllowsActiveOperation(HidDeviceInfo info, ActiveOperation operation)
+        => operation is ActiveOperation.BatteryRead or ActiveOperation.DiscoveryProbe && IsCandidate(info);
+
+    /// <summary>
+    /// 本句柄只许两类请求：出——本协议的 SGSI 查询帧（中断 OUT，或其提交前失败后的 SET_REPORT 控制传输回退）；
+    /// 入——仅 7 号输入报告、整报长度的 GET_REPORT（应答不走中断管道；基类默认拒绝 GetInput，这里显式放行）。
+    /// </summary>
+    internal override bool AllowsRequest(HidDeviceInfo info, ActiveOperation operation, HidRequest r)
+    {
+        if (!AllowsActiveOperation(info, operation)) return false;
+        if (r.Kind == HidTransfer.Check) return true;
+        if (r.Kind == HidTransfer.GetInput)
+            return r.Id == TurtleBeachCodec.InReportId && r.Length == info.InputReportLength;
+        return r.Length == info.OutputReportLength && TurtleBeachCodec.IsSgsiQuery(r.Data.Span);
+    }
+
     // 基类只走 ProbeAsync（本类已覆写）；保留转接，万一将来改回同步探测路径也不会失效。
     protected override (string Protocol, int? Percent, ChargingState Charging)? Probe(HidDeviceHandle handle)
         => ProbeAsync(handle).GetAwaiter().GetResult();
@@ -54,13 +81,12 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
     protected override async Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeAsync(
         HidDeviceHandle handle)
     {
-        // 新 HID 安全架构：句柄必须先授权，主动操作才会放行（Logitech HidppIO 同款范式）。
-        // 授权范围 = 本插件需要的两类操作，且受插件开关门控——关开关即纯不可用（本设备无被动流）。
-        handle.Authorize(operation =>
-            operation is ActiveOperation.DiscoveryProbe or ActiveOperation.BatteryRead && WritesEnabled);
         var read = await QueryAsync(handle, ActiveOperation.DiscoveryProbe).ConfigureAwait(false);
         return read.HasValue ? ("race-sgsi", read.Value.Percent, read.Value.Charging) : null;
     }
+
+    internal Task<(string Protocol, int? Percent, ChargingState Charging)?> ProbeForTestAsync(
+        HidDeviceHandle handle) => ProbeAsync(handle);
 
     protected override (int? Percent, ChargingState Charging)? PollDevice(TrackedDevice dev)
     {
@@ -68,7 +94,9 @@ public sealed class TurtleBeachPlugin : BatteryPluginBase
         var read = QueryAsync(dev.Handle, ActiveOperation.BatteryRead).GetAwaiter().GetResult();
         if (!read.HasValue)
         {
-            ReportPollFailure(dev);
+            // 许可被拒（开关关了 / 认领失效 / 写入超时隔离）= 这一轮没发成帧，不能算设备失联
+            if (dev.Handle.IsOperationAllowed(ActiveOperation.BatteryRead))
+                ReportPollFailure(dev);
             return null;
         }
         ReportPollAnswered(dev);

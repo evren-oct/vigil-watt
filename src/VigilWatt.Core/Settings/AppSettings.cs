@@ -14,8 +14,39 @@ namespace VigilWatt.Core.Settings;
 
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    public bool SystemMonitorEnabled { get; set; }
+    public bool NvidiaQuery { get; set; }
+    public bool SensorsEnabled { get; set; }
+    public bool RecordTraffic { get; set; }
+    public string? PillGpuPath { get; set; }
+    public string? TrafficAdapter { get; set; }
+    public int[]? PillOrder { get; set; }
+    public int MonitorItems { get; set; }
+    [JsonIgnore]
+    public int ActiveMetrics => SystemMonitorEnabled ?
+        MonitorItems & (31 | (RecordTraffic ? 32 : 0) | (SensorsEnabled ? 960 : 0)) : 0;
+
+    [JsonIgnore]
+    public bool ShowTaskbarPill => TaskbarBatteryEnabled || ActiveMetrics != 0;
+
+    public static int VisibleMetricCount(int available, IReadOnlyList<int> widths)
+    {
+        int count = 0;
+        foreach (int width in widths)
+        {
+            if (available < width) break;
+            available -= width;
+            count++;
+        }
+        return count;
+    }
+
+    public IEnumerable<int> OrderedMetrics() => (PillOrder ?? []).Concat(Enumerable.Range(0, 10))
+        .Where(i => i is >= 0 and < 10).Distinct();
+
     /// <summary>低于该电量弹提醒，0 关闭。</summary>
     public int LowBatteryThreshold { get; set; } = 20;
+    public IslandOptions Island { get; set; } = new();
 
     // 旧版的 Langtu=true 只允许被动监听，不能作为 T87 的查询授权。
     public int LangtuPolicyVersion { get; set; } = 1;
@@ -24,6 +55,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 
     void IJsonOnDeserialized.OnDeserialized()
     {
+        Island = (Island ?? new()).Normalize();
         if (LangtuPolicyVersion == 1) return;
         if (PluginEnabled != null)
         {
@@ -272,6 +304,30 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     {
         lock (SaveGate)
             return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error);
+    }
+
+    public bool TrySaveIsland(IslandOptions options) => TrySaveIslandAt(SettingsPath, options);
+
+    internal bool TrySaveIslandAt(string path, IslandOptions options)
+    {
+        lock (SaveGate)
+        {
+            LastSaveError = "";
+            try
+            {
+                var snapshot = File.Exists(path) ? ReadSnapshot(path) : Clone(this);
+                snapshot.Island = options.Normalize() with { Extra = snapshot.Island.Extra };
+                WriteSnapshot(path, snapshot);
+                Island = snapshot.Island;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastSaveError = $"{ex.GetType().Name}: {ex.Message}";
+                Log.Error("灵动岛设置保存失败", ex);
+                return false;
+            }
+        }
     }
 
     internal static bool SaveAt(string path, AppSettings settings, out string error)

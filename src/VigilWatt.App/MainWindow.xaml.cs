@@ -51,7 +51,7 @@ public sealed partial class MainWindow : Window
 
         ApplyBackdrop();
         SyncTitleBarButtonColors();
-        Activated += (_, _) => App.OnMainWindowActivated();
+
         Root.Loaded += (_, _) =>
         {
             SyncTitleBarButtonColors();
@@ -103,16 +103,38 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>从其它页面跳设置页：走 NavigationView 选中项，左侧高亮才不会和内容对不上。</summary>
-    public void ShowSettings()
+    public void ShowSettings() => SelectMenu("settings");
+
+    public void SelectMenu(string tag)
     {
-        foreach (var item in Nav.MenuItems)
-        {
-            if (item is NavigationViewItem { Tag: "settings" } target)
+        foreach (var item in Nav.MenuItems.Concat(Nav.FooterMenuItems))
+            if (item is NavigationViewItem target && Equals(target.Tag, tag))
             {
                 Nav.SelectedItem = target;
                 return;
             }
-        }
+    }
+
+    internal void ShowIslandSettings()
+    {
+        TrayService.ShowMainWindow();
+        ShowSettings();
+        DispatcherQueue.TryEnqueue(() => (ContentFrame.Content as SettingsPage)?.RevealIsland());
+    }
+
+    internal void ShowAbout()
+    {
+        TrayService.ShowMainWindow();
+        SelectMenu("about");
+    }
+
+    internal void ShowDevice(string? id)
+    {
+        TrayService.ShowMainWindow();
+        SelectMenu("devices");
+        if (ContentFrame.Content is not DevicesPage) ContentFrame.Navigate(typeof(DevicesPage));
+        if (id != null && App.Services.Manager.Devices.Any(d => d.Id == id))
+            ContentFrame.Navigate(typeof(DeviceDetailPage), id);
     }
 
     /// <summary>
@@ -204,6 +226,7 @@ public sealed partial class MainWindow : Window
         var page = tag switch
         {
             "devices" => typeof(DevicesPage),
+            "system" => typeof(SystemMonitorPage),
             "stats" => typeof(StatsPage),
             "history" => typeof(HistoryPage),
             "capture" => typeof(CapturePage),

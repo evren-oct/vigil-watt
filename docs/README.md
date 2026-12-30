@@ -2,6 +2,8 @@
 
 按当前问题进入对应专题。协议事实、安全边界与排查步骤以专题文档为准；项目当前状态见 [handoff.md](project/handoff.md)，设备验证状态见 [support-matrix.md](hardware/support-matrix.md)，完整文件清单见 [INDEX.md](INDEX.md)。
 
+[系统监控设计和开发进度](project/system-telemetry-progress.md)
+
 ## 新开发者从这里开始
 
 不必读完所有文档，按这个顺序四份就够上手；碰通用协议引擎再加读 [protocol-engine-roadmap.md](architecture/protocol-engine-roadmap.md)。
@@ -32,6 +34,10 @@
 - [changelog.md](project/changelog.md)：按日期记录重要改动及原因。
 - [contributions.md](project/contributions.md)：收进仓库的社区改动、贡献者和没有采纳的部分。
 - [release-notes.md](project/release-notes.md)：用户向更新日志，随安装包分发；关于页与更新确认框读它。
+
+## 产品设计
+
+- [VigilWatt Island 高保真设计与交互规格](design/island/island-design.md)：C 融合风格、离线原型、视觉规则、低电量与更新提醒、后续验收。
 
 ## 架构治理
 

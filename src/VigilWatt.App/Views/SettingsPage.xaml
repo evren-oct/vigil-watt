@@ -340,6 +340,16 @@
                 </StackPanel>
 
                 <!-- 小组件 -->
+                <Expander x:Name="IslandGroup" Style="{StaticResource SettingsGroupStyle}" Header="桌面灵动岛">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="桌面灵动岛" Style="{StaticResource RowTitleStyle}"/>
+                            <TextBlock Text="显示器、主题、组件顺序与提醒位置。独立保存，低电阈值沿用提醒设置。" TextWrapping="Wrap" Style="{StaticResource RowDescStyle}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="个性化" Click="Island_Click"/>
+                    </Grid>
+                </Expander>
                 <Expander x:Name="WidgetGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
                           Expanding="Group_Expanding" Collapsed="Group_Collapsed">
                     <Expander.Header>
@@ -399,6 +409,7 @@
                     </Border>
                 </Expander>
 
+                <Button Content="系统监控 · 采集、流量记录与任务栏显示" Click="OpenSystemMonitor" />
                 <!-- 任务栏 -->
                 <Expander x:Name="TaskbarGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
                           Expanding="Group_Expanding" Collapsed="Group_Collapsed">
@@ -418,7 +429,7 @@
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
                                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="任务栏电量贴片" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="外设电量贴片" Style="{StaticResource RowTitleStyle}" />
                                     <TextBlock Text="在任务栏里（系统托盘左边）钉一条电量胶囊，按住可沿任务栏拖动（可在下方锁定）；本机电量不参与（系统已有电池图标）"
                                                Style="{StaticResource RowDescStyle}" MaxWidth="460" />
                                 </StackPanel>

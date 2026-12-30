@@ -131,48 +131,8 @@ public sealed partial class AboutPage : Page
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
     {
         CheckUpdateButton.IsEnabled = false;
-        App.UpdateStatusMessage = "正在检查更新…";
-        UpdateStatusText.Text = App.UpdateStatusMessage;
-        try
-        {
-            var svc = new UpdateService();
-            if (!svc.IsInstalled)
-            {
-                App.UpdateStatusMessage = "当前是未安装的运行副本（bin/publish），无法自动更新";
-                UpdateStatusText.Text = App.UpdateStatusMessage;
-                return;
-            }
-
-            var info = await svc.CheckAsync();
-            if (info == null)
-            {
-                // 回退到 Gitee 说明 GitHub 那边不通，顺带告诉用户为什么慢了
-                var via = svc.SourceName == "Gitee" ? "（GitHub 不可达，已回退 Gitee）" : "";
-                App.UpdateStatusMessage = $"已是最新版本（{svc.CurrentVersion}）{via}";
-                UpdateStatusText.Text = App.UpdateStatusMessage;
-                return;
-            }
-
-            if (!await UpdatePrompt.ShowAsync(svc, info, XamlRoot, "取消"))
-            {
-                App.UpdateStatusMessage = "已取消更新";
-                UpdateStatusText.Text = App.UpdateStatusMessage;
-                return;
-            }
-
-            await UpdateDownloadUi.DownloadAndApplyAsync(svc, info, XamlRoot);
-        }
-        catch (Exception ex)
-        {
-            Log.Warn("检查更新失败: " + ex.Message);
-            if (!App.UpdateStatusMessage.StartsWith("更新安装失败", StringComparison.Ordinal))
-                App.UpdateStatusMessage = "检查更新失败：" + ex.Message;
-            UpdateStatusText.Text = App.UpdateStatusMessage;
-        }
-        finally
-        {
-            CheckUpdateButton.IsEnabled = true;
-        }
+        try { await App.Services.Island.Updates.CheckAsync(true); }
+        finally { CheckUpdateButton.IsEnabled = true; }
     }
 
     private void OpenRepo_Click(object sender, RoutedEventArgs e) => OpenUrl(RepoUrl);

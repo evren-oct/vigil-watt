@@ -314,6 +314,11 @@ public sealed class TrayService : IDisposable
             }
 
             Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
+            if (App.Services.Settings.Island.Enabled)
+            {
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30001, App.Services.Island.Hidden ? "显示灵动岛" : "隐藏灵动岛");
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30002, "聚焦灵动岛");
+            }
             Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdExit, "退出");
 
             // TrackPopupMenu 前必须 SetForegroundWindow，否则点击菜单外区域不会关闭
@@ -323,6 +328,8 @@ public sealed class TrayService : IDisposable
                 Native.TPM_RETURNCMD | Native.TPM_RIGHTBUTTON, pos.X, pos.Y, _hwnd, IntPtr.Zero);
 
             if (cmd == IdOpen) ShowMainWindow();
+            else if (cmd == 30001) App.Services.Island.Toggle();
+            else if (cmd == 30002) App.Services.Island.Focus();
             else if (cmd == IdExit) Exit();
         }
         finally
@@ -374,7 +381,7 @@ public sealed class TrayService : IDisposable
 
     // ---------- 低电量气泡 ----------
 
-    public void ShowLowBattery(DeviceStatus device)
+    public void ShowLowBattery(DeviceStatus device, int others = 0)
     {
         try
         {
@@ -385,7 +392,7 @@ public sealed class TrayService : IDisposable
                 uID = 1,
                 uFlags = Native.NIF_INFO,
                 szInfo = $"{device.DisplayName} 电量仅剩 {device.BatteryPercent}%，请及时充电",
-                szInfoTitle = "电量不足",
+                szInfoTitle = others == 0 ? "电量不足" : $"电量不足 · 另有 {others} 台设备",
                 dwInfoFlags = Native.NIIF_WARNING,
             };
             Native.Shell_NotifyIconW(Native.NIM_MODIFY, ref data);

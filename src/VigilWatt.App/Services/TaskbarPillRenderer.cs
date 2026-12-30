@@ -56,7 +56,7 @@ public static class TaskbarPillRenderer
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
         IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
-        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits)
+        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits, string[] metrics, int budget)
     {
         using var percentFont = new Gdi.Font("Microsoft YaHei UI", (float)(PercentFontSize * scale), Gdi.FontStyle.Bold, Gdi.GraphicsUnit.Pixel);
         using var plainFont = new Gdi.Font("Microsoft YaHei UI", (float)(EmptyFontSize * scale), Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
@@ -65,6 +65,29 @@ public static class TaskbarPillRenderer
         sf.LineAlignment = Gdi.StringAlignment.Center;
 
         var pieces = BuildPieces(devices, overflowNames, scale, percentFont, plainFont, sf, out float contentW);
+        if (metrics.Length > 0 && devices.Count == 0)
+        {
+            pieces.Clear();
+            contentW = 0;
+        }
+        var cells = new List<HitChip>();
+        int room = budget - SlackPx - (int)Math.Ceiling(PadH * 2 * scale);
+        var widths = metrics.Select(m => (int)Math.Ceiling((m.StartsWith("RAM") ? 76 : 112) * scale)).ToArray();
+        if (metrics.Length > 0 && devices.Count > 1)
+        {
+            for (int keep = devices.Count - 1; keep >= 1 && contentW + widths[0] > room; keep--)
+            {
+                var hidden = devices.Skip(keep).Select(d => d.DisplayName).Concat(overflowNames).ToArray();
+                pieces = BuildPieces(devices.Take(keep).ToArray(), hidden, scale, percentFont, plainFont, sf, out contentW);
+            }
+        }
+        int visible = AppSettings.VisibleMetricCount(room - (int)Math.Ceiling(contentW), widths);
+        if (devices.Count == 0 && metrics.Length > 0) visible = Math.Max(1, visible);
+        for (int i = 0; i < visible; i++)
+        {
+            cells.Add(new HitChip(":sys:" + i, metrics[i], (int)(PadH * scale + contentW), widths[i]));
+            contentW += widths[i];
+        }
         int width = (int)Math.Ceiling(contentW + PadH * 2 * scale) + SlackPx;
         var bmp = new Gdi.Bitmap(width, heightPx, GdiImaging.PixelFormat.Format32bppPArgb);
 
@@ -75,11 +98,20 @@ public static class TaskbarPillRenderer
             g.Clear(Gdi.Color.Transparent);
             using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
                 g.FillRectangle(hit, 0, 0, width, heightPx);
+            using var brush = new Gdi.SolidBrush(skin.Text);
+            foreach (var cell in cells)
+                g.DrawString(cell.Tip, plainFont, brush, new Gdi.RectangleF(cell.X + 3, 0, cell.Width - 3, heightPx), sf);
             DrawPieces(g, pieces, iconKeys, skin, heightPx, scale, percentFont, plainFont, sf);
         }
 
-        widthPx = Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
-        hits = BuildHits(pieces, scale, remainingTimeEstimates);
+        widthPx = cells.Count > 0 ? width : Math.Min(width, ContentRight(bmp) + (int)Math.Ceiling(PadH * scale));
+        var allHits = BuildHits(pieces, scale, remainingTimeEstimates);
+        if (cells.Count > 0 && cells.Count < metrics.Length)
+            cells[^1] = cells[^1] with { Tip = string.Join("\n", metrics.Skip(cells.Count - 1)) };
+        if (cells.Count == 0 && metrics.Length > 0 && allHits.Count > 0)
+            allHits[^1] = allHits[^1] with { Tip = allHits[^1].Tip + "\n" + string.Join("\n", metrics) };
+        allHits.AddRange(cells);
+        hits = allHits;
         return bmp;
     }
 

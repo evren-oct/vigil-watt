@@ -2,7 +2,7 @@
 
 > 本文件由 `python scripts/gen-doc-index.py` 生成，不要手改。
 > 新增/移动文档后重跑；`--check` 会在过期时退出码 1。日期取 git 最后提交，未入库文件用文件时间。
-> 共 132 份 Markdown；最后生成：2026-12-29。
+> 共 135 份 Markdown；最后生成：2026-12-30。
 
 ## architecture
 
@@ -22,6 +22,12 @@
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
 | [island-design.md](design/island/island-design.md) | VigilWatt Island · 高保真设计与交互规格 | C 融合风格已获维护者认可；v1.2 提醒专项增补待验收 | 2026-12-29 |
+
+## design/settings
+
+| 文档 | 标题 | 状态 | 最后提交 |
+|---|---|---|---|
+| [VigilWatt-Settings-Handoff.md](design/settings/VigilWatt-Settings-Handoff.md) | VigilWatt 设置体验设计稿 v1 · 开发交接 | — | 2026-12-30 |
 
 ## dev
 
@@ -142,16 +148,18 @@
 |---|---|---|---|
 | [architecture.md](project/architecture.md) | 项目结构与架构 | — | 2026-12-24 |
 | [capture.md](project/capture.md) | 设备诊断（USB/HID 采集） | — | 2026-11-23 |
-| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-29 |
+| [changelog.md](project/changelog.md) | 变更历史（changelog） | — | 2026-12-30 |
 | [code-flow.md](project/code-flow.md) | 代码流程 | — | 2026-12-20 |
 | [contributions.md](project/contributions.md) | 贡献记录 | — | 2026-12-26 |
 | [device-icons.md](project/device-icons.md) | 设备图标选择 | — | 2026-12-20 |
 | [device-images-remote.md](project/device-images-remote.md) | 产品图远端化与按需下载 | 已实施（2026-11-30）；当前 R2 单源，123 直链空间暂不启用；R2 地址已填并抽样验证 | 2026-12-01 |
 | [device-images.md](project/device-images.md) | 设备产品图接入 | — | 2026-12-25 |
 | [experience.md](project/experience.md) | 项目经验 | 经验附录，不是规则 | 2026-11-23 |
-| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-12-29 |
+| [handoff.md](project/handoff.md) | 会话交接（给下一个 AI / 未来的自己） | — | 2026-12-30 |
+| [island-progress.md](project/island-progress.md) | 桌面灵动岛开发检查点 | — | 2026-12-30 |
 | [pointer-telemetry.md](project/pointer-telemetry.md) | 指针遥测（DPI / 回报率） | — | 2026-12-25 |
 | [release-notes.md](project/release-notes.md) | 更新日志（用户向） | — | 2026-12-29 |
+| [system-telemetry-progress.md](project/system-telemetry-progress.md) | 系统监控开发进度 | — | 2026-12-30 |
 
 ## project/archive
 
@@ -204,4 +212,4 @@
 
 | 文档 | 标题 | 状态 | 最后提交 |
 |---|---|---|---|
-| [README.md](README.md) | 文档导航 | — | 2026-12-25 |
+| [README.md](README.md) | 文档导航 | — | 2026-12-30 |

@@ -37,6 +37,7 @@
 
 ## 产品设计
 
+- [设置体验设计 v1 与 S0–S7 开发交接](design/settings/VigilWatt-Settings-Handoff.md) · 设置首页、灵动岛、系统监控、任务栏贴片和通知，附 PDF 画板与离线原型。
 - [VigilWatt Island 高保真设计与交互规格](design/island/island-design.md)：C 融合风格、离线原型、视觉规则、低电量与更新提醒、后续验收。
 
 ## 架构治理

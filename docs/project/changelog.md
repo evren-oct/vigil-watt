@@ -8,6 +8,7 @@
 
 ## 2026-12-30
 
+- 收录[设置体验方案及交互稿](../design/settings/VigilWatt-Settings-Handoff.md)，供后续设置页开发与验收对照。
 - 最小化启动延迟加载主界面，缩小历史查询与绘图分配，限制产品图内存缓存，隔离退出时的资源释放异常。Windows 对照复测见[运行时记录](../dev/runtime-pitfalls/07-device-state.md#28-常驻内存复测)。
 
 ## 2026-12-29

@@ -5,6 +5,7 @@
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
 ## 1. 当前状态
+[设置体验设计 v1 与 S0–S7 交接](../design/settings/VigilWatt-Settings-Handoff.md)已归档，待独立开发。
 向导见[桌面灵动岛开发检查点](island-progress.md)。
 
 [现有厂商专项进度与证据](../reviews/vendor-protocol-expansion.md)（开发分支，待 Windows 验收）。

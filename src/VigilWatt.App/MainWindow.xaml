@@ -26,7 +26,7 @@
                              IsSettingsVisible="False"
                              IsPaneToggleButtonVisible="False"
                              IsTitleBarAutoPaddingEnabled="False"
-                             PaneDisplayMode="Left"
+                             PaneDisplayMode="Auto" CompactModeThresholdWidth="0" ExpandedModeThresholdWidth="960"
                              OpenPaneLength="216"
                              Background="Transparent"
                              SelectionChanged="Nav_SelectionChanged">

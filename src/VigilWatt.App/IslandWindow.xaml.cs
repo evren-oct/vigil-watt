@@ -338,6 +338,12 @@ public sealed partial class IslandWindow : Window
         if (_shown) { Draw(); _owner.Updates.Resume(); }
     }
 
+    internal void ApplyAppearance()
+    {
+        Root.RequestedTheme = (ElementTheme)Options.Theme;
+        Draw(false);
+    }
+
     private void Draw(bool animate = true)
     {
         if (!_shown || _closed) return;

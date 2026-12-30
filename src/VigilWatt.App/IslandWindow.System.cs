@@ -53,7 +53,7 @@ public sealed partial class IslandWindow
         foreach (var refresh in _systemRefresh) refresh();
     }
 
-    private static string MetricText(string key) => key switch
+    internal static string MetricText(string key) => key switch
     {
         "network" => $"↓ {Rate(Telemetry.Latest?.Download)}  ↑ {Rate(Telemetry.Latest?.Upload)}",
         "gpu" => "GPU " + SystemTelemetryService.Percent(Telemetry.BusyGpu),

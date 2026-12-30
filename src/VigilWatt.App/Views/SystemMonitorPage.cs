@@ -58,8 +58,8 @@ public sealed partial class SystemMonitorPage : Page
             for (int i = 0; i < 4 / count; i++) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             for (int i = 0; i < grid.Children.Count; i++)
             {
-                Grid.SetRow(grid.Children[i], i / count);
-                Grid.SetColumn(grid.Children[i], i % count);
+                Grid.SetRow((FrameworkElement)grid.Children[i], i / count);
+                Grid.SetColumn((FrameworkElement)grid.Children[i], i % count);
             }
         };
         Overview.Children.Add(grid);

@@ -250,8 +250,8 @@ public sealed partial class SettingsPage
             {
                 if (wide) cards.ColumnDefinitions.Add(new ColumnDefinition());
                 else cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                Grid.SetColumn(cards.Children[i], wide ? i : 0);
-                Grid.SetRow(cards.Children[i], wide ? 0 : i);
+                Grid.SetColumn((FrameworkElement)cards.Children[i], wide ? i : 0);
+                Grid.SetRow((FrameworkElement)cards.Children[i], wide ? 0 : i);
             }
         }
         if (cards.Children.Count == 3)

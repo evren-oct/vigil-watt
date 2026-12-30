@@ -1,3 +1,4 @@
+using VigilWatt.Core.Storage;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -80,7 +81,15 @@ public sealed class BatteryChartControl : UserControl
         Render();
     }
 
-    private void Render()
+    internal void ReleaseData()
+    {
+        _series = Array.Empty<Series>();
+        _domainStart = _domainEnd = null;
+        _legend.Children.Clear();
+        ClearPlot();
+    }
+
+    private void ClearPlot()
     {
         _canvas.Children.Clear();
         ClearHover();
@@ -89,7 +98,13 @@ public sealed class BatteryChartControl : UserControl
             _root.Children.Remove(_emptyState);
             _emptyState = null;
         }
+    }
 
+    private void Render()
+    {
+        if (_series.Count == 0 && !_domainStart.HasValue) return;
+        if (ActualWidth <= 0 || ActualHeight <= 0) return;
+        ClearPlot();
         _w = Math.Max(ActualWidth, 100);
         _h = Math.Max(ActualHeight, 100);
         _canvas.Width = _w;
@@ -219,12 +234,12 @@ public sealed class BatteryChartControl : UserControl
         var areaFill = new SolidColorBrush(Color.FromArgb(38, s.Color.R, s.Color.G, s.Color.B));
         bool drawDots = s.Points.Count <= 40;
 
-        foreach (var seg in SplitByGap(s.Points, _gapBreak))
+        foreach (var (start, end) in BatteryCurve.Segments(s.Points, _gapBreak))
         {
-            if (seg.Count == 1)
+            if (end - start == 1)
             {
                 // 孤立采样：不断档连线，只打点
-                var alone = new Point(TimeToX(seg[0].Time), PctToY(seg[0].Percent));
+                var alone = new Point(TimeToX(s.Points[start].Time), PctToY(s.Points[start].Percent));
                 var dot = new Ellipse { Width = 5, Height = 5, Fill = fill };
                 Canvas.SetLeft(dot, alone.X - 2.5);
                 Canvas.SetTop(dot, alone.Y - 2.5);
@@ -233,11 +248,14 @@ public sealed class BatteryChartControl : UserControl
             }
 
             var pts = new PointCollection();
-            foreach (var p in seg)
-                pts.Add(new Point(TimeToX(p.Time), PctToY(p.Percent)));
-
             var area = new PointCollection();
-            foreach (var pt in pts) area.Add(pt);
+            foreach (var i in BatteryCurve.Vertices(s.Points, start, end, drawDots))
+            {
+                var p = s.Points[i];
+                var point = new Point(TimeToX(p.Time), PctToY(p.Percent));
+                pts.Add(point);
+                area.Add(point);
+            }
             area.Add(new Point(pts[^1].X, PadT + _plotH));
             area.Add(new Point(pts[0].X, PadT + _plotH));
             _canvas.Children.Add(new Polygon { Points = area, Fill = areaFill });
@@ -272,27 +290,6 @@ public sealed class BatteryChartControl : UserControl
         Canvas.SetLeft(tip, tipX);
         Canvas.SetTop(tip, PctToY(last.Percent) - 8);
         _canvas.Children.Add(tip);
-    }
-
-    /// <summary>按时间断档拆段。间隔 &gt; gapBreak 的相邻点不连线——关机/离线区间不能画成斜坡。</summary>
-    internal static List<List<(DateTimeOffset Time, int Percent)>> SplitByGap(
-        IReadOnlyList<(DateTimeOffset Time, int Percent)> points, TimeSpan gapBreak)
-    {
-        var segments = new List<List<(DateTimeOffset Time, int Percent)>>();
-        if (points.Count == 0) return segments;
-
-        var current = new List<(DateTimeOffset Time, int Percent)> { points[0] };
-        for (int i = 1; i < points.Count; i++)
-        {
-            if (points[i].Time - points[i - 1].Time > gapBreak)
-            {
-                segments.Add(current);
-                current = new List<(DateTimeOffset Time, int Percent)>();
-            }
-            current.Add(points[i]);
-        }
-        segments.Add(current);
-        return segments;
     }
 
     private void RenderEmptyState(Brush axisBrush, Brush textBrush)
@@ -362,15 +359,15 @@ public sealed class BatteryChartControl : UserControl
         double bestDelta = double.MaxValue;
         foreach (var s in _series)
         {
-            foreach (var pt in s.Points)
+            var index = BatteryCurve.NearestIndex(s.Points, target);
+            if (index < 0) continue;
+            var pt = s.Points[index];
+            double delta = Math.Abs((pt.Time - target).TotalSeconds);
+            if (delta < bestDelta)
             {
-                double delta = Math.Abs((pt.Time - target).TotalSeconds);
-                if (delta < bestDelta)
-                {
-                    bestDelta = delta;
-                    best = pt;
-                    bestSeries = s;
-                }
+                bestDelta = delta;
+                best = pt;
+                bestSeries = s;
             }
         }
         if (bestSeries is null) return;

@@ -1,13 +1,8 @@
 # 审查发现 BACKLOG
 
-> 只放 **`open` / `doing`**。`done` / `wontfix` 在 [archive/BACKLOG-CLOSED.md](archive/BACKLOG-CLOSED.md)，编号不复用：被未合并分支占用的号直接跳过，不回收（如 CR-84~90）。
-> **状态口径**：`open` = 未修；`doing` = 已修/正在修，待真机验证或收尾。2026-11-23 已把撞号条目重编号为 CR-172~CR-179；引用时按新号。
-> 每条一行：编号、优先级、一句话、`文件:符号`。调查过程写审查报告或专题文档，不写在这里。
-> handoff §4 只放这一轮要人做的事，不抄本表。全文超过 120 行，先把已关闭的挪走（`AGENTS.md` §3）。
-> **优先级**按影响面判定，不看工作量：`P0` = 崩溃 / 数据损坏 / 写入越界；`P1` = 读数错误或用户可见功能失效（含"未验证但可能坏"）；`P2` = 体验、结构、文档、待补数据；`P3` = 低收益 / 长期想法，不阻塞发版。
+> 只放 **`open` / `doing`**。`done` / `wontfix` 在 [archive/BACKLOG-CLOSED.md](archive/BACKLOG-CLOSED.md)，编号不复用：被未合并分支占用的号直接跳过，不回收（如 CR-84~90）。**状态口径**：`open` = 未修；`doing` = 已修/正在修，待真机验证或收尾。2026-11-23 已把撞号条目重编号为 CR-172~CR-179；引用时按新号。每条一行：编号、优先级、一句话、`文件:符号`。调查过程写审查报告或专题文档，不写在这里。handoff §4 只放这一轮要人做的事，不抄本表。全文超过 120 行，先把已关闭的挪走（`AGENTS.md` §3）。 **优先级**按影响面判定，不看工作量：`P0` = 崩溃 / 数据损坏 / 写入越界；`P1` = 读数错误或用户可见功能失效（含"未验证但可能坏"）；`P2` = 体验、结构、文档、待补数据；`P3` = 低收益 / 长期想法，不阻塞发版。
 
 ## 未修
-
 | 编号 | 优先级 | 一句话 | 证据 | 状态 |
 |---|---|---|---|---|
 | **CR-182** | P2 | **UI 改版只在 Win11 25H2 + 150% DPI + 浅色/纯色下复核**：Win10（无 Mica）与深色主题未看，导航选中态、卡片分层、设置折叠与图标对比度可能不同；按 `ui-style.md` §9 需补两套系统各看一眼 | `App.xaml`、`MainWindow.xaml`、`docs/dev/ui-style.md` | `open` |
@@ -44,7 +39,7 @@
 | **CR-201** | P1 | [专项](vendor-protocol-expansion.md) GS3075T 需排查迟到应答，HERO 分片需撤权复测，#127 G23 需 Windows 插拔与撤权复测。#152 M3 需真实配对及电量应答、换绑回归。#110 A5 Pro 与 #94 X7 Ultra Max 缺少电量对照，#87 沿用 CR-134。 | [支持矩阵](../hardware/support-matrix.md) | `open` |
 | **CR-199** | P1 | 全厂商协议专项待 Windows x64 构建、离线专项与全量、跨代发布及性能回放验收。静态目录计数不代表实机通过。 | `BatteryPluginBase.cs`、`DeviceManager.cs`、`HauteProtocolTests.cs` | `doing` |
 | **CR-202** | P1 | 机械师和游狼需 Windows 实机验证，御斧 R87 需同固件请求与接收器身份。机械革命、Zifriend 尚缺可定位到具体外设接口及状态应答的资料。 | [支持矩阵](../hardware/support-matrix.md)、[社区需求](https://github.com/evren-oct/vigil-watt/issues/131) | `open` |
-| **CR-36** | P2 | `TryEnqueue` 失败时 `_refreshQueued` 不会复位。窗口关掉后不再收请求，当前无实际后果 | `WidgetWindow.xaml.cs:RequestRefresh`、`DevicesPage.xaml.cs:RequestRefresh` | `open` |
+| **CR-205** | P1 | 托盘冷启动、统计取消、清图竞态、切页重入和退出中的轮询待 Windows 复测，含托盘失败及设备句柄释放。 | [复测清单](../dev/runtime-pitfalls/07-device-state.md#28-常驻内存复测)、`DeviceManager.cs:Dispose` | `doing` |
 | **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮。**2026-11-27 已避让第三方任务栏窗口（TrafficMonitor 等），任务按钮区（`MSTaskSwWClass`）仍未避让** | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `open` |
 | **CR-41** | P1 | 竖向任务栏、多屏、自动隐藏没有真机看过 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place` | `open` |
 | **CR-42** | P2 | 贴片颜色跟应用主题，不跟任务栏实际明暗 | `TaskbarPillRenderer.cs:SkinFor` | `open` |
@@ -112,13 +107,12 @@
 | **CR-197** | P1 | **雷蛇厂商治理待最终验收**：V4 回包 XOR 历史证据冲突；PA 释放以传输提交为界且未知终态隔离，RACE 有来源 ACK 保留、Macronix app mode 确认丢失直接隔离；V3 协议组限频与路径阻断、首次休眠重试、充电/电量独立发布已收敛；0552 估算电压暂停运行，当前 119 条运行身份；R2 93 条、R3 20 条运行身份待真机；RACE 模式恢复、V3 线缆请求差异、Avnera 粗读数仍需真机复核，6 个剩余身份仅按 §8.7 证据接入 | [razer.md](../hardware/brands/razer.md) §8、RazerR3Tests、RazerR4SafetyTests | `doing` |
 
 ## 重构候选（未做）
-
 纯结构调整，没有对应的界面自动化。顺序：D1 剩下的基类 → D3 → D4 / D5 → 再处理 CR-16。
 
 | 编号 | 优先级 | 抽什么 | 状态 |
 |---|---|---|---|
 | **D1** | P2 | 两个 watcher 的 `Start` / `HandleRemoved` / `Snapshot`。属性读取已经抽走 | `open` |
-| **D3** | P2 | 图表的坐标和命中，抽成纯函数 | `open` |
+| **D3** | P2 | 已抽出曲线断档、水平线顶点和悬停命中，剩余坐标换算。 | `doing` |
 | **D4** | P2 | 小组件的排序和宽度，抽出视图模型 | `open` |
 | **D5** | P2 | 设置页保存时的副作用，抽出视图模型 | `open` |
 | **D6** | P2 | 各插件「发帧再读到截止」的循环（现有 Cherry `RequestBlock`、Pulsar `Query`、迈从、GANSS 各一套） | `open` |

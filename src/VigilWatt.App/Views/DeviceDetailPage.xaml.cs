@@ -29,6 +29,7 @@ public sealed partial class DeviceDetailPage : Page
     /// <summary>指标行的内容指纹：值没变就不重建元素，免得每分钟白闪一次。</summary>
     private string _metricsKey = "";
     private int _heroGeneration;
+    private int _applyQueued;
     /// <summary>已经为哪个远端路径弹过提示：用户手动关掉后不再每分钟重弹。</summary>
     private string _imageErrorKey = "";
 
@@ -69,6 +70,8 @@ public sealed partial class DeviceDetailPage : Page
     {
         if (!_hooked) return;
         _hooked = false;
+        ++_heroGeneration;
+        HeroImage.Source = null;
         App.Services.Manager.DeviceUpdated -= OnDeviceUpdated;
         App.Services.Manager.DevicesChanged -= OnDevicesChanged;
     }
@@ -76,10 +79,18 @@ public sealed partial class DeviceDetailPage : Page
     private void OnDeviceUpdated(DeviceStatus status)
     {
         if (status.Id != _deviceId) return;
-        DispatcherQueue.TryEnqueue(Apply);
+        OnDevicesChanged();
     }
 
-    private void OnDevicesChanged() => DispatcherQueue.TryEnqueue(Apply);
+    private void OnDevicesChanged()
+    {
+        if (Interlocked.Exchange(ref _applyQueued, 1) != 0) return;
+        if (!DispatcherQueue.TryEnqueue(() =>
+        {
+            Interlocked.Exchange(ref _applyQueued, 0);
+            Apply();
+        })) Interlocked.Exchange(ref _applyQueued, 0);
+    }
 
     /// <summary>把当前快照写进界面。找不到设备（被删除/忽略）就退回列表。</summary>
     private void Apply()
@@ -329,7 +340,6 @@ public sealed partial class DeviceDetailPage : Page
             combo.Items.Add(new ComboBoxItem { Content = row, Tag = option.ColorKey });
         }
         combo.SelectedIndex = 0;
-        _ = LoadOptionThumbnailsAsync(thumbnails);
         if (current?.ImageKey is { } selectedKey)
         {
             for (int i = 1; i < combo.Items.Count; i++)
@@ -360,7 +370,17 @@ public sealed partial class DeviceDetailPage : Page
             CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Primary,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        using var preview = new CancellationTokenSource();
+        var pending = LoadOptionThumbnailsAsync(thumbnails, preview.Token);
+        try
+        {
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        }
+        finally
+        {
+            preview.Cancel();
+            await pending;
+        }
 
         var imageKey = combo.SelectedItem is ComboBoxItem { Tag: string key } ? key : null;
         if (!settings.TryUpdateDeviceCustomization(_deviceId, custom =>
@@ -375,29 +395,29 @@ public sealed partial class DeviceDetailPage : Page
         Apply();
     }
 
-    private async Task LoadOptionThumbnailsAsync(
-        IReadOnlyList<(Image Control, DeviceImageAsset Asset)> items)
+    private static Task LoadOptionThumbnailsAsync(
+        IReadOnlyList<(Image Control, DeviceImageAsset Asset)> items, CancellationToken ct)
     {
-        using var gate = new SemaphoreSlim(4);
-        var tasks = items.Select(async item =>
+        int next = -1;
+        async Task LoadNextAsync()
         {
-            await gate.WaitAsync();
-            try
+            while (!ct.IsCancellationRequested)
             {
-                var image = await App.Services.DeviceImages.GetImageAsync(item.Asset, 64);
-                if (image is not null)
-                    DispatcherQueue.TryEnqueue(() => item.Control.Source = image);
+                int index = Interlocked.Increment(ref next);
+                if (index >= items.Count) return;
+                var item = items[index];
+                try
+                {
+                    var image = await App.Services.DeviceImages.GetImageAsync(item.Asset, 64, ct);
+                    if (!ct.IsCancellationRequested && image != null) item.Control.Source = image;
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn($"配色缩略图加载失败 {item.Asset.RemoteRelativePath}: {ex.Message}");
+                }
             }
-            catch (Exception ex)
-            {
-                Log.Warn($"配色缩略图加载失败 {item.Asset.RemoteRelativePath}: {ex.Message}");
-            }
-            finally
-            {
-                gate.Release();
-            }
-        });
-        await Task.WhenAll(tasks);
+        }
+        return Task.WhenAll(Enumerable.Range(0, Math.Min(items.Count, 4)).Select(_ => LoadNextAsync()));
     }
 
     /// <summary>第三行：状态 · 时刻。剩余时间单独放环下；不可用原因仍写在这里，避免信息丢失。</summary>

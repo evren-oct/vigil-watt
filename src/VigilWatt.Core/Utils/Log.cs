@@ -178,9 +178,18 @@ public static class Log
     /// <summary>把字节数组格式化成十六进制，协议探测时用。</summary>
     public static string Hex(ReadOnlySpan<byte> bytes)
     {
-        var sb = new StringBuilder(bytes.Length * 3);
-        foreach (var b in bytes) sb.Append(b.ToString("X2")).Append(' ');
-        return sb.ToString().TrimEnd();
+        if (bytes.IsEmpty) return string.Empty;
+        const string digits = "0123456789ABCDEF";
+        int length = checked(bytes.Length * 3 - 1);
+        Span<char> buffer = length <= 768 ? stackalloc char[length] : new char[length];
+        int i = 0;
+        foreach (byte b in bytes)
+        {
+            if (i != 0) buffer[i++] = ' ';
+            buffer[i++] = digits[b >> 4];
+            buffer[i++] = digits[b & 15];
+        }
+        return new string(buffer);
     }
 
     /// <summary>把日志重定向到指定目录，并立即释放旧文件句柄、复位失败状态与去重表。

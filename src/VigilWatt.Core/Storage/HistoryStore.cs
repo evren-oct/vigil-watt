@@ -149,6 +149,33 @@ public class HistoryStore : IDisposable
         return list;
     }
 
+    /// <summary>统计页只需要时间和电量，直接读取值类型点列，避免逐行分配设备名和完整历史对象。</summary>
+    public List<(DateTimeOffset Time, int Percent)> QueryChartPoints(
+        string deviceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        var points = new List<(DateTimeOffset, int)>();
+        lock (_writeGate)
+        {
+            ct.ThrowIfCancellationRequested();
+            using var cmd = _connection.CreateCommand();
+            cmd.CommandText = """
+                SELECT ts, percent FROM samples
+                WHERE device_id = $id AND ts BETWEEN $from AND $to ORDER BY ts, id
+                """;
+            cmd.Parameters.AddWithValue("$id", deviceId);
+            cmd.Parameters.AddWithValue("$from", from.ToUnixTimeMilliseconds());
+            cmd.Parameters.AddWithValue("$to", to.ToUnixTimeMilliseconds());
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                ct.ThrowIfCancellationRequested();
+                points.Add((LocalTime(reader.GetInt64(0)), reader.GetInt32(1)));
+            }
+        }
+        return points;
+    }
+
     /// <summary>流式扫一遍放电段：不建 HistorySample、不跑 LINQ，只返回评估要用的 7 个数。
     /// 同一时间戳取最后一条（等价 Query 的 OrderBy(ts).ThenBy(id) 后 GroupBy(ts).Last()）。</summary>
     public DischargeScan ScanDischarge(string deviceId, DateTimeOffset from, DateTimeOffset to)
@@ -213,31 +240,45 @@ public class HistoryStore : IDisposable
 
     /// <summary>时间范围内有过采样的设备（历史页设备列表用：按库里的数据走，而不是当前在线设备）。
     /// 排序 = 最近有数据的在前。名称取窗口内最新非占位名（见 <see cref="PreferredNameSql"/>）。</summary>
-    public List<(string DeviceId, string Name, DateTimeOffset LastSeen)> DistinctDevices(DateTimeOffset since)
+    public List<(string DeviceId, string Name, DateTimeOffset LastSeen)> DistinctDevices(
+        DateTimeOffset since, CancellationToken ct = default) =>
+        RecentDevices(since, includeEarlierNames: false, ct)
+            .ConvertAll(d => (d.DeviceId, d.Name, d.Last));
+
+    // 启动恢复只要求最近有采样，但名称和类型仍允许取自更早的非占位记录。
+    internal List<(string DeviceId, string Name, DeviceKind Kind, DateTimeOffset Last)> RecentDevices(
+        DateTimeOffset since, bool includeEarlierNames = true, CancellationToken ct = default)
     {
-        var list = new List<(string, string, DateTimeOffset)>();
+        ct.ThrowIfCancellationRequested();
+        var list = new List<(string, string, DeviceKind, DateTimeOffset)>();
         lock (_writeGate)
         {
+            ct.ThrowIfCancellationRequested();
             using var cmd = _connection.CreateCommand();
-            // MAX(name) 会把 ble:BluetoothLE#… 排到 Dell… 前面；窗口内优先非占位、再取最新。
+            // 先按时间筛选设备，再走 (device_id, ts) 倒查。避免对全部历史名称、类型做窗口排序。
             cmd.CommandText = $"""
-                SELECT device_id, name, last_ts FROM (
-                    SELECT device_id, name,
-                           MAX(ts) OVER (PARTITION BY device_id) AS last_ts,
-                           ROW_NUMBER() OVER (
-                               PARTITION BY device_id
-                               ORDER BY {PreferredNameSql} ASC, ts DESC, id DESC
-                           ) AS rn
-                    FROM samples
-                    WHERE ts >= $since
-                ) WHERE rn = 1
-                ORDER BY last_ts DESC
+                WITH recent AS (
+                    SELECT device_id, MAX(ts) AS last_ts FROM samples INDEXED BY idx_samples_ts
+                    WHERE ts >= $since GROUP BY device_id
+                )
+                SELECT r.device_id, s.name, s.kind, r.last_ts FROM recent r
+                JOIN samples s ON s.id = COALESCE(
+                    (SELECT id FROM samples WHERE device_id = r.device_id
+                     AND ts >= $namesSince AND ({PreferredNameSql}) = 0 ORDER BY ts DESC, id DESC LIMIT 1),
+                    (SELECT id FROM samples WHERE device_id = r.device_id
+                     AND ts = r.last_ts ORDER BY id DESC LIMIT 1)
+                )
+                ORDER BY r.last_ts DESC, r.device_id
                 """;
             cmd.Parameters.AddWithValue("$since", since.ToUnixTimeMilliseconds());
+            cmd.Parameters.AddWithValue("$namesSince", includeEarlierNames ? long.MinValue : since.ToUnixTimeMilliseconds());
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
-                list.Add((reader.GetString(0), reader.GetString(1),
-                    LocalTime(reader.GetInt64(2))));
+            {
+                ct.ThrowIfCancellationRequested();
+                list.Add((reader.GetString(0), reader.GetString(1), (DeviceKind)reader.GetInt32(2),
+                    LocalTime(reader.GetInt64(3))));
+            }
         }
         return list;
     }
@@ -381,6 +422,6 @@ public class HistoryStore : IDisposable
 
     public void Dispose()
     {
-        _connection.Dispose();
+        lock (_writeGate) _connection.Dispose();
     }
 }

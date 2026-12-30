@@ -54,6 +54,7 @@ public sealed class DeviceManager : IDisposable
     private System.Threading.Timer? _sampleTimer;
     private System.Threading.Timer? _discoveryTimer;
     private System.Threading.Timer? _cleanupTimer;
+    private int _disposed;
     private readonly object _pollSync = new();
     /// <summary>所有 pass（整轮轮询 / 快速发现）串行执行——插件内部的字典不是线程安全的。</summary>
     private readonly SemaphoreSlim _passGate = new(1, 1);
@@ -84,7 +85,7 @@ public sealed class DeviceManager : IDisposable
         _settings = settings;
         _history = history;
         _plugins = DiscoverPlugins();
-        _ble.DeviceUpdated += d => Upsert(d);
+        _ble.DeviceUpdated += Upsert;
         _classic.DeviceUpdated += Upsert;
         _system.DeviceUpdated += Upsert;
         // 罗技等插件的 HID++ 自发通知（插拔电）不走 60 秒轮询，直接推送
@@ -166,6 +167,7 @@ public sealed class DeviceManager : IDisposable
 
     public void Start()
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         _ble.Start();
         _classic.Start();
         if (_settings.MonitorSystemBattery) _system.Start();
@@ -185,7 +187,7 @@ public sealed class DeviceManager : IDisposable
         {
             var cutoff = DateTimeOffset.Now - TombstoneWindow;
             int added = 0;
-            foreach (var stat in _history.GetDeviceStats())
+            foreach (var stat in _history.RecentDevices(cutoff))
             {
                 if (stat.Last < cutoff) continue;
                 if (_devices.ContainsKey(stat.DeviceId)) continue;
@@ -288,6 +290,7 @@ public sealed class DeviceManager : IDisposable
     /// <summary>设置变化后调用（阈值/采样间隔/插件开关）。</summary>
     public void ApplySettings()
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         ApplySystemBatterySetting();
         foreach (var plugin in _plugins)
             if (!IsPluginEnabled(plugin)) plugin.RevokeWrites();
@@ -325,6 +328,7 @@ public sealed class DeviceManager : IDisposable
     {
         lock (_pollSync)
         {
+            if (Volatile.Read(ref _disposed) != 0) return Task.CompletedTask;
             if (!_currentPoll.IsCompleted)
             {
                 if (!fullMatch) return _currentPoll;
@@ -422,6 +426,7 @@ public sealed class DeviceManager : IDisposable
     {
         lock (_pollSync)
         {
+            if (Volatile.Read(ref _disposed) != 0) return Task.CompletedTask;
             if (!_currentPoll.IsCompleted) return _currentPoll;
             if (!_currentDiscovery.IsCompleted) return _currentDiscovery;
             _currentDiscovery = RunExclusiveAsync(() => DiscoverOnlyAsync(fullMatch: false));
@@ -438,6 +443,7 @@ public sealed class DeviceManager : IDisposable
         HidDeviceScanner.Invalidate(_lastInspected.Where(path => _claims.OwnerOf(path) != null));
         lock (_pollSync)
         {
+            if (Volatile.Read(ref _disposed) != 0) return Task.CompletedTask;
             if (!_currentPoll.IsCompleted) return _currentPoll;   // 完整轮询本来就会拆
             if (!_currentReconcile.IsCompleted) return _currentReconcile;
             _currentReconcile = RunExclusiveAsync(ReconcileOnceAsync);
@@ -520,7 +526,7 @@ public sealed class DeviceManager : IDisposable
 
         try
         {
-            await body().ConfigureAwait(false);
+            if (Volatile.Read(ref _disposed) == 0) await body().ConfigureAwait(false);
         }
         finally
         {
@@ -879,6 +885,7 @@ public sealed class DeviceManager : IDisposable
     /// <summary>立即按保留天数清理历史。设置保存后调用，也由 6 小时定时任务调用。</summary>
     public void CleanupHistoryNow()
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         try
         {
             var removed = _history.CleanupOlderThan(DateTimeOffset.Now.AddDays(-_settings.HistoryRetentionDays));
@@ -933,6 +940,7 @@ public sealed class DeviceManager : IDisposable
 
     private void SafeSample()
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         try
         {
             foreach (var d in _devices.Values)
@@ -953,6 +961,7 @@ public sealed class DeviceManager : IDisposable
 
     private void Upsert(DeviceStatus incoming)
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         string owner = OwnerOf(incoming.Id);
         if (owner.Length > 0 && !IsPluginEnabledByName(owner, defaultOn: true)) return;
         if (incoming.SessionId != 0 && !_sessions.Accept(incoming.Id, incoming.SessionId)) return;
@@ -1168,18 +1177,36 @@ public sealed class DeviceManager : IDisposable
 
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         _pollTimer?.Dispose();
         _sampleTimer?.Dispose();
         _discoveryTimer?.Dispose();
         _cleanupTimer?.Dispose();
+        _ble.DeviceUpdated -= Upsert;
+        _classic.DeviceUpdated -= Upsert;
+        _system.DeviceUpdated -= Upsert;
         foreach (var p in _plugins)
         {
             p.StatusPushed -= Upsert;
-            p.Detach();
+            Release(p.Name, p.Detach);
         }
-        _ble.Dispose();
-        _classic.Dispose();
-        _system.Dispose();
-        _passGate.Dispose();
+        Release(nameof(_ble), _ble.Dispose);
+        Release(nameof(_classic), _classic.Dispose);
+        Release(nameof(_system), _system.Dispose);
+        // SemaphoreSlim.Dispose 不能与已有的 WaitAsync / Release 并发。
+        Task pending;
+        lock (_pollSync) pending = Task.WhenAll(_currentPoll, _currentDiscovery, _currentReconcile);
+        _ = pending.ContinueWith(t =>
+        {
+            if (t.Exception is { } ex) Log.Error("退出时后台任务失败", ex);
+            _passGate.Dispose();
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+
+        // 单个插件出错不能阻止后续设备和系统订阅的释放。
+        static void Release(string name, Action dispose)
+        {
+            try { dispose(); }
+            catch (Exception ex) { Log.Error($"退出时释放 {name} 失败", ex); }
+        }
     }
 }

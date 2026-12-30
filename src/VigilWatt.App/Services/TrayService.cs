@@ -23,6 +23,7 @@ public sealed class TrayService : IDisposable
 
     private IntPtr _hwnd;
     private bool _iconAdded;
+    internal bool HasIcon => _hwnd != IntPtr.Zero && _iconAdded;
     private IntPtr _currentHIcon;
     private (int? Percent, bool Charging, string Tip)? _lastIconKey;
     private uint _taskbarCreatedMessage;
@@ -46,7 +47,8 @@ public sealed class TrayService : IDisposable
     {
         CreateMessageWindow();
         UpdateIcon();
-        Log.Info("托盘图标已创建");
+        if (HasIcon) Log.Info("托盘图标已创建");
+        else Log.Warn("托盘图标不可用，保留主窗口入口");
     }
 
     /// <summary>
@@ -232,6 +234,7 @@ public sealed class TrayService : IDisposable
 
     public void UpdateIcon()
     {
+        if (_hwnd == IntPtr.Zero) return;
         try
         {
             var state = Describe();
@@ -336,9 +339,19 @@ public sealed class TrayService : IDisposable
         var window = App.Services.MainWindow;
         if (window == null) return;
         WorkingSetTrim.Cancel();   // 刚裁完又显示，先取消，免得整页缺页回来
-        window.AppWindow.Show();
-        window.Activate();
-        Native.SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(window));
+        try
+        {
+            window.EnsureContent();
+            window.AppWindow.Show();
+            window.Activate();
+            Native.SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(window));
+        }
+        catch (Exception ex)
+        {
+            // 异常不能穿过原生 WndProc 边界。
+            Log.Error("打开主窗口失败", ex);
+            StartupGuard.Warn("VigilWatt 无法打开主窗口", ex.Message);
+        }
     }
 
     private static void Exit()

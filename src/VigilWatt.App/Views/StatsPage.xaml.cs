@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using VigilWatt.Core.Models;
-using VigilWatt.Core.Storage;
 using VigilWatt.Core.Utils;
 
 namespace VigilWatt.App.Views;
@@ -23,8 +22,9 @@ public sealed partial class StatsPage : Page
     /// <summary>手动刷新进行中：挡住重复点击，也让"刷新中"状态不被后台事件提前清掉。</summary>
     private bool _refreshing;
 
-    /// <summary>渲染代次：查询移到线程池后会有并发，用它丢弃"过期的旧结果"，避免旧曲线盖掉新曲线。</summary>
-    private int _renderSeq;
+    private CancellationTokenSource? _query;
+    private int _reloadQueued;
+    private BatteryChartControl? _chart;
 
     /// <summary>事件是否已订阅：Loaded 可能重复触发，不挡住就会叠加回调。</summary>
     private bool _hooked;
@@ -50,7 +50,7 @@ public sealed partial class StatsPage : Page
         _rangeTimer.Tick += (_, _) =>
         {
             _rangeTimer.Stop();
-            _ = ReloadDeviceListAsync();
+            _ = ReloadAsync();
         };
     }
 
@@ -62,7 +62,7 @@ public sealed partial class StatsPage : Page
             _hooked = true;
             App.Services.Manager.DevicesChanged += OnDevicesChanged;
         }
-        _ = ReloadDeviceListAsync();
+        _ = ReloadAsync();
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
@@ -70,10 +70,21 @@ public sealed partial class StatsPage : Page
         _rangeTimer.Stop();
         if (!_hooked) return;
         _hooked = false;
+        _query?.Cancel();
+        _chart?.ReleaseData();
+        _chartKey = null;
         App.Services.Manager.DevicesChanged -= OnDevicesChanged;
     }
 
-    private void OnDevicesChanged() => DispatcherQueue.TryEnqueue(() => _ = ReloadDeviceListAsync());
+    private void OnDevicesChanged()
+    {
+        if (Interlocked.Exchange(ref _reloadQueued, 1) != 0) return;
+        if (!DispatcherQueue.TryEnqueue(() =>
+        {
+            Interlocked.Exchange(ref _reloadQueued, 0);
+            _ = ReloadAsync();
+        })) Interlocked.Exchange(ref _reloadQueued, 0);
+    }
 
     /// <summary>当前选中的时间范围（小时）。分段控件互斥，默认 24 小时。</summary>
     private int GetSelectedHours()
@@ -97,29 +108,60 @@ public sealed partial class StatsPage : Page
         foreach (var button in new[] { Range24, Range168, Range720 })
             button.IsChecked = ReferenceEquals(button, clicked);
 
+        _query?.Cancel();
         _rangeTimer.Stop();
         _rangeTimer.Start();
     }
 
-    /// <summary>查询放到线程池：UI 线程同步跑 SQLite 查询会卡住界面（S5 / CR-06）。</summary>
-    private async Task ReloadDeviceListAsync()
+    private async Task ReloadAsync(bool refreshDevices = true)
     {
-        if (DeviceCombo == null || ChartHost == null) return;
+        if (!_hooked || DeviceCombo == null || ChartHost == null) return;
+        _query?.Cancel();
+        using var request = new CancellationTokenSource();
+        _query = request;
+        var ct = request.Token;
+        try
+        {
+            var to = DateTimeOffset.Now;
+            var from = to.AddHours(-GetSelectedHours());
+            if (refreshDevices)
+            {
+                var devices = await Task.Run(() => App.Services.History.DistinctDevices(from, ct), ct);
+                if (ct.IsCancellationRequested) return;
+                ApplyDeviceList(devices.ConvertAll(d => new DeviceEntry(d.DeviceId,
+                    DevicePresentation.DisplayName(d.DeviceId, d.Name, App.Services.Settings))));
+            }
 
-        int seq = ++_renderSeq;
-        int hours = GetSelectedHours();
+            var device = DeviceCombo.SelectedItem as DeviceEntry;
+            var points = device is null
+                ? new List<(DateTimeOffset Time, int Percent)>()
+                : await Task.Run(() => App.Services.History.QueryChartPoints(device.Id, from, to, ct), ct);
+            if (ct.IsCancellationRequested) return;
+            RenderChart(device, points, from, to);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // 新请求或离开页面已取代本次查询。
+        }
+        catch (Exception ex)
+        {
+            Log.Error("历史统计刷新失败", ex);
+            if (!ct.IsCancellationRequested)
+            {
+                _chart?.ReleaseData();
+                _chartKey = null;
+                ResetKpis();
+                SubtitleText.Text = "历史统计读取失败，请重试";
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_query, request)) _query = null;
+        }
+    }
 
-            // 设备列表按历史库走：所选时间范围内有过采样的设备都在列（含已下线/换过 Id 的历史设备），
-            // 不跟随当前在线设备——否则昨天用旧协议采的曲线永远选不到。
-        var historyEntries = await Task.Run(() => App.Services.History
-            .DistinctDevices(DateTimeOffset.Now.AddHours(-hours))
-            .ToList());
-        var entries = historyEntries
-            .Select(d => new DeviceEntry(d.DeviceId,
-                DevicePresentation.DisplayName(d.DeviceId, d.Name, App.Services.Settings)))
-            .ToList();
-        if (seq != _renderSeq) return;   // 期间又发起了新刷新，丢弃这次过期结果
-
+    private void ApplyDeviceList(List<DeviceEntry> entries)
+    {
         // 列表内容没变就不重建 ItemsSource——重建会强制关闭打开中的下拉框并把选择弹回，
         // 每 60 秒一次的轮询周期正好会打断用户切换（表现为"切换没反应"）
         var selectedId = (DeviceCombo.SelectedItem as DeviceEntry)?.Id;
@@ -139,30 +181,16 @@ public sealed partial class StatsPage : Page
                 _suppressSelection = false;
             }
         }
-
-        await RenderChartAsync();
     }
 
     private void Device_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressSelection) return;
-        _ = RenderChartAsync();
+        if (!_suppressSelection) _ = ReloadAsync(refreshDevices: false);
     }
 
-    private async Task RenderChartAsync()
+    private void RenderChart(DeviceEntry? device, List<(DateTimeOffset Time, int Percent)> samples,
+        DateTimeOffset from, DateTimeOffset to)
     {
-        // XAML 解析期事件可能先于字段赋值触发，统一判空
-        if (DeviceCombo == null || ChartHost == null) return;
-
-        int seq = ++_renderSeq;
-        var from = DateTimeOffset.Now.AddHours(-GetSelectedHours());
-        var to = DateTimeOffset.Now;
-        var device = DeviceCombo.SelectedItem as DeviceEntry;
-        var samples = device is null
-            ? new List<HistorySample>()
-            : await Task.Run(() => App.Services.History.Query(device.Id, from, to));
-        if (seq != _renderSeq) return;   // 期间又发起了新刷新，丢弃这次过期结果
-
         UpdateKpis(device, samples);
 
         // 指纹不含 DateTime.Now：时间窗右端每秒都变，却不该整图重造；新采样靠条数/末点变化触发。
@@ -171,37 +199,40 @@ public sealed partial class StatsPage : Page
             : $"{device.Id}|{device.Name}|{GetSelectedHours()}|{samples.Count}|" +
               (samples.Count == 0
                   ? "0"
-                  : $"{samples[^1].Timestamp.ToUnixTimeMilliseconds()}:{samples[^1].Percent}");
+                  : $"{samples[^1].Time.ToUnixTimeMilliseconds()}:{samples[^1].Percent}");
         if (key == _chartKey && ChartHost.Children.Count > 0) return;
-        _chartKey = key;
 
         // 断档阈值 = 3×采样间隔（最少 15 分钟）：在线时应按间隔落点，更大间隔几乎肯定是离线/关机
         var gapBreak = TimeSpan.FromMinutes(Math.Max(15, App.Services.Settings.SampleIntervalMinutes * 3));
-        var chart = new BatteryChartControl();
+        if (_chart == null)
+        {
+            var chart = new BatteryChartControl();
+            ChartHost.Children.Add(chart);
+            _chart = chart;
+        }
         if (device is null)
         {
             // 没有设备：仍画空坐标系，把所选时间窗显式交给图表（切档位能看出轴在变）
-            chart.SetData(Array.Empty<BatteryChartControl.Series>(), from, to, gapBreak);
+            _chart.SetData(Array.Empty<BatteryChartControl.Series>(), from, to, gapBreak);
         }
         else
         {
-            chart.SetData(new[]
+            _chart.SetData(new[]
             {
                 new BatteryChartControl.Series
                 {
                     Name = device.Name,
                     Color = UiPalette.SeriesColors[0],
-                    Points = samples.Select(s => (s.Timestamp, s.Percent)).ToList(),
+                    Points = samples,
                 },
             }, from, to, gapBreak);
         }
 
-        ChartHost.Children.Clear();
-        ChartHost.Children.Add(chart);
+        _chartKey = key;
     }
 
     /// <summary>刷新顶部副标题与 4 张指标卡。当前值优先取"实时在线"读数，取不到才回退到最后一条历史采样。</summary>
-    private void UpdateKpis(DeviceEntry? device, List<HistorySample> samples)
+    private void UpdateKpis(DeviceEntry? device, List<(DateTimeOffset Time, int Percent)> samples)
     {
         if (device is null)
         {
@@ -231,13 +262,13 @@ public sealed partial class StatsPage : Page
 
         KpiCurrentNumber.Text = current.ToString();
         KpiCurrentNumber.Foreground = new SolidColorBrush(UiPalette.BatteryLevel(current, charging));
-        KpiCurrentSub.Text = $"{(live is not null ? "实时" : "最后记录")} · {last.Timestamp.LocalDateTime:HH:mm}";
+        KpiCurrentSub.Text = $"{(live is not null ? "实时" : "最后记录")} · {last.Time.LocalDateTime:HH:mm}";
 
         KpiMaxNumber.Text = max.Percent.ToString();
-        KpiMaxSub.Text = $"{max.Timestamp.LocalDateTime:MM-dd HH:mm}";
+        KpiMaxSub.Text = $"{max.Time.LocalDateTime:MM-dd HH:mm}";
 
         KpiMinNumber.Text = min.Percent.ToString();
-        KpiMinSub.Text = $"{min.Timestamp.LocalDateTime:MM-dd HH:mm}";
+        KpiMinSub.Text = $"{min.Time.LocalDateTime:MM-dd HH:mm}";
 
         KpiAvgNumber.Text = Math.Round(avg).ToString("0");
         KpiAvgSub.Text = $"掉电 {max.Percent - min.Percent} 点";
@@ -283,7 +314,7 @@ public sealed partial class StatsPage : Page
             if (elapsed < minVisible)
                 await Task.Delay(minVisible - elapsed);
 
-            await ReloadDeviceListAsync();
+            await ReloadAsync();
             SetRefreshing(false);
             _refreshing = false;
         }

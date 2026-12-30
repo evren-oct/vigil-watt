@@ -142,8 +142,164 @@ public sealed class IslandTests
     [Fact]
     public void PositionHandlesNegativeOriginsDpiAndShortScreens()
     {
-        Assert.Equal((-1308, -76, 696, 300), IslandLayout.Place(-1920, -100, 1920, 1040, 1.5, 464, 200));
+        Assert.Equal((800, 8, 320, 48), IslandLayout.Place(0, 0, 1920, 1080, 1, 320, 48));
+        Assert.Equal((760, 70, 400, 60), IslandLayout.Place(0, 60, 1920, 1020, 1.25, 320, 48));
+        Assert.Equal((-1308, -88, 696, 300), IslandLayout.Place(-1920, -100, 1920, 1040, 1.5, 464, 200));
         Assert.Equal((24, 70, 320, 180), IslandLayout.Place(24, 70, 320, 180, 2, 464, 500));
+    }
+
+    [Fact]
+    public void FixedPositionUsesNineGridAndEdgeGap()
+    {
+        var work = new IslandRect(0, 0, 1000, 800);
+        Assert.Equal(new IslandRect(8, 8, 320, 96), IslandLayout.Place(work, 320, 96, 1,
+            new IslandOptions { PositionMode = IslandPositionMode.Fixed, FixedPosition = IslandFixedPosition.TopLeft }));
+        Assert.Equal(new IslandRect(340, 8, 320, 96), IslandLayout.Place(work, 320, 96, 1,
+            new IslandOptions { PositionMode = IslandPositionMode.Fixed, FixedPosition = IslandFixedPosition.Top }));
+        Assert.Equal(new IslandRect(672, 696, 320, 96), IslandLayout.Place(work, 320, 96, 1,
+            new IslandOptions { PositionMode = IslandPositionMode.Fixed, FixedPosition = IslandFixedPosition.BottomRight }));
+    }
+
+    [Fact]
+    public void FreePlacementRoundTripsThroughCapturedAnchor()
+    {
+        var work = new IslandRect(-1920, -200, 1920, 1080);
+        var options = new IslandOptions
+        {
+            Anchor = IslandSnapAnchor.BottomRight,
+            PositionX = 12,
+            PositionY = 10
+        };
+        var placed = IslandLayout.Place(work, 320, 96, 1.5, options);
+        var captured = IslandLayout.Capture(work, placed, options.Anchor, 1.5);
+        var restored = IslandLayout.Place(work, placed.Width, placed.Height, 1.5,
+            options with { Anchor = captured.Anchor, PositionX = captured.OffsetX, PositionY = captured.OffsetY });
+        Assert.Equal(placed, restored);
+    }
+
+    [Fact]
+    public void TopCenterAnchorStaysCenteredWhenWorkAreaChanges()
+    {
+        var options = new IslandOptions { Anchor = IslandSnapAnchor.Top, PositionX = 0, PositionY = 8 };
+        var wide = IslandLayout.Place(new IslandRect(0, 0, 2560, 1400), 320, 96, 1, options);
+        var narrow = IslandLayout.Place(new IslandRect(0, 0, 1920, 1080), 320, 96, 1, options);
+        Assert.Equal(wide.X + wide.Width / 2, narrow.X + narrow.Width / 2);
+        Assert.Equal(8, narrow.Y);
+    }
+
+    [Fact]
+    public void ExpansionFollowsAnchoredEdgesAndNeverMovesBase()
+    {
+        var work = new IslandRect(0, 0, 1200, 800);
+        var topBase = new IslandRect(440, 8, 320, 96);
+        var top = IslandLayout.Expand(work, topBase, 600, 400, 1,
+            new IslandOptions { Anchor = IslandSnapAnchor.Top });
+        Assert.Equal(topBase.Y, top.Y);
+        Assert.Equal(topBase.X + topBase.Width / 2, top.X + top.Width / 2);
+
+        var bottomBase = new IslandRect(440, 696, 320, 96);
+        var bottom = IslandLayout.Expand(work, bottomBase, 600, 400, 1,
+            new IslandOptions { Anchor = IslandSnapAnchor.Bottom });
+        Assert.Equal(bottomBase.Bottom, bottom.Bottom);
+        Assert.Equal(bottomBase.X + bottomBase.Width / 2, bottom.X + bottom.Width / 2);
+    }
+
+    [Fact]
+    public void AvailableSizeLimitsExpansionTowardAnchoredSide()
+    {
+        var work = new IslandRect(0, 0, 1200, 800);
+        var baseRect = new IslandRect(440, 696, 320, 96);
+        var available = IslandLayout.AvailableSize(work, baseRect, 1,
+            new IslandOptions { Anchor = IslandSnapAnchor.Bottom, EdgeGap = 8 });
+        Assert.Equal(784, available.Height);
+    }
+
+    [Theory]
+    [InlineData(IslandSnapAnchor.Top)]
+    [InlineData(IslandSnapAnchor.Bottom)]
+    [InlineData(IslandSnapAnchor.Left)]
+    [InlineData(IslandSnapAnchor.Right)]
+    [InlineData(IslandSnapAnchor.TopLeft)]
+    [InlineData(IslandSnapAnchor.TopRight)]
+    [InlineData(IslandSnapAnchor.BottomLeft)]
+    [InlineData(IslandSnapAnchor.BottomRight)]
+    public void SnappedExpandedRectRoundTripsThroughBaseAnchor(IslandSnapAnchor anchor)
+    {
+        var work = new IslandRect(0, 0, 1200, 800);
+        var visible = new IslandRect(8, 8, 464, 300);
+        var options = new IslandOptions { Anchor = anchor };
+        var baseRect = IslandLayout.BaseForVisible(visible, 214, 48, anchor, options);
+        var restored = IslandLayout.Expand(work, baseRect, visible.Width, visible.Height, 1, options);
+        Assert.Equal(visible, restored);
+    }
+
+    [Fact]
+    public void SnapHandlesCornersNegativeOriginsDpiAndPointerAtEdge()
+    {
+        var work = new IslandRect(-1920, -100, 1920, 1040);
+        var nearTopLeft = new IslandRect(-1918, -98, 300, 100);
+        var snapped = IslandLayout.Snap(nearTopLeft, work, 1, true, 16, 8);
+        Assert.Equal(new IslandRect(-1912, -92, 300, 100), snapped.Rect);
+        Assert.Equal(IslandSnapAnchor.Top | IslandSnapAnchor.Left, snapped.Anchor);
+
+        var nearBottomRight = new IslandRect(-316, 824, 300, 100);
+        var corner = IslandLayout.Snap(nearBottomRight, work, 1, true, 16, 8);
+        Assert.Equal(work.Right - 8, corner.Rect.Right);
+        Assert.Equal(work.Bottom - 8, corner.Rect.Bottom);
+        Assert.Equal(IslandSnapAnchor.Bottom | IslandSnapAnchor.Right, corner.Anchor);
+
+        var far = new IslandRect(-700, -10, 300, 100);
+        Assert.Equal(IslandSnapAnchor.None, IslandLayout.Snap(far, work, 1, true, 16, 8).Anchor);
+        Assert.Equal(nearTopLeft, IslandLayout.Snap(nearTopLeft, work, 1, false, 16, 8).Rect);
+
+        var highDpi = IslandLayout.Snap(new IslandRect(18, 18, 300, 100),
+            new IslandRect(0, 0, 1000, 800), 1.5, true, 16, 8);
+        Assert.Equal(12, highDpi.Rect.X);
+        Assert.Equal(12, highDpi.Rect.Y);
+
+        var outside = new IslandRect(-500, 100, 300, 100);
+        var preview = IslandLayout.Snap(outside, new IslandRect(0, 0, 1000, 800),
+            1, true, 16, 8, clampToWork: false);
+        Assert.Equal(outside, preview.Rect);
+
+        var pointerSnap = IslandLayout.Snap(new IslandRect(800, -40, 320, 96),
+            new IslandRect(0, 0, 1920, 1080), 1, true, 16, 8,
+            pointer: new IslandPoint(960, 0));
+        Assert.Equal(8, pointerSnap.Rect.Y);
+        Assert.Equal(IslandSnapAnchor.Top, pointerSnap.Anchor);
+    }
+
+    [Fact]
+    public void NewPositionSettingsDefaultAndNormalizeInvalidValues()
+    {
+        var defaults = JsonSerializer.Deserialize<IslandOptions>("{}")!;
+        Assert.Equal(IslandPositionMode.Free, defaults.PositionMode);
+        Assert.Equal(IslandFixedPosition.Top, defaults.FixedPosition);
+        Assert.Equal(IslandSnapAnchor.Top, defaults.Anchor);
+        Assert.Equal(8, defaults.PositionY);
+        Assert.True(defaults.RememberPosition);
+        Assert.False(defaults.LockPosition);
+        Assert.True(defaults.SnapEdges);
+        Assert.Equal(16, defaults.SnapDistance);
+        Assert.Equal(8, defaults.EdgeGap);
+        Assert.Equal(6, defaults.DragThreshold);
+        Assert.Equal(IslandExpandDirection.Auto, defaults.ExpandDirection);
+        Assert.True(defaults.CrossMonitor);
+
+        var invalid = new IslandOptions
+        {
+            Anchor = IslandSnapAnchor.Top | IslandSnapAnchor.Bottom |
+                IslandSnapAnchor.Left | IslandSnapAnchor.Right,
+            SnapDistance = 999,
+            EdgeGap = -1,
+            DragThreshold = 99,
+            ExpandDirection = (IslandExpandDirection)99
+        }.Normalize();
+        Assert.Equal(IslandSnapAnchor.None, invalid.Anchor);
+        Assert.Equal(64, invalid.SnapDistance);
+        Assert.Equal(0, invalid.EdgeGap);
+        Assert.Equal(32, invalid.DragThreshold);
+        Assert.Equal(IslandExpandDirection.Auto, invalid.ExpandDirection);
     }
 
     [Fact]

@@ -1,8 +1,9 @@
 namespace VigilWatt.App.Services;
 
-/// <summary>一块活动显示器的快照：GDI 名、稳定身份、友好名、矩形与是否主屏。</summary>
+/// <summary>一块活动显示器的快照：GDI 名、稳定身份、友好名、矩形、是否主屏与有效 DPI。</summary>
 public readonly record struct MonitorScreen(
-    string GdiName, string Id, string Label, PixelRect Bounds, PixelRect WorkArea, bool IsPrimary);
+    string GdiName, string Id, string Label, PixelRect Bounds, PixelRect WorkArea, bool IsPrimary,
+    double Dpi = 1.0);
 
 /// <summary>
 /// 功 能： 按配置挑出贴片该钉的屏幕：稳定身份匹配、型号兜底、目标缺失时降级到主屏。

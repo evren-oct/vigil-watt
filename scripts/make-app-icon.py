@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""生成 VigilWatt 程序图标（纯标准库，无需 Pillow）。
-
-用法：
-    python scripts/make-app-icon.py                # 写 src/VigilWatt.App/Assets/VigilWatt.ico
+"""生成 VigilWatt 程序图标（K2 SVG，依赖 Node.js 和 sharp）。
+    python scripts/make-app-icon.py
     python scripts/make-app-icon.py --preview out.png
-
-设计：绿色圆角方块 + 白色闪电（watt），解析式绘制 + 超采样抗锯齿。
-输出 ICO 含 16/20/24/32/40/48/64/128/256 九种尺寸（>=64 用 PNG 条目，其余用 DIB）。
 """
 
 from __future__ import annotations
@@ -15,85 +10,26 @@ import argparse
 import os
 import struct
 import zlib
+import subprocess
+from functools import lru_cache
+from pathlib import Path
 
-# ---------- 配色 ----------
-TOP = (0x3E, 0xD0, 0x7A)      # 顶部亮绿
-BOTTOM = (0x1C, 0x94, 0x4E)   # 底部深绿
-GLYPH = (0xFF, 0xFF, 0xFF)    # 闪电白
-
-# ---------- 背景圆角方块 ----------
-BG0, BG1, BG_R = 0.02, 0.98, 0.22
-
-# ---------- 闪电多边形（归一化，y 向下） ----------
-BOLT = [(0.585, 0.095), (0.275, 0.545), (0.455, 0.545),
-        (0.395, 0.905), (0.735, 0.435), (0.535, 0.435)]
+SOURCE = Path(__file__).resolve().parents[1] / "src/VigilWatt.App/Assets/island-k2.svg"
 
 
-def in_round_rect(x, y, x0, y0, x1, y1, r):
-    """点是否落在圆角矩形内。"""
-    if r <= 0:
-        return x0 <= x <= x1 and y0 <= y <= y1
-    cx = min(max(x, x0 + r), x1 - r)
-    cy = min(max(y, y0 + r), y1 - r)
-    dx, dy = x - cx, y - cy
-    return dx * dx + dy * dy <= r * r
-
-
-def in_polygon(x, y, pts):
-    """射线法判断点是否在多边形内。"""
-    inside = False
-    n = len(pts)
-    j = n - 1
-    for i in range(n):
-        xi, yi = pts[i]
-        xj, yj = pts[j]
-        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
-            inside = not inside
-        j = i
-    return inside
-
-
-def sample(x, y):
-    """返回 (背景覆盖, 白色覆盖)，x/y 为 0..1 归一化坐标。"""
-    if not in_round_rect(x, y, BG0, BG0, BG1, BG1, BG_R):
-        return 0.0, 0.0
-    return 1.0, 1.0 if in_polygon(x, y, BOLT) else 0.0
-
-
+@lru_cache(maxsize=None)
 def render(size):
-    """渲染一个尺寸，返回 RGBA 行列表（自上而下）。"""
-    ss = 4 if size <= 64 else 3
-    inv = 1.0 / (size * ss)
-    n = ss * ss
-    rows = []
-    for py in range(size):
-        row = []
-        v = (py + 0.5) / size
-        br = int(TOP[0] + (BOTTOM[0] - TOP[0]) * v)
-        bg_g = int(TOP[1] + (BOTTOM[1] - TOP[1]) * v)
-        bb = int(TOP[2] + (BOTTOM[2] - TOP[2]) * v)
-        for px in range(size):
-            bg_acc = white_acc = 0.0
-            for sy in range(ss):
-                y = (py * ss + sy + 0.5) * inv
-                for sx in range(ss):
-                    b, w = sample((px * ss + sx + 0.5) * inv, y)
-                    bg_acc += b
-                    white_acc += w
-            bg_cov = bg_acc / n
-            if bg_cov <= 0:
-                row.append((0, 0, 0, 0))
-                continue
-            a = white_acc / bg_acc if bg_acc > 0 else 0.0
-            r = int(br * (1 - a) + GLYPH[0] * a)
-            g = int(bg_g * (1 - a) + GLYPH[1] * a)
-            b2 = int(bb * (1 - a) + GLYPH[2] * a)
-            row.append((r, g, b2, int(round(255 * bg_cov))))
-        rows.append(row)
-    return rows
+    raw = subprocess.check_output([
+        "node", "-e",
+        """require('sharp')(process.argv[1]).resize(Number(process.argv[2]))
+           .ensureAlpha().raw().toBuffer().then(data => process.stdout.write(data));""",
+        str(SOURCE), str(size)
+    ])
+    pixels = list(struct.iter_unpack("4B", raw))
+    if len(pixels) != size * size:
+        raise ValueError("Invalid K2 raster size")
+    return [pixels[i:i + size] for i in range(0, len(pixels), size)]
 
-
-# ---------- 编码 ----------
 
 def encode_png(rows):
     h = len(rows)

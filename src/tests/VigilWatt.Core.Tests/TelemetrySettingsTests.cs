@@ -27,7 +27,16 @@ public class TelemetrySettingsTests
         settings.SensorsEnabled = true;
         Assert.Equal(1023, settings.ActiveMetrics);
         settings.PillOrder = [8, -1, 8, 3, 55];
-        Assert.Equal(new[] { 8, 3, 0, 1, 2, 4, 5, 6, 7, 9 }, settings.OrderedMetrics().ToArray());
+        Assert.Equal(new[] { 8, 3, 1, 0, 2, 4, 5, 6, 7, 9 }, settings.OrderedMetrics().ToArray());
+    }
+
+    [Fact]
+    public void UploadPrecedesDownloadUnlessExplicitlyReordered()
+    {
+        var settings = new AppSettings();
+        Assert.Equal(new[] { 1, 0 }, settings.OrderedMetrics().Take(2).ToArray());
+        settings.PillOrder = [0, 1];
+        Assert.Equal(new[] { 0, 1 }, settings.OrderedMetrics().Take(2).ToArray());
     }
 
     [Theory]

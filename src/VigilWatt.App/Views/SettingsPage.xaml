@@ -18,11 +18,15 @@
         <Style x:Key="RowTitleStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15" />
             <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="RowDescStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="SettingsGroupStyle" TargetType="Expander">
             <Setter Property="Background" Value="Transparent" />
@@ -41,7 +45,7 @@
         <StackPanel Grid.Row="0" Margin="36,24,36,0" Spacing="12" MaxWidth="900">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                 <Button x:Name="Back" AutomationProperties.AutomationId="SettingsBack" Content="‹ 设置" Click="Back_Click" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" x:Name="Heading" AutomationProperties.AutomationId="SettingsHeading" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Grid.Column="1" x:Name="Heading" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsHeading" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <StackPanel Grid.Column="2" x:Name="SwitchHost" VerticalAlignment="Center"/>
             </Grid>
             <InfoBar x:Name="Notice" Severity="Error"/>
@@ -80,7 +84,7 @@
                 <StackPanel x:Name="Appearance" Spacing="6">
                     <TextBlock Text="外观" Style="{StaticResource AppSectionTitleStyle}" />
                     <Border Style="{StaticResource AppCardStyle}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18" MinHeight="64"
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,12" MinHeight="64"
                               Background="Transparent"
                               PointerEntered="SettingsRow_PointerEntered"
                               PointerExited="SettingsRow_PointerExited">
@@ -102,7 +106,7 @@
 
                 <Border x:Name="General" Style="{StaticResource AppCardStyle}">
                     <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -115,7 +119,7 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -128,7 +132,7 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -158,7 +162,7 @@
                     </Expander.Header>
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -171,7 +175,7 @@
                                            Minimum="1" Maximum="60" SpinButtonPlacementMode="Inline"
                                            Width="160" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -184,7 +188,7 @@
                                            Minimum="7" Maximum="365" SpinButtonPlacementMode="Inline"
                                            Width="160" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -197,7 +201,7 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -228,7 +232,7 @@
                     </Expander.Header>
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -242,7 +246,7 @@
                                               MinWidth="0" VerticalAlignment="Center"
                                               Toggled="DeviceImagesOnline_Toggled" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -259,7 +263,7 @@
                                     <ComboBoxItem Content="海外优先" Tag="Overseas" />
                                 </ComboBox>
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -288,7 +292,7 @@
                         <StackPanel>
                             <!-- 二十多个品牌平铺会把这一区撑到 1500px 以上，选择动作移进弹窗，这里只留摘要 -->
                             <Grid x:Name="PluginRowRoot" ColumnDefinitions="*,Auto" ColumnSpacing="12"
-                                  Padding="20,18" MinHeight="64" Background="Transparent"
+                                  Padding="20,12" MinHeight="64" Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
                                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
@@ -320,7 +324,7 @@
                     </Expander.Header>
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -333,7 +337,7 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -349,7 +353,7 @@
                                     <ComboBoxItem Content="固定在桌面" Tag="Desktop" />
                                 </ComboBox>
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -380,7 +384,7 @@
                     </Expander.Header>
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -393,7 +397,7 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -408,7 +412,7 @@
                                     <ComboBoxItem Content="仅最低电量一台" Tag="Lowest" />
                                 </ComboBox>
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -422,7 +426,7 @@
                                           VerticalAlignment="Center" />
                             </Grid>
                             <Grid x:Name="TaskbarDeviceRowRoot" ColumnDefinitions="*,Auto" ColumnSpacing="12"
-                                  Padding="20,18" MinHeight="64" Background="Transparent"
+                                  Padding="20,12" MinHeight="64" Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
                                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
@@ -433,7 +437,7 @@
                                                  Padding="0" FontSize="15"
                                                  VerticalAlignment="Center" Click="TaskbarDeviceMore_Click" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -454,7 +458,7 @@
                                     </Button>
                                 </StackPanel>
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -468,7 +472,7 @@
                                               MinWidth="0" VerticalAlignment="Center"
                                                />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -500,7 +504,7 @@
                     </Expander.Header>
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -513,7 +517,7 @@
                                           VerticalAlignment="Center"
                                           SelectionChanged="LogLevel_Changed" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">
@@ -526,7 +530,7 @@
                                            Minimum="1" Maximum="365" SpinButtonPlacementMode="Inline"
                                            Width="160" VerticalAlignment="Center" />
                             </Grid>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,12" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
                                   PointerExited="SettingsRow_PointerExited">

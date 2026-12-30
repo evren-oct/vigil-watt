@@ -28,9 +28,17 @@ public sealed partial class SettingsPage
         save?.Invoke();
     }
 
-    private static Grid Scene(TextBlock content, string section)
+    private static Grid Scene(TextBlock content, string section, bool compact = false)
     {
         var grid = new Grid { MinHeight = 96, CornerRadius = new CornerRadius(12), Padding = new Thickness(10) };
+        if (compact)
+        {
+            grid.MinHeight = grid.Height = 48;
+            grid.Padding = new Thickness(3);
+            content.TextAlignment = TextAlignment.Center;
+            content.MaxLines = 2;
+            content.TextTrimming = TextTrimming.CharacterEllipsis;
+        }
         if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
         {
             grid.Background = new LinearGradientBrush
@@ -82,6 +90,7 @@ public sealed partial class SettingsPage
             card.CornerRadius = new CornerRadius(6);
             card.RequestedTheme = TaskbarPillWindow.IsLightTheme() ? ElementTheme.Light : ElementTheme.Dark;
         }
+        if (compact) card.Padding = new Thickness(6, 2, 6, 2);
         grid.Children.Add(card);
         return grid;
     }
@@ -94,11 +103,17 @@ public sealed partial class SettingsPage
             => d.BatteryPercent is int n ? $"{n}%" : "—";
         if (section == Pill)
         {
-            var items = TaskbarPillWindow.SelectDevices(out _).Select(Battery).Concat(MonitorService.PillItems()).ToArray();
+            var batteries = TaskbarPillWindow.SelectDevices(out var hidden).Select(Battery);
+            if (hidden.Count > 0) batteries = batteries.Append($"+{hidden.Count}");
+            var columns = batteries.Chunk(s.PillLayout == 1 ? 2 : 1)
+                .Concat(MonitorService.PillColumns().Select(column => column[0].Heading is { } title
+                    ? new[] { title, column[0].Text }
+                    : column.Select(m => m.Text).ToArray())).ToArray();
+            var items = columns.SelectMany(column => column).ToArray();
             if (items.Length == 0) return "暂无可显示的项目";
-            if (s.PillLayout == 1)
-                return string.Join("    ", items.Where((_, i) => i % 2 == 0)) + "\n" +
-                    string.Join("    ", items.Where((_, i) => i % 2 != 0));
+            if (columns.Any(column => column.Length == 2))
+                return string.Join("    ", columns.Select(column => column[0])) + "\n" +
+                    string.Join("    ", columns.Select(column => column.ElementAtOrDefault(1) ?? ""));
             return string.Join(s.PillLayout == 2 ? " " : "   ·   ", items);
         }
         var devices = App.Services.Manager.Devices.Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System);
@@ -147,10 +162,10 @@ public sealed partial class SettingsPage
 
     private void Row(string label, FrameworkElement control)
     {
-        var row = new Grid { ColumnSpacing = 12, RowSpacing = 8, MinHeight = 64, Padding = new Thickness(16, 8, 16, 8) };
+        var row = new Grid { ColumnSpacing = 24, MinHeight = 64, Padding = new Thickness(20, 12, 20, 12) };
         row.ColumnDefinitions.Add(new ColumnDefinition());
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition());
         row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(control, label);
         control.VerticalAlignment = VerticalAlignment.Center;
@@ -160,6 +175,8 @@ public sealed partial class SettingsPage
         row.SizeChanged += (_, e) =>
         {
             var narrow = e.NewSize.Width < 480;
+            row.RowSpacing = narrow ? 8 : 0;
+            row.ColumnSpacing = narrow ? 0 : 24;
             Grid.SetRow(control, narrow ? 1 : 0);
             Grid.SetColumn(control, narrow ? 0 : 1);
         };
@@ -186,6 +203,44 @@ public sealed partial class SettingsPage
         Row(label, combo);
         combo.SelectionChanged += (_, _) => { if (combo.SelectedIndex >= 0) save(combo.SelectedIndex); };
         return combo;
+    }
+
+    private void PositionGrid(IslandFixedPosition selected, bool enabled, Action<IslandFixedPosition> save)
+    {
+        string[] labels = ["左上", "上", "右上", "左", "居中", "右", "左下", "下", "右下"];
+        var grid = new Grid { ColumnSpacing = 8, RowSpacing = 8 };
+        for (int i = 0; i < 3; i++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
+            grid.RowDefinitions.Add(new RowDefinition());
+        }
+        for (int i = 0; i < labels.Length; i++)
+        {
+            var position = (IslandFixedPosition)i;
+            var button = new RadioButton
+            {
+                Content = labels[i],
+                GroupName = "IslandFixedPosition",
+                IsChecked = position == selected,
+                IsEnabled = enabled,
+                MinWidth = 64,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, "固定位置：" + labels[i]);
+            button.Click += (_, _) => save(position);
+            Grid.SetColumn(button, i % 3);
+            Grid.SetRow(button, i / 3);
+            grid.Children.Add(button);
+        }
+        Surface.Children.Add(Caption("固定位置"));
+        Surface.Children.Add(new Border
+        {
+            Style = (Style)Application.Current.Resources["AppCardStyle"],
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(16),
+            Child = grid
+        });
     }
 
     private void SaveIsland(Func<IslandOptions, IslandOptions> change)
@@ -231,7 +286,10 @@ public sealed partial class SettingsPage
         Surface.Children.Add(Caption("显示方式"));
         var screens = new Dictionary<string,string> { [MonitorSelection.PrimaryToken] = "跟随主显示器" };
         foreach (var monitor in MonitorCatalog.AllScreens()) screens[monitor.Id] = monitor.Label;
-        screens.TryAdd(old.Screen, "原显示器（暂未连接）");
+        string missing = string.IsNullOrWhiteSpace(old.ScreenLabel)
+            ? "原显示器（暂未连接）"
+            : old.ScreenLabel + "（暂未连接）";
+        screens.TryAdd(old.Screen, missing);
         var devices = new Dictionary<string,string> { [""] = "自动选择在线设备" };
         foreach (var d in App.Services.Manager.Devices.Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System))
             devices[d.Id] = DevicePresentation.Apply(d.Clone(), Preferences).DisplayName;
@@ -244,8 +302,51 @@ public sealed partial class SettingsPage
         });
         Choice("首选设备", devices.Keys.ToList().IndexOf(old.Preferred), devices.Values.ToArray(),
             i => SaveIsland(o => o with { Preferred = devices.Keys.ElementAt(i) }));
+        Surface.Children.Add(Caption("位置与行为"));
+        Choice("定位模式", old.PositionMode == IslandPositionMode.Fixed ? 1 : 0,
+            ["自由悬浮", "固定位置"], i =>
+            {
+                Flush();
+                SaveIsland(o => o with
+                {
+                    PositionMode = i == 1 ? IslandPositionMode.Fixed : IslandPositionMode.Free
+                });
+                if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
+            });
+        PositionGrid(old.FixedPosition, old.PositionMode == IslandPositionMode.Fixed,
+            position => SaveIsland(o => o with
+            {
+                PositionMode = IslandPositionMode.Fixed,
+                FixedPosition = position
+            }));
         Choice("显示器", screens.Keys.ToList().IndexOf(old.Screen), screens.Values.ToArray(),
-            i => SaveIsland(o => o with { Screen = screens.Keys.ElementAt(i) }));
+            i =>
+            {
+                string id = screens.Keys.ElementAt(i);
+                SaveIsland(o => o with
+                {
+                    Screen = id,
+                    ScreenLabel = id == MonitorSelection.PrimaryToken ? "" : screens[id]
+                });
+            });
+        Switch("位置锁定", old.LockPosition, v => SaveIsland(o => o with { LockPosition = v }));
+        Switch("位置记忆", old.RememberPosition, v => SaveIsland(o => o with { RememberPosition = v }));
+        Switch("边缘吸附", old.SnapEdges, v => SaveIsland(o => o with { SnapEdges = v }));
+        Surface.Children.Add(ActionButton("恢复默认位置", () =>
+        {
+            _pending = null;
+            SaveIsland(o => o with
+            {
+                PositionMode = IslandPositionMode.Free,
+                FixedPosition = IslandFixedPosition.Top,
+                Anchor = IslandSnapAnchor.Top,
+                PositionX = 0,
+                PositionY = o.EdgeGap,
+                Screen = MonitorSelection.PrimaryToken,
+                ScreenLabel = ""
+            });
+            if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
+        }));
         Surface.Children.Add(Caption("外观"));
         Choice("主题", old.Theme, ["跟随系统","浅色","深色"], i => SaveIsland(o => o with { Theme = i }));
         var opacity = new Slider { Width = 200, Minimum = 72, Maximum = 100, Value = old.Opacity };

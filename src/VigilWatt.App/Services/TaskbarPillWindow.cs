@@ -496,7 +496,10 @@ public sealed class TaskbarPillWindow : IDisposable
         // 尺寸每拍按当前矩形与当前缩放重算，不能只在"矩形变了"时算：换线（Type-C / 扩展坞）后
         // 缩放会变而任务栏像素尺寸可能不变，那时贴片会一直用旧尺寸。
         float scale = dpi / 96f;
-        int height = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
+        var preferences = App.Services.Settings;
+        double margin = preferences.PillLayout == 1 || (preferences.SystemMonitorEnabled && preferences.ActiveMetrics != 0)
+            ? 0 : TaskbarMarginDip;
+        int height = TaskbarLayout.PillHeight(rect, scale, margin, MinHeightDip, MaxHeightDip);
         if (height != _pillH || scale != _renderScale)
         {
             Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{height}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
@@ -623,7 +626,7 @@ public sealed class TaskbarPillWindow : IDisposable
             devices, overflowNames, iconKeys,
             _estimates,
             skin, _pillH, Scale,
-            out int width, out var hits, App.Services.Telemetry.PillItems(), _taskbarRect.Width / 3, settings.PillLayout);
+            out int width, out var hits, App.Services.Telemetry.PillColumns(_pillH >= 32 * Scale), _taskbarRect.Width / 3, settings.PillLayout);
 
         _bitmap?.Dispose();
         _bitmap = bmp;
@@ -996,7 +999,8 @@ public sealed class TaskbarPillWindow : IDisposable
 
         long lp = lParam.ToInt64();
         int x = unchecked((short)(lp & 0xFFFF));
-        string? id = HitIdAt(x);
+        int y = unchecked((short)(lp >> 16));
+        string? id = HitIdAt(x, y);
 
         if (id != _hoverId)
         {
@@ -1050,13 +1054,14 @@ public sealed class TaskbarPillWindow : IDisposable
         return ms == 0 ? 400u : ms;
     }
 
-    private string? HitIdAt(int clientX)
+    private string? HitIdAt(int clientX, int clientY)
     {
         // 直接线性扫 _hits：鼠标移动很频繁，别再为 HitTest 拷一个数组。
         for (int i = 0; i < _hits.Count; i++)
         {
             var hit = _hits[i];
-            if (clientX >= hit.X && clientX < hit.X + hit.Width) return hit.Id;
+            if (clientX >= hit.X && clientX < hit.X + hit.Width &&
+                clientY >= hit.Y && clientY < hit.Y + hit.Height) return hit.Id;
         }
         return null;
     }
@@ -1185,7 +1190,7 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         rect = default;
         if (_hwnd == IntPtr.Zero || !Native.GetWindowRect(_hwnd, out var wr)) return false;
-        rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        rect = new PixelRect(wr.Left + chip.X, wr.Top + chip.Y, chip.Width, chip.Height);
         return true;
     }
 

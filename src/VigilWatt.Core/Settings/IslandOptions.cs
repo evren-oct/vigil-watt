@@ -21,6 +21,20 @@ public sealed record IslandOptions
     public bool SystemBatteryAlert { get; init; }
     public int UpdateChannel { get; init; }
     public string Screen { get; init; } = ":primary:";
+    public string ScreenLabel { get; init; } = "";
+    public IslandPositionMode PositionMode { get; init; } = IslandPositionMode.Free;
+    public IslandFixedPosition FixedPosition { get; init; } = IslandFixedPosition.Top;
+    public IslandSnapAnchor Anchor { get; init; } = IslandSnapAnchor.Top;
+    public double PositionX { get; init; }
+    public double PositionY { get; init; } = 8;
+    public bool RememberPosition { get; init; } = true;
+    public bool LockPosition { get; init; }
+    public bool SnapEdges { get; init; } = true;
+    public double SnapDistance { get; init; } = 16;
+    public double EdgeGap { get; init; } = 8;
+    public double DragThreshold { get; init; } = 6;
+    public IslandExpandDirection ExpandDirection { get; init; } = IslandExpandDirection.Auto;
+    public bool CrossMonitor { get; init; } = true;
     public string Preferred { get; init; } = "";
     public static IReadOnlyList<string> Keys { get; } = ["device", "cpu", "gpu", "memory", "network"];
     public string[] Components { get; init; } = ["device"];
@@ -34,7 +48,32 @@ public sealed record IslandOptions
         Theme = Theme is 1 or 2 ? Theme : 0,
         UpdateChannel = UpdateChannel is 1 or 2 ? UpdateChannel : 0,
         Screen = string.IsNullOrWhiteSpace(Screen) ? ":primary:" : Screen,
+        ScreenLabel = ScreenLabel ?? "",
+        PositionMode = Enum.IsDefined<IslandPositionMode>(PositionMode) ? PositionMode : IslandPositionMode.Free,
+        FixedPosition = Enum.IsDefined<IslandFixedPosition>(FixedPosition) ? FixedPosition : IslandFixedPosition.Top,
+        Anchor = NormalizeAnchor(Anchor),
+        PositionX = FiniteOr(PositionX, 0),
+        PositionY = FiniteOr(PositionY, 8),
+        SnapDistance = Math.Clamp(FiniteOr(SnapDistance, 16), 0, 64),
+        EdgeGap = Math.Clamp(FiniteOr(EdgeGap, 8), 0, 64),
+        DragThreshold = Math.Clamp(FiniteOr(DragThreshold, 6), 0, 32),
+        ExpandDirection = Enum.IsDefined<IslandExpandDirection>(ExpandDirection) ? ExpandDirection : IslandExpandDirection.Auto,
         Preferred = Preferred ?? "",
         Components = (Components ?? ["device"]).Where(k => Keys.Contains(k)).Distinct().ToArray()
     };
+
+    private static double FiniteOr(double value, double fallback) =>
+        double.IsFinite(value) ? value : fallback;
+
+    private static IslandSnapAnchor NormalizeAnchor(IslandSnapAnchor anchor)
+    {
+        const IslandSnapAnchor allowed = IslandSnapAnchor.Top | IslandSnapAnchor.Bottom |
+            IslandSnapAnchor.Left | IslandSnapAnchor.Right;
+        var result = anchor & allowed;
+        if ((result & IslandSnapAnchor.Top) != 0 && (result & IslandSnapAnchor.Bottom) != 0)
+            result &= ~(IslandSnapAnchor.Top | IslandSnapAnchor.Bottom);
+        if ((result & IslandSnapAnchor.Left) != 0 && (result & IslandSnapAnchor.Right) != 0)
+            result &= ~(IslandSnapAnchor.Left | IslandSnapAnchor.Right);
+        return result;
+    }
 }

@@ -15,6 +15,42 @@ public readonly record struct PixelRect(int Left, int Top, int Width, int Height
 /// </summary>
 public static class TaskbarLayout
 {
+    internal readonly record struct Metric(int Flag, string Text)
+    {
+        public int Group => Flag switch
+        {
+            1 or 2 => 1,
+            4 or 16 => 4,
+            64 or 128 => 64,
+            256 or 512 => 256,
+            _ => Flag
+        };
+
+        public string? Heading => Flag == 32 ? "今日流量" : null;
+        public string Tooltip => Heading is { } heading ? $"{heading}\n{Text}" : Text;
+
+        public string WidthSample => Flag switch
+        {
+            1 => "↓ 888.8 MB/s",
+            2 => "↑ 888.8 MB/s",
+            4 => "CPU 100%",
+            8 => "RAM 100%",
+            16 => "GPU 100%",
+            32 => "888.8 GB",
+            64 => "CPU 100.8 °C",
+            128 => "GPU 100.8 °C",
+            256 => "CPU 888.8 W",
+            512 => "GPU 888.8 W",
+            _ => throw new ArgumentOutOfRangeException(nameof(Flag))
+        };
+    }
+
+    internal static Metric[][] GroupMetrics(IEnumerable<Metric> metrics, bool pair) =>
+        metrics.GroupBy(item => item.Group).SelectMany(group => group.Chunk(pair ? 2 : 1)).ToArray();
+
+    internal static int ColumnWidth(float widest, float gap, bool first) =>
+        (int)Math.Ceiling(widest + (first ? 0 : gap));
+
     /// <summary>贴片与任务栏两端的最小间距（物理像素）。</summary>
     public const int EdgeInsetPx = 4;
 

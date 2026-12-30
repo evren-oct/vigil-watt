@@ -48,7 +48,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
         return count;
     }
 
-    public IEnumerable<int> OrderedMetrics() => (PillOrder ?? []).Concat(Enumerable.Range(0, 10))
+    public IEnumerable<int> OrderedMetrics() => (PillOrder ?? []).Concat(new[] { 1, 0, 2, 3, 4, 5, 6, 7, 8, 9 })
         .Where(i => i is >= 0 and < 10).Distinct();
 
     /// <summary>低于该电量弹提醒，0 关闭。</summary>

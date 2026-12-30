@@ -10,6 +10,54 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public class TaskbarLayoutTests
 {
+    [Fact]
+    public void Metrics_PairByTypeInFirstSeenOrder()
+    {
+        TaskbarLayout.Metric[] input = [
+            new(2, "up"), new(4, "cpu"), new(64, "cpu temp"), new(1, "down"),
+            new(8, "ram"), new(16, "gpu"), new(128, "gpu temp"), new(32, "today"),
+            new(512, "gpu watts"), new(256, "cpu watts")];
+        var columns = TaskbarLayout.GroupMetrics(input, true);
+        Assert.Equal(new[] { "2,1", "4,16", "8", "64,128", "32", "512,256" },
+            columns.Select(c => string.Join(",", c.Select(m => m.Flag))).ToArray());
+        Assert.All(TaskbarLayout.GroupMetrics(input, false), c => Assert.Single(c));
+    }
+
+    [Theory]
+    [InlineData(1, "↓ 888.8 MB/s")]
+    [InlineData(2, "↑ 888.8 MB/s")]
+    [InlineData(4, "CPU 100%")]
+    [InlineData(8, "RAM 100%")]
+    [InlineData(16, "GPU 100%")]
+    [InlineData(32, "888.8 GB")]
+    [InlineData(64, "CPU 100.8 °C")]
+    [InlineData(128, "GPU 100.8 °C")]
+    [InlineData(256, "CPU 888.8 W")]
+    [InlineData(512, "GPU 888.8 W")]
+    public void MetricWidth_IsIndependentOfReading(int flag, string expected)
+    {
+        var metric = new TaskbarLayout.Metric(flag, "-");
+        var updated = metric with { Text = "999.9 MB/s" };
+        Assert.Equal(expected, metric.WidthSample);
+        Assert.Equal(metric.WidthSample, updated.WidthSample);
+    }
+
+    [Fact]
+    public void TodayTraffic_HasItsOwnHeadingAndValue()
+    {
+        var metric = new TaskbarLayout.Metric(32, "1.2 GB");
+        Assert.Equal("今日流量", metric.Heading);
+        Assert.Equal("今日流量\n1.2 GB", metric.Tooltip);
+        Assert.Null(new TaskbarLayout.Metric(8, "RAM 48%").Heading);
+    }
+
+    [Fact]
+    public void ColumnWidth_RoundsOnceAndSkipsLeadingGap()
+    {
+        Assert.Equal(55, TaskbarLayout.ColumnWidth(54.25f, 6.25f, true));
+        Assert.Equal(61, TaskbarLayout.ColumnWidth(54.25f, 6.25f, false));
+    }
+
     // 底部任务栏：整条 1920 宽、48 厚；通知区域（托盘）占最右 220
     private static readonly PixelRect BottomTaskbar = new(0, 1032, 1920, 48);
     private static readonly PixelRect BottomTray = new(1700, 1032, 220, 48);

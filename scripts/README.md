@@ -30,7 +30,7 @@
 | `build-mchose-ledger.py` | **MCHOSE 账本合并**（纯标准库）：把官方 cardList/productKey 与文档 BY/鼠标/耳机表合并，生成 `mchose-official-ledger.json`；未验证条目保持 candidate。 |
 | `check-mchose-identities.py` | **迈从身份账本门禁**（纯标准库，只读）：拒绝同 PID 双归属、candidate 进入 runtime、expected/runtime 同源、`Plugins/Mchose/` 下按型号写死的 `Model ==` / `ProductId == 0x` 分支，并检查 0x1015/0x1017 与 keyboard-v3 flags。 |
 | `import-mchose-runtime.py` | **MCHOSE 运行时 JS 事实提取**（纯标准库）：从本地 `main-*.js` 只提取协议名、命令、reportId、usagePage、PID 列表与 productKey，输出带 URL/版本/SHA256 的事实 JSON；不把完整 JS 入库。 |
-| `make-app-icon.py` | **程序图标生成器**（纯标准库，无需 Pillow）：解析式绘制绿色圆角方块 + 白色闪电，超采样抗锯齿，输出 `src/VigilWatt.App/Assets/VigilWatt.ico`（16~256 共 9 档）。`--preview x.png` 出一张放大预览图便于肉眼比对。**改图标配色/字形改这个脚本后重跑即可，不要手改 .ico** |
+| `make-app-icon.py` | **程序图标生成器**：使用 Node.js 的 sharp 将 `Assets/island-k2.svg` 转为 9 档 `VigilWatt.ico`，供程序、窗口和安装包共用。可用 `--preview x.png` 输出预览。 |
 | `import-mchose-images.py` | **迈从键盘全量产品图导入**（纯标准库）：下载官方 `cardList.json`，按型号/PID 分组，默认只下载缩略图并写入项目 `src/VigilWatt.App/Assets/device-images/mchose`；`--with-full` 才额外下载整机图到 `%LOCALAPPDATA%\VigilWatt`，`--debug-data-dir` 可同步到 Debug 数据目录 |
 | `import-logitech-images.py` | **罗技办公线产品图导入**（读本机 Options+，不联网）：`devices.json` 按 `displayName` 归一化分组，从 `depots/*/logioptionsplus/thumbnails` 复制主图到 `Assets/device-images/logitech`，`--model "MX Master 3S"` 只导单型号，`--dry-run` 只统计。需要 Pillow 才会缩到 300px 宽（缺则原样复制，体积约 22MB）。Options+ 只管办公线，G 系列不在这个源里，见 `docs/project/device-images.md` §7 |
 | `import-openmouse-images.py` | **罗技 G 系列产品图导入**（下载 `img.openmouse.app`，需 Pillow）：补 Options+ 不覆盖的游戏线，16 个 G / PRO 型号，裁掉透明边距后统一 300 长边（原始 6.17MB → 0.63MB）。映射表是 OpenMouse 名字正则的反推结果，`displayNames` 需真机核对后补变体；MX 系列不重复导入。来源与版权说明见 `docs/project/device-images.md` §7.5 |

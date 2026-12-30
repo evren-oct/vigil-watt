@@ -78,7 +78,9 @@ public sealed partial class IslandWindow
 
     private void SystemSummary(bool full)
     {
-        Body.Children.Add(Pair(Label("系统监控", 15, true), ActionButton(full ? "打开系统监控" : "查看详情", () =>
+        bool panel = _mode == Mode.Panel;
+        string linkTitle = full ? "打开系统监控" : "查看详情";
+        void ShowDetails()
         {
             if (full)
             {
@@ -86,7 +88,9 @@ public sealed partial class IslandWindow
                 App.Services.MainWindow?.SelectMenu("system");
             }
             else Open(Mode.Panel, 2);
-        })));
+        }
+        Body.Children.Add(Pair(panel ? PanelTitle(full ? "系统实时状态" : "系统状态") : Label("系统监控", 15, true),
+            panel ? PanelLink(linkTitle, ShowDetails) : ActionButton(linkTitle, ShowDetails)));
         if (!App.Services.Settings.SystemMonitorEnabled)
         {
             Body.Children.Add(Label("系统监控已关闭，可在主窗口的系统监控页开启。"));
@@ -95,18 +99,31 @@ public sealed partial class IslandWindow
         var grid = new Grid { ColumnSpacing = 12 };
         foreach (string key in new[] { "cpu", "gpu", "memory" })
         {
-            var text = Label("", 15, true);
+            var text = panel ? PanelTitle("", 24) : Label("", 15, true);
             var bar = new ProgressBar { Height = 4 };
-            var cell = new StackPanel { Spacing = 8, Children = { text, bar } };
+            var cell = new StackPanel { Spacing = panel ? 3 : 8 };
+            var unit = Muted("%");
+            if (panel)
+            {
+                cell.Children.Add(Muted(key switch { "cpu" => "CPU", "gpu" => "GPU", _ => "内存" }));
+                var reading = Row(text, unit);
+                reading.Spacing = 2;
+                unit.VerticalAlignment = VerticalAlignment.Bottom;
+                unit.Margin = new Thickness(0, 0, 0, 4);
+                cell.Children.Add(reading);
+            }
+            else cell.Children.Add(text);
+            cell.Children.Add(bar);
             Grid.SetColumn(cell, grid.ColumnDefinitions.Count);
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.Children.Add(cell);
             _systemRefresh.Add(() =>
             {
-                string value = MetricText(key);
+                var n = key switch { "cpu" => Telemetry.Latest?.CpuPercent, "memory" => Telemetry.Latest?.MemoryPercent, _ => Telemetry.BusyGpu };
+                string value = panel ? n?.ToString("0") ?? "—" : MetricText(key);
                 if (text.Text == value) return;
                 text.Text = value;
-                var n = key switch { "cpu" => Telemetry.Latest?.CpuPercent, "memory" => Telemetry.Latest?.MemoryPercent, _ => Telemetry.BusyGpu };
+                if (panel) unit.Visibility = n.HasValue ? Visibility.Visible : Visibility.Collapsed;
                 bar.Visibility = n.HasValue ? Visibility.Visible : Visibility.Collapsed;
                 bar.Value = Math.Clamp(n ?? 0, 0, 100);
             });
@@ -123,7 +140,20 @@ public sealed partial class IslandWindow
                 text.Visibility = value.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             });
         }
-        Line(() => MetricText("network"));
+        if (panel)
+        {
+            var down = Label("", 12, true);
+            var up = Label("", 12, true);
+            var rates = Pair(Muted("实时网速"), Row(down, up));
+            rates.Margin = new Thickness(0, 4, 0, 2);
+            Body.Children.Add(rates);
+            _systemRefresh.Add(() =>
+            {
+                down.Text = $"↓ {Rate(Telemetry.Latest?.Download)}";
+                up.Text = $"↑ {Rate(Telemetry.Latest?.Upload)}";
+            });
+        }
+        else Line(() => MetricText("network"));
         if (!full) return;
         Line(() => Telemetry.Latest is { } s ? $"采样于 {s.At.LocalDateTime:HH:mm:ss} · 可用内存 {Bytes(s.AvailableBytes)} / {Bytes(s.TotalBytes)}" : "等待有效采样", 11);
         Line(() => App.Services.Settings.PillGpuPath == null ? "GPU · 最忙引擎" : "GPU · 跟随指定显卡");

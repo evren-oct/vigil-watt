@@ -206,10 +206,11 @@ public sealed partial class SettingsPage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "Settings." + name);
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            button.VerticalContentAlignment = VerticalAlignment.Center;
             button.MinHeight = 64;
             button.Padding = new Thickness(14, 10, 14, 10);
             button.CornerRadius = new CornerRadius(12);
-            var body = new StackPanel { Spacing = 4 };
+            var body = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
             var title = Caption(name, desktop ? 17 : 15);
             title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
             body.Children.Add(title);
@@ -229,10 +230,17 @@ public sealed partial class SettingsPage
             row.Children.Add(arrow);
             if (desktop && query.Length == 0)
             {
-                var stack = new StackPanel { Spacing = 12 };
-                stack.Children.Add(Scene(Caption(PreviewText(name), 13), name));
+                button.Padding = new Thickness(6, 8, 6, 8);
+                row.ColumnSpacing = 4;
+                row.ColumnDefinitions[0].Width = row.ColumnDefinitions[2].Width = new GridLength(20);
+                icon.HorizontalAlignment = arrow.HorizontalAlignment = HorizontalAlignment.Center;
+                title.TextAlignment = sub.TextAlignment = TextAlignment.Center;
+                var stack = new StackPanel { Spacing = 8 };
+                stack.Children.Add(Scene(Caption(PreviewText(name), 12), name, compact: true));
                 stack.Children.Add(row);
                 button.Content = stack;
+                cards.ColumnDefinitions.Add(new ColumnDefinition());
+                Grid.SetColumn(button, cards.Children.Count);
                 cards.Children.Add(button);
             }
             else { button.Content = row; Surface.Children.Add(button); }
@@ -242,24 +250,6 @@ public sealed partial class SettingsPage
         Entry(Island, State(s.Island.Enabled) + (s.Island.Mini ? " · 极简" : " · 常规"), "缩放 不透明度 主题 组件 首选设备 减少动画 悬停展开 显示器 全屏", "\uE7F4", true);
         Entry(Pill, State(s.PillRequested) + " · " + LayoutLabel(s.PillLayout), "外设电量 颜色 双行 锁定位置 显示器 排序 网速 下载 上传 CPU GPU 温度 内存 功耗 今日流量 重置 " + string.Join(" ", CollectTaskbarDeviceNames()), "\uE7F8", true);
         Entry(Widgets, State(s.WidgetEnabled) + " · " + SelectedLabel(WidgetModeCombo, "普通"), "最多显示设备 窗口层级 置顶", "\uE80F", true);
-        void Layout()
-        {
-            var wide = cards.ActualWidth >= 720;
-            cards.ColumnDefinitions.Clear();
-            cards.RowDefinitions.Clear();
-            for (int i = 0; i < 3; i++)
-            {
-                if (wide) cards.ColumnDefinitions.Add(new ColumnDefinition());
-                else cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                Grid.SetColumn((FrameworkElement)cards.Children[i], wide ? i : 0);
-                Grid.SetRow((FrameworkElement)cards.Children[i], wide ? 0 : i);
-            }
-        }
-        if (cards.Children.Count == 3)
-        {
-            Layout();
-            cards.SizeChanged += (_, _) => { if ((cards.ActualWidth >= 720) != (cards.ColumnDefinitions.Count == 3)) Layout(); };
-        }
         Group("监控与提醒");
         Entry(Monitor, $"{State(s.SystemMonitorEnabled)} · 采集、网卡、显卡与传感器", "网络 流量记录 NVIDIA CPU GPU 温度 功耗 清空", "\uE9D9");
         Entry(Alerts, $"低电阈值 {s.LowBatteryThreshold}% · 软件更新与提醒方式", "通知 全屏免打扰 停留时间 系统提醒", "\uE7ED");

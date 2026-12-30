@@ -38,7 +38,6 @@ public sealed partial class SettingsPage : Page
         NavigationCacheMode = NavigationCacheMode.Required;
         BuildOptions();
         WirePreferences();
-        WireAdapters();
         Loaded += (_, _) => { Reload(); NavigateTo(_section); };
         Unloaded += (_, _) => { Flush(); Observe(null); };
     }

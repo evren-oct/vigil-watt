@@ -12,10 +12,6 @@ namespace VigilWatt.App.Views;
 /// </summary>
 public sealed partial class SettingsPage
 {
-    private readonly ComboBox _card = new() { MaxWidth = 260 };
-    private readonly ComboBox _nic = new() { MaxWidth = 260 };
-    private bool _populating;
-
     private void ApplyPill()
     {
         var services = App.Services;
@@ -39,22 +35,6 @@ public sealed partial class SettingsPage
         ApplyPill();
     }
 
-    private void WireAdapters()
-    {
-        _card.DropDownOpened += (_, _) => PopulateCards(Preferences.PillGpuPath);
-        _nic.DropDownOpened += (_, _) => PopulateAdapters(Preferences.TrafficAdapter, true);
-        _card.SelectionChanged += (_, _) =>
-        {
-            if (!_populating && _card.SelectedItem is ComboBoxItem item)
-                Commit(s => s.PillGpuPath = item.Tag as string, ApplyMonitor);
-        };
-        _nic.SelectionChanged += (_, _) =>
-        {
-            if (!_populating && _nic.SelectedItem is ComboBoxItem item)
-                Commit(s => s.TrafficAdapter = item.Tag as string, ApplyMonitor);
-        };
-    }
-
     private void BuildMonitor()
     {
         var settings = Preferences;
@@ -66,16 +46,34 @@ public sealed partial class SettingsPage
         Switch(Monitor, settings.SystemMonitorEnabled, v => Commit(s => s.SystemMonitorEnabled = v, Configure), true);
         Surface.Children.Add(Caption(settings.SystemMonitorEnabled ? "各显示区域共享同一次采集。" : "监控已关闭。保留流量历史、网卡和显示选择。"));
         Surface.Children.Add(ActionButton("查看系统监控  ›", () => App.Services.MainWindow?.SelectMenu("system")));
-        PopulateAdapters(settings.TrafficAdapter, false);
-        PopulateCards(settings.PillGpuPath);
-        if (_nic.Parent is Grid network) network.Children.Remove(_nic);
-        if (_card.Parent is Grid graphics) graphics.Children.Remove(_card);
-        _nic.IsEnabled = _card.IsEnabled = settings.SystemMonitorEnabled;
+        ComboBox Selector(Action<ComboBox, bool> populate, Action<string?> save)
+        {
+            var combo = new ComboBox { MaxWidth = 260 };
+            bool populating = false;
+            populate(combo, false);
+            combo.DropDownOpened += (_, _) =>
+            {
+                populating = true;
+                try { populate(combo, true); }
+                finally { populating = false; }
+            };
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (!populating && combo.SelectedItem is ComboBoxItem item)
+                    save(item.Tag as string);
+            };
+            return combo;
+        }
+        var nic = Selector((box, enumerate) => PopulateAdapters(box, settings.TrafficAdapter, enumerate),
+            id => Commit(s => s.TrafficAdapter = id, ApplyMonitor));
+        var card = Selector((box, _) => PopulateCards(box, settings.PillGpuPath),
+            path => Commit(s => s.PillGpuPath = path, ApplyMonitor));
+        nic.IsEnabled = card.IsEnabled = settings.SystemMonitorEnabled;
         Surface.Children.Add(Caption("网络与流量"));
-        Row("统计网卡", _nic);
+        Row("统计网卡", nic);
         Switch("记录网络流量", settings.RecordTraffic, v => Commit(s => s.RecordTraffic = v, ApplyMonitor)).IsEnabled = settings.SystemMonitorEnabled;
         Surface.Children.Add(Caption("显卡与传感器"));
-        Row("显示的 GPU", _card);
+        Row("显示的 GPU", card);
         Switch("本机 LibreHardwareMonitor · 127.0.0.1:8085", settings.SensorsEnabled,
             v => Commit(s => s.SensorsEnabled = v, Configure)).IsEnabled = settings.SystemMonitorEnabled;
         Switch("NVIDIA 独立查询", settings.NvidiaQuery,
@@ -112,7 +110,8 @@ public sealed partial class SettingsPage
         });
         Surface.Children.Add(Link(Monitor, settings.SystemMonitorEnabled ? "监控设置  ›" : "需开启系统监控才能显示系统指标  ›"));
         Surface.Children.Add(Caption("布局与颜色"));
-        Choice("布局", Math.Clamp(settings.PillLayout, 0, 2), ["单行","双行","紧凑"], i => Commit(s => s.PillLayout = i, ApplyPill));
+        Choice("外设电量布局", Math.Clamp(settings.PillLayout, 0, 2), ["单行","双行","紧凑"], i => Commit(s => s.PillLayout = i, ApplyPill));
+        Surface.Children.Add(Caption("系统指标按类型分组，每列最多两项。单项居中显示，任务栏高度不足时改为单行。", 13));
         var warning = new Button { Content = "文字对比度低 · 改为自动" };
         void Contrast()
         {
@@ -159,7 +158,7 @@ public sealed partial class SettingsPage
             {
                 var row = new Grid { MinHeight = 48, ColumnSpacing = 8, Padding = new Thickness(12, 0, 12, 0), AllowDrop = true };
                 row.ColumnDefinitions.Add(new ColumnDefinition());
-                var check = new CheckBox { Content = labels[key], IsChecked = selected.Contains(key), CanDrag = true };
+                var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Content = labels[key], IsChecked = selected.Contains(key), CanDrag = true };
                 check.Click += (_, _) =>
                 {
                     if (check.IsChecked == true) selected.Add(key);
@@ -181,6 +180,7 @@ public sealed partial class SettingsPage
                     row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     int target = order.IndexOf(key) + delta;
                     var button = ActionButton(delta < 0 ? "上移" : "下移", () => Move(key, target));
+                    button.VerticalAlignment = VerticalAlignment.Center;
                     button.IsEnabled = target >= 0 && target < order.Count;
                     Grid.SetColumn(button, row.ColumnDefinitions.Count - 1);
                     row.Children.Add(button);
@@ -192,31 +192,28 @@ public sealed partial class SettingsPage
         DrawRows(-1);
     }
 
-    private void PopulateCards(string? selected)
+    private void PopulateCards(ComboBox card, string? selected)
     {
-        _populating = true;
-        _card.Items.Clear();
-        _card.Items.Add(new ComboBoxItem { Content = "自动 · 最忙显卡" });
+        card.Items.Clear();
+        card.Items.Add(new ComboBoxItem { Content = "自动 · 最忙显卡" });
         int index = 0;
         foreach (var adapter in MonitorService.Adapters)
         {
-            _card.Items.Add(new ComboBoxItem { Content = adapter.Name + " · " + adapter.Prefix.Split('_')[1], Tag = adapter.Path });
-            if (string.Equals(selected, adapter.Path, StringComparison.OrdinalIgnoreCase)) index = _card.Items.Count - 1;
+            card.Items.Add(new ComboBoxItem { Content = adapter.Name + " · " + adapter.Prefix.Split('_')[1], Tag = adapter.Path });
+            if (string.Equals(selected, adapter.Path, StringComparison.OrdinalIgnoreCase)) index = card.Items.Count - 1;
         }
         if (index == 0 && selected != null)
         {
-            _card.Items.Add(new ComboBoxItem { Content = "已固定 · 等待设备匹配", Tag = selected });
-            index = _card.Items.Count - 1;
+            card.Items.Add(new ComboBoxItem { Content = "已固定 · 等待设备匹配", Tag = selected });
+            index = card.Items.Count - 1;
         }
-        _card.SelectedIndex = index;
-        _populating = false;
+        card.SelectedIndex = index;
     }
 
-    private void PopulateAdapters(string? selected, bool enumerate)
+    private void PopulateAdapters(ComboBox network, string? selected, bool enumerate)
     {
-        _populating = true;
-        _nic.Items.Clear();
-        _nic.Items.Add(new ComboBoxItem { Content = "自动 · 在线物理以太网与 Wi-Fi" });
+        network.Items.Clear();
+        network.Items.Add(new ComboBoxItem { Content = "自动 · 在线物理以太网与 Wi-Fi" });
         int index = 0;
         if (enumerate)
         {
@@ -225,19 +222,18 @@ public sealed partial class SettingsPage
                 foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
                 {
                     if (nic.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
-                    _nic.Items.Add(new ComboBoxItem { Content = nic.Name, Tag = nic.Id });
-                    if (nic.Id == selected) index = _nic.Items.Count - 1;
+                    network.Items.Add(new ComboBoxItem { Content = nic.Name, Tag = nic.Id });
+                    if (nic.Id == selected) index = network.Items.Count - 1;
                 }
             }
             catch (System.Net.NetworkInformation.NetworkInformationException ex) { Log.Warn(ex.Message); }
         }
         if (index == 0 && selected != null)
         {
-            _nic.Items.Add(new ComboBoxItem { Content = selected, Tag = selected });
-            index = _nic.Items.Count - 1;
+            network.Items.Add(new ComboBoxItem { Content = selected, Tag = selected });
+            index = network.Items.Count - 1;
         }
-        _nic.SelectedIndex = index;
-        _populating = false;
+        network.SelectedIndex = index;
     }
 
     private async void Clear(object sender, RoutedEventArgs args)

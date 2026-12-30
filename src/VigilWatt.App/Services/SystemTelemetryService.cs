@@ -376,7 +376,7 @@ public sealed class SystemTelemetryService : IDisposable
     private void Publish()
     {
         Changed?.Invoke();
-        var text = string.Join("|", PillItems());
+        var text = string.Join("|", PillItems().Select(item => item.Text));
         if (text == _lastText) return;
         _lastText = text;
         PillChanged?.Invoke();
@@ -392,7 +392,10 @@ public sealed class SystemTelemetryService : IDisposable
     };
     internal static string Percent(double? value) => value.HasValue ? $"{value:0}%" : "—";
 
-    public string[] PillItems()
+    internal TaskbarLayout.Metric[][] PillColumns(bool pair = true) =>
+        TaskbarLayout.GroupMetrics(PillItems(), pair);
+
+    private TaskbarLayout.Metric[] PillItems()
     {
         if (!Options.SystemMonitorEnabled) return [];
         int mask = Options.ActiveMetrics;
@@ -406,7 +409,7 @@ public sealed class SystemTelemetryService : IDisposable
         {
             string today = History.TryGetValue(DateOnly.FromDateTime(DateTime.Today), out var total)
                 ? Rate((double)total.Rx + total.Tx).Replace("/s", "") : "—";
-            items[32] = "今日 " + today;
+            items[32] = today;
         }
         if (Options.SensorsEnabled)
         {
@@ -415,7 +418,7 @@ public sealed class SystemTelemetryService : IDisposable
             AddSensor(256, "CPU", true);
             AddSensor(512, "GPU", true);
         }
-        return Options.OrderedMetrics().Select(i => 1 << i).Where(items.ContainsKey).Select(key => items[key]).ToArray();
+        return Options.OrderedMetrics().Select(i => 1 << i).Where(items.ContainsKey).Select(key => new TaskbarLayout.Metric(key, items[key])).ToArray();
 
         void AddSensor(int flag, string device, bool power)
         {

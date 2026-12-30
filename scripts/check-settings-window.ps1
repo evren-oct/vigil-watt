@@ -16,8 +16,9 @@ function Find-SettingsElement([string]$Id, [string]$Expected = '') {
         Start-Sleep -Milliseconds 300
         $app.Refresh()
         if ($app.HasExited) { throw "Unexpected exit $($app.ExitCode)" }
-        if (!$app.MainWindowHandle) { continue }
-        $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+        $handle = $app.MainWindowHandle
+        if ($handle -eq [IntPtr]::Zero) { continue }
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
         $item = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
         if ($item -and (!$Expected -or $item.Current.Name -eq $Expected)) { return $item }
     }
@@ -38,6 +39,7 @@ $app = Start-Process -FilePath $exe.Path -PassThru
 try {
     Invoke-SettingsElement 'OpenSettings'
     foreach ($section in '桌面灵动岛','任务栏贴片','桌面小组件','系统监控设置','通知与提醒','设备与插件','常规','外观','历史与日志') {
+        Write-Host "Opening $section"
         Invoke-SettingsElement "Settings.$section"
         $null = Find-SettingsElement 'SettingsHeading' $section
         Invoke-SettingsElement 'SettingsBack'

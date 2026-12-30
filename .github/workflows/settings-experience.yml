@@ -25,6 +25,7 @@ jobs:
           $script = Get-Content scripts/check-settings-window.ps1 -Encoding UTF8 -Raw
           & ([scriptblock]::Create($script))
       - name: Verify island window lifecycle
+        if: ${{ !cancelled() }}
         timeout-minutes: 3
         shell: powershell
         run: |

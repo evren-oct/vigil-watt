@@ -178,21 +178,13 @@ public sealed partial class DevicesPage : Page
         settings.DeviceCustomizations.TryGetValue(id, out var current);
         var nameBox = new TextBox
         {
-            Text = current?.Name ?? device.DisplayName,
+            Text = current?.Name ?? "",
             MaxLength = 20,
-            PlaceholderText = "输入设备名称",
-        };
-        var nameError = new TextBlock
-        {
-            Text = "名称不能为空。",
-            FontSize = 12,
-            Foreground = Application.Current.Resources["AppDangerBrush"] as Brush,
-            Visibility = Visibility.Collapsed,
-            Margin = new Thickness(0, 6, 0, 0),
+            PlaceholderText = DevicePresentation.Name(device, settings),
         };
         var nameHint = new TextBlock
         {
-            Text = "中文、英文、数字与常见标点，最多 20 个字。",
+            Text = "最多 20 个字，留空恢复默认名称。",
             FontSize = 11,
             Foreground = Application.Current.Resources["TextFillColorTertiaryBrush"] as Brush,
             Margin = new Thickness(0, 6, 0, 0),
@@ -201,7 +193,6 @@ public sealed partial class DevicesPage : Page
         bool filteringName = false;
         nameBox.TextChanged += (_, _) =>
         {
-            nameError.Visibility = Visibility.Collapsed;
             if (filteringName) return;
             var filtered = FilterDeviceNameInput(nameBox.Text, nameBox.SelectionStart, nameBox.SelectionLength);
             if (filtered.Text == nameBox.Text) return;
@@ -632,7 +623,6 @@ public sealed partial class DevicesPage : Page
         body.Children.Add(SectionLabel("名称", 0));
         body.Children.Add(nameBox);
         body.Children.Add(nameHint);
-        body.Children.Add(nameError);
         body.Children.Add(SectionLabel("图标", 20));
         body.Children.Add(new TextBlock
         {
@@ -704,12 +694,6 @@ public sealed partial class DevicesPage : Page
             }
             var filtered = FilterDeviceNameInput(nameBox.Text, nameBox.SelectionStart, nameBox.SelectionLength);
             var normalized = filtered.Text.Trim();
-            if (string.IsNullOrWhiteSpace(normalized))
-            {
-                nameError.Visibility = Visibility.Visible;
-                args.Cancel = true;
-                return;
-            }
             nameBox.Text = normalized;
         };
         dialog.Closing += (_, args) =>
@@ -732,7 +716,7 @@ public sealed partial class DevicesPage : Page
         string saveError;
         if (result == ContentDialogResult.Secondary)
         {
-            saved = settings.TryUpdateDeviceCustomization(id, _ => false, out saveError);
+            saved = settings.TryUpdateDeviceCustomization(id, _ => false, out saveError, device.DisplayName);
         }
         else
         {
@@ -758,7 +742,7 @@ public sealed partial class DevicesPage : Page
                 if (!string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(custom.OriginalName))
                     custom.OriginalName = originalName;
                 return custom.HasValues();
-            }, out saveError);
+            }, out saveError, device.DisplayName);
         }
 
         if (!saved)
@@ -914,7 +898,7 @@ public sealed partial class DevicesPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = $"删除「{device.DisplayName}」？",
+            Title = $"删除「{DevicePresentation.Name(device, App.Services.Settings)}」？",
             Content = body,
             PrimaryButtonText = "删除",
             CloseButtonText = "取消",

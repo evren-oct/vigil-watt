@@ -1,3 +1,4 @@
+using VigilWatt.Core.Settings;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using VigilWatt.Core.Models;
@@ -635,22 +636,19 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         overflowNames = Array.Empty<string>();
         if (!App.Services.Settings.TaskbarBatteryEnabled) return [];
-        var all = App.Services.Manager.Devices
+        var settings = App.Services.Settings;
+        var selection = TaskbarSelection.Read(settings);
+        var all = App.Services.Manager.TaskbarDevices(out var folded)
             .Where(d => d.IsOnline && d.Source != DeviceSource.System)
+            .Where(d => selection.IsAll ||
+                (folded.TryGetValue(d.Id, out var other) && selection.DeviceIds.Contains(other)) ||
+                selection.Selected(d.Id,
+                DeviceCustomizationResolver.DisplayName(d.Id, d.DisplayName, settings.DeviceCustomizations)))
             .Select(d => DevicePresentation.Apply(d, App.Services.Settings))
             .OrderBy(d => DeviceStatusFormatter.IsChargingOrFull(d.Charging))
             .ThenBy(d => d.BatteryPercent ?? 999)
             .ThenBy(d => d.DisplayName)
             .ToList();
-
-        // 自定义显示设备：设置里勾了哪些名字，贴片就只显示这些（大小写不敏感）。
-        // 一个都不勾 = 空列表 = 不过滤（沿用原来的"全部在线设备"行为）。规则见 TaskbarDeviceFilter。
-        var selected = App.Services.Settings.TaskbarBatterySelectedDevices;
-        if (selected is { Count: > 0 })
-        {
-            var allowed = TaskbarDeviceFilter.Apply(all.Select(d => d.DisplayName), selected).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            all = all.Where(d => allowed.Contains(d.DisplayName)).ToList();
-        }
 
         if (TaskbarBatteryMode.Normalize(App.Services.Settings.TaskbarBatteryMode) == TaskbarBatteryMode.Lowest)
             return all.Count > 0 ? [all[0]] : [];

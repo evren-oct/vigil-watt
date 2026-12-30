@@ -153,7 +153,7 @@ internal sealed class IslandController : IDisposable
         if (!Visible) return;
         try
         {
-            var devices = _app.Manager.Devices.Where(d => d.Source != DeviceSource.System).Select(d => DevicePresentation.Apply(d.Clone(), _app.Settings)).ToArray();
+            var devices = _app.Manager.Devices.Where(d => d.Source != DeviceSource.System).Select(d => DevicePresentation.Apply(d, _app.Settings)).ToArray();
             _window!.Refresh(devices);
         }
         catch (Exception ex) { Fail(ex); }
@@ -175,7 +175,7 @@ internal sealed class IslandController : IDisposable
         var current = _app.Manager.Find(signal.Id);
         return NotificationPolicy.StillLow(signal, current, _app.Settings.LowBatteryThreshold,
             _app.Settings.IgnoredDevices.ContainsKey(signal.Id))
-            ? DevicePresentation.Apply(current!.Clone(), _app.Settings) : null;
+            ? DevicePresentation.Apply(current!, _app.Settings) : null;
     }
 
     private void DeliverLow()

@@ -18,7 +18,7 @@ public sealed partial class IslandWindow
     private readonly List<Action> _refresh = new();
     private ProgressBar? _progress;
     private TextBlock? _progressText;
-    private static Image Logo() => new()
+    internal static Image Logo() => new()
     {
         Width = 28, Height = 28,
         Source = new SvgImageSource(new Uri("ms-appx:///Assets/island-k2.svg"))
@@ -141,6 +141,8 @@ public sealed partial class IslandWindow
             });
             strip.Children.Add(button);
         }
+        if (!Options.Mini && Options.Components.Length == 0)
+            strip.Children.Add(ActionButton("选择显示项目", () => App.Services.MainWindow?.ShowIslandSettings()));
         if (!Options.Mini) strip.Children.Add(Glyph("展开面板", "\uE70D", () => Open(Mode.Panel)));
         Body.Children.Add(new ScrollViewer
         {

@@ -199,12 +199,13 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         uint dpi = TaskbarDpi();
         if (dpi == 0) dpi = 96;
-        _offsetPx = 0;
-        _offsetDpi = (int)dpi;
-        var s = App.Services.Settings;
-        s.TaskbarBatteryOffsetX = 0;
-        s.TaskbarBatteryOffsetDpi = _offsetDpi;
-        s.Save();
+        if (!App.Services.Settings.TryPatch(s =>
+        {
+            s.TaskbarBatteryOffsetX = 0;
+            s.TaskbarBatteryOffsetDpi = (int)dpi;
+        })) return;
+        LoadOffsetFromSettings();
+        _dragStartOffset = 0;
         EndDrag();
         _needRender = true;
         Update();
@@ -609,11 +610,20 @@ public sealed class TaskbarPillWindow : IDisposable
             _estimates = devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d));
             _cachedRevision = revision;
         }
+        var settings = App.Services.Settings;
+        var skin = TaskbarPillRenderer.SkinFor(IsLightTheme());
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            var color = new Windows.UI.ViewManagement.UISettings().GetColorValue(Windows.UI.ViewManagement.UIColorType.Foreground);
+            skin = skin with { Text = Gdi.Color.FromArgb(color.R, color.G, color.B) };
+        }
+        else if (settings.PillTextColor is 1 or 2)
+            skin = skin with { Text = TaskbarPillRenderer.SkinFor(settings.PillTextColor == 2).Text };
         var bmp = TaskbarPillRenderer.Render(
             devices, overflowNames, iconKeys,
             _estimates,
-            TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
-            out int width, out var hits, App.Services.Telemetry.PillItems(), _taskbarRect.Width / 3);
+            skin, _pillH, Scale,
+            out int width, out var hits, App.Services.Telemetry.PillItems(), _taskbarRect.Width / 3, settings.PillLayout);
 
         _bitmap?.Dispose();
         _bitmap = bmp;
@@ -631,7 +641,7 @@ public sealed class TaskbarPillWindow : IDisposable
     /// 取要显示的设备。**本机电量恒定排除**：Windows 任务栏自己已经有一个电池图标，
     /// 再在贴片上重复一遍只是噪音（与托盘"最低电量"不统计本机是同一个理由）。
     /// </summary>
-    private static List<DeviceStatus> SelectDevices(out IReadOnlyList<string> overflowNames)
+    internal static List<DeviceStatus> SelectDevices(out IReadOnlyList<string> overflowNames)
     {
         overflowNames = Array.Empty<string>();
         if (!App.Services.Settings.TaskbarBatteryEnabled) return [];
@@ -830,6 +840,7 @@ public sealed class TaskbarPillWindow : IDisposable
                     // 重建可能 DestroyWindow，绝不能在本过程里同步做——推迟到队列
                     self.RequestRebuild();
                     return IntPtr.Zero;
+                case 0x031A: // WM_THEMECHANGED
                 case Native.WM_SETTINGCHANGE:
                     self._needRender = true;
                     self._dispatcher.TryEnqueue(self.Update);
@@ -957,10 +968,16 @@ public sealed class TaskbarPillWindow : IDisposable
         _dragTimer.Interval = TimeSpan.FromMilliseconds(DragIdleTickMs);
 
         if (_offsetPx == _dragStartOffset) return;
-        var s = App.Services.Settings;
-        s.TaskbarBatteryOffsetX = _offsetPx;
-        s.TaskbarBatteryOffsetDpi = _offsetDpi;
-        s.Save();
+        if (!App.Services.Settings.TryPatch(s =>
+        {
+            s.TaskbarBatteryOffsetX = _offsetPx;
+            s.TaskbarBatteryOffsetDpi = _offsetDpi;
+        }))
+        {
+            LoadOffsetFromSettings();
+            _dispatcher.TryEnqueue(Update);
+            return;
+        }
         Log.Debug($"任务栏贴片：拖动结束，offset={_offsetPx} dpi={_offsetDpi}");
     }
 
@@ -1217,18 +1234,19 @@ public sealed class TaskbarPillWindow : IDisposable
     private uint TaskbarDpi() =>
         _taskbar != IntPtr.Zero ? Native.GetDpiForWindow(_taskbar) : 0;
 
-    /// <summary>应用主题跟随系统，原生窗口读注册表比拿 WinUI 的 ActualTheme 更直接。</summary>
-    private static bool IsLightTheme()
+    internal static bool IsLightTheme()
     {
         try
         {
             using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") as int? != 0;
+            if (key?.GetValue("SystemUsesLightTheme") is int value) return value != 0;
         }
-        catch
+        catch (Exception ex)
         {
-            return true;
+            Log.InfoThrottled("taskbar-theme", ex.Message, TimeSpan.FromMinutes(5));
         }
+        var background = new Windows.UI.ViewManagement.UISettings().GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
+        return background.R * 299 + background.G * 587 + background.B * 114 >= 128000;
     }
 }

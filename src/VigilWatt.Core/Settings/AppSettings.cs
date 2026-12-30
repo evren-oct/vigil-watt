@@ -23,11 +23,18 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     public int[]? PillOrder { get; set; }
     public int MonitorItems { get; set; }
     [JsonIgnore]
-    public int ActiveMetrics => SystemMonitorEnabled ?
+    public int ActiveMetrics => PillEnabled == false ? 0 : AvailableMetrics;
+    [JsonIgnore]
+    private int AvailableMetrics => SystemMonitorEnabled ?
         MonitorItems & (31 | (RecordTraffic ? 32 : 0) | (SensorsEnabled ? 960 : 0)) : 0;
 
     [JsonIgnore]
-    public bool ShowTaskbarPill => TaskbarBatteryEnabled || ActiveMetrics != 0;
+    public bool ShowTaskbarPill => PillRequested && (TaskbarBatteryEnabled || ActiveMetrics != 0);
+    [JsonIgnore]
+    public bool PillRequested => PillEnabled ?? (TaskbarBatteryEnabled || AvailableMetrics != 0);
+    public bool? PillEnabled { get; set; }
+    public int PillLayout { get; set; }
+    public int PillTextColor { get; set; }
 
     public static int VisibleMetricCount(int available, IReadOnlyList<int> widths)
     {
@@ -55,6 +62,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 
     void IJsonOnDeserialized.OnDeserialized()
     {
+        PillEnabled ??= PillRequested;
         Island = (Island ?? new()).Normalize();
         if (LangtuPolicyVersion == 1) return;
         if (PluginEnabled != null)
@@ -250,7 +258,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
                 Log.Warn($"settings.json 读取失败，用默认配置: {ex.Message}");
             }
 
-            _cached = loaded ?? new AppSettings();
+            _cached = loaded ?? new AppSettings { PillEnabled = false };
             _cached.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
             _cached.BlockedDevices ??= new ConcurrentDictionary<string, BlockedDevice>();
             _cached.DismissedDevices ??= new ConcurrentDictionary<string, long>();
@@ -304,6 +312,31 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     {
         lock (SaveGate)
             return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error);
+    }
+
+    // 只在原子替换成功后发布相同补丁，避免后台保存捕获未确认的采集授权。
+    public bool TryPatch(Action<AppSettings> patch) => TryPatchAt(SettingsPath, patch);
+
+    internal bool TryPatchAt(string path, Action<AppSettings> patch)
+    {
+        lock (SaveGate)
+        {
+            LastSaveError = "";
+            try
+            {
+                var snapshot = File.Exists(path) ? ReadSnapshot(path) : Clone(this);
+                patch(snapshot);
+                WriteSnapshot(path, snapshot);
+                patch(this);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastSaveError = ex.Message;
+                Log.Error("设置保存失败", ex);
+                return false;
+            }
+        }
     }
 
     public bool TrySaveIsland(IslandOptions options) => TrySaveIslandAt(SettingsPath, options);

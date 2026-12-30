@@ -38,14 +38,15 @@
 
         <!-- 标题与搜索固定不随内容滚走：搜索框是页面第一个可聚焦元素，留在 ScrollViewer 里时，
              焦点一旦落到它（窗口激活、点击空白处），ScrollViewer 会 ScrollIntoView 把页面拽回顶部 -->
-        <StackPanel Grid.Row="0" Margin="40,24,40,0" Spacing="12" MaxWidth="900">
-            <StackPanel Spacing="7">
-                <TextBlock Text="设置" Style="{StaticResource AppPageTitleStyle}" />
-                <TextBlock Text="外观、提醒、数据采集、2.4G 插件"
-                           Style="{StaticResource AppPageSubtitleStyle}" />
-            </StackPanel>
+        <StackPanel Grid.Row="0" Margin="36,24,36,0" Spacing="12" MaxWidth="900">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Button x:Name="Back" AutomationProperties.AutomationId="SettingsBack" Content="‹ 设置" Click="Back_Click" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" x:Name="Heading" AutomationProperties.AutomationId="SettingsHeading" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <StackPanel Grid.Column="2" x:Name="SwitchHost" VerticalAlignment="Center"/>
+            </Grid>
+            <InfoBar x:Name="Notice" Severity="Error"/>
+            <Grid x:Name="SearchHost" Height="40">
 
-            <Grid Height="40">
                 <Grid.Resources>
                     <StaticResource x:Key="TextControlBackground" ResourceKey="AppSearchFillBrush" />
                     <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="AppSearchFillBrush" />
@@ -69,23 +70,14 @@
                          TextChanged="SettingsSearch_TextChanged" />
             </Grid>
 
-            <Border x:Name="SearchResultsBorder" Visibility="Collapsed" MaxHeight="240"
-                    CornerRadius="12" BorderThickness="0"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                <ScrollViewer MaxHeight="240">
-                    <StackPanel x:Name="SearchResultsPanel" />
-                </ScrollViewer>
-            </Border>
-            <TextBlock x:Name="SearchEmptyText" Text="没有匹配的设置项" Visibility="Collapsed"
-                       Style="{StaticResource RowDescStyle}" />
         </StackPanel>
 
-        <ScrollViewer x:Name="SettingsScrollViewer" Grid.Row="1" Padding="40,16,40,24"
+        <ScrollViewer x:Name="SettingsScrollViewer" Grid.Row="1" Padding="36,16,36,24"
                       HorizontalContentAlignment="Stretch">
-            <StackPanel x:Name="SettingsContent" Spacing="24" MaxWidth="900">
-
+            <StackPanel x:Name="SettingsContent" Spacing="12" MaxWidth="900">
+                <StackPanel x:Name="Surface" Spacing="12"/>
                 <!-- 外观 -->
-                <StackPanel Spacing="6">
+                <StackPanel x:Name="Appearance" Spacing="6">
                     <TextBlock Text="外观" Style="{StaticResource AppSectionTitleStyle}" />
                     <Border Style="{StaticResource AppCardStyle}">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="20,18" MinHeight="64"
@@ -108,33 +100,8 @@
                     </Border>
                 </StackPanel>
 
-                <!-- 提醒：多行分组，可折叠 -->
-                <Expander x:Name="ReminderGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
-                          Expanding="Group_Expanding" Collapsed="Group_Collapsed">
-                    <Expander.Header>
-                        <Grid Height="34" Padding="4,0,6,0" ColumnDefinitions="*,Auto">
-                            <TextBlock Text="提醒" Style="{StaticResource AppSectionTitleStyle}"
-                                       VerticalAlignment="Center" />
-                            <TextBlock x:Name="ReminderSummary" Grid.Column="1" FontSize="11" Opacity="0"
-                                       VerticalAlignment="Center"
-                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                        </Grid>
-                    </Expander.Header>
-                    <Border Style="{StaticResource AppCardStyle}">
-                        <StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
-                                  Background="Transparent"
-                                  PointerEntered="SettingsRow_PointerEntered"
-                                  PointerExited="SettingsRow_PointerExited">
-                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="低电量提醒阈值" Style="{StaticResource RowTitleStyle}" />
-                                    <TextBlock Text="低于该电量时弹托盘提醒，0 表示关闭"
-                                               Style="{StaticResource RowDescStyle}" MaxWidth="460" />
-                                </StackPanel>
-                                <NumberBox Grid.Column="1" x:Name="ThresholdBox" Value="20"
-                                           Minimum="0" Maximum="80" SpinButtonPlacementMode="Inline"
-                                           Width="160" VerticalAlignment="Center" />
-                            </Grid>
+                <Border x:Name="General" Style="{StaticResource AppCardStyle}">
+                    <StackPanel>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
                                   Background="Transparent"
                                   PointerEntered="SettingsRow_PointerEntered"
@@ -176,7 +143,6 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-                </Expander>
 
                 <!-- 数据采集 -->
                 <Expander x:Name="DataGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
@@ -316,7 +282,7 @@
                 </Expander>
 
                 <!-- 2.4G 设备插件（品牌级：只列品牌，具体型号由扫描识别） -->
-                <StackPanel Spacing="6">
+                <StackPanel x:Name="Plugins" Spacing="6">
                     <TextBlock Text="2.4G 设备插件" Style="{StaticResource AppSectionTitleStyle}" />
                     <Border Style="{StaticResource AppCardStyle}">
                         <StackPanel>
@@ -340,16 +306,7 @@
                 </StackPanel>
 
                 <!-- 小组件 -->
-                <Expander x:Name="IslandGroup" Style="{StaticResource SettingsGroupStyle}" Header="桌面灵动岛">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="桌面灵动岛" Style="{StaticResource RowTitleStyle}"/>
-                            <TextBlock Text="显示器、主题、组件顺序与提醒位置。独立保存，低电阈值沿用提醒设置。" TextWrapping="Wrap" Style="{StaticResource RowDescStyle}"/>
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="个性化" Click="Island_Click"/>
-                    </Grid>
-                </Expander>
+
                 <Expander x:Name="WidgetGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
                           Expanding="Group_Expanding" Collapsed="Group_Collapsed">
                     <Expander.Header>
@@ -409,7 +366,6 @@
                     </Border>
                 </Expander>
 
-                <Button Content="系统监控 · 采集、流量记录与任务栏显示" Click="OpenSystemMonitor" />
                 <!-- 任务栏 -->
                 <Expander x:Name="TaskbarGroup" Style="{StaticResource SettingsGroupStyle}" IsExpanded="True"
                           Expanding="Group_Expanding" Collapsed="Group_Collapsed">
@@ -510,7 +466,7 @@
                                 <ToggleSwitch Grid.Column="1" x:Name="TaskbarLockToggle"
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center"
-                                              Toggled="TaskbarLock_Toggled" />
+                                               />
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
                                   Background="Transparent"
@@ -602,24 +558,5 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- 固定底部保存条：设置项再多也不用滚到页末才能保存 -->
-        <Border Grid.Row="2" Margin="40,0,40,20" Padding="20,12" CornerRadius="12"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <FontIcon x:Name="SavedIcon" Glyph="&#xE73E;" FontSize="14" Visibility="Collapsed"
-                              Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                    <TextBlock x:Name="SavedText" VerticalAlignment="Center" FontSize="13"
-                               Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                </StackPanel>
-                <Button Grid.Column="1" x:Name="SaveButton" Style="{ThemeResource AccentButtonStyle}"
-                        Click="Save_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74E;" FontSize="14" />
-                        <TextBlock Text="保存设置" />
-                    </StackPanel>
-                </Button>
-            </Grid>
-        </Border>
     </Grid>
 </Page>

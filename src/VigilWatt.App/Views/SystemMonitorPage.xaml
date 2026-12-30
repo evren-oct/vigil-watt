@@ -4,13 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid RowDefinitions="Auto,*,Auto" Padding="28,18,28,16" RowSpacing="12">
         <Border x:Name="CardSurface" Visibility="Collapsed" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-        <StackPanel x:Name="HeaderPanel" Spacing="4">
+        <Button Content="监控设置  ›" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Configure_Click" Canvas.ZIndex="1"/>
+        <StackPanel x:Name="HeaderPanel" Margin="0,0,128,0" Spacing="4">
             <TextBlock Text="系统监控" Style="{StaticResource AppPageTitleStyle}" />
         </StackPanel>
         <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled">
             <StackPanel Spacing="12" Margin="0,4,16,12">
                 <StackPanel x:Name="Overview" Spacing="12" />
-                <Border Style="{StaticResource AppCardPaddedStyle}">
+                <Border x:Name="HardwareCard" Style="{StaticResource AppCardPaddedStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="硬件状态" Style="{StaticResource AppSectionTitleStyle}" />
                         <StackPanel x:Name="Hardware" Spacing="6" />
@@ -22,21 +23,7 @@
                         <StackPanel x:Name="Traffic" Spacing="10" />
                     </StackPanel>
                 </Border>
-                <TextBlock Text="监控设置" Style="{StaticResource AppSectionTitleStyle}" Margin="0,8,0,0" />
-                <Expander Header="网络与流量记录" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                    <StackPanel x:Name="NetworkOptions" Spacing="12" />
-                </Expander>
-                <Expander Header="显卡与传感器" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                    <StackPanel x:Name="HardwareOptions" Spacing="12">
-                        <TextBlock Text="温度与功耗需本机服务。请仅允许本机访问。NVIDIA 查询可能唤醒独立显卡。" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Expander>
-                <StackPanel x:Name="PillOptions" />
             </StackPanel>
         </ScrollViewer>
-        <StackPanel x:Name="ActionPanel" Grid.Row="2" Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="修改后点击应用生效" VerticalAlignment="Center"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        </StackPanel>
     </Grid>
 </Page>

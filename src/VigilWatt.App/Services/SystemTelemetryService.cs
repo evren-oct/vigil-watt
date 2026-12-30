@@ -187,7 +187,7 @@ public sealed class SystemTelemetryService : IDisposable
         if (!record) _sampler = new();
         Latest = null;
         Publish();
-        if (!_page && !record && (!Options.SystemMonitorEnabled || Demand == 0)) return;
+        if (!_page && !record && Demand == 0) return;
         _timer.Interval = TimeSpan.FromSeconds(!_page && Demand == 0 ? 5 : 1);
         _timer.Start();
         Tick(_timer, null!);
@@ -228,7 +228,7 @@ public sealed class SystemTelemetryService : IDisposable
             !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
         var mask = Demand | (record ? 3 : 0);
         bool page = _page || (Demand & 32) != 0;
-        var selected = SelectAdapter(Options.TrafficAdapter);
+        var selected = enabled ? SelectAdapter(Options.TrafficAdapter) : null;
         _busy = true;
         try
         {
@@ -279,7 +279,6 @@ public sealed class SystemTelemetryService : IDisposable
                 History = history;
                 Coverage = coverage;
                 Warning = warning;
-                if (!enabled) _timer.Stop();
             }
         }
         catch (Exception ex)
@@ -290,6 +289,7 @@ public sealed class SystemTelemetryService : IDisposable
         }
         finally
         {
+            if (generation == _generation && !enabled) _timer.Stop();
             _busy = false;
             if (generation != _generation && !_disposed && _timer.IsRunning) Tick(_timer, null!);
         }
@@ -306,15 +306,22 @@ public sealed class SystemTelemetryService : IDisposable
             var local = Task.Run(() => SensorReader.ReadAsync(token), token);
             var driver = Options.NvidiaQuery ? Task.Run(() => SensorReader.NvidiaAsync(token), token) : Task.FromResult(Array.Empty<SensorReader.Reading>());
             SensorReader.Reading[] values;
+            string missing = "本机服务未报告支持的温度或功耗项目";
             try { values = await local; }
-            catch (Exception) { values = []; }
+            catch (Exception ex)
+            {
+                values = [];
+                missing = ex is System.Text.Json.JsonException ? "本机服务数据格式不匹配" : "本机传感器服务不可达";
+                if (!token.IsCancellationRequested)
+                    Log.InfoThrottled("sensor-read", ex.Message, TimeSpan.FromMinutes(5));
+            }
             var nvidia = await driver;
             values = SensorReader.Combine(values, nvidia);
             if (_disposed || generation != _generation || !SystemSampler.Fresh(Environment.TickCount64, started, 5000)) return;
             _lastSensors = started;
             Sensors = values;
             string source = string.Join(" + ", values.Select(v => v.Id.StartsWith("SMI/") ? "NVIDIA SMI" : "LibreHardwareMonitor").Distinct());
-            SensorStatus = values.Length == 0 ? "本机服务不可用或无匹配的温度及功耗读数" : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
+            SensorStatus = values.Length == 0 ? missing : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
             if (values.Length == 0) _nextSensors = Environment.TickCount64 + 30000;
         }
         catch (Exception)

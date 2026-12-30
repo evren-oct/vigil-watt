@@ -60,6 +60,7 @@ public sealed class TaskbarPillManager : IDisposable
 
     /// <summary>设置保存后即时生效入口。</summary>
     public void RefreshFromSettings() => Reconcile(immediate: true);
+    internal bool Attached => _pill?.IsWindowValid == true;
 
     /// <summary>把贴片恢复到默认位置。</summary>
     public void ResetPosition()
@@ -67,13 +68,12 @@ public sealed class TaskbarPillManager : IDisposable
         _pill?.ResetPosition();
     }
 
-    /// <summary>锁定/解锁贴片位置（右键菜单与设置页共用，只有这里落盘）。</summary>
+    /// <summary>同步右键菜单的锁定状态。</summary>
     public void SetLockPosition(bool locked)
     {
         var s = App.Services.Settings;
         if (s.TaskbarBatteryLockPosition == locked) return;
-        s.TaskbarBatteryLockPosition = locked;
-        s.Save();
+        if (!s.TryPatch(current => current.TaskbarBatteryLockPosition = locked)) return;
         _pill?.SetLockPosition(locked);
         Log.Debug($"任务栏贴片：位置{(locked ? "已锁定" : "已解锁")}");
     }

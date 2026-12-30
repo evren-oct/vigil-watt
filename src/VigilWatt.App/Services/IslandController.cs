@@ -27,6 +27,7 @@ internal sealed class IslandController : IDisposable
     private bool _subscribed;
     internal IslandOptions Options => _app.Settings.Island;
     internal bool Visible => _window != null && !_hidden && !_suppressed;
+    internal bool HasWindow => _window != null;
     internal bool Hidden => _hidden;
     internal UpdateCoordinator Updates { get; }
 
@@ -47,9 +48,25 @@ internal sealed class IslandController : IDisposable
 
     public void Apply()
     {
-        _hidden = false;
-        Destroy();
-        if (_disposed || !Options.Enabled) return;
+        if (_disposed || !Options.Enabled)
+        {
+            _hidden = false;
+            Destroy();
+            return;
+        }
+        if (_hidden) return;
+        if (_window != null)
+        {
+            try
+            {
+                _environment.Stop();
+                CheckEnvironment();
+                _window?.ApplyAppearance();
+                if (_window != null && Options.Quiet) _environment.Start();
+            }
+            catch (Exception ex) { Fail(ex); }
+            return;
+        }
         try
         {
             _window = new IslandWindow();
@@ -63,14 +80,14 @@ internal sealed class IslandController : IDisposable
 
     public void Toggle()
     {
-        if (_hidden) { Apply(); return; }
+        if (_hidden) { _hidden = false; Apply(); return; }
         _hidden = true;
         Destroy();
     }
 
     public void Focus()
     {
-        if (_hidden) Apply();
+        if (_hidden) Toggle();
         if (Visible) _window!.EnterKeyboard();
     }
 

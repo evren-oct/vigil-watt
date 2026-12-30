@@ -80,11 +80,11 @@ public sealed partial class DevicesPage : Page
     private void RequestRefresh()
     {
         if (Interlocked.Exchange(ref _refreshQueued, 1) == 1) return;
-        DispatcherQueue.TryEnqueue(() =>
+        if (!DispatcherQueue.TryEnqueue(() =>
         {
-            Interlocked.Exchange(ref _refreshQueued, 0);   // 先复位再刷新：刷新期间来的请求不会被吞掉
-            Refresh();
-        });
+            Interlocked.Exchange(ref _refreshQueued, 0);
+            if (_hooked) Refresh();
+        })) Interlocked.Exchange(ref _refreshQueued, 0);
     }
 
     private void Refresh()

@@ -14,7 +14,7 @@
 | [04-widget.md](runtime-pitfalls/04-widget.md) | §14–15、§17 |
 | [05-taskbar-pill.md](runtime-pitfalls/05-taskbar-pill.md) | §16 |
 | [06-runtime-env.md](runtime-pitfalls/06-runtime-env.md) | §20–21 |
-| [07-device-state.md](runtime-pitfalls/07-device-state.md) | §12、§23–24、§26–27 |
+| [07-device-state.md](runtime-pitfalls/07-device-state.md) | §12、§23–24、§26–28 |
 
 ## 1. HID 读取必须用"单悬空读"模式（HidDeviceInfo.ReadInput）
 
@@ -235,3 +235,7 @@ Win10 19045 上实测：第一轮修错了层；白框来自内容岛默认背�
 ## 27. 拆掉页面缓存反而更涨：重建出来的合成器资源不回收（2026-11-25 实测，**结论是别拆**）
 
 第一轮持平、重复访问每轮 +28MB 且不回收，手感也没变好；`NavigationCacheMode.Required` 保持不动。→ [07-device-state.md](runtime-pitfalls/07-device-state.md)
+
+## 28. 常驻内存复测
+
+分开测量托盘冷启动、首次打开和反复使用，记录私有字节、工作集、CPU 与句柄变化。→ [07-device-state.md](runtime-pitfalls/07-device-state.md#28-常驻内存复测)

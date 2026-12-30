@@ -20,9 +20,17 @@ public sealed partial class MainWindow : Window
 
     private bool _firstNavigation = true;
     private bool _initialSizeApplied;
+    private bool _contentReady;
 
     public MainWindow()
     {
+        // 保留 WinUI 窗口和调度队列，托盘启动时不创建导航树、背景材质和设备页。
+        if (!App.Services.Settings.StartMinimized) EnsureContent();
+    }
+
+    internal void EnsureContent()
+    {
+        if (_contentReady) return;
         InitializeComponent();
 
         Title = "VigilWatt";
@@ -58,8 +66,8 @@ public sealed partial class MainWindow : Window
             HideToTray();
         };
 
-        // 初次进入设备页
-        ContentFrame.Navigate(typeof(DevicesPage));
+        if (ContentFrame.Content is null) ContentFrame.Navigate(typeof(DevicesPage));
+        _contentReady = true;
     }
 
     /// <summary>窗口真正显示后再取一次 DPI：构造期常拿到 96，直接按物理像素算会在 150% 屏上缩成 600 DIP。</summary>
@@ -76,6 +84,20 @@ public sealed partial class MainWindow : Window
     /// <summary>隐藏到托盘并安排一次工作集修剪：用户 2026-11-25 明确，隐藏后要的就是任务管理器那个数字。</summary>
     public void HideToTray()
     {
+        if (!App.Services.Tray.HasIcon)
+        {
+            App.Services.Tray.UpdateIcon();
+            if (!App.Services.Tray.HasIcon)
+            {
+                const uint yesNoWarningDefaultNo = 0x00000004 | 0x00000030 | 0x00000100;
+                const int yes = 6;
+                if (Native.MessageBoxW(WinRT.Interop.WindowNative.GetWindowHandle(this),
+                        "暂时无法隐藏到托盘。要退出 VigilWatt 吗？", "VigilWatt 托盘不可用",
+                        yesNoWarningDefaultNo) == yes)
+                    TrayService.ExitApplication();
+                return;
+            }
+        }
         AppWindow.Hide();
         WorkingSetTrim.Queue();
     }
@@ -178,6 +200,7 @@ public sealed partial class MainWindow : Window
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (sender.SelectedItem is not NavigationViewItem item || item.Tag is not string tag) return;
+        if (ContentFrame == null) return;
         var page = tag switch
         {
             "devices" => typeof(DevicesPage),
@@ -188,6 +211,7 @@ public sealed partial class MainWindow : Window
             "about" => typeof(AboutPage),
             _ => typeof(DevicesPage),
         };
+        if (ContentFrame.CurrentSourcePageType == page) return;
         // 首屏不播转场：缓存页复用后切页才淡入，避免启动时闪一下。
         var transition = _firstNavigation ? null : new EntranceNavigationTransitionInfo();
         _firstNavigation = false;

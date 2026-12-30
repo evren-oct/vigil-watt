@@ -38,16 +38,16 @@ public sealed class DeviceImageService : IDisposable
 
     private readonly Lazy<DeviceImageCatalog> _builtIn;
     private readonly Lazy<DeviceImageCatalog> _user;
-    private readonly DeviceImageDownloader _downloader;
+    private readonly Lazy<DeviceImageDownloader> _downloader;
     private readonly DispatcherQueue? _dispatcher;
     private readonly string _version;
     private readonly string _cacheRoot;
-    private readonly Dictionary<string, ImageSource> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DecodedImageCache<ImageSource> _cache = new(16);
     private readonly Dictionary<string, Task<DeviceImageLoadResult>> _inflight = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (DateTimeOffset At, string? Error)> _failed = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
     private CancellationTokenSource _cacheCts = new();
-    private long _cacheGeneration;
+    private Task _maintenance;
     private DeviceImageSourceMode _lastMode = (DeviceImageSourceMode)(-1);
     private bool _disposed;
 
@@ -58,7 +58,7 @@ public sealed class DeviceImageService : IDisposable
         _dispatcher = DispatcherQueue.GetForCurrentThread();
 
         var sources = DeviceImageSources.CreateDefault();
-        _downloader = new DeviceImageDownloader(sources, userAgent: $"VigilWatt/{_version}");
+        _downloader = new(() => new DeviceImageDownloader(sources, userAgent: $"VigilWatt/{_version}"));
 
         var builtInRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "device-images");
         var userRoot = Path.Combine(AppPaths.RootDir, "device-images");
@@ -69,7 +69,7 @@ public sealed class DeviceImageService : IDisposable
             Log.Warn("产品图远端源未配置：只使用本地用户图与已有缓存");
         else
             Log.Info("产品图远端源: " + string.Join(" + ", sources.Select(source => source.Name)));
-        _ = Task.Run(CleanupOldCacheRoots);
+        _maintenance = Task.Run(CleanupOldCacheRoots);
     }
 
     private static DeviceImageCatalog Load(string label, string root, bool requireLocalFiles)
@@ -93,15 +93,7 @@ public sealed class DeviceImageService : IDisposable
     /// <summary>内存里已有解码结果时直接取；详情页刷新时先走这条，避免图标闪一下。</summary>
     public bool TryGetCachedImage(DeviceImageAsset asset, int decodeWidth, out ImageSource image)
     {
-        image = null!;
-        var path = LocalPath(asset);
-        if (path is null) return false;
-        lock (_gate)
-        {
-            if (!_cache.TryGetValue(ImageKey(path, decodeWidth), out var found)) return false;
-            image = found;
-            return true;
-        }
+        lock (_gate) return _cache.TryGetValue(ImageKey(asset, decodeWidth), out image);
     }
 
     /// <summary>同一路径只解码一次；远端未命中时才发请求，失败静默返回 null。</summary>
@@ -113,108 +105,128 @@ public sealed class DeviceImageService : IDisposable
     public async Task<DeviceImageLoadResult> LoadAsync(
         DeviceImageAsset asset, int decodeWidth, CancellationToken ct = default)
     {
-        if (_disposed) return DeviceImageLoadResult.None;
-        if (TryGetCachedImage(asset, decodeWidth, out var cached)) return DeviceImageLoadResult.Ok(cached);
-
-        var local = LocalPath(asset);
-        if (local is not null)
+        if (ct.IsCancellationRequested) return DeviceImageLoadResult.None;
+        var key = ImageKey(asset, decodeWidth);
+        Task<DeviceImageLoadResult> task;
+        TaskCompletionSource<DeviceImageLoadResult>? owner = null;
+        CancellationToken lifetime;
+        Task maintenance;
+        lock (_gate)
         {
-            var image = await DecodeFileAsync(local, decodeWidth, ct).ConfigureAwait(false);
-            if (image is not null)
+            if (_disposed) return DeviceImageLoadResult.None;
+            if (_cache.TryGetValue(key, out var cached)) return DeviceImageLoadResult.Ok(cached);
+            lifetime = _cacheCts.Token;
+            maintenance = _maintenance;
+            if (_inflight.TryGetValue(key, out var pending)) task = pending;
+            else
             {
-                CacheImage(local, decodeWidth, image);
-                return DeviceImageLoadResult.Ok(image);
-            }
-            if (asset.IsUserOverride) return DeviceImageLoadResult.None;
-            if (string.Equals(local, CachePath(asset), StringComparison.OrdinalIgnoreCase))
-            {
-                try { File.Delete(local); } catch { /* 下次重下 */ }
+                owner = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                task = owner.Task;
+                _inflight.Add(key, task);
             }
         }
 
+        // 读磁盘和下载都在占位后启动。单个页面取消等待不能打断其他页面共用的请求。
+        if (owner != null) _ = CompleteLoadAsync(asset, decodeWidth, key, owner, maintenance, lifetime);
+        try
+        {
+            return await task.WaitAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return DeviceImageLoadResult.None;
+        }
+    }
+
+    private async Task CompleteLoadAsync(DeviceImageAsset asset, int width, string key,
+        TaskCompletionSource<DeviceImageLoadResult> owner, Task maintenance, CancellationToken lifetime)
+    {
+        var result = DeviceImageLoadResult.None;
+        try
+        {
+            await maintenance.WaitAsync(lifetime).ConfigureAwait(false);
+            lifetime.ThrowIfCancellationRequested();
+            result = await LoadCoreAsync(asset, width, lifetime).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+            // 清缓存或退出。
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"产品图加载失败 {asset.RemoteRelativePath}: {ex.Message}");
+            if (!asset.IsUserOverride)
+                result = new(null, DeviceImageLoadFailure.DownloadFailed, "图片加载失败");
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                if (!IsCurrent(lifetime)) result = DeviceImageLoadResult.None;
+                else
+                {
+                    _inflight.Remove(key);
+                    if (result.Image is { } image) _cache.Store(key, image);
+                }
+                owner.TrySetResult(result);
+            }
+        }
+    }
+
+    private bool IsCurrent(CancellationToken lifetime) => !_disposed && _cacheCts.Token == lifetime;
+
+    private async Task<DeviceImageLoadResult> LoadCoreAsync(
+        DeviceImageAsset asset, int decodeWidth, CancellationToken ct)
+    {
+        var local = LocalPath(asset);
+        if (local is not null)
+        {
+            var decoded = await DecodeFileAsync(local, decodeWidth, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (decoded is not null) return DeviceImageLoadResult.Ok(decoded);
+        }
         if (asset.IsUserOverride || string.IsNullOrWhiteSpace(asset.RemoteRelativePath))
             return DeviceImageLoadResult.None;
 
         var settings = App.Services.Settings;
         if (!settings.DeviceImagesOnline)
-            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.OnlineDisabled, "已关闭联网下载");
-
-        var mode = DeviceImageSourceModes.Parse(settings.DeviceImageSourceMode);
-        ResetFailuresIfModeChanged(mode);
-
+            return new(null, DeviceImageLoadFailure.OnlineDisabled, "已关闭联网下载");
         var cachePath = CachePath(asset);
         if (cachePath is null) return DeviceImageLoadResult.None;
-        if (File.Exists(cachePath))
-        {
-            var image = await DecodeFileAsync(cachePath, decodeWidth, ct).ConfigureAwait(false);
-            if (image is not null)
-            {
-                CacheImage(cachePath, decodeWidth, image);
-                return DeviceImageLoadResult.Ok(image);
-            }
-        }
-
-        var key = $"{asset.RemoteRelativePath}|{decodeWidth}";
-        Task<DeviceImageLoadResult>? existing;
-        lock (_gate) _inflight.TryGetValue(key, out existing);
-        if (existing is not null) return await existing.ConfigureAwait(false);
-
-        var task = LoadRemoteAsync(asset, cachePath, decodeWidth, mode, ct);
-        lock (_gate) _inflight[key] = task;
-        try
-        {
-            return await task.ConfigureAwait(false);
-        }
-        finally
-        {
-            lock (_gate) _inflight.Remove(key);
-        }
-    }
-
-    private async Task<DeviceImageLoadResult> LoadRemoteAsync(
-        DeviceImageAsset asset, string cachePath, int decodeWidth,
-        DeviceImageSourceMode mode, CancellationToken ct)
-    {
+        var mode = DeviceImageSourceModes.Parse(settings.DeviceImageSourceMode);
+        ResetFailuresIfModeChanged(mode);
         if (IsFailureCached(asset.RemoteRelativePath, out var cachedError))
-            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, cachedError);
+            return new(null, DeviceImageLoadFailure.DownloadFailed, cachedError);
 
-        var cacheCts = _cacheCts;
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, cacheCts.Token);
-        var generation = Interlocked.Read(ref _cacheGeneration);
-        var result = await _downloader
-            .DownloadAsync(asset.RemoteRelativePath, _version, mode, linked.Token)
-            .ConfigureAwait(false);
-
-        if (linked.IsCancellationRequested) return DeviceImageLoadResult.None;
+        DeviceImageDownloader downloader;
+        lock (_gate)
+        {
+            if (!IsCurrent(ct)) return DeviceImageLoadResult.None;
+            downloader = _downloader.Value;
+        }
+        var result = await downloader
+            .DownloadAsync(asset.RemoteRelativePath, _version, mode, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
         if (!result.Success || result.Data is null)
         {
-            MarkFailure(asset.RemoteRelativePath, result.Error);
-            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, result.Error);
+            lock (_gate)
+                if (IsCurrent(ct)) _failed[asset.RemoteRelativePath] = (DateTimeOffset.UtcNow, result.Error);
+            Log.Warn($"产品图下载失败 {asset.RemoteRelativePath}: {result.Error}");
+            return new(null, DeviceImageLoadFailure.DownloadFailed, result.Error);
         }
 
-        if (generation != Interlocked.Read(ref _cacheGeneration)) return DeviceImageLoadResult.None;
+        // 先解码再发布，损坏的数据不能覆盖已有缓存。
+        var image = await DecodeAsync(result.Data, decodeWidth).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (image is null) return new(null, DeviceImageLoadFailure.DownloadFailed, "图片解码失败");
         try
         {
-            await WriteCacheAsync(cachePath, result.Data, linked.Token).ConfigureAwait(false);
+            await WriteCacheAsync(cachePath, result.Data, ct).ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
-        {
-            return DeviceImageLoadResult.None;
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Warn($"产品图缓存写入失败 {cachePath}: {ex.Message}");
-            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, "缓存写入失败");
         }
-
-        var image = await DecodeAsync(result.Data, decodeWidth).ConfigureAwait(false);
-        if (image is null)
-        {
-            try { File.Delete(cachePath); } catch { /* 下次重下 */ }
-            return new DeviceImageLoadResult(null, DeviceImageLoadFailure.DownloadFailed, "图片解码失败");
-        }
-        CacheImage(cachePath, decodeWidth, image);
-        Log.Info($"产品图已下载（{result.SourceName}）: {asset.RemoteRelativePath}");
         return DeviceImageLoadResult.Ok(image);
     }
 
@@ -287,11 +299,6 @@ public sealed class DeviceImageService : IDisposable
         }
     }
 
-    private void CacheImage(string path, int decodeWidth, ImageSource image)
-    {
-        lock (_gate) _cache[ImageKey(path, decodeWidth)] = image;
-    }
-
     private string? LocalPath(DeviceImageAsset asset)
     {
         if (asset.IsUserOverride) return Existing(asset.ThumbnailPath ?? asset.ImagePath);
@@ -323,21 +330,24 @@ public sealed class DeviceImageService : IDisposable
         }
     }
 
-    private static async Task WriteCacheAsync(string path, byte[] data, CancellationToken ct)
+    private async Task WriteCacheAsync(string path, byte[] data, CancellationToken ct)
     {
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        var tmp = path + ".tmp";
+        var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             await File.WriteAllBytesAsync(tmp, data, ct).ConfigureAwait(false);
-            ct.ThrowIfCancellationRequested();
-            File.Move(tmp, path, overwrite: true);
+            lock (_gate)
+            {
+                if (!IsCurrent(ct)) return;
+                File.Move(tmp, path, overwrite: true);
+            }
         }
-        catch
+        finally
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* 清理失败不致命 */ }
-            throw;
+            try { File.Delete(tmp); }
+            catch (Exception ex) { Log.Warn($"产品图临时文件清理失败: {ex.Message}"); }
         }
     }
 
@@ -358,40 +368,49 @@ public sealed class DeviceImageService : IDisposable
     /// <summary>清空当前版本的下载缓存；返回释放的字节数。被占用的文件留给下次启动清理。</summary>
     public async Task<long> ClearCacheAsync()
     {
-        if (_disposed) return 0;
-        var freed = GetCacheSize();
-        Interlocked.Increment(ref _cacheGeneration);
-        var oldCts = _cacheCts;
-        _cacheCts = new CancellationTokenSource();
-        oldCts.Cancel();
-
+        CancellationTokenSource old;
+        Task<long> clear;
         lock (_gate)
         {
+            if (_disposed) return 0;
+            old = _cacheCts;
+            _cacheCts = new();
             _cache.Clear();
             _inflight.Clear();
             _failed.Clear();
+            var prior = _maintenance;
+            _maintenance = clear = Task.Run(async () =>
+            {
+                await prior.ConfigureAwait(false);
+                return ClearFiles();
+            });
         }
+        try { old.Cancel(); }
+        finally { old.Dispose(); }
+        return await clear.ConfigureAwait(false);
+    }
 
+    private long ClearFiles()
+    {
+        var freed = GetCacheSize();
         var root = _cacheRoot;
         var marker = CacheClearMarker;
-        await Task.Run(() =>
+        try
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            if (File.Exists(marker)) File.Delete(marker);
+        }
+        catch (Exception ex)
         {
             try
             {
-                if (Directory.Exists(root)) Directory.Delete(root, true);
-                if (File.Exists(marker)) File.Delete(marker);
+                Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+                File.WriteAllText(marker, DateTimeOffset.Now.ToString("O"));
             }
-            catch (Exception ex)
-            {
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
-                    File.WriteAllText(marker, DateTimeOffset.Now.ToString("O"));
-                }
-                catch { /* 连标记都写不进时只能等用户再次清理 */ }
-                Log.Warn($"产品图缓存清理失败 {root}: {ex.Message}");
-            }
-        }).ConfigureAwait(false);
+            catch (Exception markerError) { Log.Warn($"产品图清理标记写入失败: {markerError.Message}"); }
+            Log.Warn($"产品图缓存清理失败 {root}: {ex.Message}");
+            return Math.Max(0, freed - GetCacheSize());
+        }
         return freed;
     }
 
@@ -421,12 +440,6 @@ public sealed class DeviceImageService : IDisposable
             error = null;
             return false;
         }
-    }
-
-    private void MarkFailure(string key, string? error)
-    {
-        lock (_gate) _failed[key] = (DateTimeOffset.UtcNow, error);
-        Log.Warn($"产品图下载失败 {key}: {error}");
     }
 
     private void ResetFailuresIfModeChanged(DeviceImageSourceMode mode)
@@ -487,17 +500,27 @@ public sealed class DeviceImageService : IDisposable
         return string.IsNullOrWhiteSpace(safe) ? "dev" : safe;
     }
 
-    private static string ImageKey(string path, int decodeWidth) => $"{path}|{decodeWidth}";
+    private static string ImageKey(DeviceImageAsset asset, int decodeWidth) =>
+        $"{asset.ThumbnailPath ?? asset.ImagePath}|{decodeWidth}";
 
     private string CacheClearMarker =>
         Path.Combine(Path.GetDirectoryName(_cacheRoot) ?? "", _version + ".clear");
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
-        _downloader.Dispose();
-        _cacheCts.Cancel();
-        _cacheCts.Dispose();
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _cache.Clear();
+            _inflight.Clear();
+            _failed.Clear();
+        }
+        try { _cacheCts.Cancel(); }
+        finally
+        {
+            _cacheCts.Dispose();
+            if (_downloader.IsValueCreated) _downloader.Value.Dispose();
+        }
     }
 }

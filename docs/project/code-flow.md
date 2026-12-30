@@ -6,12 +6,13 @@
 
 1. **单实例检查**：命名 Mutex `VigilWatt_SingleInstance`，已存在则直接退出。
 2. `new AppServices()`：加载 AppSettings → 打开 HistoryStore（建库/建表）→ `new DeviceManager(settings, history)`（构造里挂 BLE + 经典蓝牙的 DeviceUpdated → Upsert）。
-3. `Manager.Start()` → `BleBatteryWatcher.Start()` + `BluetoothClassicWatcher.Start()`（见 §3）+ 启动三个定时器：
+3. 创建主窗口对象并挂接托盘事件，初始化 Win32 消息窗口和图标。
+4. `Manager.Start()` → `BleBatteryWatcher.Start()` + `BluetoothClassicWatcher.Start()`（见 §3）+ 启动四个定时器：
    - 轮询：**300ms 后首跑**（探测已并行/短路，不再需要 2 秒缓冲），之后每 **1 分钟**（`RequestPollAsync` → `PollOnceAsync`）
    - 快速发现：**15 秒**（`RequestDiscoveryAsync` → `DiscoverOnlyAsync`，见 §2.1）
    - 采样：1 分钟后首跑，之后每 `SampleIntervalMinutes` 分钟（`SafeSample`）
-4. `new MainWindow()`（NavigationView 三页），然后 TrayService.Initialize()（Win32 消息窗口 + Shell_NotifyIcon）。
-5. `MainWindow.Activate()` → 若 `StartMinimized` 立即 `AppWindow.Hide()`（关窗也是隐藏，见 §7）。
+   - 清理：启动 30 秒后首跑，此后每 6 小时一次。
+5. 普通启动直接激活主窗口。启用 `StartMinimized` 且托盘可用时，保留窗口与调度队列，首次显示时再由 `EnsureContent()` 加载导航树、背景与设备页。若无法创建图标则显示主窗口。
 6. 若 `WidgetEnabled` → `new WidgetWindow()` + Activate（DIP×缩放尺寸、普通层级不置顶、工具窗口样式）。
 7. 全程异常兜底：App.UnhandledException / AppDomain.UnhandledException / TaskScheduler.UnobservedTaskException → Log.Error。
 
@@ -342,6 +343,8 @@ SafeSample（每 SampleIntervalMinutes 分钟）:
 - **2.4G 拔掉 / 关机**：插件把它标离线，条目**留在 `_devices`**（字典从不移除）。
 - **蓝牙 / dongle 不被枚举**：它**从未进过列表**——北通关机后接收器可能连 HID 枚举都退出（实测 19:02 之后扫描里再无 `VID_20BC`），此时没有任何数据源，界面上它等于"从未存在过"，「共 N 台」恒等于「N 台在线」，这个总数没有信息量。
 
+启动时由 `RecentDevices` 按时间索引找近期设备，再按设备倒查首选名称和类型。统计页只查所选范围内的名称，离线占位保留从更早的历史记录找回有效名称的行为。
+
 解法：用历史库里**最近见过**的记录补一个离线条目（`TombstoneWindow` 内有历史、当前不在位），既让总数有意义，又不凭空造设备（有真实历史为凭）。**只在启动后跑一次**——进程中设备一旦被认领就常驻 `_devices`，不需要反复补。开关关着的系统电量（`sys:`）要跳过，别把它复活成离线占位。
 
 ### 5.2 删除离线设备与两份名单（`DeviceManager.RemoveOfflineDevice`）
@@ -376,7 +379,7 @@ SafeSample（每 SampleIntervalMinutes 分钟）:
 
 - **DevicesPage**：订阅 DevicesChanged（全量重建行）/ DeviceUpdated（单行刷新），事件都在后台线程来 → `DispatcherQueue.TryEnqueue` 切 UI 线程。行模型 DeviceRowModel 一次性 x:Bind。
 - **SettingsPage**：插件开关按 `Manager.Plugins`（反射发现结果）动态生成，保存时遍历开关写回 `PluginEnabled`——新增插件无需改设置页。
-- **StatsPage**：设备下拉 + 时间范围按钮组（24h/7d/30d ToggleButton 互斥）→ 查 `History.Query(deviceId, from, to)` → 顶部 4 张指标卡（当前/最高/最低/平均，当前值优先取实时在线读数）+ BatteryChartControl 画曲线。事件处理器开头判空（XAML 解析期会触发 SelectionChanged）。**设备下拉按历史库取**：所选时间范围内有过采样的设备都在列（含已下线 / 换过 Id 的历史设备），**不跟随当前在线设备**——否则昨天用旧协议采的曲线永远选不到。
+- **StatsPage**：设备下拉 + 时间范围按钮组（24h/7d/30d ToggleButton 互斥）→ 查 `History.QueryChartPoints(deviceId, from, to, ct)` → 顶部 4 张指标卡（当前/最高/最低/平均，当前值优先取实时在线读数）+ BatteryChartControl 画曲线。事件处理器开头判空（XAML 解析期会触发 SelectionChanged）。**设备下拉按历史库取**：所选时间范围内有过采样的设备都在列（含已下线 / 换过 Id 的历史设备），**不跟随当前在线设备**——否则昨天用旧协议采的曲线永远选不到。
 - **HistoryPage**（历史管理，2026-10-06 加）：`History.GetStats()` + `GetDeviceStats()` 填概览卡与设备列表 → 勾选/单行删除 → ContentDialog 二次确认 → `DeleteDevices(ids)` → **`Compact()`（VACUUM）** → 重新 Reload。**不订阅设备事件**：后台每分钟采样会重建列表、打断用户勾选（StatsPage 踩过同款坑），数据陈旧靠手动刷新。
 - **MainWindow**：关窗被拦截 → `AppWindow.Hide()`（隐藏到托盘而不是退出）；真正退出走托盘菜单 Exit（`Environment.Exit(0)`）。
 - **WidgetWindow**：订阅同样的设备事件 → 重建芯片（颜色按电量分档/充电蓝色，充电中额外在百分比左侧显示 ⚡，与列表页同款标识）→ 按芯片数重算窗口宽度（DIP×RasterizationScale 物理像素）→ ClampToWorkArea 收边。可拖动（GetCursorPos 偏移）。
@@ -397,4 +400,4 @@ Initialize：RegisterClassW 建隐藏消息窗口（类名带 GUID）→ Shell_N
 
 ## 10. 退出流
 
-托盘 Exit → TrayService 删托盘图标（NIM_DELETE）→ Environment.Exit(0)。**不走** MainWindow.Close（那是隐藏）。插件句柄靠进程终止回收（正常路径 AppServices.Dispose 由窗口关闭触发的场景不存在，是已知取舍）。
+托盘 Exit → TrayService 删托盘图标（NIM_DELETE）→ AppServices.Dispose 释放采集、设备与历史库资源 → 日志收尾 → Environment.Exit(0)。关闭主窗口时若无法恢复托盘入口，询问是否退出，默认保留窗口。

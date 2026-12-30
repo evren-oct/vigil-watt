@@ -39,7 +39,7 @@
 | `pull-device-images.ps1` | **拉取开发用产品图**（需 rclone）：新克隆默认只有 manifest，PNG 已 gitignore；从 R2 或 123 远端 `copy` 回 `Assets/device-images`，不会删除本地文件 |
 | `verify-device-images-remote.ps1` | **远端产品图校验**：按 manifest 拼 URL，默认确定性抽样，`-All` 全量；检查 HTTP 200 与 PNG/JPEG/WebP 魔数，失败退出码 1。用于 123/R2 上传后验收 |
 | `probe-devnode-battery.py` | **PnP 设备节点电量探针**（纯 ctypes + SetupAPI）：枚举全机节点读 `DEVPKEY_Device_BatteryLevel`。经典蓝牙耳机电量就是这么找到的（EDIFIER W820NB 挂在 HFP 网关节点上）；`--all --match X` 可 dump 匹配节点的全部属性，查任何"Windows 能看到但代码读不到"的设备属性都用它 |
-| `probe-process-memory.py` | **进程内存分层采样**（纯 ctypes、只读）：按 `VirtualQueryEx` 的 `Type` 分层统计 **PRIVATE / MAPPED / IMAGE**，并附工作集、提交大小、句柄数。位置参数：`<进程名或PID> [秒数] [输出文件] [间隔秒]`。用来区分**"私有提交泄漏"（真泄漏，PRIVATE 单调涨）**与**"工作集可回收驻留"（高水位，回收后 PRIVATE 不动）**——判据见 `docs/reviews/archive/memory-growth-2026-10-12.md` §6。**注意：已提交虚拟内存总量 ≠ 任务管理器「提交大小」**，IMAGE 与文件后备 MAPPED 不计入进程提交量 |
+| `probe-process-memory.py` | 用 Windows x64 Python 只读采样。参数为 `<进程名或PID> [秒数] [输出文件] [间隔秒]`，保留私有提交、工作集、句柄和地址空间分层，追加工作集峰值、单核等效 CPU 百分比及采样经过秒数。运行中途进程退出返回 2，查询失败返回 1。对照方式见[常驻内存复测](../docs/dev/runtime-pitfalls/07-device-state.md#28-常驻内存复测)。 |
 | `check-taskbar-pill.py` | **任务栏贴片窗口探针**（纯 ctypes、只读）：打印显示器、任务栏（含 dpi/rect）与 `Shell_TrayWnd` 下的 `VigilWattTaskbarPill` 子窗口，贴片窗口 >1 时退出码 1。用来验证贴片窗口唯一性——"多一个并重叠"的判据见 `docs/dev/runtime-pitfalls.md` §16.12 |
 | `parse-minidump.py` | **minidump 内存布局解剖**（纯标准库，无需 WinDbg）：解析 stream 3/4/9/12/16/17，给出进程时长、句柄/模块/线程数、dump 实抓量、分层提交（PRIVATE/MAPPED/IMAGE）与最大区域。**核心判据：dump 文件大小 ≠ 进程占用**（本机 725 MB 的 dump 里 181 MB 是 NVIDIA 驱动 DLL）。另有 FILETIME 时区坑：必须走 UTC 再本地化 |
 | `probe-classic-kind.py` | **经典蓝牙设备类型信号探针**（纯 ctypes + SetupAPI）：枚举 `BTHENUM\*` 节点，打印服务 UUID（实例 ID 前缀）、`DEVPKEY_DeviceDisplay_Category`（如 `Input.Mouse`）与 ClassGuid。用来回答"这台经典蓝牙设备到底是耳机还是鼠标"，`--all` dump 全属性 |

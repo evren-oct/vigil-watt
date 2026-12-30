@@ -319,4 +319,56 @@ public sealed class HistoryStoreTests : IDisposable
         store.CleanupOlderThan(T0.AddDays(1));              // 全删：epoch 前进
         Assert.NotEqual(afterInsert, store.VersionOf("a"));
     }
+
+    [Fact]
+    public void RecentDevices_启动允许窗口前的真名_统计页只看窗口内()
+    {
+        using var store = NewStore();
+        var first = Dev("kb", "原始键盘名", 80, T0.AddDays(-7));
+        first.Kind = DeviceKind.Keyboard;
+        store.Insert(first);
+        store.Insert(Dev("old", "早已离线", 60, T0.AddMilliseconds(-1)));
+        store.Insert(Dev("kb", "kb", 76, T0));
+        store.Insert(Dev("mouse", "旧名", 90, T0.AddHours(1)));
+        store.Insert(Dev("mouse", "新名", 90, T0.AddHours(1)));
+        store.Insert(Dev("mouse", "Bluetooth#占位", 91, T0.AddHours(2)));
+
+        var expected = store.GetDeviceStats().Where(d => d.Last >= T0)
+            .Select(d => (d.DeviceId, d.Name, d.Kind, d.Last));
+        var recent = store.RecentDevices(T0);
+        Assert.Equal(expected, recent);
+        Assert.Equal(DeviceKind.Keyboard, recent[1].Kind);
+        Assert.Equal("原始键盘名", recent[1].Name);
+        var inRange = store.DistinctDevices(T0);
+        Assert.Equal(new[] { "新名", "kb" }, inRange.Select(d => d.Name));
+        Assert.Equal(T0.AddHours(2), inRange[0].LastSeen);
+        Assert.Empty(store.RecentDevices(T0.AddDays(1)));
+    }
+
+    [Fact]
+    public void QueryChartPoints_与全量查询同序_含两端和重复时间()
+    {
+        using var store = NewStore();
+        store.Insert(Dev("kb", "键盘", 60, T0.AddMinutes(1)));
+        store.Insert(Dev("kb", "键盘", 62, T0));
+        store.Insert(Dev("kb", "键盘", 59, T0.AddMinutes(1)));
+        store.Insert(Dev("mouse", "鼠标", 50, T0));
+        store.Insert(Dev("kb", "键盘", 58, T0.AddMinutes(2)));
+        var points = store.QueryChartPoints("kb", T0, T0.AddMinutes(1));
+        Assert.Equal(new[] { 62, 60, 59 }, points.Select(p => p.Percent));
+        Assert.Equal(store.Query("kb", T0, T0.AddMinutes(1)).Select(s => (s.Timestamp, s.Percent)), points);
+        Assert.Equal(T0.ToLocalTime().Offset, points[0].Time.Offset);
+        Assert.Empty(store.QueryChartPoints("missing", T0, T0));
+    }
+
+    [Fact]
+    public void ChartRequests_过期请求退出后同一库仍可使用()
+    {
+        using var store = NewStore();
+        var cancelled = new CancellationToken(canceled: true);
+        Assert.Throws<OperationCanceledException>(() => store.DistinctDevices(T0, cancelled));
+        Assert.Throws<OperationCanceledException>(() => store.QueryChartPoints("kb", T0, T0, cancelled));
+        store.Insert(Dev("kb", "键盘", 62, T0));
+        Assert.Single(store.QueryChartPoints("kb", T0, T0));
+    }
 }

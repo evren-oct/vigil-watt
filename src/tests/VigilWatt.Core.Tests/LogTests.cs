@@ -52,6 +52,19 @@ public sealed class LogTests : IDisposable
     private string[] ReadEventLines() =>
         ReadLogLines().Where(l => !l.Contains("时间基准")).ToArray();
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(64)]
+    [InlineData(256)]
+    [InlineData(257)]
+    [InlineData(4096)]
+    public void Hex_保留大写双位和单空格(int count)
+    {
+        var input = Enumerable.Range(0, count).Select(i => (byte)(i % 256)).ToArray();
+        Assert.Equal(string.Join(" ", input.Select(b => b.ToString("X2"))), Log.Hex(input));
+    }
+
     [Fact]
     public void 低于级别的调用不写入()
     {

@@ -196,17 +196,19 @@ public partial class App : Application
 
         Log.Info($"启动 VigilWatt，参数: {args.Arguments}");
         Log.Info("进程身份: " + ProcessIdentity.Describe());
-        Services.Manager.Start();
+
 
         Services.MainWindow = new MainWindow();
 
         Services.AttachTray(new TrayService(Services));
         Services.Tray.Initialize();
+        Services.Manager.Start();
 
-        Services.MainWindow.Activate();
-        if (Services.Settings.StartMinimized)
+        // 没有可用托盘入口时必须显示主窗口，否则用户连退出菜单也打不开。
+        if (!Services.Settings.StartMinimized || !Services.Tray.HasIcon)
         {
-            Services.MainWindow.HideToTray();
+            Services.MainWindow.EnsureContent();
+            Services.MainWindow.Activate();
         }
 
         if (Services.Settings.WidgetEnabled)

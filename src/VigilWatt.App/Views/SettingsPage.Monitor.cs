@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Utils;
+using VigilWatt.Core.Settings;
 using Windows.ApplicationModel.DataTransfer;
 
 namespace VigilWatt.App.Views;
@@ -91,14 +92,14 @@ public sealed partial class SettingsPage
         Surface.Children.Add(clear);
     }
 
-    private static string LayoutLabel(int layout) => layout switch { 1 => "双行", 2 => "紧凑", _ => "单行" };
+    private static string LayoutLabel(int layout) => layout switch { 1 => "双行", 2 => "紧凑", 3 => "混合", _ => "单行" };
 
     private void BuildPill()
     {
         var settings = Preferences;
         Switch(Pill, settings.PillRequested, v => Commit(s => s.PillEnabled = v,
             settings.SystemMonitorEnabled && settings.MonitorItems != 0 ? ApplyMonitor : ApplyPill), true);
-        var refresh = Preview(Pill);
+        var refresh = PillPreview();
         var hint = Caption("", 13);
         Surface.Children.Add(hint);
         Observe(() =>
@@ -110,8 +111,39 @@ public sealed partial class SettingsPage
         });
         Surface.Children.Add(Link(Monitor, settings.SystemMonitorEnabled ? "监控设置  ›" : "需开启系统监控才能显示系统指标  ›"));
         Surface.Children.Add(Caption("布局与颜色"));
-        Choice("外设电量布局", Math.Clamp(settings.PillLayout, 0, 2), ["单行","双行","紧凑"], i => Commit(s => s.PillLayout = i, ApplyPill));
-        Surface.Children.Add(Caption("系统指标按类型分组，每列最多两项。单项居中显示，任务栏高度不足时改为单行。", 13));
+        var style = settings.PillStyle;
+        void StyleChange(Func<PillOptions, PillOptions> change)
+        {
+            Commit(s => s.PillStyle = change(s.PillStyle).Normalize(), ApplyPill);
+        }
+        Switch("高级排版", style.Advanced, v =>
+        {
+            StyleChange(o => o with { Advanced = v });
+            if (!Notice.IsOpen) NavigateTo(Pill, SettingsScrollViewer.VerticalOffset);
+        });
+        if (!style.Advanced)
+            Choice("布局", Math.Clamp(settings.PillLayout, 0, 3), ["单行","双行","紧凑","混合"],
+                i => Commit(s => s.PillLayout = i, ApplyPill));
+        Surface.Children.Add(Caption("混合布局按类型配对系统指标。高度不足时自动退回单行，空位不足时缩短单位或折叠。", 13));
+        if (style.Advanced)
+        {
+            void Size(string label, int value, int[] choices, Action<int> save)
+            {
+                int[] list = choices.Append(value).Distinct().Order().ToArray();
+                Choice(label, Array.IndexOf(list, value), list.Select(n => n == 0 ? "隐藏" : n + " DIP").ToArray(),
+                    i => save(list[i]));
+            }
+            Choice("文字对齐", style.Alignment, ["左对齐", "居中", "右对齐"], i => StyleChange(o => o with { Alignment = i }));
+            Choice("字体", style.Font, PillOptions.Fonts, i => StyleChange(o => o with { Font = i }));
+            Switch("粗体", style.Bold, v => StyleChange(o => o with { Bold = v }));
+            Size("字号", style.Size, Enumerable.Range(10, 11).ToArray(), v => StyleChange(o => o with { Size = v }));
+            Size("图标", style.IconSize, [0, 12, 14, 16, 18, 20, 24], v => StyleChange(o => o with { IconSize = v }));
+            Size("列间距", style.Gap, [1, 3, 5, 8, 12, 16], v => StyleChange(o => o with { Gap = v }));
+            Size("最大长度", style.MaxWidth, [80, 120, 160, 240, 320, 480, 640, 960], v => StyleChange(o => o with { MaxWidth = v }));
+            Choice("网速单位", style.Unit, ["字节每秒 · B/s", "比特每秒 · b/s", "简写 · K / M / G"],
+                i => StyleChange(o => o with { Unit = i }));
+            Switch("指标简称", style.ShortLabels, v => StyleChange(o => o with { ShortLabels = v }));
+        }
         var warning = new Button { Content = "文字对比度低 · 改为自动" };
         void Contrast()
         {
@@ -126,19 +158,32 @@ public sealed partial class SettingsPage
         warning.Click += (_, _) => color.SelectedIndex = 0;
         Contrast();
         Surface.Children.Add(warning);
-        Order(["下载", "上传", "CPU", "内存", "GPU", "今日流量", "CPU 温度", "GPU 温度", "CPU 功耗", "GPU 功耗"],
+        string[] names = ["下载", "上传", "CPU", "内存", "GPU", "今日流量", "CPU 温度", "GPU 温度", "CPU 功耗", "GPU 功耗"];
+        Order(names,
             settings.OrderedMetrics().ToList(), i => (settings.MonitorItems & (1 << i)) != 0,
             (order, selected) =>
             {
                 var mask = selected.Aggregate(settings.MonitorItems & ~1023, (bits, i) => bits | (1 << i));
                 var changed = settings.SystemMonitorEnabled && settings.PillRequested && mask != settings.MonitorItems;
                 Commit(s => { s.PillOrder = order.ToArray(); s.MonitorItems = mask; }, changed ? ApplyMonitor : ApplyPill);
-            });
+            }, style.Advanced ? "启用系统指标" : "显示项目与顺序", !style.Advanced);
+        if (style.Advanced)
+        {
+            int count = TaskbarBatteryOptions.Choices.Max();
+            var labels = names.Concat(Enumerable.Range(1, count).Select(i => $"设备 {i}")).ToArray();
+            Surface.Children.Add(Caption("列与上下位置"));
+            Surface.Children.Add(Caption("拖动或用按钮调整顺序。勾选表示放在前一个可见项目下方，每列最多两项。设备编号按电量优先级分配，未启用的项目自动跳过。", 13));
+            Order(labels, style.Order(Enumerable.Range(10, count).Concat(settings.OrderedMetrics())).ToList(),
+                i => style.Lower.Contains(i), (order, selected) =>
+                    StyleChange(o => o with { Columns = order.ToArray(), Lower = selected.ToArray() }),
+                "与前项同列");
+        }
     }
 
-    private void Order(string[] labels, List<int> order, Func<int, bool> enabled, Action<List<int>, HashSet<int>> save)
+    private void Order(string[] labels, List<int> order, Func<int, bool> enabled, Action<List<int>, HashSet<int>> save,
+        string heading = "显示项目与顺序", bool movable = true)
     {
-        Surface.Children.Add(Caption("显示项目与顺序"));
+        Surface.Children.Add(Caption(heading));
         var rows = new StackPanel { Spacing = 2 };
         Surface.Children.Add(rows);
         var selected = order.Where(enabled).ToHashSet();
@@ -158,7 +203,7 @@ public sealed partial class SettingsPage
             {
                 var row = new Grid { MinHeight = 48, ColumnSpacing = 8, Padding = new Thickness(12, 0, 12, 0), AllowDrop = true };
                 row.ColumnDefinitions.Add(new ColumnDefinition());
-                var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Content = labels[key], IsChecked = selected.Contains(key), CanDrag = true };
+                var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Content = labels[key], IsChecked = selected.Contains(key), CanDrag = movable };
                 check.Click += (_, _) =>
                 {
                     if (check.IsChecked == true) selected.Add(key);
@@ -175,7 +220,7 @@ public sealed partial class SettingsPage
                 row.DragOver += (_, e) => { if (dragging.HasValue) e.AcceptedOperation = DataPackageOperation.Move; };
                 row.Drop += (_, _) => { if (dragging is int source) Move(source, order.IndexOf(key)); };
                 row.Children.Add(check);
-                foreach (int delta in new[] { -1, 1 })
+                foreach (int delta in movable ? new[] { -1, 1 } : Array.Empty<int>())
                 {
                     row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     int target = order.IndexOf(key) + delta;

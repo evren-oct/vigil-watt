@@ -16,6 +16,7 @@ public static class IslandProbe {
 }
 '@
 $mini = $env:ISLAND_CONFIGURATION -eq 'Release'
+$height = if ($mini) { 40 } else { 48 }
 $configuration = if ($mini) { 'Release' } else { 'Debug' }
 $exe = Resolve-Path "src/VigilWatt.App/bin/x64/$configuration/net8.0-windows10.0.19041.0/win-x64/VigilWatt.App.exe"
 $env:VIGILWATT_DATA_DIR = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
@@ -61,7 +62,7 @@ try {
     Start-Sleep -Seconds 2
     if ([IslandProbe]::GetForegroundWindow() -eq $handle) { throw 'Island stole foreground' }
     $bounds = Get-IslandBounds
-    if ([Math]::Abs($bounds[1] - 48) -gt 2) { throw 'Unexpected capsule height' }
+    if ([Math]::Abs($bounds[1] - $height) -gt 2) { throw 'Unexpected capsule height' }
     if ($mini) {
         Invoke-IslandButton 'IslandDevice' -ById
     } else {
@@ -79,7 +80,7 @@ try {
     Invoke-IslandButton '未来扩展'
     Invoke-IslandButton '收起'
     $bounds = Get-IslandBounds
-    if ([Math]::Abs($bounds[1] - 48) -gt 2) { throw 'Did not collapse' }
+    if ([Math]::Abs($bounds[1] - $height) -gt 2) { throw 'Did not collapse' }
     Invoke-IslandButton '展开概览'
     Invoke-IslandButton '收起'
     if ($app.HasExited) { throw 'Unexpected exit' }

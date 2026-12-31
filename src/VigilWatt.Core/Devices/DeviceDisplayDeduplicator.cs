@@ -23,6 +23,10 @@ public static class DeviceDisplayDeduplicator
     /// 对已按 (在线优先, 名字) 排序的条目做展示去重，返回的顺序与入参一致。
     /// </summary>
     public static IReadOnlyCollection<DeviceStatus> Dedupe(IEnumerable<DeviceStatus> ordered)
+        => Dedupe(ordered, null);
+
+    internal static IReadOnlyCollection<DeviceStatus> Dedupe(IEnumerable<DeviceStatus> ordered,
+        Dictionary<string, string>? folded)
     {
         var list = ordered as IReadOnlyList<DeviceStatus> ?? ordered.ToList();
         var result = new List<DeviceStatus>(list.Count);
@@ -47,7 +51,9 @@ public static class DeviceDisplayDeduplicator
                 .ThenByDescending(x => x.Device.BatteryPercent.HasValue)
                 .ThenByDescending(x => x.Device.LastUpdated)
                 .ThenByDescending(x => x.Link!.Direct).First();
-            result.Remove(ReferenceEquals(keep.Device, pair[0].Device) ? pair[1].Device : pair[0].Device);
+            var other = ReferenceEquals(keep.Device, pair[0].Device) ? pair[1].Device : pair[0].Device;
+            if (folded != null) folded[keep.Device.Id] = other.Id;
+            result.Remove(other);
         }
         return result;
     }

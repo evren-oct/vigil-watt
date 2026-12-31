@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -103,18 +104,8 @@ public sealed partial class SettingsPage
             => d.BatteryPercent is int n ? $"{n}%" : "—";
         if (section == Pill)
         {
-            var batteries = TaskbarPillWindow.SelectDevices(out var hidden).Select(Battery);
-            if (hidden.Count > 0) batteries = batteries.Append($"+{hidden.Count}");
-            var columns = batteries.Chunk(s.PillLayout == 1 ? 2 : 1)
-                .Concat(MonitorService.PillColumns().Select(column => column[0].Heading is { } title
-                    ? new[] { title, column[0].Text }
-                    : column.Select(m => m.Text).ToArray())).ToArray();
-            var items = columns.SelectMany(column => column).ToArray();
-            if (items.Length == 0) return "暂无可显示的项目";
-            if (columns.Any(column => column.Length == 2))
-                return string.Join("    ", columns.Select(column => column[0])) + "\n" +
-                    string.Join("    ", columns.Select(column => column.ElementAtOrDefault(1) ?? ""));
-            return string.Join(s.PillLayout == 2 ? " " : "   ·   ", items);
+            return string.Join("  ", TaskbarPillWindow.SelectDevices(out _).Select(Battery)
+                .Concat(MonitorService.PillColumns().SelectMany(c => c).Select(m => m.Text)).DefaultIfEmpty("暂无可显示的项目"));
         }
         var devices = App.Services.Manager.Devices.Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System);
         if (section == Widgets)
@@ -122,14 +113,63 @@ public sealed partial class SettingsPage
             var rows = devices.Where(d => d.IsOnline).Take(WidgetMaxDevicesOptions.Clamp(s.WidgetMaxDevices)).Select(d => DevicePresentation.Apply(d.Clone(), s).DisplayName + "  " + Battery(d));
             return string.Join("\n", rows.DefaultIfEmpty("暂无在线设备"));
         }
-        var device = devices.FirstOrDefault(d => d.Id == island.Preferred) ?? devices.FirstOrDefault(d => d.IsOnline) ?? devices.FirstOrDefault();
+        var online = devices.ToArray();
+        var ids = island.CapsuleIds(online, 0, out int extra);
         var parts = new List<string>();
         foreach (var key in island.Mini ? new[] { "device" } : island.Components)
         {
-            if (key == "device") parts.Add(device == null ? "暂无在线设备" : !device.IsOnline ? "离线" : Battery(device));
+            if (key == "device")
+            {
+                parts.AddRange(ids.Select(id => Battery(online.First(d => d.Id == id))).DefaultIfEmpty("暂无在线设备"));
+                if (extra > 0) parts.Add($"+{extra}");
+            }
             else if (s.SystemMonitorEnabled) parts.Add(IslandWindow.MetricText(key));
         }
         return parts.Count == 0 ? "请选择外设或开启系统监控" : string.Join("   ·   ", parts);
+    }
+
+    private Action PillPreview()
+    {
+        var fallback = Caption("", 13);
+        var scene = Scene(fallback, Pill);
+        var card = (Border)scene.Children.Last();
+        var image = new Image { Stretch = Stretch.None };
+        var scroll = new ScrollViewer { Content = image, HorizontalScrollMode = ScrollMode.Enabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Surface.Children.Add(scene);
+        return () =>
+        {
+            float scale = (float)(XamlRoot?.RasterizationScale ?? 1);
+            var devices = TaskbarPillWindow.SelectDevices(out var hidden);
+            var style = Preferences.PillStyle;
+            using var bmp = TaskbarPillWindow.RenderSnapshot(devices, hidden, null, (int)Math.Round(40 * scale),
+                scale, (int)Math.Round(style.MaxWidth * scale), 0, out int width, out var hits);
+            card.RequestedTheme = TaskbarPillWindow.IsLightTheme() ? ElementTheme.Light : ElementTheme.Dark;
+            if (width == 0)
+            {
+                fallback.Text = "当前宽度不足，请增大最大长度。";
+                card.Child = fallback;
+                return;
+            }
+            var source = new Microsoft.UI.Xaml.Media.Imaging.WriteableBitmap(width, bmp.Height);
+            var data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, width, bmp.Height),
+                System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            try
+            {
+                var buffer = new byte[width * bmp.Height * 4];
+                System.Runtime.InteropServices.Marshal.Copy(data.Scan0, buffer, 0, buffer.Length);
+                using var stream = source.PixelBuffer.AsStream();
+                stream.Write(buffer, 0, buffer.Length);
+            }
+            finally { bmp.UnlockBits(data); }
+            source.Invalidate();
+            image.Stretch = Stretch.Fill;
+            image.Width = width / scale;
+            image.Height = bmp.Height / scale;
+            image.Source = source;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(image, string.Join("，", hits.Select(h => h.Tip)));
+            card.Child = scroll;
+        };
     }
 
     private Action Preview(string section)
@@ -144,13 +184,6 @@ public sealed partial class SettingsPage
         return () =>
         {
             text.Text = PreviewText(section);
-            if (section == Pill)
-            {
-                sample.RequestedTheme = TaskbarPillWindow.IsLightTheme() ? ElementTheme.Light : ElementTheme.Dark;
-                if (Preferences.PillTextColor is 1 or 2 && !new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
-                    text.Foreground = new SolidColorBrush(Preferences.PillTextColor == 1 ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
-                else text.ClearValue(TextBlock.ForegroundProperty);
-            }
             if (section != Island) return;
             var options = Preferences.Island;
             sample.RequestedTheme = (ElementTheme)options.Theme;
@@ -302,6 +335,18 @@ public sealed partial class SettingsPage
         });
         Choice("首选设备", devices.Keys.ToList().IndexOf(old.Preferred), devices.Values.ToArray(),
             i => SaveIsland(o => o with { Preferred = devices.Keys.ElementAt(i) }));
+        void Values(string label, double value, int[] values, string suffix, Action<int> save)
+        {
+            var list = values.Append((int)value).Distinct().Order().ToArray();
+            Choice(label, Array.IndexOf(list, (int)value), list.Select(v => v + suffix).ToArray(), i => save(list[i]));
+        }
+        if (!old.Mini)
+        {
+            Choice("常驻设备", (int)old.DeviceMode, ["多设备", "首选设备", "最低电量", "定时轮换"],
+                i => SaveIsland(o => o with { DeviceMode = (IslandDeviceMode)i }));
+            Values("多设备上限", old.DeviceLimit, [1, 2, 3], " 台", v => SaveIsland(o => o with { DeviceLimit = v }));
+            Values("轮换间隔", old.RotateSeconds, [5, 10, 15, 30, 60], " 秒", v => SaveIsland(o => o with { RotateSeconds = v }));
+        }
         Surface.Children.Add(Caption("位置与行为"));
         Choice("定位模式", old.PositionMode == IslandPositionMode.Fixed ? 1 : 0,
             ["自由悬浮", "固定位置"], i =>
@@ -332,6 +377,20 @@ public sealed partial class SettingsPage
         Switch("位置锁定", old.LockPosition, v => SaveIsland(o => o with { LockPosition = v }));
         Switch("位置记忆", old.RememberPosition, v => SaveIsland(o => o with { RememberPosition = v }));
         Switch("边缘吸附", old.SnapEdges, v => SaveIsland(o => o with { SnapEdges = v }));
+        Switch("允许跨屏拖动", old.CrossMonitor, v => SaveIsland(o => o with { CrossMonitor = v }));
+        Values("吸附距离", old.SnapDistance, [0, 8, 16, 24, 32, 64], " DIP", v => SaveIsland(o => o with { SnapDistance = v }));
+        Values("边缘间距", old.EdgeGap, [0, 4, 8, 12, 16, 24, 32], " DIP", v => SaveIsland(o => o with { EdgeGap = v }));
+        Choice("展开方向", (int)old.ExpandDirection, ["自动", "向下", "向上", "向右", "向左"],
+            i => SaveIsland(o => o with { ExpandDirection = (IslandExpandDirection)i }));
+        Surface.Children.Add(Caption("贴边隐藏"));
+        Switch("吸附后自动隐藏", old.AutoHide, v => SaveIsland(o => o with { AutoHide = v }));
+        Choice("隐藏样式", (int)old.HideStyle, ["K2 把手", "极细窄条", "完全隐藏"],
+            i => SaveIsland(o => o with { HideStyle = (IslandHideStyle)i }));
+        Surface.Children.Add(Caption("自由悬浮并吸附后生效。完全隐藏时在原位置触边唤醒，也可从托盘打开。", 13));
+        Values("触边唤醒", old.WakeMs, [50, 150, 250, 500], " ms", v => SaveIsland(o => o with { WakeMs = v }));
+        Values("悬停展开延迟", old.HoverMs, [150, 330, 500, 800], " ms", v => SaveIsland(o => o with { HoverMs = v }));
+        Values("离开收起", old.CollapseMs, [200, 400, 800, 1200], " ms", v => SaveIsland(o => o with { CollapseMs = v }));
+        Values("收起后隐藏", old.HideMs, [500, 1000, 2000, 5000], " ms", v => SaveIsland(o => o with { HideMs = v }));
         Surface.Children.Add(ActionButton("恢复默认位置", () =>
         {
             _pending = null;

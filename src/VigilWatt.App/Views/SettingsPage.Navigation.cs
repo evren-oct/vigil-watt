@@ -248,7 +248,7 @@ public sealed partial class SettingsPage
         Group("桌面显示");
         if (query.Length == 0) Surface.Children.Add(cards);
         Entry(Island, State(s.Island.Enabled) + (s.Island.Mini ? " · 极简" : " · 常规"), "缩放 不透明度 主题 组件 首选设备 减少动画 悬停展开 显示器 全屏", "\uE7F4", true);
-        Entry(Pill, State(s.PillRequested) + " · " + LayoutLabel(s.PillLayout), "外设电量 颜色 双行 锁定位置 显示器 排序 网速 下载 上传 CPU GPU 温度 内存 功耗 今日流量 重置 " + string.Join(" ", CollectTaskbarDeviceNames()), "\uE7F8", true);
+        Entry(Pill, State(s.PillRequested) + " · " + (s.PillStyle.Advanced ? "高级" : LayoutLabel(s.PillLayout)), "外设电量 颜色 字体 字号 间距 高级排版 混合 双行 锁定位置 显示器 排序 网速 下载 上传 CPU GPU 温度 内存 功耗 今日流量 重置 " + string.Join(" ", CollectTaskbarDevices().Select(o => o.Label)), "\uE7F8", true);
         Entry(Widgets, State(s.WidgetEnabled) + " · " + SelectedLabel(WidgetModeCombo, "普通"), "最多显示设备 窗口层级 置顶", "\uE80F", true);
         Group("监控与提醒");
         Entry(Monitor, $"{State(s.SystemMonitorEnabled)} · 采集、网卡、显卡与传感器", "网络 流量记录 NVIDIA CPU GPU 温度 功耗 清空", "\uE9D9");

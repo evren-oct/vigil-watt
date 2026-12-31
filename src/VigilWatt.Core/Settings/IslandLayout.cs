@@ -260,15 +260,17 @@ public static class IslandLayout
         (options.EdgeDocked ?? (options.Anchor != IslandSnapAnchor.Top || options.PositionX != 0));
 
     public static IslandRect DockRect(IslandRect work, IslandRect visible, IslandSnapAnchor anchor,
-        double dpi, bool hidden)
+        double dpi, bool hidden, IslandHideStyle? style = null)
     {
         if (anchor == IslandSnapAnchor.None) return visible;
         bool top = (anchor & IslandSnapAnchor.Top) != 0;
         bool bottom = (anchor & IslandSnapAnchor.Bottom) != 0;
         bool left = (anchor & IslandSnapAnchor.Left) != 0;
         bool right = (anchor & IslandSnapAnchor.Right) != 0;
-        int thickness = Math.Max(1, Round(6 * Dpi(dpi)));
-        int length = Math.Max(1, Round(64 * Dpi(dpi)));
+        int dip = style switch { IslandHideStyle.Brand => 20, IslandHideStyle.Strip => 4,
+            IslandHideStyle.Invisible => 2, _ => 6 };
+        int thickness = Math.Max(1, Round(dip * Dpi(dpi)));
+        int length = Math.Max(1, Round((style == IslandHideStyle.Brand ? 56 : 64) * Dpi(dpi)));
         int w = hidden ? Math.Min(visible.Width, top || bottom ? length : thickness) : visible.Width;
         int h = hidden ? Math.Min(visible.Height, top || bottom ? thickness : length) : visible.Height;
         int x = left ? work.X : right ? work.Right - w : visible.X + (visible.Width - w) / 2;
@@ -276,9 +278,15 @@ public static class IslandLayout
         return ClampToWork(new IslandRect(x, y, w, h), work);
     }
 
-    public static int PointerDelay(bool entered, bool hover, bool capsule, bool pinned, bool keyboard,
-        bool docked = false) =>
-        entered ? hover && capsule ? 330 : 0 : !pinned && !keyboard && (!capsule || docked) ? 400 : 0;
+    public static int PointerDelay(bool entered, bool capsule, bool pinned, bool keyboard,
+        IslandOptions options, bool docked = false, bool hidden = false)
+    {
+        if (pinned || keyboard) return 0;
+        if (hidden) return entered ? options.WakeMs : 0;
+        if (entered) return options.Hover && capsule ? options.HoverMs : 0;
+        if (!capsule) return options.CollapseMs;
+        return docked && options.AutoHide ? options.HideMs : 0;
+    }
 
     private enum Axis
     {

@@ -40,9 +40,9 @@
 | **CR-199** | P1 | 全厂商协议专项待 Windows x64 构建、离线专项与全量、跨代发布及性能回放验收。静态目录计数不代表实机通过。 | `BatteryPluginBase.cs`、`DeviceManager.cs`、`HauteProtocolTests.cs` | `doing` |
 | **CR-202** | P1 | 机械师和游狼需 Windows 实机验证，御斧 R87 需同固件请求与接收器身份。机械革命、Zifriend 尚缺可定位到具体外设接口及状态应答的资料。 | [支持矩阵](../hardware/support-matrix.md)、[社区需求](https://github.com/evren-oct/vigil-watt/issues/131) | `open` |
 | **CR-205** | P1 | 托盘冷启动、统计取消、清图竞态、切页重入和退出中的轮询待 Windows 复测，含托盘失败及设备句柄释放。 | [复测清单](../dev/runtime-pitfalls/07-device-state.md#28-常驻内存复测)、`DeviceManager.cs:Dispose` | `doing` |
-| **CR-39** | P1 | 贴片默认贴在托盘左边，左键被拖动吃掉，可能盖住任务栏按钮。**2026-11-27 已避让第三方任务栏窗口（TrafficMonitor 等），任务按钮区（`MSTaskSwWClass`）仍未避让** | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `open` |
-| **CR-41** | P1 | 竖向任务栏、多屏、自动隐藏没有真机看过 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place` | `open` |
-| **CR-42** | P2 | 贴片颜色跟应用主题，不跟任务栏实际明暗 | `TaskbarPillRenderer.cs:SkinFor` | `open` |
+| **CR-39** | P1 | 已按托盘、可枚举的按钮和第三方窗口计算连续空位，待核对不同 Explorer 版本的无障碍边界与恢复。 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place`（§16.13） | `doing` |
+| **CR-41** | P1 | 竖向逐格排版、跨屏 DPI 与自动隐藏恢复待真机验证。 | `TaskbarPillWindow.cs:TryGetTaskbar`、`TaskbarLayout.cs:Place` | `doing` |
+| **CR-42** | P2 | 文字跟随任务栏或高对比度，待核对网格拟合、状态图标与透明边缘。 | `TaskbarPillRenderer.cs:SkinFor` | `doing` |
 | **CR-48** | P2 | 贴片拖动手感没真机试过。留白靠 alpha=1 的命中层 | `TaskbarPillWindow.cs:OnLButtonDown` | `open` |
 | **CR-50** | P2 | 日志跨午夜换文件没有单测。要测得注入时钟 | `Utils/Log.cs:EnsureWriter` | `open` |
 | **CR-52** | P2 | `ShutdownLogging` 的注释仍说没人调用 `Dispose`，实际退出路径会调 | `App.xaml.cs:ShutdownLogging` | `open` |

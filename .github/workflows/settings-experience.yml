@@ -1,7 +1,7 @@
 name: Settings experience
 on:
   push:
-    branches: [feat/settings-experience]
+    branches: [feat/settings-experience, feat/device-naming]
 permissions:
   contents: read
 env:
@@ -35,6 +35,15 @@ jobs:
         run: dotnet test src/tests/VigilWatt.Core.Tests/VigilWatt.Core.Tests.csproj -c Debug -p:Platform=x64 --no-build
       - if: ${{ !cancelled() }}
         run: dotnet build VigilWatt.sln -c Release -p:Platform=x64
+      - name: Verify mini island in Release
+        if: always() && !cancelled()
+        env:
+          ISLAND_CONFIGURATION: Release
+        timeout-minutes: 3
+        shell: powershell
+        run: |
+          $script = Get-Content scripts/check-island-window.ps1 -Encoding UTF8 -Raw
+          & ([scriptblock]::Create($script))
       - run: python scripts/check-test-architecture.py
       - run: python scripts/check-doc-links.py
       - run: python scripts/check-doc-health.py

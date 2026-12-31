@@ -107,6 +107,8 @@ internal sealed class RazerCatalog
         return new RazerCatalog(bundle, profiles);
     }
 
+    internal bool HasModel(string model) => _bundle.Devices.Values.Any(d => d.Model == model);
+
     public RazerBinding? Resolve(HidDeviceInfo info)
     {
         var key = (info.VendorId, info.ProductId);

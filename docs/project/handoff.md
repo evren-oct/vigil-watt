@@ -5,7 +5,7 @@
 > **维护约定**：收工后本轮原因追加进 `changelog.md`；本文件只改 §1 状态与 §4 未完成待办。已完成的待办删掉，不划掉留着。全文超过 120 行先删历史再写（`AGENTS.md` §3）。
 
 ## 1. 当前状态
-[设置体验设计 v1 与 S0–S7 交接](../design/settings/VigilWatt-Settings-Handoff.md)已归档，待独立开发。
+[设置体验设计 v1 与 S0–S7 交接](../design/settings/VigilWatt-Settings-Handoff.md)已接入。桌面显示与命名整合待 Windows 实机验收。
 向导见[桌面灵动岛开发检查点](island-progress.md)。
 
 [现有厂商专项进度与证据](../reviews/vendor-protocol-expansion.md)（开发分支，待 Windows 验收）。
@@ -41,6 +41,8 @@
 逐台的验证状态、默认开关与文档入口见 [support-matrix.md](../hardware/support-matrix.md)。本机已验证的只有 §1 第 2 条列出的那些；其余条目不要把「代码已接入」当成「已验证」。
 
 ## 4. 待办
+
+- 对照[桌面验收矩阵](island-progress.md)复测贴边、跨屏、旧设备选择、任务栏文字与性能。
 
 审查未修项以 `docs/reviews/BACKLOG.md` 为准。PR #44 待验证项见 CR-84，HERO 非阻塞传输层测试见 CR-97；充电测试已取消，不等待插拔充电操作。其它人工待办如下。
 

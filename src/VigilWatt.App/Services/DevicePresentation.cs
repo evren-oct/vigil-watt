@@ -11,7 +11,28 @@ namespace VigilWatt.App.Services;
 public static class DevicePresentation
 {
     public static DeviceStatus Apply(DeviceStatus source, AppSettings settings)
-        => DeviceCustomizationResolver.Apply(source, settings.DeviceCustomizations);
+    {
+        var copy = source.Clone();
+        copy.Name = Name(source, settings);
+        return copy;
+    }
+
+    public static string Name(DeviceStatus source, AppSettings settings)
+    {
+        settings.DeviceCustomizations.TryGetValue(source.Id, out var custom);
+        var alias = custom?.Name;
+        if (!string.IsNullOrWhiteSpace(alias)) return alias;
+        if (source.Source is DeviceSource.System or DeviceSource.Ble) return source.DisplayName;
+        var plugin = App.Services.Manager.DisplayPlugin(source.Id);
+        if (source.Source == DeviceSource.BluetoothClassic && plugin?.Name != "DualSense")
+            return source.DisplayName;
+        var raw = source.DisplayName == source.Id ? "" : source.DisplayName;
+        return DeviceNameFormatter.Format(raw, plugin?.Name ?? "", plugin?.DisplayName ?? "",
+            plugin?.DisplayNameEn ?? "", confirmedModel:
+                plugin?.Name == "DualSense" || (plugin?.Name == "Logitech" &&
+                source.Protocol.StartsWith("Logitech HID++", StringComparison.Ordinal) &&
+                !raw.StartsWith("罗技设备 ", StringComparison.Ordinal) && !raw.Contains("Receiver", StringComparison.OrdinalIgnoreCase))).FullName;
+    }
 
     public static ResolvedDeviceIcon ResolveIcon(DeviceStatus source, AppSettings settings) =>
         DeviceIconResolver.Resolve(
@@ -24,5 +45,7 @@ public static class DevicePresentation
         ResolveIcon(source, settings).BuiltInKey;
 
     public static string DisplayName(string id, string fallback, AppSettings settings) =>
-        DeviceCustomizationResolver.DisplayName(id, fallback, settings.DeviceCustomizations);
+        App.Services.Manager.Find(id) is { } current && current.DisplayName == fallback
+            ? Name(current, settings)
+            : DeviceCustomizationResolver.DisplayName(id, fallback, settings.DeviceCustomizations);
 }

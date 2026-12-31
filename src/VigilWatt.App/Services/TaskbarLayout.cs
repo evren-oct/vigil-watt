@@ -46,10 +46,30 @@ public static class TaskbarLayout
     }
 
     internal static Metric[][] GroupMetrics(IEnumerable<Metric> metrics, bool pair) =>
-        metrics.GroupBy(item => item.Group).SelectMany(group => group.Chunk(pair ? 2 : 1)).ToArray();
+        pair ? metrics.GroupBy(item => item.Group).SelectMany(group => group.Chunk(2)).ToArray()
+             : metrics.Select(item => new[] { item }).ToArray();
 
     internal static int ColumnWidth(float widest, float gap, bool first) =>
         (int)Math.Ceiling(widest + (first ? 0 : gap));
+
+    // 扣除占用区两侧的安全间隔。只使用连续区间，重叠窗口不会重复扣减。
+    public static int FreeLength(PixelRect bar, IEnumerable<PixelRect> occupied, int gap)
+    {
+        bool horizontal = IsHorizontal(bar);
+        int start = (horizontal ? bar.Left : bar.Top) + EdgeInsetPx;
+        int end = (horizontal ? bar.Right : bar.Bottom) - EdgeInsetPx;
+        int cursor = start, longest = 0;
+        foreach (var r in occupied.Where(r => r.Width > 0 && r.Height > 0 &&
+            r.Left < bar.Right && r.Right > bar.Left && r.Top < bar.Bottom && r.Bottom > bar.Top)
+            .OrderBy(r => horizontal ? r.Left : r.Top))
+        {
+            int left = (horizontal ? r.Left : r.Top) - gap;
+            int right = (horizontal ? r.Right : r.Bottom) + gap;
+            longest = Math.Max(longest, Math.Min(end, left) - cursor);
+            cursor = Math.Max(cursor, right);
+        }
+        return Math.Max(longest, end - cursor);
+    }
 
     /// <summary>贴片与任务栏两端的最小间距（物理像素）。</summary>
     public const int EdgeInsetPx = 4;

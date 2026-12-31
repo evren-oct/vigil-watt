@@ -125,12 +125,21 @@ public sealed class DeviceManager : IDisposable
     /// 之后按显示名做**展示去重**（<see cref="DeviceDisplayDeduplicator"/>）：
     /// 同一只设备的多个条目（换接法/换 USB 口 → Id 变）只显示一条。
     /// </summary>
-    public IReadOnlyCollection<DeviceStatus> Devices => DeviceDisplayDeduplicator.Dedupe(
+    public IReadOnlyCollection<DeviceStatus> Devices => VisibleDevices(null);
+
+    public IReadOnlyCollection<DeviceStatus> TaskbarDevices(out Dictionary<string, string> folded)
+    {
+        folded = new(StringComparer.Ordinal);
+        return VisibleDevices(folded);
+    }
+
+    private IReadOnlyCollection<DeviceStatus> VisibleDevices(Dictionary<string, string>? folded) =>
+        DeviceDisplayDeduplicator.Dedupe(
         _devices.Values
             .Where(d => !IsIgnored(d.Id))
             .OrderByDescending(d => d.IsOnline)
             .ThenBy(d => d.DisplayName)
-            .ToList());
+            .ToList(), folded);
 
     /// <summary>忽略只影响显示与历史写入，不影响入库：条目留在 <c>_devices</c> 里，恢复后立刻可见。</summary>
     private bool IsIgnored(string id) => _settings.IgnoredDevices.ContainsKey(id);
@@ -576,6 +585,12 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>设备 Id 的归属前缀（<c>{插件名小写}:</c>），用来判断条目属于哪个插件，省一套归属账本。</summary>
+    public IBatteryPlugin? DisplayPlugin(string id)
+    {
+        var owner = OwnerOf(id);
+        return _plugins.FirstOrDefault(p => string.Equals(p.Name, owner, StringComparison.OrdinalIgnoreCase));
+    }
+
     private string OwnerOf(string deviceId)
     {
         int i = deviceId.IndexOf(':');

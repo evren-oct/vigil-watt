@@ -134,26 +134,41 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    /// <summary>
-    /// 当前可选的设备展示名。名字按 OrdinalIgnoreCase 去重——同一只设备无线/有线两个 Id 会
-    /// 在展示层合成一行（见 DeviceManager.DedupeForDisplay），这里再按名字去一次重。
-    /// 口径必须与贴片一致：贴片用 DevicePresentation.Apply 之后的展示名（用户可自定义），否则勾了也匹配不上。
-    /// </summary>
-    private static List<string> CollectTaskbarDeviceNames() =>
-        App.Services.Manager.Devices
-            .Select(d => DevicePresentation.Apply(d, App.Services.Settings).DisplayName)
-            .Where(n => !string.IsNullOrWhiteSpace(n))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+    private sealed record DeviceOption(string? Id, string Label, string Legacy, bool Checked);
+
+    private static List<DeviceOption> CollectTaskbarDevices()
+    {
+        var settings = App.Services.Settings;
+        var selection = TaskbarSelection.Read(settings);
+        var options = App.Services.Manager.TaskbarDevices(out var folded)
+            .Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System)
+            .Select(d =>
+            {
+                var legacy = DeviceCustomizationResolver.DisplayName(d.Id, d.DisplayName, settings.DeviceCustomizations);
+                var id = folded.TryGetValue(d.Id, out var other) && selection.DeviceIds.Contains(other)
+                    && !selection.DeviceIds.Contains(d.Id) ? other : d.Id;
+                return new DeviceOption(id, DevicePresentation.Name(d, settings), legacy, selection.Selected(id, legacy));
+            }).OrderBy(o => o.Label, StringComparer.OrdinalIgnoreCase).ThenBy(o => o.Id, StringComparer.Ordinal)
+            .GroupBy(o => o.Label, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(g => g.Select((o, i) => g.Count() == 1 ? o : o with { Label = $"{o.Label} · {i + 1}" }))
             .ToList();
+
+        foreach (var id in selection.DeviceIds)
+            if (!options.Any(o => o.Id == id))
+                options.Add(new DeviceOption(id, $"离线设备 · {options.Count + 1}", "", true));
+        foreach (var name in selection.PendingLegacyNames)
+            if (!options.Any(o => o.Checked && string.Equals(o.Legacy, name, StringComparison.OrdinalIgnoreCase)))
+                options.Add(new DeviceOption(null, $"{name} · 待识别", name, true));
+        return options;
+    }
 
     /// <summary>把"一个都不勾 = 显示全部"这条负向规则写成当前状态，省得用户去反推。</summary>
     private void UpdateTaskbarDeviceSummary()
     {
-        var names = CollectTaskbarDeviceNames();
+        var names = CollectTaskbarDevices();
         TaskbarDeviceMoreButton.IsEnabled = names.Count > 0;
         // 设备胶囊在弹窗里，搜索索引抓不到；把设备名挂到行上，搜设备名仍能定位到这一行
-        AutomationProperties.SetName(TaskbarDeviceRowRoot, string.Join(" ", names));
+        AutomationProperties.SetName(TaskbarDeviceRowRoot, string.Join(" ", names.Select(o => o.Label)));
 
         if (names.Count == 0)
         {
@@ -162,7 +177,7 @@ public sealed partial class SettingsPage : Page
         }
 
         // 配置里记的名字可能指向已经拔掉的设备：只报台数，不逐个列名字，免得摘要里一堆查无此机
-        int selected = App.Services.Settings.TaskbarBatterySelectedDevices?.Count ?? 0;
+        int selected = names.Count(o => o.Checked);
         TaskbarDeviceSummaryText.Text = selected == 0
             ? $"{names.Count} 台全部显示"
             : $"已选 {selected} 台 · 其余不进贴片";
@@ -192,12 +207,8 @@ public sealed partial class SettingsPage : Page
 
     private async Task ShowTaskbarDeviceDialogAsync()
     {
-        var names = CollectTaskbarDeviceNames();
+        var names = CollectTaskbarDevices();
         if (names.Count == 0) return;
-
-        var selected = new HashSet<string>(
-            App.Services.Settings.TaskbarBatterySelectedDevices ?? new List<string>(),
-            StringComparer.OrdinalIgnoreCase);
 
         var chips = new List<ToggleButton>();
         var panel = new WrapPanel { HorizontalSpacing = 6, VerticalSpacing = 6 };
@@ -205,10 +216,9 @@ public sealed partial class SettingsPage : Page
         {
             var chip = new ToggleButton
             {
-                // 名字放 Tag：Content 换成 TextBlock 后没法再从 Content 取回原字符串（保存要用）
                 Tag = name,
-                Content = new TextBlock { Text = name, FontSize = 12 },
-                IsChecked = selected.Contains(name),
+                Content = new TextBlock { Text = name.Label, FontSize = 12 },
+                IsChecked = name.Checked,
                 MinWidth = 0,
                 Padding = new Thickness(12, 5, 12, 5),
                 CornerRadius = new CornerRadius(14),
@@ -268,15 +278,21 @@ public sealed partial class SettingsPage : Page
 
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
-        var selection = chips
-            .Where(c => c.IsChecked == true)
-            .Select(c => (string)c.Tag)
-            .ToList();
-        if (!Commit(s => s.TaskbarBatterySelectedDevices = selection)) return;
+        var chosen = chips.Where(c => c.IsChecked == true).Select(c => (DeviceOption)c.Tag).ToArray();
+        var settings = App.Services.Settings;
+        var pending = chosen.Where(o => o.Id == null).Select(o => o.Legacy).ToArray();
+        var exclusions = pending.Length == 0 ? Array.Empty<string>() : TaskbarSelection.Read(settings).LegacyExcludedIds;
+        var selection = new TaskbarSelection(chosen.Where(o => o.Id != null).Select(o => o.Id!).ToArray(),
+            pending, exclusions);
+        var legacy = chosen.Select(o => o.Legacy).Where(n => n.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (!Commit(s =>
+        {
+            s.TaskbarBatterySelectionV2 = selection;
+            s.TaskbarBatterySelectedDevices = legacy;
+        }, ApplyPill)) return;
 
-        App.Services.TaskbarBattery?.RefreshFromSettings();
         UpdateTaskbarDeviceSummary();
-        _preview?.Invoke();
     }
 
     private void Backdrop_Changed(object sender, SelectionChangedEventArgs e)

@@ -11,6 +11,28 @@ namespace VigilWatt.Core.Tests;
 public class TaskbarLayoutTests
 {
     [Fact]
+    public void FreeLengthRejectsDisjointAndOverlappingSpace()
+    {
+        var bar = new PixelRect(-500, 0, 500, 40);
+        PixelRect[] blocked = [new(-400, 0, 120, 40), new(-310, 0, 50, 40), new(-100, 0, 100, 40)];
+        Assert.Equal(148, TaskbarLayout.FreeLength(bar, blocked, 6));
+        Assert.Equal(0, TaskbarLayout.FreeLength(bar, [bar], 6));
+        Assert.Equal(492, TaskbarLayout.FreeLength(bar, [new(0, 0, 50, 40)], 6));
+        Assert.Equal(148, TaskbarLayout.FreeLength(new(0, -500, 40, 500),
+            blocked.Select(r => new PixelRect(r.Top, r.Left, r.Height, r.Width)), 6));
+    }
+
+    [Fact]
+    public void AdvancedOrderIgnoresInactiveSlotsWithoutDeletingThem()
+    {
+        var options = new VigilWatt.Core.Settings.PillOptions { Columns = [4, 11, 1, 4, -1], Size = 55, Gap = -10 }.Normalize();
+        Assert.Equal(new[] { 4, 1, 10 }, options.Order([10, 1, 4]));
+        Assert.Equal(new[] { 4, 11, 1 }, options.Columns);
+        Assert.Equal(20, options.Size);
+        Assert.Equal(1, options.Gap);
+    }
+
+    [Fact]
     public void Metrics_PairByTypeInFirstSeenOrder()
     {
         TaskbarLayout.Metric[] input = [
@@ -18,9 +40,11 @@ public class TaskbarLayoutTests
             new(8, "ram"), new(16, "gpu"), new(128, "gpu temp"), new(32, "today"),
             new(512, "gpu watts"), new(256, "cpu watts")];
         var columns = TaskbarLayout.GroupMetrics(input, true);
-        Assert.Equal(new[] { "2,1", "4,16", "8", "64,128", "32", "512,256" },
+        Assert.Equal(new[] { "2,1", "4,16", "64,128", "8", "32", "512,256" },
             columns.Select(c => string.Join(",", c.Select(m => m.Flag))).ToArray());
-        Assert.All(TaskbarLayout.GroupMetrics(input, false), c => Assert.Single(c));
+        var singles = TaskbarLayout.GroupMetrics(input, false);
+        Assert.All(singles, c => Assert.Single(c));
+        Assert.Equal(input, singles.SelectMany(c => c).ToArray());
     }
 
     [Theory]

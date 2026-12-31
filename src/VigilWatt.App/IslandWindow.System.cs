@@ -18,7 +18,7 @@ public sealed partial class IslandWindow
 
     private void WatchSystem()
     {
-        int demand = _overlay != Overlay.None ? 0 : _mode switch
+        int demand = _edgeHidden || _overlay != Overlay.None ? 0 : _mode switch
         {
             Mode.Capsule => IslandDemand.Capsule(Options),
             Mode.QuickSystem => 31,
@@ -66,6 +66,7 @@ public sealed partial class IslandWindow
         var label = Label("");
         var button = ActionButton("快捷系统状态", () => Open(Mode.QuickSystem), label);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "IslandMetric-" + key);
+        HoverTarget(button, Mode.QuickSystem);
         strip.Children.Add(button);
         _systemRefresh.Add(() =>
         {

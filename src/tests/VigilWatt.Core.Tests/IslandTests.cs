@@ -14,6 +14,40 @@ namespace VigilWatt.Core.Tests;
 /// </summary>
 public sealed class IslandTests
 {
+    [Fact]
+    public void CapsuleKeepsIdentityWhileReadingsChange()
+    {
+        DeviceStatus Make(string id, int? battery) => new()
+            { Id = id, Name = "同名", Source = DeviceSource.Hid24G, BatteryPercent = battery };
+        var list = new[] { Make("d", 0), Make("a", null), Make("b", 30), Make("c", 25) };
+        var options = new IslandOptions { Preferred = "c" };
+        Assert.Equal(new[] { "c", "a", "b" }, options.CapsuleIds(list, 0, out int extra));
+        Assert.Equal(1, extra);
+        Assert.Equal("d", Assert.Single((options with { DeviceMode = IslandDeviceMode.Lowest }).CapsuleIds(list, 0, out _)));
+        Assert.Equal("a", Assert.Single((options with { DeviceMode = IslandDeviceMode.Rotate }).CapsuleIds(list, 5, out _)));
+        list[3].IsOnline = false;
+        Assert.Equal("a", Assert.Single((options with { Mini = true }).CapsuleIds(list, 0, out _)));
+        Assert.Equal(new[] { "a", "b", "d" }, options.CapsuleIds(list.Reverse(), 0, out extra));
+        Assert.Equal(0, extra);
+    }
+
+    [Theory]
+    [InlineData(IslandHideStyle.Brand, 30)]
+    [InlineData(IslandHideStyle.Strip, 6)]
+    [InlineData(IslandHideStyle.Invisible, 3)]
+    public void EdgeHandlesRespectDpiAndNegativeOrigin(IslandHideStyle style, int thickness)
+    {
+        var work = new IslandRect(-1920, -300, 1920, 1080);
+        var rect = new IslandRect(-1800, 100, 260, 72);
+        var left = IslandLayout.DockRect(work, rect, IslandSnapAnchor.Left, 1.5, true, style);
+        Assert.Equal(work.X, left.X);
+        Assert.Equal(thickness, left.Width);
+        var corner = IslandLayout.DockRect(work, rect, IslandSnapAnchor.BottomRight, 1.5, true, style);
+        Assert.Equal(work.Right, corner.Right);
+        Assert.Equal(work.Bottom, corner.Bottom);
+        Assert.Equal(thickness, corner.Height);
+    }
+
     private static DeviceStatus Signal() => new()
     {
         Name = "同名", Id = "a", Source = DeviceSource.Hid24G, BatteryPercent = 10,
@@ -181,10 +215,14 @@ public sealed class IslandTests
     public void TopCenterAnchorStaysCenteredWhenWorkAreaChanges()
     {
         var options = new IslandOptions { Anchor = IslandSnapAnchor.Top, PositionX = 0, PositionY = 8 };
-        var wide = IslandLayout.Place(new IslandRect(0, 0, 2560, 1400), 320, 96, 1, options);
-        var narrow = IslandLayout.Place(new IslandRect(0, 0, 1920, 1080), 320, 96, 1, options);
-        Assert.Equal(wide.X + wide.Width / 2, narrow.X + narrow.Width / 2);
-        Assert.Equal(8, narrow.Y);
+        // 居中相对于各自的工作区，换屏后屏幕绝对坐标应当改变。
+        foreach (var work in new[] { new IslandRect(0, 0, 2560, 1400),
+            new IslandRect(0, 0, 1920, 1080), new IslandRect(-1920, -80, 1920, 1080) })
+        {
+            var rect = IslandLayout.Place(work, 320, 96, 1, options);
+            Assert.Equal(work.X + work.Width / 2, rect.X + rect.Width / 2);
+            Assert.Equal(work.Y + 8, rect.Y);
+        }
     }
 
     [Fact]
@@ -358,14 +396,17 @@ public sealed class IslandTests
     [Fact]
     public void HoverExitHonorsPinAndKeyboard()
     {
-        Assert.Equal(330, IslandLayout.PointerDelay(true, true, true, false, false));
-        Assert.Equal(0, IslandLayout.PointerDelay(true, false, true, false, false));
-        Assert.Equal(400, IslandLayout.PointerDelay(false, true, false, false, false));
-        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, true, false));
-        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, false, true));
-        Assert.Equal(400, IslandLayout.PointerDelay(false, true, true, false, false, true));
-        Assert.Equal(0, IslandLayout.PointerDelay(false, true, true, true, false, true));
-        Assert.Equal(0, IslandLayout.PointerDelay(false, true, true, false, true, true));
+        var options = new IslandOptions();
+        Assert.Equal(330, IslandLayout.PointerDelay(true, true, false, false, options));
+        Assert.Equal(400, IslandLayout.PointerDelay(false, false, false, false, options, true));
+        Assert.Equal(1000, IslandLayout.PointerDelay(false, true, false, false, options, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, false, options with { AutoHide = false }, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, true, false, options, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, false, false, true, options, true));
+        var manual = options with { Hover = false, WakeMs = 250 };
+        Assert.Equal(250, IslandLayout.PointerDelay(true, true, false, false, manual, true, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(true, true, false, false, manual, true));
+        Assert.Equal(0, IslandLayout.PointerDelay(false, true, false, false, manual, true, true));
     }
 
     [Fact]

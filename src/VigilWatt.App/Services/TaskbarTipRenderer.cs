@@ -50,6 +50,7 @@ public static class TaskbarTipRenderer
             Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
         using var measureBmp = new Gdi.Bitmap(1, 1, GdiImaging.PixelFormat.Format32bppPArgb);
         using var measureG = Gdi.Graphics.FromImage(measureBmp);
+        measureG.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         var textSize = measureG.MeasureString(text, font, maxTextW);
 
         bubbleW = Math.Max(1, (int)Math.Ceiling(textSize.Width) + padH * 2);

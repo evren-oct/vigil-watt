@@ -131,34 +131,50 @@ public sealed partial class IslandWindow
 
     private void Capsule()
     {
-        Body.Margin = new Thickness(8, 4, 8, 4);
+        _visibleIds = Options.CapsuleIds(_devices, _rotationIndex, out _extra);
+        Body.Margin = Options.Mini ? new Thickness(4, 0, 4, 0) : new Thickness(8, 4, 8, 4);
         var strip = Row(ActionButton("展开概览", () => Open(Mode.Panel), Logo()));
         strip.Spacing = 4;
         foreach (var key in Options.Mini ? new[] { "device" } : Options.Components)
         {
             if (key != "device") { MetricChip(strip, key); continue; }
-            var number = Label("", 15, true);
-            var icon = new ContentControl { MinWidth = 0, Padding = new Thickness(0) };
-            var button = ActionButton("快捷设备", () => { _selected = Preferred(); Open(Mode.QuickDevice); },
-                Options.Mini ? number : Row(icon, number));
-            AutomationProperties.SetAutomationId(button, "IslandDevice");
-            string? previous = null;
-            Bind(() =>
+            foreach (string? id in _visibleIds.DefaultIfEmpty())
             {
-                var d = Preferred();
-                var value = Percent(d) + (d is { IsOnline: true, Charging: ChargingState.Charging } ? " ⚡" : "");
-                var stamp = $"{d?.Id}/{value}/{d?.Charging}/{d?.DisplayName}/{d?.Kind}/" +
-                    (d == null ? "" : DevicePresentation.ResolveIcon(d, App.Services.Settings).ToString());
-                if (stamp == previous) return;
-                previous = stamp;
-                number.Text = value;
-                if (d != null && !Options.Mini) icon.Content = App.Services.DeviceIcons.Scaled(
-                    DevicePresentation.ResolveIcon(d, App.Services.Settings), Tone(d), 20);
-                else icon.Content = null;
-                number.Foreground = UiPalette.Brush(Tone(d));
-                AutomationProperties.SetName(button, $"{d?.DisplayName ?? "无设备"} {value}，查看设备");
-            });
-            strip.Children.Add(button);
+                DeviceStatus? Current() => _devices.FirstOrDefault(d => d.Id == id);
+                var number = Label("", 15, true);
+                var icon = new ContentControl { MinWidth = 0, Padding = new Thickness(0) };
+                var button = ActionButton("快捷设备", () => { _selected = Current(); Open(Mode.QuickDevice); },
+                    Options.Mini ? number : Row(icon, number));
+                HoverTarget(button, Mode.QuickDevice, id);
+                AutomationProperties.SetAutomationId(button, strip.Children.Count == 1 || id == _visibleIds.FirstOrDefault()
+                    ? "IslandDevice" : $"IslandDevice-{strip.Children.Count}");
+                string? previous = null;
+                Bind(() =>
+                {
+                    var d = Current();
+                    var value = Percent(d) + (d is { Charging: ChargingState.Charging } ? " ⚡" : "");
+                    var asset = d == null ? null : DevicePresentation.ResolveIcon(d, App.Services.Settings).ToString();
+                    var stamp = $"{value}/{d?.DisplayName}/{asset}";
+                    if (stamp == previous) return;
+                    previous = stamp;
+                    number.Text = value;
+                    if (d != null && !Options.Mini) icon.Content = App.Services.DeviceIcons.Scaled(
+                        DevicePresentation.ResolveIcon(d, App.Services.Settings), Tone(d), 20);
+                    else icon.Content = null;
+                    number.Foreground = _access.HighContrast ? null : UiPalette.Brush(Tone(d));
+                    string title = $"{d?.DisplayName ?? "无设备"} {value}，查看设备";
+                    AutomationProperties.SetName(button, title);
+                    ToolTipService.SetToolTip(button, title);
+                });
+                strip.Children.Add(button);
+            }
+            if (_extra > 0)
+            {
+                var more = ActionButton($"+{_extra}", () => Open(Mode.Panel, 1));
+                Bind(() => ToolTipService.SetToolTip(more, string.Join("\n", _devices
+                    .Where(d => d.IsOnline && !_visibleIds.Contains(d.Id)).Select(d => $"{d.DisplayName} {Percent(d)}"))));
+                strip.Children.Add(more);
+            }
         }
         if (!Options.Mini && Options.Components.Length == 0)
             strip.Children.Add(ActionButton("选择显示项目", () => App.Services.MainWindow?.ShowIslandSettings()));

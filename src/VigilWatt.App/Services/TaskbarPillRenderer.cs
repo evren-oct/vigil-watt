@@ -18,16 +18,7 @@ public static class TaskbarPillRenderer
     /// <summary>贴片左右内边距（DIP）。</summary>
     public const double PadH = 3;
 
-    private const double IconBox = 14;
-    private const double IconTextGap = 2;
     private const double BoltW = 7, BoltH = 11;
-    private const double DividerW = 1, DividerH = 14;
-    private const double PercentFontSize = 13;
-    private const double EmptyFontSize = 12;
-    private const double EmptyTextWidthDip = 104;
-
-    /// <summary>宽度余量（像素）：字宽量出来差一两个像素就会把最右一格挤出窗口（历史事故）。</summary>
-    private const int SlackPx = 2;
 
     private static readonly Gdi.Bitmap MeasureBmp = new(1, 1, GdiImaging.PixelFormat.Format32bppPArgb);
     private static readonly Gdi.Graphics MeasureG = Gdi.Graphics.FromImage(MeasureBmp);
@@ -66,234 +57,185 @@ public static class TaskbarPillRenderer
         IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflowNames,
         IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
         IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates,
-        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits, TaskbarLayout.Metric[][] metrics, int budget, int layout = 0)
+        Skin skin, int heightPx, float scale, out int widthPx, out IReadOnlyList<HitChip> hits,
+        TaskbarLayout.Metric[] metrics, int budget, int layout, PillOptions options, int verticalWidth = 0)
     {
-        int total = devices.Count + (overflowNames.Count > 0 ? 1 : 0);
-        int lines = layout == 1 && heightPx >= 32 * scale && total > 1 ? 2 : 1;
-        float chipScale = layout == 2 || lines == 2 ? scale * 0.9f : scale;
-        using var percentFont = new Gdi.Font("Microsoft YaHei UI", (float)(PercentFontSize * chipScale), Gdi.FontStyle.Bold, Gdi.GraphicsUnit.Pixel);
-        using var plainFont = new Gdi.Font("Microsoft YaHei UI", (float)(EmptyFontSize * scale), Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
+        bool vertical = verticalWidth > 0;
+        int Px(double dip) => (int)Math.Round(dip * scale);
+        int pad = vertical ? 1 : Px(PadH);
+        int gap = Px(!options.Advanced && layout == 2 ? Math.Min(3, options.Gap) : options.Gap);
+        using var font = new Gdi.Font(PillOptions.Fonts[options.Font], Px(options.Size),
+            options.Bold ? Gdi.FontStyle.Bold : Gdi.FontStyle.Regular, Gdi.GraphicsUnit.Pixel);
         using var sf = (Gdi.StringFormat)Gdi.StringFormat.GenericTypographic.Clone();
         sf.FormatFlags |= Gdi.StringFormatFlags.NoWrap | Gdi.StringFormatFlags.MeasureTrailingSpaces;
         sf.LineAlignment = Gdi.StringAlignment.Center;
-
-        int room = budget - SlackPx - (int)Math.Ceiling(PadH * 2 * scale);
-        var items = metrics.Select(column => column.Select(metric =>
-            new Piece(PieceKind.Metric, null, metric.Flag, metric.Tooltip, 0,
-                Math.Max(SampleWidth(metric.WidthSample, plainFont, sf),
-                    metric.Heading is { } title ? SampleWidth(title, plainFont, sf) : 0),
-                Metric: metric)).ToArray()).ToArray();
-        var pieces = new List<Piece>();
-        float contentW;
-        int visible;
-        for (int keep = devices.Count; ; keep--)
+        MeasureG.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        int Sample(string text) => (int)Math.Ceiling(SampleWidth(text, font, sf)) + 2;
+        int Actual(string text) => (int)Math.Ceiling(Measure(MeasureG, text, font, sf)) + 2;
+        int line = (int)Math.Ceiling(font.GetHeight(MeasureG));
+        int icon = Px(options.IconSize);
+        int bolt = Px(9);
+        int digits = Sample("100%");
+        int chipWidth = digits + bolt + (icon > 0 ? icon + Px(2) : 0);
+        bool stackIcon = vertical && chipWidth > verticalWidth - pad * 2;
+        if (stackIcon) chipWidth = Math.Max(digits, icon + bolt);
+        int rowHeight = stackIcon ? line + Math.Max(icon, Px(12)) : Math.Max(line, icon);
+        bool pair = !vertical && heightPx >= rowHeight * 2;
+        int available = (vertical ? verticalWidth : budget) - pad * 2;
+        int align = options.Alignment;
+        var cells = new Dictionary<int, Cell>();
+        for (int i = 0; i < devices.Count; i++)
         {
-            var hidden = devices.Skip(keep).Select(d => d.DisplayName).Concat(overflowNames).ToArray();
-            var entries = devices.Take(keep).Select(d => new Piece(PieceKind.Chip, d, 0, null, 0,
-                ChipWidth(d, chipScale, percentFont, sf))).ToList();
+            var d = devices[i];
+            cells.Add(10 + i, new Cell(d.Id, PercentText(d), $"{d.DisplayName} {PercentText(d)}", chipWidth, d));
+        }
+        var keys = cells.Keys.ToList();
+        Cell MetricCell(TaskbarLayout.Metric metric, bool brief)
+        {
+            string Format(string value)
+            {
+                string label = metric.Heading == null ? "" : brief ? "今 " : "今日流量 ";
+                return label + (brief ? value.Replace("CPU ", "C ").Replace("GPU ", "G ")
+                    .Replace("RAM ", "M ").Replace("B/s", "").Replace("b/s", "b") : value);
+            }
+            string text = Format(metric.Text);
+            int width = Math.Max(Sample(Format(metric.WidthSample)), Actual(text));
+            return new Cell(":sys:" + metric.Flag, text, metric.Tooltip, width);
+        }
+        foreach (var metric in metrics)
+        {
+            int key = System.Numerics.BitOperations.TrailingZeroCount((uint)metric.Flag);
+            cells.Add(key, MetricCell(metric, options.ShortLabels));
+            keys.Add(key);
+        }
+        if (options.Advanced) keys = options.Order(keys).ToList();
+        if (keys.Count == 0 && overflowNames.Count == 0)
+        {
+            keys.Add(-1);
+            cells.Add(-1, new Cell(":empty:", "暂无在线设备", "暂无在线设备", Sample("暂无在线设备")));
+        }
+
+        // 先保留低电设备和折叠入口，再按用户顺序尝试装入其余项目。
+        var priority = keys.OrderBy(k => k >= 10 ? k : int.MaxValue).ToArray();
+        var placed = new List<(Cell Cell, Gdi.Rectangle Rect)>();
+        int width = 0, height = 0;
+        bool Fit(HashSet<int> keep)
+        {
+            placed.Clear();
+            var hidden = keys.Where(k => !keep.Contains(k)).Select(k => cells[k].Tip).Concat(overflowNames).ToArray();
+            var columns = new List<List<Cell>>();
+            int last = -1;
+            foreach (int key in keys.Where(keep.Contains))
+            {
+                bool lower = options.Advanced ? options.Lower.Contains(key) :
+                    layout == 1 || (layout == 3 && key is >= 0 and < 10 && last is >= 0 and < 10 &&
+                        new TaskbarLayout.Metric(1 << key, "").Group == new TaskbarLayout.Metric(1 << last, "").Group);
+                if (pair && lower && columns.Count > 0 && columns[^1].Count == 1) columns[^1].Add(cells[key]);
+                else columns.Add([cells[key]]);
+                last = key;
+            }
             if (hidden.Length > 0)
-                entries.Add(new Piece(PieceKind.Overflow, null, hidden.Length, string.Join("\n", hidden), 0,
-                    Measure(MeasureG, $"+{hidden.Length}", percentFont, sf)));
-            if (entries.Count == 0 && items.Length == 0)
-                entries.Add(new Piece(PieceKind.Empty, null, 0, null, 0, (float)(EmptyTextWidthDip * scale)));
-
-            int deviceColumns = (entries.Count + lines - 1) / lines;
-            var columns = entries.Chunk(lines).Concat(items).ToArray();
-            float gap = (float)((layout == 2 ? 3 : IconTextGap * 2 + DividerW) * scale);
-            var widths = columns.Select((column, i) =>
-                TaskbarLayout.ColumnWidth(column.Max(p => p.Width), gap, i == 0)).ToArray();
-            int count = AppSettings.VisibleMetricCount(room, widths);
-            if (keep > 1 && count < deviceColumns + Math.Min(1, items.Length)) continue;
-            count = Math.Max(count, Math.Max(1, deviceColumns));
-            contentW = 0;
-            for (int i = 0; i < count; i++)
             {
-                float x = contentW;
-                if (i > 0)
+                string count = $"+{hidden.Length}";
+                columns.Add([new Cell(OverflowHitId, count, string.Join("\n", hidden), Actual(count))]);
+            }
+            int cursor = 0;
+            foreach (var column in columns)
+            {
+                int w = column.Max(c => c.Width);
+                if (w > available || (!vertical && (cursor + w > available || heightPx < line))) return false;
+                if (vertical && cursor + rowHeight > budget) return false;
+                for (int row = 0; row < column.Count; row++)
                 {
-                    if (i < deviceColumns && layout != 2)
-                        pieces.Add(new Piece(PieceKind.Divider, null, 0, null, x + (float)(IconTextGap * scale), 0));
-                    x += gap;
+                    int y = vertical ? cursor : row * heightPx / column.Count;
+                    int h = vertical ? rowHeight : (row + 1) * heightPx / column.Count - y;
+                    var rect = new Gdi.Rectangle(vertical ? pad : pad + cursor, y, vertical ? available : w, h);
+                    placed.Add((column[row], rect));
                 }
-                for (int row = 0; row < columns[i].Length; row++)
-                    pieces.Add(columns[i][row] with
-                    {
-                        X = x, Row = row, Rows = columns[i].Length,
-                        Width = widths[i] - (i == 0 ? 0 : gap)
-                    });
-                contentW += widths[i];
+                cursor += (vertical ? rowHeight : w) + gap;
             }
-            visible = count - deviceColumns;
-            break;
+            width = vertical ? verticalWidth : cursor - gap + 2 * pad;
+            height = vertical ? cursor - gap : heightPx;
+            return placed.Count > 0;
         }
-        int width = (int)Math.Ceiling(contentW + PadH * 2 * scale) + SlackPx;
-        var bmp = new Gdi.Bitmap(width, heightPx, GdiImaging.PixelFormat.Format32bppPArgb);
 
-        using (var g = Gdi.Graphics.FromImage(bmp))
+        var visible = keys.ToHashSet();
+        if (!Fit(visible))
         {
-            g.SmoothingMode = Gdi2.SmoothingMode.AntiAlias;
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-            g.Clear(Gdi.Color.Transparent);
-            using (var hit = new Gdi.SolidBrush(Gdi.Color.FromArgb(1, 0, 0, 0)))
-                g.FillRectangle(hit, 0, 0, width, heightPx);
-            DrawPieces(g, pieces, iconKeys, skin, heightPx, scale, percentFont, plainFont, sf, chipScale);
+            // 紧张时先缩短标签与单位，仍按实际字形度量，不对像素做拉伸。
+            foreach (var m in metrics)
+            {
+                int key = System.Numerics.BitOperations.TrailingZeroCount((uint)m.Flag);
+                cells[key] = MetricCell(m, true);
+            }
+            if (!Fit(visible))
+            {
+                visible.Clear();
+                foreach (int key in priority)
+                {
+                    visible.Add(key);
+                    if (!Fit(visible)) visible.Remove(key);
+                }
+                if (!Fit(visible) || keys[0] == -1)
+                {
+                    widthPx = 0;
+                    hits = [];
+                    return new Gdi.Bitmap(1, 1, GdiImaging.PixelFormat.Format32bppPArgb);
+                }
+            }
         }
-
         widthPx = width;
-        var allHits = BuildHits(pieces, scale, remainingTimeEstimates, heightPx);
-        if (visible < metrics.Length && allHits.Count > 0)
-            allHits[^1] = allHits[^1] with { Tip = allHits[^1].Tip + "\n" + string.Join("\n", metrics.Skip(visible).SelectMany(c => c).Select(m => m.Tooltip)) };
-        hits = allHits;
-        return bmp;
-    }
-
-    private enum PieceKind { Chip, Divider, Overflow, Empty, Metric }
-
-    private readonly record struct Piece(PieceKind Kind, DeviceStatus? Device, int IndexOrCount, string? Text,
-        float X, float Width, int Row = 0, int Rows = 1, TaskbarLayout.Metric? Metric = null);
-
-    private static List<HitChip> BuildHits(List<Piece> pieces, float scale, IReadOnlyDictionary<string, RemainingTimeEstimateResult>? remainingTimeEstimates, int heightPx)
-    {
-        float padLeft = (float)(PadH * scale);
-        var hits = new List<HitChip>();
-        foreach (var piece in pieces)
+        var bitmap = new Gdi.Bitmap(width, height, GdiImaging.PixelFormat.Format32bppPArgb);
+        using var g = Gdi.Graphics.FromImage(bitmap);
+        g.SmoothingMode = Gdi2.SmoothingMode.AntiAlias;
+        g.TextRenderingHint = MeasureG.TextRenderingHint;
+        g.Clear(Gdi.Color.FromArgb(1, 0, 0, 0));
+        var result = new List<HitChip>();
+        bool contrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        foreach (var (cell, rect) in placed)
         {
-            int y = piece.Row * heightPx / piece.Rows;
-            int h = (piece.Row + 1) * heightPx / piece.Rows - y;
-            if (piece.Kind == PieceKind.Metric)
-                hits.Add(new HitChip(":sys:" + piece.IndexOrCount, piece.Text!,
-                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width), y, h));
-            else if (piece.Kind == PieceKind.Chip && piece.Device != null)
+            int x = rect.X + (rect.Width - cell.Width) * (vertical ? 1 : align) / 2;
+            string tip = cell.Tip;
+            if (cell.Device is { } d)
             {
-                string tip = piece.Device.DisplayName;
-                if (remainingTimeEstimates != null && remainingTimeEstimates.TryGetValue(piece.Device.Id, out var remaining))
-                    tip += remaining.IsAvailable
-                        ? $"\n约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余"
-                        : $"\n{remaining.Explain()}";
-                // 贴片横向放不下 DPI（单格会从 60px 涨到 120px），只挂在悬停提示里，宽度零成本
-                if (PointerTelemetryFormatter.Summary(piece.Device, DateTimeOffset.Now) is { } pointer)
-                    tip += $"\n{pointer}";
-                hits.Add(new HitChip(
-                    piece.Device.Id, tip,
-                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width), y, h));
+                if (remainingTimeEstimates != null && remainingTimeEstimates.TryGetValue(d.Id, out var estimate))
+                    tip += estimate.IsAvailable ? $"\n约{RemainingTimeEstimator.FormatWithTotalHours(estimate.Remaining!.Value)}剩余" : $"\n{estimate.Explain()}";
+                if (PointerTelemetryFormatter.Summary(d, DateTimeOffset.Now) is { } pointer) tip += $"\n{pointer}";
             }
-            else if (piece.Kind == PieceKind.Overflow && !string.IsNullOrEmpty(piece.Text))
+            if (cell.Id != ":empty:") result.Add(new HitChip(cell.Id, tip, rect.X, rect.Width, rect.Y, rect.Height));
+            var saved = g.Save();
+            g.SetClip(rect);
+            g.TranslateTransform(x, rect.Y);
+            int textX = 0, textY = 0;
+            var color = skin.Text;
+            if (cell.Device is { } device)
             {
-                hits.Add(new HitChip(
-                    OverflowHitId, piece.Text,
-                    (int)Math.Floor(padLeft + piece.X), (int)Math.Ceiling(piece.Width), y, h));
+                bool charging = DeviceStatusFormatter.IsCharging(device.Charging);
+                var state = contrast ? skin.Text : UiPalette.ToDrawing(UiPalette.BatteryLevel(device.BatteryPercent, charging));
+                int top = stackIcon ? rect.Height - line : rect.Height;
+                int size = Math.Min(icon, top);
+                int start = stackIcon ? (cell.Width - size - bolt) / 2 : 0;
+                if (size > 0 && iconKeys.TryGetValue(device.Id, out var asset))
+                {
+                    var box = new Gdi.RectangleF(start, (top - size) / 2, size, size);
+                    if (asset.IsCustom) App.Services.DeviceIcons.DrawGlyph(g, asset, state, box);
+                    else DeviceIconFactory.DrawGlyph(g, asset.BuiltInKey, state, box);
+                }
+                if (charging) DrawBolt(g, state, start + size, top, scale);
+                if (stackIcon) textY = top;
+                else textX = cell.Width - digits;
+                if (!charging && device.BatteryPercent <= 20 && !contrast) color = state;
             }
+            int space = cell.Width - textX;
+            textX += Math.Max(0, space - Actual(cell.Text)) * (vertical ? 1 : align) / 2;
+            DrawText(g, cell.Text, font, color, new Gdi.RectangleF(textX, textY, space, rect.Height - textY), sf);
+            g.Restore(saved);
         }
-        return hits;
+        hits = result;
+        return bitmap;
     }
 
-    private static float ChipWidth(DeviceStatus d, float scale, Gdi.Font percentFont, Gdi.StringFormat sf)
-    {
-        float w = (float)(IconBox * scale) + (float)(IconTextGap * scale);
-        if (DeviceStatusFormatter.IsCharging(d.Charging))
-            w += (float)(BoltW * scale) + (float)(IconTextGap * scale);
-        return w + SampleWidth("100%", percentFont, sf);
-    }
-
-    private static void DrawPieces(
-        Gdi.Graphics g, List<Piece> pieces, IReadOnlyDictionary<string, ResolvedDeviceIcon> iconKeys,
-        Skin skin, int heightPx, float scale,
-        Gdi.Font percentFont, Gdi.Font plainFont, Gdi.StringFormat sf, float chipScale)
-    {
-        float padLeft = (float)(PadH * scale);
-
-        foreach (var piece in pieces)
-        {
-            float x = padLeft + piece.X;
-            int y = piece.Row * heightPx / piece.Rows;
-            int h = (piece.Row + 1) * heightPx / piece.Rows - y;
-            g.TranslateTransform(0, y);
-            switch (piece.Kind)
-            {
-                case PieceKind.Divider:
-                    using (var b = new Gdi.SolidBrush(skin.Divider))
-                        g.FillRectangle(b, x, (heightPx - (float)(DividerH * scale)) / 2f, (float)(DividerW * scale), (float)(DividerH * scale));
-                    break;
-
-                case PieceKind.Metric:
-                    if (piece.Metric is { Heading: { } heading } metric)
-                    {
-                        var state = g.Save();
-                        try
-                        {
-                            float rowHeight = Math.Max(h / 2f, 16 * scale);
-                            g.ScaleTransform(1, h / (2 * rowHeight));
-                            DrawMetric(g, heading, plainFont, skin.Text, x, piece.Width, rowHeight, sf, true);
-                            g.TranslateTransform(0, rowHeight);
-                            DrawMetric(g, metric.Text, plainFont, skin.Text, x, piece.Width, rowHeight, sf, true);
-                        }
-                        finally { g.Restore(state); }
-                    }
-                    else DrawMetric(g, piece.Text!, plainFont, skin.Text, x, piece.Width, h, sf);
-                    break;
-
-                case PieceKind.Empty:
-                    DrawText(g, "暂无在线设备", plainFont, Fade(skin.Text, 0.6f), new Gdi.RectangleF(x, 0, piece.Width, heightPx), sf);
-                    break;
-
-                case PieceKind.Overflow:
-                    DrawText(g, $"+{piece.IndexOrCount}", percentFont, Fade(skin.Text, 0.6f), new Gdi.RectangleF(x, 0, piece.Width + 2, h), sf);
-                    break;
-
-                case PieceKind.Chip:
-                    DrawChip(
-                        g, piece.Device!,
-                        iconKeys.TryGetValue(piece.Device!.Id, out var iconKey)
-                            ? iconKey
-                            : new ResolvedDeviceIcon(
-                                BuiltInDeviceIconCatalog.GenericKey, null, DeviceIconColorMode.Original),
-                        skin, x, h, chipScale, percentFont, sf);
-                    break;
-            }
-            g.TranslateTransform(0, -y);
-        }
-    }
-
-    private static void DrawMetric(Gdi.Graphics g, string text, Gdi.Font font, Gdi.Color color,
-        float x, float width, float height, Gdi.StringFormat sf, bool center = false)
-    {
-        // 超出样本的读数只在本格内压缩，避免相邻列和悬停区域跟着移动。
-        float actual = Measure(g, text, font, sf);
-        if (center) x += Math.Max(0, width - actual) / 2;
-        var state = g.Save();
-        try
-        {
-            g.TranslateTransform(x, 0);
-            if (actual > width) g.ScaleTransform(width / actual, 1);
-            DrawText(g, text, font, color, new Gdi.RectangleF(0, 0, Math.Max(width, actual) + 1, height), sf);
-        }
-        finally { g.Restore(state); }
-    }
-
-    private static void DrawChip(
-        Gdi.Graphics g, DeviceStatus d, ResolvedDeviceIcon icon, Skin skin, float x, int heightPx, float scale,
-        Gdi.Font percentFont, Gdi.StringFormat sf)
-    {
-        var charging = DeviceStatusFormatter.IsCharging(d.Charging);
-        var state = UiPalette.ToDrawing(UiPalette.BatteryLevel(d.BatteryPercent, charging));
-
-        float iconBox = (float)(IconBox * scale);
-        var iconBoxRect = new Gdi.RectangleF(x, (heightPx - iconBox) / 2f, iconBox, iconBox);
-        if (icon.IsCustom)
-            App.Services.DeviceIcons.DrawGlyph(g, icon, state, iconBoxRect);
-        else
-            DeviceIconFactory.DrawGlyph(g, icon.BuiltInKey, skin.IconStroke, iconBoxRect);
-        x += iconBox + (float)(IconTextGap * scale);
-
-        if (charging)
-        {
-            DrawBolt(g, state, x, heightPx, scale);
-            x += (float)(BoltW * scale) + (float)(IconTextGap * scale);
-        }
-
-        var text = PercentText(d);
-        DrawText(g, text, percentFont, state, new Gdi.RectangleF(x, 0, Measure(g, text, percentFont, sf) + 2, heightPx), sf);
-    }
+    private sealed record Cell(string Id, string Text, string Tip, int Width, DeviceStatus? Device = null);
 
     /// <summary>充电闪电：**自绘多边形而不是画 "⚡" 字符**——字体缺字形时会渲染成方块（runtime-pitfalls.md §5.3）。</summary>
     private static void DrawBolt(Gdi.Graphics g, Gdi.Color color, float x, int heightPx, float scale)
@@ -323,8 +265,6 @@ public static class TaskbarPillRenderer
     private static float Measure(Gdi.Graphics g, string text, Gdi.Font font, Gdi.StringFormat sf) =>
         g.MeasureString(text, font, Gdi.PointF.Empty, sf).Width;
 
-    private static string PercentText(DeviceStatus d) => d.BatteryPercent.HasValue ? $"{d.BatteryPercent}%" : "--";
+    private static string PercentText(DeviceStatus d) => d.BatteryPercent.HasValue ? $"{d.BatteryPercent}%" : "—";
 
-    private static Gdi.Color Fade(Gdi.Color c, float factor) =>
-        Gdi.Color.FromArgb((int)(c.A * factor), c.R, c.G, c.B);
 }

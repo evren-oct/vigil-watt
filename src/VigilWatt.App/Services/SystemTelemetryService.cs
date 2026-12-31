@@ -395,13 +395,20 @@ public sealed class SystemTelemetryService : IDisposable
     internal TaskbarLayout.Metric[][] PillColumns(bool pair = true) =>
         TaskbarLayout.GroupMetrics(PillItems(), pair);
 
+    private string PillRate(double? value) => Options.PillStyle.Unit switch
+    {
+        1 => Rate(value * 8).Replace("B/s", "b/s"),
+        2 => Rate(value).Replace("B/s", ""),
+        _ => Rate(value)
+    };
+
     private TaskbarLayout.Metric[] PillItems()
     {
         if (!Options.SystemMonitorEnabled) return [];
         int mask = Options.ActiveMetrics;
         var items = new Dictionary<int, string>();
-        if ((mask & 1) != 0) items[1] = "↓ " + Rate(Latest?.Download);
-        if ((mask & 2) != 0) items[2] = "↑ " + Rate(Latest?.Upload);
+        if ((mask & 1) != 0) items[1] = "↓ " + PillRate(Latest?.Download);
+        if ((mask & 2) != 0) items[2] = "↑ " + PillRate(Latest?.Upload);
         if ((mask & 4) != 0) items[4] = "CPU " + Percent(Latest?.CpuPercent);
         if ((mask & 8) != 0) items[8] = "RAM " + Percent(Latest?.MemoryPercent);
         if ((mask & 16) != 0) items[16] = "GPU " + Percent(BusyGpu);

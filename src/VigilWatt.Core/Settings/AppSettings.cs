@@ -33,6 +33,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     [JsonIgnore]
     public bool PillRequested => PillEnabled ?? (TaskbarBatteryEnabled || AvailableMetrics != 0);
     public bool? PillEnabled { get; set; }
+    public PillOptions PillStyle { get; set; } = new();
     public int PillLayout { get; set; }
     public int PillTextColor { get; set; }
 
@@ -63,6 +64,8 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     void IJsonOnDeserialized.OnDeserialized()
     {
         PillEnabled ??= PillRequested;
+        TaskbarBatterySelectionV2?.Validate();
+        PillStyle = (PillStyle ?? new()).Normalize();
         Island = (Island ?? new()).Normalize();
         if (LangtuPolicyVersion == 1) return;
         if (PluginEnabled != null)
@@ -113,6 +116,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// 名字在两种连接方式下是稳定的。
     /// </summary>
     public List<string> TaskbarBatterySelectedDevices { get; set; } = new();
+    public TaskbarSelection? TaskbarBatterySelectionV2 { get; set; }
 
     /// <summary>任务栏贴片相对"托盘左侧默认位"的水平偏移（物理像素，正数向右）。用户拖动后写入，重启沿用。</summary>
     public int TaskbarBatteryOffsetX { get; set; }
@@ -308,10 +312,37 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// 2026/12/19 18:05:00 20211
     /// </summary>
     public bool TryUpdateDeviceCustomization(
-        string deviceId, Func<DeviceCustomization, bool> update, out string error)
+        string deviceId, Func<DeviceCustomization, bool> update, out string error, string? rawName = null)
     {
         lock (SaveGate)
-            return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error);
+            return TryUpdateDeviceCustomizationLocked(SettingsPath, this, deviceId, update, out error, rawName);
+    }
+
+    public bool TrySaveTaskbarSelection(TaskbarSelection selection, List<string> legacy)
+        => TrySaveTaskbarSelectionAt(SettingsPath, selection, legacy);
+
+    internal bool TrySaveTaskbarSelectionAt(string path, TaskbarSelection selection, List<string> legacy)
+    {
+        lock (SaveGate)
+        {
+            LastSaveError = "";
+            try
+            {
+                selection.Validate();
+                var candidate = File.Exists(path) ? ReadSnapshot(path) : Clone(this);
+                candidate.TaskbarBatterySelectionV2 = selection;
+                candidate.TaskbarBatterySelectedDevices = legacy;
+                WriteSnapshot(path, candidate);
+                TaskbarBatterySelectionV2 = selection;
+                TaskbarBatterySelectedDevices = legacy;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LastSaveError = $"{ex.GetType().Name}: {ex.Message}";
+                return false;
+            }
+        }
     }
 
     // 只在原子替换成功后发布相同补丁，避免后台保存捕获未确认的采集授权。
@@ -399,7 +430,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 
     private static bool TryUpdateDeviceCustomizationLocked(
         string path, AppSettings live, string deviceId,
-        Func<DeviceCustomization, bool> update, out string error)
+        Func<DeviceCustomization, bool> update, out string error, string? rawName = null)
     {
         LastSaveError = "";
         error = "";
@@ -415,6 +446,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
             var target = candidate.DeviceCustomizations.TryGetValue(deviceId, out var existing) && existing != null
                 ? existing
                 : new DeviceCustomization();
+            var oldAlias = target.Name;
             if (update(target))
                 candidate.DeviceCustomizations[deviceId] = target;
             else
@@ -428,7 +460,16 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
             else
                 next.Remove(deviceId);
 
+            if (rawName != null)
+            {
+                var before = string.IsNullOrWhiteSpace(oldAlias) ? rawName : oldAlias;
+                var after = DeviceCustomizationResolver.DisplayName(deviceId, rawName, next);
+                var previous = TaskbarSelection.Read(candidate);
+                var migrated = previous.Rename(deviceId, before, after);
+                if (migrated != previous) candidate.TaskbarBatterySelectionV2 = migrated;
+            }
             WriteSnapshot(path, candidate);
+            live.TaskbarBatterySelectionV2 = candidate.TaskbarBatterySelectionV2;
             live.DeviceCustomizations = next;
             lock (CacheGate) _cached = live;
             return true;

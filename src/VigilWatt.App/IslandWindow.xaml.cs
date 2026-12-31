@@ -28,6 +28,22 @@ public sealed partial class IslandWindow : Window
     private bool _pinned, _inside, _keyboard, _closed, _dirty = true, _shown;
     private bool _dragging, _suppressClick;
     private bool _edgeHidden;
+    private Mode _hoverMode = Mode.Panel;
+    private string? _hoverDevice;
+    private DispatcherQueueTimer _rotation = null!;
+    private int _rotationIndex, _extra;
+    private string[] _visibleIds = [];
+
+    private void HoverTarget(Button button, Mode mode, string? id = null)
+    {
+        button.PointerEntered += (_, _) =>
+        {
+            _hoverMode = mode;
+            _hoverDevice = id;
+            Pointer(true);
+        };
+        button.PointerExited += (_, _) => { _hoverMode = Mode.Panel; _hoverDevice = null; };
+    }
     private IslandController _owner = null!;
     private IslandOptions Options => _owner.Options;
     private readonly UISettings _ui = new();
@@ -75,14 +91,35 @@ public sealed partial class IslandWindow : Window
                 DispatcherQueue.TryEnqueue(() => { if (!_closed && _shown) Reflow(); });
         };
         Root.RequestedTheme = (ElementTheme)Options.Theme;
+        var logo = Logo();
+        logo.Width = logo.Height = 16;
+        EdgeHandle.Child = logo;
+        _rotation = DispatcherQueue.CreateTimer();
+        _rotation.Tick += (_, _) =>
+        {
+            if (!_shown || _closed || _edgeHidden || _inside || _keyboard || _dragPointerId != null ||
+                _mode != Mode.Capsule || _overlay != Overlay.None) return;
+            _rotationIndex = (_rotationIndex + 1) % Math.Max(1, _devices.Count(d => d.IsOnline));
+            Draw(false);
+        };
         _hover = DispatcherQueue.CreateTimer();
         _hover.IsRepeating = false;
         _hover.Tick += (_, _) =>
         {
             if (_closed || !_shown || _overlay != Overlay.None || _dragPointerId != null) return;
-            if (_inside && _mode == Mode.Capsule) Open(Mode.Panel);
-            else if (!_inside && !_pinned && !_keyboard)
-                Open(Mode.Capsule, hideAtEdge: _positions.Docked && _positionNotice.Length == 0);
+            if (_keyboard || _pinned) return;
+            if (_inside && _edgeHidden)
+            {
+                Open(Mode.Capsule);
+                Pointer(_inside);
+            }
+            else if (_inside && Options.Hover && _mode == Mode.Capsule)
+            {
+                _selected = _devices.FirstOrDefault(d => d.Id == _hoverDevice);
+                Open(_hoverMode);
+            }
+            else if (!_inside)
+                Open(Mode.Capsule, hideAtEdge: _mode == Mode.Capsule && CanHide);
         };
         _expire = DispatcherQueue.CreateTimer();
         _expire.IsRepeating = false;
@@ -222,10 +259,12 @@ public sealed partial class IslandWindow : Window
         _baseRect = _positions.BaseRect(_dpi);
         _windowRect = capsule ? _baseRect : _positions.Expand(_baseRect, widthPx, heightPx, _dpi);
         bool docked = _positions.Docked && _overlay == Overlay.None;
-        _edgeHidden &= docked && capsule && !_keyboard && !_pinned;
+        _edgeHidden &= CanHide && capsule && !_keyboard && !_pinned;
         Zoom.Opacity = _edgeHidden ? 0 : 1;
         Zoom.IsHitTestVisible = !_edgeHidden;
         EdgeHandle.Visibility = _edgeHidden ? Visibility.Visible : Visibility.Collapsed;
+        EdgeHandle.Opacity = Options.HideStyle == IslandHideStyle.Invisible ? 0 : 1;
+        EdgeHandle.Child.Visibility = Options.HideStyle == IslandHideStyle.Brand ? Visibility.Visible : Visibility.Collapsed;
         if (docked)
         {
             // 保留屏幕边缘的命中区域，避免展开时指针落入圆角或边距后立即触发收起。
@@ -262,6 +301,7 @@ public sealed partial class IslandWindow : Window
     {
         CancelDragIfAny();
         _shown = false;
+        _rotation?.Stop();
         StopSystem();
         _hover.Stop();
         _expire.Stop();
@@ -286,6 +326,7 @@ public sealed partial class IslandWindow : Window
         _positionNotice = "";
         Root.ReleasePointerCaptures();
         _closed = true;
+        _rotation?.Stop();
         StopSystem();
         if (_overlay == Overlay.Update) _owner.Updates.Later();
         _hover?.Stop();
@@ -297,6 +338,8 @@ public sealed partial class IslandWindow : Window
         if (Root.XamlRoot is { } root) root.Changed -= ScaleChanged;
         Close();
     }
+
+    private bool CanHide => Options.AutoHide && _positions.Docked && _positionNotice.Length == 0;
 
     private void Pointer(bool inside)
     {
@@ -312,13 +355,8 @@ public sealed partial class IslandWindow : Window
             }
             return;
         }
-        if (_edgeHidden)
-        {
-            if (inside) Open(Mode.Panel);
-            return;
-        }
-        int delay = IslandLayout.PointerDelay(inside, Options.Hover, _mode == Mode.Capsule, _pinned, _keyboard,
-            _positions.Docked && _positionNotice.Length == 0);
+        int delay = IslandLayout.PointerDelay(inside, _mode == Mode.Capsule, _pinned, _keyboard,
+            Options, CanHide, _edgeHidden);
         if (delay > 0)
         {
             _hover.Interval = TimeSpan.FromMilliseconds(delay);
@@ -345,6 +383,7 @@ public sealed partial class IslandWindow : Window
         if (_dragging) return;
         _hover.Stop();
         _edgeHidden = hideAtEdge;
+        if (mode == Mode.Capsule) _selected = null;
         _mode = mode;
         _tab = tab;
         Draw();
@@ -354,6 +393,11 @@ public sealed partial class IslandWindow : Window
     {
         bool changed = !_devices.Select(d => d.Id).SequenceEqual(devices.Select(d => d.Id));
         _devices = devices;
+        if (_mode == Mode.Capsule && _overlay == Overlay.None && !_edgeHidden)
+        {
+            var ids = Options.CapsuleIds(devices, _rotationIndex, out int extra);
+            changed |= extra != _extra || !_visibleIds.SequenceEqual(ids);
+        }
         if (_selected != null)
         {
             _selected = devices.FirstOrDefault(d => NotificationPolicy.SameBody(_selected!, d));
@@ -363,8 +407,8 @@ public sealed partial class IslandWindow : Window
                 if (_mode == Mode.QuickDevice) { _mode = Mode.Panel; _tab = 1; }
             }
         }
-        if (!_shown) return;
-        if (_dragging) return;
+        // 隐藏时只更新快照。唤醒时 Draw 会从当前快照完整构建视图。
+        if (!_shown || _edgeHidden || _dragging) return;
         if (_overlay == Overlay.Low)
         {
             var current = _low.Select(_owner.CurrentLow).OfType<DeviceStatus>().OrderBy(d => d.BatteryPercent).ToArray();
@@ -446,6 +490,8 @@ public sealed partial class IslandWindow : Window
     internal void ApplyAppearance()
     {
         Root.RequestedTheme = (ElementTheme)Options.Theme;
+        _rotationIndex = 0;
+        _hover.Stop();
         Draw(false);
     }
 
@@ -455,8 +501,16 @@ public sealed partial class IslandWindow : Window
         try
         {
             Render();
-            WatchSystem();
             Reflow();
+            WatchSystem();
+            _rotation.Stop();
+            if (!_edgeHidden && _mode == Mode.Capsule && _overlay == Overlay.None &&
+                !Options.Mini && Options.DeviceMode == IslandDeviceMode.Rotate &&
+                Options.Components.Contains("device") && _devices.Count(d => d.IsOnline) > 1)
+            {
+                _rotation.Interval = TimeSpan.FromSeconds(Options.RotateSeconds);
+                _rotation.Start();
+            }
             if (_positions.Docked && !_edgeHidden && !_inside && !_hover.IsRunning &&
                 _overlay == Overlay.None && !_dragging && _positionNotice.Length == 0)
                 Pointer(false);

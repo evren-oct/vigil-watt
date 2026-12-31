@@ -62,7 +62,7 @@ internal sealed class IslandPositionManager
     internal bool Docked => _docked && Options.SnapEdges && Options.PositionMode == IslandPositionMode.Free;
 
     internal IslandRect DockRect(IslandRect visible, double dpi, bool hidden) =>
-        IslandLayout.DockRect(ToIslandRect(Screen.WorkArea), visible, _anchor, dpi, hidden);
+        IslandLayout.DockRect(ToIslandRect(Screen.WorkArea), visible, _anchor, dpi, hidden, Options.HideStyle);
 
     internal bool ResolveScreen()
     {

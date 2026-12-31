@@ -60,6 +60,10 @@ public sealed class TaskbarPillWindow : IDisposable
     private int _tipDibW, _tipDibH;
     private Gdi.Bitmap? _bitmap;
     private int _pillW, _pillH;
+    private int _rowHeight, _budget, _verticalWidth;
+    private bool _noRoom;
+    private Task<PixelRect[]>? _buttonScan;
+    private PixelRect[] _buttons = [];
 
     /// <summary>上次渲染用的缩放。缩放变了即使高度没变也要重画（字宽、圆角都按缩放算）。</summary>
     private float _renderScale;
@@ -200,12 +204,13 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         uint dpi = TaskbarDpi();
         if (dpi == 0) dpi = 96;
-        _offsetPx = 0;
-        _offsetDpi = (int)dpi;
-        var s = App.Services.Settings;
-        s.TaskbarBatteryOffsetX = 0;
-        s.TaskbarBatteryOffsetDpi = _offsetDpi;
-        s.Save();
+        if (!App.Services.Settings.TryPatch(s =>
+        {
+            s.TaskbarBatteryOffsetX = 0;
+            s.TaskbarBatteryOffsetDpi = (int)dpi;
+        })) return;
+        LoadOffsetFromSettings();
+        _dragStartOffset = 0;
         EndDrag();
         _needRender = true;
         Update();
@@ -476,7 +481,8 @@ public sealed class TaskbarPillWindow : IDisposable
         if (hidden)
         {
             _wasHidden = true;
-            if (_pillH > 0) return;
+            HideForSpace();
+            return;
         }
         else if (_wasHidden)
         {
@@ -491,22 +497,46 @@ public sealed class TaskbarPillWindow : IDisposable
             _trayRect = tray;
             _taskbarHorizontal = TaskbarLayout.IsHorizontal(rect);
         }
+        // 托盘也作为硬占用传给拖动定位，不允许拖进时钟区域。
         _occupied = occupied;
 
         // 尺寸每拍按当前矩形与当前缩放重算，不能只在"矩形变了"时算：换线（Type-C / 扩展坞）后
         // 缩放会变而任务栏像素尺寸可能不变，那时贴片会一直用旧尺寸。
         float scale = dpi / 96f;
-        int height = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
-        if (height != _pillH || scale != _renderScale)
+        var preferences = App.Services.Settings;
+        double margin = preferences.PillLayout == 1 || preferences.PillStyle.Advanced ||
+            preferences.PillStyle.Size > 16 || preferences.ActiveMetrics != 0 ? 0 : TaskbarMarginDip;
+        int height = Math.Min(rect.Height, TaskbarLayout.PillHeight(rect, scale, margin, MinHeightDip, MaxHeightDip));
+        int gap = (int)Math.Round(EdgeGapDip * scale);
+        int free = TaskbarLayout.FreeLength(rect, occupied, gap);
+        int budget = Math.Min(free, (int)Math.Round(preferences.PillStyle.MaxWidth * scale));
+        int vertical = _taskbarHorizontal ? 0 : rect.Width;
+        if (height != _rowHeight || scale != _renderScale || budget != _budget || vertical != _verticalWidth)
         {
-            Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{height}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
-            _pillH = height;
+            _rowHeight = height;
             _renderScale = scale;
+            _budget = budget;
+            _verticalWidth = vertical;
             _needRender = true;
         }
-
+        if (budget <= 0) { HideForSpace(); return; }
         if (_needRender || _bitmap == null) Render();
+        if (_pillW <= 0) { HideForSpace(); return; }
         ApplyPosition();
+        if (_noRoom)
+        {
+            Native.ShowWindow(_hwnd, Native.SW_SHOWNOACTIVATE);
+            _noRoom = false;
+        }
+    }
+
+    private void HideForSpace()
+    {
+        if (_noRoom) return;
+        _noRoom = true;
+        OnMouseLeave();
+        _lastUpload = null;
+        Native.ShowWindow(_hwnd, Native.SW_HIDE);
     }
 
     /// <summary>读当前任务栏、托盘与第三方窗口矩形（物理像素、屏幕坐标）；<paramref name="hidden"/> 表示自动隐藏已收起。</summary>
@@ -539,7 +569,18 @@ public sealed class TaskbarPillWindow : IDisposable
         bool due = now - _lastOccupiedScanTicks >= OccupiedScanIntervalMs;
         if (!_occupiedScanned || geometryChanged || due)
         {
-            occupied = GetOccupiedRects(_taskbar, taskbar);
+            if (geometryChanged) _buttons = [];
+            if (_buttonScan is { IsCompletedSuccessfully: true } && !geometryChanged)
+                _buttons = _buttonScan.Result;
+            if (_buttonScan == null || _buttonScan.IsCompleted)
+            {
+                var handle = _taskbar;
+                var area = taskbar;
+                _buttonScan = Task.Run(() => TaskbarButtons.Read(handle, area));
+            }
+            var blocks = GetOccupiedRects(_taskbar, taskbar).Concat(_buttons).ToList();
+            if (tray.Width > 0 && tray.Height > 0) blocks.Add(tray);
+            occupied = blocks;
             _occupiedScanned = true;
             _lastOccupiedScanTicks = now;
         }
@@ -578,7 +619,9 @@ public sealed class TaskbarPillWindow : IDisposable
         if (!Native.IsWindowVisible(hwnd)) return true;
 
         uint pid = Native.ProcessIdOf(hwnd);
-        if (pid == context.ShellPid || pid == context.SelfPid) return true;
+        if (pid == context.SelfPid) return true;
+        if (pid == context.ShellPid && Native.ClassNameOf(hwnd) is not
+            ("Start" or "SearchButton" or "TaskViewButton" or "TrayClockWClass" or "ClockButton")) return true;
         if (Native.ClassNameOf(hwnd) == ClassName) return true;
 
         if (!Native.GetWindowRect(hwnd, out var rect)) return true;
@@ -597,12 +640,7 @@ public sealed class TaskbarPillWindow : IDisposable
 
     private void Render()
     {
-        if (_pillH <= 0) return;   // 还没算出任务栏厚度，等下一拍
-
         var devices = SelectDevices(out var overflowNames);
-        var iconKeys = devices.ToDictionary(
-            device => device.Id,
-            device => DevicePresentation.ResolveIcon(device, App.Services.Settings));
         int revision = Volatile.Read(ref _revision);
         if (_estimates == null || _cachedRevision != revision || _estimates.Count != devices.Count ||
             devices.Any(d => !_estimates.ContainsKey(d.Id)))
@@ -610,15 +648,13 @@ public sealed class TaskbarPillWindow : IDisposable
             _estimates = devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d));
             _cachedRevision = revision;
         }
-        var bmp = TaskbarPillRenderer.Render(
-            devices, overflowNames, iconKeys,
-            _estimates,
-            TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
-            out int width, out var hits, App.Services.Telemetry.PillItems(), _taskbarRect.Width / 3);
+        var bmp = RenderSnapshot(devices, overflowNames, _estimates, _rowHeight, Scale, _budget,
+            _verticalWidth, out int width, out var hits);
 
         _bitmap?.Dispose();
         _bitmap = bmp;
         _pillW = width;
+        _pillH = bmp.Height;
         _hits = hits;
         _renderVersion++;
         _needRender = false;
@@ -628,11 +664,30 @@ public sealed class TaskbarPillWindow : IDisposable
             RepositionTipIfStillHovering();
     }
 
+    internal static Gdi.Bitmap RenderSnapshot(IReadOnlyList<DeviceStatus> devices, IReadOnlyList<string> overflow,
+        IReadOnlyDictionary<string, RemainingTimeEstimateResult>? estimates, int height, float scale, int budget,
+        int vertical, out int width, out IReadOnlyList<TaskbarPillRenderer.HitChip> hits)
+    {
+        var settings = App.Services.Settings;
+        var icons = devices.ToDictionary(d => d.Id, d => DevicePresentation.ResolveIcon(d, settings));
+        var skin = TaskbarPillRenderer.SkinFor(IsLightTheme());
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            var color = new Windows.UI.ViewManagement.UISettings().GetColorValue(Windows.UI.ViewManagement.UIColorType.Foreground);
+            skin = skin with { Text = Gdi.Color.FromArgb(color.R, color.G, color.B) };
+        }
+        else if (settings.PillTextColor is 1 or 2)
+            skin = skin with { Text = TaskbarPillRenderer.SkinFor(settings.PillTextColor == 2).Text };
+        return TaskbarPillRenderer.Render(devices, overflow, icons, estimates, skin, height, scale,
+            out width, out hits, App.Services.Telemetry.PillColumns(false).SelectMany(c => c).ToArray(),
+            budget, settings.PillLayout, settings.PillStyle, vertical);
+    }
+
     /// <summary>
     /// 取要显示的设备。**本机电量恒定排除**：Windows 任务栏自己已经有一个电池图标，
     /// 再在贴片上重复一遍只是噪音（与托盘"最低电量"不统计本机是同一个理由）。
     /// </summary>
-    private static List<DeviceStatus> SelectDevices(out IReadOnlyList<string> overflowNames)
+    internal static List<DeviceStatus> SelectDevices(out IReadOnlyList<string> overflowNames)
     {
         overflowNames = Array.Empty<string>();
         if (!App.Services.Settings.TaskbarBatteryEnabled) return [];
@@ -655,7 +710,7 @@ public sealed class TaskbarPillWindow : IDisposable
 
         int max = TaskbarBatteryOptions.Clamp(App.Services.Settings.TaskbarBatteryMaxDevices);
         if (all.Count <= max) return all;
-        overflowNames = all.Skip(max).Select(d => d.DisplayName).ToList();
+        overflowNames = all.Skip(max).Select(d => $"{d.DisplayName} {DeviceStatusFormatter.PercentText(d.BatteryPercent, "—")}").ToList();
         return all.GetRange(0, max);
     }
 
@@ -828,6 +883,7 @@ public sealed class TaskbarPillWindow : IDisposable
                     // 重建可能 DestroyWindow，绝不能在本过程里同步做——推迟到队列
                     self.RequestRebuild();
                     return IntPtr.Zero;
+                case 0x031A: // WM_THEMECHANGED
                 case Native.WM_SETTINGCHANGE:
                     self._needRender = true;
                     self._dispatcher.TryEnqueue(self.Update);
@@ -870,6 +926,7 @@ public sealed class TaskbarPillWindow : IDisposable
     /// </summary>
     private void OnDragTick()
     {
+        if (_noRoom || _wasHidden) return;
         if (_disposed || _locked) return;
 
         bool btnDown = (Native.GetAsyncKeyState(Native.VK_LBUTTON) & 0x8000) != 0;
@@ -955,10 +1012,16 @@ public sealed class TaskbarPillWindow : IDisposable
         _dragTimer.Interval = TimeSpan.FromMilliseconds(DragIdleTickMs);
 
         if (_offsetPx == _dragStartOffset) return;
-        var s = App.Services.Settings;
-        s.TaskbarBatteryOffsetX = _offsetPx;
-        s.TaskbarBatteryOffsetDpi = _offsetDpi;
-        s.Save();
+        if (!App.Services.Settings.TryPatch(s =>
+        {
+            s.TaskbarBatteryOffsetX = _offsetPx;
+            s.TaskbarBatteryOffsetDpi = _offsetDpi;
+        }))
+        {
+            LoadOffsetFromSettings();
+            _dispatcher.TryEnqueue(Update);
+            return;
+        }
         Log.Debug($"任务栏贴片：拖动结束，offset={_offsetPx} dpi={_offsetDpi}");
     }
 
@@ -977,7 +1040,8 @@ public sealed class TaskbarPillWindow : IDisposable
 
         long lp = lParam.ToInt64();
         int x = unchecked((short)(lp & 0xFFFF));
-        string? id = HitIdAt(x);
+        int y = unchecked((short)(lp >> 16));
+        string? id = HitIdAt(x, y);
 
         if (id != _hoverId)
         {
@@ -1031,13 +1095,14 @@ public sealed class TaskbarPillWindow : IDisposable
         return ms == 0 ? 400u : ms;
     }
 
-    private string? HitIdAt(int clientX)
+    private string? HitIdAt(int clientX, int clientY)
     {
         // 直接线性扫 _hits：鼠标移动很频繁，别再为 HitTest 拷一个数组。
         for (int i = 0; i < _hits.Count; i++)
         {
             var hit = _hits[i];
-            if (clientX >= hit.X && clientX < hit.X + hit.Width) return hit.Id;
+            if (clientX >= hit.X && clientX < hit.X + hit.Width &&
+                clientY >= hit.Y && clientY < hit.Y + hit.Height) return hit.Id;
         }
         return null;
     }
@@ -1166,7 +1231,7 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         rect = default;
         if (_hwnd == IntPtr.Zero || !Native.GetWindowRect(_hwnd, out var wr)) return false;
-        rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        rect = new PixelRect(wr.Left + chip.X, wr.Top + chip.Y, chip.Width, chip.Height);
         return true;
     }
 
@@ -1215,18 +1280,19 @@ public sealed class TaskbarPillWindow : IDisposable
     private uint TaskbarDpi() =>
         _taskbar != IntPtr.Zero ? Native.GetDpiForWindow(_taskbar) : 0;
 
-    /// <summary>应用主题跟随系统，原生窗口读注册表比拿 WinUI 的 ActualTheme 更直接。</summary>
-    private static bool IsLightTheme()
+    internal static bool IsLightTheme()
     {
         try
         {
             using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") as int? != 0;
+            if (key?.GetValue("SystemUsesLightTheme") is int value) return value != 0;
         }
-        catch
+        catch (Exception ex)
         {
-            return true;
+            Log.InfoThrottled("taskbar-theme", ex.Message, TimeSpan.FromMinutes(5));
         }
+        var background = new Windows.UI.ViewManagement.UISettings().GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
+        return background.R * 299 + background.G * 587 + background.B * 114 >= 128000;
     }
 }

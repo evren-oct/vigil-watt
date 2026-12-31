@@ -19,13 +19,16 @@ public static class MonitorCatalog
             if (Native.GetMonitorInfoW(hMonitor, ref info))
             {
                 identities.TryGetValue(info.szDevice, out var ident);
+                double dpi = Native.GetDpiForMonitor(hMonitor, Native.MDT_EFFECTIVE_DPI, out uint dpiX, out uint dpiY) == 0 &&
+                    dpiX > 0 && dpiY > 0 ? dpiX / 96d : 1.0;
                 list.Add(new MonitorScreen(
                     info.szDevice,
                     string.IsNullOrEmpty(ident.Id) ? info.szDevice : ident.Id,
                     string.IsNullOrEmpty(ident.Label) ? MonitorSelection.FallbackLabel(info.szDevice) : ident.Label,
                     new PixelRect(rc.Left, rc.Top, rc.Width, rc.Height),
                     new PixelRect(info.rcWork.Left, info.rcWork.Top, info.rcWork.Width, info.rcWork.Height),
-                    (info.dwFlags & 1) != 0));
+                    (info.dwFlags & 1) != 0,
+                    dpi));
             }
             return true;
         });

@@ -17,6 +17,10 @@ internal static class TransparentWindowSurface
 {
     /// <summary>系统合成器（内容岛系统背板专用）。有线程亲和性，建一次复用（贴片可反复开关）。</summary>
     private static readonly Lazy<SystemCompositor> Compositor = new(() => new());
+    [ThreadStatic] private static IntPtr _systemDispatcherController;
+    [ThreadStatic] private static bool _systemDispatcherReady;
+    private const int DqtypeThreadCurrent = 2;
+    private const int DqtatComSta = 2;
 
     /// <summary>必须静态压住：交给非托管代码的回调被 GC 回收后，窗口再来消息就是访问已释放内存。</summary>
     private static readonly Native.WndProcDele SurfaceProc = SurfaceWndProc;
@@ -41,6 +45,7 @@ internal static class TransparentWindowSurface
     {
         try
         {
+            EnsureSystemDispatcherQueue();
             // 画刷必须出自**系统合成器**：系统背板由系统合成器画在内容岛后面，
             // 拿 WinUI 自己的 Window.Compositor 造的画刷类型对不上（编译期 CS0029）
             var brush = Compositor.Value.CreateColorBrush(Windows.UI.Color.FromArgb(0x00, 0x00, 0x00, 0x00));
@@ -50,6 +55,24 @@ internal static class TransparentWindowSurface
         {
             Log.Warn($"窗口透明背板设置失败：{ex.Message}");
         }
+    }
+
+    private static void EnsureSystemDispatcherQueue()
+    {
+        if (_systemDispatcherReady) return;
+        if (Windows.System.DispatcherQueue.GetForCurrentThread() == null)
+        {
+            var options = new Native.DispatcherQueueOptions
+            {
+                dwSize = (uint)Marshal.SizeOf<Native.DispatcherQueueOptions>(),
+                threadType = DqtypeThreadCurrent,
+                apartmentType = DqtatComSta
+            };
+            int hr = Native.CreateDispatcherQueueController(options, out IntPtr controller);
+            if (hr < 0) Marshal.ThrowExceptionForHR(hr);
+            _systemDispatcherController = controller;
+        }
+        _systemDispatcherReady = true;
     }
 
     /// <summary>可重复调用。**按"当前窗口过程是不是已经是自己"判幂等**：重复装会把过程再包一层，消息一进来就无限递归。</summary>

@@ -187,7 +187,7 @@ public sealed class SystemTelemetryService : IDisposable
         if (!record) _sampler = new();
         Latest = null;
         Publish();
-        if (!_page && !record && (!Options.SystemMonitorEnabled || Demand == 0)) return;
+        if (!_page && !record && Demand == 0) return;
         _timer.Interval = TimeSpan.FromSeconds(!_page && Demand == 0 ? 5 : 1);
         _timer.Start();
         Tick(_timer, null!);
@@ -228,7 +228,7 @@ public sealed class SystemTelemetryService : IDisposable
             !_readingGpu && Environment.TickCount64 >= _nextGpu) ReadGpu(_gpu, generation);
         var mask = Demand | (record ? 3 : 0);
         bool page = _page || (Demand & 32) != 0;
-        var selected = SelectAdapter(Options.TrafficAdapter);
+        var selected = enabled ? SelectAdapter(Options.TrafficAdapter) : null;
         _busy = true;
         try
         {
@@ -279,7 +279,6 @@ public sealed class SystemTelemetryService : IDisposable
                 History = history;
                 Coverage = coverage;
                 Warning = warning;
-                if (!enabled) _timer.Stop();
             }
         }
         catch (Exception ex)
@@ -290,6 +289,7 @@ public sealed class SystemTelemetryService : IDisposable
         }
         finally
         {
+            if (generation == _generation && !enabled) _timer.Stop();
             _busy = false;
             if (generation != _generation && !_disposed && _timer.IsRunning) Tick(_timer, null!);
         }
@@ -306,15 +306,22 @@ public sealed class SystemTelemetryService : IDisposable
             var local = Task.Run(() => SensorReader.ReadAsync(token), token);
             var driver = Options.NvidiaQuery ? Task.Run(() => SensorReader.NvidiaAsync(token), token) : Task.FromResult(Array.Empty<SensorReader.Reading>());
             SensorReader.Reading[] values;
+            string missing = "本机服务未报告支持的温度或功耗项目";
             try { values = await local; }
-            catch (Exception) { values = []; }
+            catch (Exception ex)
+            {
+                values = [];
+                missing = ex is System.Text.Json.JsonException ? "本机服务数据格式不匹配" : "本机传感器服务不可达";
+                if (!token.IsCancellationRequested)
+                    Log.InfoThrottled("sensor-read", ex.Message, TimeSpan.FromMinutes(5));
+            }
             var nvidia = await driver;
             values = SensorReader.Combine(values, nvidia);
             if (_disposed || generation != _generation || !SystemSampler.Fresh(Environment.TickCount64, started, 5000)) return;
             _lastSensors = started;
             Sensors = values;
             string source = string.Join(" + ", values.Select(v => v.Id.StartsWith("SMI/") ? "NVIDIA SMI" : "LibreHardwareMonitor").Distinct());
-            SensorStatus = values.Length == 0 ? "本机服务不可用或无匹配的温度及功耗读数" : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
+            SensorStatus = values.Length == 0 ? missing : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
             if (values.Length == 0) _nextSensors = Environment.TickCount64 + 30000;
         }
         catch (Exception)
@@ -369,7 +376,7 @@ public sealed class SystemTelemetryService : IDisposable
     private void Publish()
     {
         Changed?.Invoke();
-        var text = string.Join("|", PillItems());
+        var text = string.Join("|", PillItems().Select(item => item.Text));
         if (text == _lastText) return;
         _lastText = text;
         PillChanged?.Invoke();
@@ -385,13 +392,23 @@ public sealed class SystemTelemetryService : IDisposable
     };
     internal static string Percent(double? value) => value.HasValue ? $"{value:0}%" : "—";
 
-    public string[] PillItems()
+    internal TaskbarLayout.Metric[][] PillColumns(bool pair = true) =>
+        TaskbarLayout.GroupMetrics(PillItems(), pair);
+
+    private string PillRate(double? value) => Options.PillStyle.Unit switch
+    {
+        1 => Rate(value * 8).Replace("B/s", "b/s"),
+        2 => Rate(value).Replace("B/s", ""),
+        _ => Rate(value)
+    };
+
+    private TaskbarLayout.Metric[] PillItems()
     {
         if (!Options.SystemMonitorEnabled) return [];
         int mask = Options.ActiveMetrics;
         var items = new Dictionary<int, string>();
-        if ((mask & 1) != 0) items[1] = "↓ " + Rate(Latest?.Download);
-        if ((mask & 2) != 0) items[2] = "↑ " + Rate(Latest?.Upload);
+        if ((mask & 1) != 0) items[1] = "↓ " + PillRate(Latest?.Download);
+        if ((mask & 2) != 0) items[2] = "↑ " + PillRate(Latest?.Upload);
         if ((mask & 4) != 0) items[4] = "CPU " + Percent(Latest?.CpuPercent);
         if ((mask & 8) != 0) items[8] = "RAM " + Percent(Latest?.MemoryPercent);
         if ((mask & 16) != 0) items[16] = "GPU " + Percent(BusyGpu);
@@ -399,7 +416,7 @@ public sealed class SystemTelemetryService : IDisposable
         {
             string today = History.TryGetValue(DateOnly.FromDateTime(DateTime.Today), out var total)
                 ? Rate((double)total.Rx + total.Tx).Replace("/s", "") : "—";
-            items[32] = "今日 " + today;
+            items[32] = today;
         }
         if (Options.SensorsEnabled)
         {
@@ -408,7 +425,7 @@ public sealed class SystemTelemetryService : IDisposable
             AddSensor(256, "CPU", true);
             AddSensor(512, "GPU", true);
         }
-        return Options.OrderedMetrics().Select(i => 1 << i).Where(items.ContainsKey).Select(key => items[key]).ToArray();
+        return Options.OrderedMetrics().Select(i => 1 << i).Where(items.ContainsKey).Select(key => new TaskbarLayout.Metric(key, items[key])).ToArray();
 
         void AddSensor(int flag, string device, bool power)
         {

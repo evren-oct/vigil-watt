@@ -101,7 +101,7 @@
 
             <muxc:NavigationView.FooterMenuItems>
                 <muxc:NavigationViewItemHeader Content="系统" />
-                <muxc:NavigationViewItem Content="设置" Tag="settings">
+                <muxc:NavigationViewItem Content="设置" Tag="settings" AutomationProperties.AutomationId="OpenSettings">
                     <muxc:NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xEA03;" FontFamily="{StaticResource TablerIconFont}" FontSize="18" />
                     </muxc:NavigationViewItem.Icon>

@@ -115,6 +115,12 @@ public sealed partial class MainWindow : Window
             }
     }
 
+    internal void ShowMonitorSettings()
+    {
+        ShowSettings();
+        DispatcherQueue.TryEnqueue(() => (ContentFrame.Content as SettingsPage)?.RevealMonitor());
+    }
+
     internal void ShowIslandSettings()
     {
         TrayService.ShowMainWindow();

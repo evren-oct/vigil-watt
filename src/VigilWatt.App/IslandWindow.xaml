@@ -8,15 +8,42 @@
                 <Setter Property="BorderBrush" Value="Transparent"/>
             </Style>
             <Style x:Key="IslandPrimary" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}"/>
+            <Style x:Key="IslandMuted" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Style>
+            <Style x:Key="IslandLine" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                <Setter Property="Height" Value="1"/>
+            </Style>
+            <Style x:Key="IslandTile" TargetType="Border">
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            </Style>
+            <Style x:Key="IslandIndicator" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AccentButtonBackground}"/>
+                <Setter Property="Height" Value="2"/>
+            </Style>
         </Grid.Resources>
         <Viewbox x:Name="Zoom" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top">
-            <Grid x:Name="Shell" CornerRadius="24" BorderThickness="1"
-                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                <Border x:Name="Material" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="23"/>
-                <ScrollViewer x:Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
-                    <StackPanel x:Name="Body" Spacing="12"/>
-                </ScrollViewer>
+            <Grid x:Name="Shell">
+                <Grid x:Name="PanelShadow" Visibility="Collapsed" IsHitTestVisible="False">
+                    <Border BorderBrush="#08000000" BorderThickness="3" CornerRadius="27" Margin="0,2,0,0"/>
+                    <Border BorderBrush="#0C000000" BorderThickness="2" CornerRadius="26" Margin="1,2,1,1"/>
+                    <Border BorderBrush="#14000000" BorderThickness="1" CornerRadius="25" Margin="2,2,2,2"/>
+                </Grid>
+                <Grid x:Name="Surface" CornerRadius="24" BorderThickness="1"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <Border x:Name="Material" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="23"/>
+                    <ScrollViewer x:Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                        <StackPanel x:Name="Body" Spacing="12"/>
+                    </ScrollViewer>
+                </Grid>
             </Grid>
         </Viewbox>
+        <Border x:Name="EdgeHandle" Visibility="Collapsed" CornerRadius="3"
+                Background="{ThemeResource AccentButtonBackground}"
+                AutomationProperties.Name="展开灵动岛"/>
     </Grid>
 </Window>

@@ -28,17 +28,8 @@ public sealed partial class SettingsPage : Page
 {
     /// <summary>屏幕下拉框每项对应的友好名（身份 → 名字）：保存时要把名字一并记下，屏没插时才显示得出来。</summary>
     private readonly Dictionary<string, string> _screenLabels = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<SearchEntry> _searchEntries = new();
-    /// <summary>弹窗闸：同一时刻只允许一个 ContentDialog，否则 ShowAsync 抛异常、async void 里逃出去会崩进程。</summary>
     private bool _dialogOpen;
-    private DispatcherQueueTimer? _highlightTimer;
-    private TextBlock? _highlightedTitle;
-    private Brush? _previousTitleBrush;
-    private Windows.UI.Text.FontWeight _previousTitleWeight;
-    private SolidColorBrush? _titleHighlightBrush;
-
-    private void OpenSystemMonitor(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
-        => App.Services.MainWindow?.SelectMenu("system");
+    private bool _sync;
 
     public SettingsPage()
     {
@@ -46,14 +37,18 @@ public sealed partial class SettingsPage : Page
         // 懒缓存：首次进来构造一次、之后复用；启动期不再预热（预热一份 231 元素 + 19 个下拉框要 ~27MB 提交）
         NavigationCacheMode = NavigationCacheMode.Required;
         BuildOptions();
-        Loaded += OnPageLoaded;
-        Unloaded += (_, _) => _highlightTimer?.Stop();
+        WirePreferences();
+        Loaded += (_, _) => { Reload(); NavigateTo(_section); };
+        Unloaded += (_, _) => { Flush(); Observe(null); };
     }
 
-    /// <summary>每次进页面都重读设置。搜索索引改为按需重建：折叠区展开后视觉树会变，缓存会过期。</summary>
-    private void OnPageLoaded(object sender, RoutedEventArgs e) => SyncFromSettings();
+    private void Reload()
+    {
+        _sync = true;
+        try { SyncFromSettings(); }
+        finally { _sync = false; }
+    }
 
-    /// <summary>只建一次：下拉框档位。缓存页复用同一实例，再建一遍会叠加出重复条目。</summary>
     private void BuildOptions()
     {
         // 档位按统一范围生成，保证下拉框和取值收敛永远同源
@@ -79,7 +74,6 @@ public sealed partial class SettingsPage : Page
     private void SyncFromSettings()
     {
         var s = App.Services.Settings;
-        ThresholdBox.Value = s.LowBatteryThreshold;
         RemainingTimeEstimateToggle.IsOn = s.RemainingTimeEstimateEnabled;
         SampleBox.Value = s.SampleIntervalMinutes;
         RetentionBox.Value = s.HistoryRetentionDays;
@@ -191,7 +185,6 @@ public sealed partial class SettingsPage : Page
 
     /// <summary>
     /// 设备勾选弹窗。确定即落盘并刷新贴片：勾选结果在设置页里看不见摸不着，不立刻应用用户没法确认效果。
-    /// 设置页其他项仍走底部「保存设置」，两条路最终都进 <see cref="TrySaveSettings"/>。
     /// </summary>
     private async void TaskbarDeviceMore_Click(object sender, RoutedEventArgs e)
     {
@@ -293,30 +286,13 @@ public sealed partial class SettingsPage : Page
             pending, exclusions);
         var legacy = chosen.Select(o => o.Legacy).Where(n => n.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (!settings.TrySaveTaskbarSelection(selection, legacy))
+        if (!Commit(s =>
         {
-            Native.MessageBoxW(IntPtr.Zero, AppSettings.LastSaveError, "任务栏选择保存失败", 0x10);
-            return;
-        }
+            s.TaskbarBatterySelectionV2 = selection;
+            s.TaskbarBatterySelectedDevices = legacy;
+        }, ApplyPill)) return;
 
-        App.Services.TaskbarBattery?.RefreshFromSettings();
         UpdateTaskbarDeviceSummary();
-    }
-
-    /// <summary>落盘并把失败原因说出来。弹窗的"确定即生效"和底部「保存设置」共用同一条路径。</summary>
-    private bool TrySaveSettings(IslandOptions? island = null)
-    {
-        var settings = App.Services.Settings;
-        if (island == null ? settings.Save() : settings.TrySaveIsland(island)) return true;
-
-        Native.MessageBoxW(
-            IntPtr.Zero,
-            $"设置保存失败，无法写入：\r\n{AppPaths.RootDir}\\settings.json\r\n\r\n" +
-            $"错误：{AppSettings.LastSaveError}\r\n\r\n" +
-            "常见原因：目录不可写、磁盘空间不足、或被安全软件拦截。\r\n本次修改不会保留。",
-            "VigilWatt 保存失败",
-            0x00000010 /* MB_ICONERROR */);
-        return false;
     }
 
     private void Backdrop_Changed(object sender, SelectionChangedEventArgs e)
@@ -345,17 +321,9 @@ public sealed partial class SettingsPage : Page
 
     private void TaskbarReset_Click(object sender, RoutedEventArgs e)
     {
-        App.Services.TaskbarBattery?.ResetPosition();
+        Commit(s => { s.TaskbarBatteryOffsetX = 0; s.TaskbarBatteryOffsetDpi = 0; }, ApplyPill);
     }
 
-    /// <summary>锁定开关即时生效（不等保存）：拖动本来就是即时行为，等保存才锁等于没锁。
-    /// 程序化赋值 IsOn 也会触发本事件，靠 Manager.SetLockPosition 的"值没变就返回"兜住。</summary>
-    private void TaskbarLock_Toggled(object sender, RoutedEventArgs e)
-    {
-        App.Services.TaskbarBattery?.SetLockPosition(TaskbarLockToggle.IsOn);
-    }
-
-    /// <summary>重建屏幕下拉框并选中配置项。<paramref name="configuredId"/> 是稳定身份，不是 \\.\DISPLAYn。</summary>
     private void SyncTaskbarScreenCombo(string? configuredId, string? configuredLabel)
     {
         TaskbarScreenCombo.Items.Clear();
@@ -411,7 +379,9 @@ public sealed partial class SettingsPage : Page
         // 保持当前选择：还活着就用它的新名字，不在了就沿用配置里记下的名字
         string? tag = (TaskbarScreenCombo.SelectedItem as ComboBoxItem)?.Tag as string;
         var hit = tag == null ? null : MonitorSelection.Match(MonitorCatalog.AllScreens(), tag);
-        SyncTaskbarScreenCombo(tag, hit?.Label ?? App.Services.Settings.TaskbarBatteryScreenLabel);
+        _sync = true;
+        try { SyncTaskbarScreenCombo(tag, hit?.Label ?? App.Services.Settings.TaskbarBatteryScreenLabel); }
+        finally { _sync = false; }
     }
 
     /// <summary>副标题按"选中的偏好在本机上实际会生效成什么"来写。</summary>
@@ -686,9 +656,11 @@ public sealed partial class SettingsPage : Page
 
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
-        foreach (var (name, toggle) in toggles)
-            App.Services.Settings.PluginEnabled[name] = toggle.IsOn;
-        if (!TrySaveSettings()) return;
+        var selected = toggles.ToDictionary(pair => pair.Key, pair => pair.Value.IsOn);
+        if (!Commit(s =>
+        {
+            foreach (var (name, enabled) in selected) s.PluginEnabled[name] = enabled;
+        })) return;
 
         App.Services.Manager.ApplySettings();
         UpdatePluginSummary();
@@ -697,8 +669,6 @@ public sealed partial class SettingsPage : Page
     /// <summary>收起时显示当前值摘要：分组头右侧那一行是用户判断"要不要展开"的唯一线索。</summary>
     private void UpdateGroupSummaries()
     {
-        ReminderSummary.Text =
-            $"{NumberText(ThresholdBox.Value)}% · 估算{(RemainingTimeEstimateToggle.IsOn ? "开" : "关")}";
         DataSummary.Text =
             $"{NumberText(SampleBox.Value)} 分钟 · {NumberText(RetentionBox.Value)} 天";
         ProductImageSummary.Text =
@@ -753,353 +723,76 @@ public sealed partial class SettingsPage : Page
             ? value as Brush
             : null;
 
-    /// <summary>索引每次搜索都重建：折叠区一展开就往树里加元素，缓存下来的引用会指向已摘下的节点。</summary>
-    private void RebuildSearchIndex()
+    private void WirePreferences()
     {
-        _searchEntries.Clear();
-        AddSearchEntries(SettingsContent);
-    }
-
-    /// <summary>折叠区默认收起，里面的行遍历不到——搜索前先把所有分组摊开。品牌和设备已挪进弹窗，索引靠行的无障碍名兜住。</summary>
-    private void ExpandForSearch()
-    {
-        foreach (var expander in Descendants<Expander>(SettingsContent))
-        {
-            if (!expander.IsExpanded) expander.IsExpanded = true;
-        }
-        // 展开是异步布局：不强制量一次，折叠区里的行还不在视觉树里，搜索会漏。
-        SettingsContent.UpdateLayout();
-    }
-
-    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T match) yield return match;
-            foreach (var nested in Descendants<T>(child)) yield return nested;
-        }
-    }
-
-    private void AddSearchEntries(DependencyObject parent)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is Grid row && GetRowText(row) is { } text)
+        void Toggle(ToggleSwitch control, Action<AppSettings, bool> set, Action? apply = null)
+            => control.Toggled += (_, _) =>
             {
-                var aliases = AutomationProperties.GetName(row);
-                var help = AutomationProperties.GetHelpText(row);
-                if (string.IsNullOrWhiteSpace(help)) help = text.Description;
-                var category = FindCategory(row);
-                _searchEntries.Add(new SearchEntry(row, text.Title, help, category, aliases, text.TitleBlock));
-            }
-
-            AddSearchEntries(child);
-        }
-    }
-
-    private static (string Title, string Description, TextBlock TitleBlock)? GetRowText(Grid row)
-    {
-        var textPanel = row.Children.OfType<StackPanel>().FirstOrDefault();
-        if (textPanel is null) return null;
-        var blocks = new List<TextBlock>();
-        CollectTextBlocks(textPanel, blocks);
-        return blocks.Count == 0 ? null : (blocks[0].Text, blocks.Count > 1 ? blocks[1].Text : string.Empty, blocks[0]);
-    }
-
-    private static void CollectTextBlocks(DependencyObject parent, List<TextBlock> blocks)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is TextBlock text) blocks.Add(text);
-            else CollectTextBlocks(child, blocks);
-        }
-    }
-
-    private static string FindCategory(DependencyObject element)
-    {
-        for (var parent = VisualTreeHelper.GetParent(element); parent is not null; parent = VisualTreeHelper.GetParent(parent))
-        {
-            if (parent is Expander expander)
-            {
-                var headerText = FirstText(expander.Header);
-                if (!string.IsNullOrWhiteSpace(headerText)) return headerText;
-            }
-
-            if (parent is StackPanel section &&
-                section.Children.FirstOrDefault() is TextBlock sectionTitle)
-            {
-                if (!string.IsNullOrWhiteSpace(sectionTitle.Text)) return sectionTitle.Text;
-            }
-        }
-
-        return string.Empty;
-    }
-
-    private static string? FirstText(object? node)
-    {
-        if (node is TextBlock text) return text.Text;
-        if (node is Panel panel)
-        {
-            foreach (var child in panel.Children)
-            {
-                var found = FirstText(child);
-                if (!string.IsNullOrWhiteSpace(found)) return found;
-            }
-        }
-        if (node is ContentControl { Content: { } content }) return FirstText(content);
-        return null;
-    }
-
-    private void SettingsSearch_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        var query = SettingsSearchBox.Text.Trim();
-        // 先摊开折叠区再建索引：收起态的品牌行不在树里，搜「北通」会一条都命中不了
-        if (query.Length > 0)
-        {
-            ExpandForSearch();
-            SettingsScrollViewer.ChangeView(null, 0, null, true);
-        }
-        RebuildSearchIndex();
-        SearchResultsPanel.Children.Clear();
-        SearchEmptyText.Visibility = Visibility.Collapsed;
-        if (query.Length == 0)
-        {
-            SearchResultsBorder.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        var matches = _searchEntries
-            .Where(entry => entry.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        if (matches.Count == 0)
-        {
-            SearchResultsBorder.Visibility = Visibility.Collapsed;
-            SearchEmptyText.Visibility = Visibility.Visible;
-            return;
-        }
-
-        foreach (var entry in matches)
-        {
-            var content = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Stretch };
-            content.Children.Add(new TextBlock { Text = entry.Title, FontSize = 14, TextWrapping = TextWrapping.Wrap });
-            content.Children.Add(new TextBlock
-            {
-                Text = string.Join(" · ", new[] { entry.Category, entry.Description }.Where(part => !string.IsNullOrWhiteSpace(part))),
-                FontSize = 12,
-                Opacity = 0.75,
-                TextWrapping = TextWrapping.Wrap,
-            });
-            var button = new Button
-            {
-                Content = content,
-                Tag = entry,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                Padding = new Thickness(12, 8, 12, 8),
+                if (!_sync) Commit(s => set(s, control.IsOn), apply);
             };
-            button.Click += SearchResult_Click;
-            SearchResultsPanel.Children.Add(button);
+        void Pick(ComboBox control, Action<AppSettings, object> set, Action? apply = null)
+            => control.SelectionChanged += (_, _) =>
+            {
+                if (!_sync && control.SelectedItem is ComboBoxItem { Tag: { } value })
+                    Commit(s => set(s, value), apply);
+            };
+        void Number(NumberBox control, Action<AppSettings, int> set, Action? apply = null)
+            => control.ValueChanged += (_, e) =>
+            {
+                if (!_sync && double.IsFinite(e.NewValue)) Commit(s => set(s, (int)e.NewValue), apply);
+            };
+
+        void Manager() => App.Services.Manager.ApplySettings();
+        void Images() => App.Services.DeviceImages.NotifySettingsChanged();
+        void Widget()
+        {
+            if (App.Services.Settings.WidgetEnabled)
+            {
+                if (App.Services.Widget == null)
+                {
+                    App.Services.Widget = new WidgetWindow();
+                    App.Services.Widget.Activate();
+                }
+                else App.Services.Widget.RefreshFromSettings();
+            }
+            else
+            {
+                App.Services.Widget?.Close();
+                App.Services.Widget = null;
+            }
         }
 
-        SearchResultsBorder.Visibility = Visibility.Visible;
-    }
-
-    private void SearchResult_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: SearchEntry entry }) return;
-        SearchResultsBorder.Visibility = Visibility.Collapsed;
-        SearchEmptyText.Visibility = Visibility.Collapsed;
-        SettingsContent.UpdateLayout();
-
-        // y 是相对内容根的坐标，本身不随滚动变化；再叠加 VerticalOffset 会多滚一个当前偏移量
-        // （停在顶部时 offset=0 恰好正确，所以这个错只在滚过之后才暴露）
-        var y = entry.Target.TransformToVisual(SettingsContent).TransformPoint(new Point(0, 0)).Y;
-        SettingsScrollViewer.ChangeView(null, Math.Max(0, y - 12), null, false);
-
-        ClearHighlight();
-        var accent = Application.Current.Resources.TryGetValue("SystemAccentColor", out var value) && value is Color color
-            ? color
-            : Color.FromArgb(255, 0, 120, 215);
-        _highlightedTitle = entry.TitleBlock;
-        _previousTitleBrush = entry.TitleBlock.Foreground;
-        _previousTitleWeight = entry.TitleBlock.FontWeight;
-        _titleHighlightBrush = new SolidColorBrush(accent);
-        entry.TitleBlock.Foreground = _titleHighlightBrush;
-        entry.TitleBlock.FontWeight = Microsoft.UI.Text.FontWeights.Medium;
-        _highlightTimer ??= DispatcherQueue.GetForCurrentThread().CreateTimer();
-        _highlightTimer.Stop();
-        _highlightTimer.Interval = TimeSpan.FromMilliseconds(950);
-        _highlightTimer.Tick -= HighlightTimer_Tick;
-        _highlightTimer.Tick += HighlightTimer_Tick;
-        _highlightTimer.Start();
-    }
-
-    private void HighlightTimer_Tick(object? sender, object e)
-    {
-        _highlightTimer?.Stop();
-        if (_highlightedTitle is null || _titleHighlightBrush is null) return;
-
-        var brush = _titleHighlightBrush;
-        var fade = new Storyboard();
-        var animation = new ColorAnimation
+        Number(SampleBox, (s,v) => s.SampleIntervalMinutes = v, Manager);
+        Number(RetentionBox, (s,v) => s.HistoryRetentionDays = v, () => App.Services.Manager.CleanupHistoryNow());
+        Number(LogRetentionBox, (s,v) => s.LogRetentionDays = v);
+        Toggle(RemainingTimeEstimateToggle, (s,v) => s.RemainingTimeEstimateEnabled = v, () => App.Services.Manager.RefreshPresentation());
+        Toggle(OnlyMatchRegisteredToggle, (s,v) => s.OnlyMatchRegisteredDevices = v, Manager);
+        Toggle(SystemBatteryToggle, (s,v) => s.MonitorSystemBattery = v, Manager);
+        Toggle(StartMinimizedToggle, (s,v) => s.StartMinimized = v);
+        Toggle(AutostartToggle, (s,v) => s.Autostart = v, () =>
         {
-            To = GetBrushColor(_previousTitleBrush) ?? GetPrimaryTextColor(),
-            Duration = new Duration(TimeSpan.FromMilliseconds(450)),
-        };
-        Storyboard.SetTarget(animation, brush);
-        Storyboard.SetTargetProperty(animation, "Color");
-        fade.Children.Add(animation);
-        fade.Completed += (_, _) =>
+            if (!AutostartService.TrySetEnabled(AutostartToggle.IsOn, out var reason))
+            {
+                Reload();
+                Error($"开机自启未生效：{reason}");
+            }
+        });
+        Toggle(DeviceImagesOnlineToggle, (s,v) => s.DeviceImagesOnline = v, Images);
+        Pick(DeviceImageSourceCombo, (s,v) => s.DeviceImageSourceMode = (string)v, Images);
+        Pick(BackdropCombo, (s,v) => s.WindowBackdrop = (string)v, () => App.Services.MainWindow?.ApplyBackdrop());
+        Pick(LogLevelCombo, (s,v) => s.LogLevel = (string)v, () => ShowSavedFeedback("日志级别将在重启后生效"));
+        Toggle(WidgetToggle, (s,v) => s.WidgetEnabled = v, Widget);
+        Pick(WidgetModeCombo, (s,v) => s.WidgetDisplayMode = (string)v, Widget);
+        Pick(WidgetMaxCombo, (s,v) => s.WidgetMaxDevices = (int)v, Widget);
+        Toggle(TaskbarToggle, (s,v) => s.TaskbarBatteryEnabled = v, ApplyPill);
+        Toggle(TaskbarLockToggle, (s,v) => s.TaskbarBatteryLockPosition = v, ApplyPill);
+        Pick(TaskbarModeCombo, (s,v) => s.TaskbarBatteryMode = (string)v, ApplyPill);
+        Pick(TaskbarMaxCombo, (s,v) => s.TaskbarBatteryMaxDevices = (int)v, ApplyPill);
+        Pick(TaskbarScreenCombo, (s,v) =>
         {
-            if (ReferenceEquals(_titleHighlightBrush, brush)) ClearHighlight();
-        };
-        fade.Begin();
-    }
-
-    private void ClearHighlight()
-    {
-        _highlightTimer?.Stop();
-        if (_highlightedTitle is not null)
-        {
-            _highlightedTitle.Foreground = _previousTitleBrush;
-            _highlightedTitle.FontWeight = _previousTitleWeight;
-        }
-        _highlightedTitle = null;
-        _previousTitleBrush = null;
-        _titleHighlightBrush = null;
-    }
-
-    private static Color? GetBrushColor(Brush? brush) => brush is SolidColorBrush solid ? solid.Color : null;
-
-    private static Color GetPrimaryTextColor() =>
-        Application.Current.Resources.TryGetValue("TextFillColorPrimaryBrush", out var brush)
-        && brush is SolidColorBrush solid
-            ? solid.Color
-            : Color.FromArgb(255, 32, 32, 32);
-
-    private sealed record SearchEntry(Grid Target, string Title, string Description, string Category, string Aliases, TextBlock TitleBlock)
-    {
-        public string SearchText => $"{Title} {Description} {Category} {Aliases}";
-    }
-
-    private void Save_Click(object sender, RoutedEventArgs e)
-    {
-        var s = App.Services.Settings;
-        s.LowBatteryThreshold = (int)ThresholdBox.Value;
-        s.RemainingTimeEstimateEnabled = RemainingTimeEstimateToggle.IsOn;
-        s.SampleIntervalMinutes = (int)SampleBox.Value;
-        s.HistoryRetentionDays = (int)RetentionBox.Value;
-        s.StartMinimized = StartMinimizedToggle.IsOn;
-        s.Autostart = AutostartToggle.IsOn;
-        s.WidgetEnabled = WidgetToggle.IsOn;
-        s.OnlyMatchRegisteredDevices = OnlyMatchRegisteredToggle.IsOn;
-        s.MonitorSystemBattery = SystemBatteryToggle.IsOn;
-        s.DeviceImagesOnline = DeviceImagesOnlineToggle.IsOn;
-        s.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(
-            (DeviceImageSourceCombo.SelectedItem as ComboBoxItem)?.Tag as string);
-        s.WidgetDisplayMode = WidgetModeCombo.SelectedItem is ComboBoxItem modeItem && modeItem.Tag is string modeTag
-            ? WidgetDisplayMode.Normalize(modeTag)
-            : WidgetDisplayMode.Normal;
-        s.WidgetMaxDevices = WidgetMaxCombo.SelectedItem is ComboBoxItem maxItem && maxItem.Tag is int maxValue
-            ? WidgetMaxDevicesOptions.Clamp(maxValue)
-            : WidgetMaxDevicesOptions.Default;
-        s.TaskbarBatteryEnabled = TaskbarToggle.IsOn;
-        s.TaskbarBatteryMode = TaskbarBatteryMode.Normalize(
-            (TaskbarModeCombo.SelectedItem as ComboBoxItem)?.Tag as string);
-        s.TaskbarBatteryMaxDevices = TaskbarMaxCombo.SelectedItem is ComboBoxItem taskbarMaxItem
-                                     && taskbarMaxItem.Tag is int taskbarMaxValue
-            ? TaskbarBatteryOptions.Clamp(taskbarMaxValue)
-            : TaskbarBatteryOptions.Default;
-        // 贴片关着时上面的 Toggled 没有落盘通道（Manager 为 null），保存时补一次，免得开关显示与实际相反
-        s.TaskbarBatteryLockPosition = TaskbarLockToggle.IsOn;
-        // 身份与名字一起存：屏没插时设置页还要显示它叫什么叫
-        if (TaskbarScreenCombo.SelectedItem is ComboBoxItem screenItem && screenItem.Tag is string screenTag)
-        {
-            s.TaskbarBatteryScreen = screenTag;
-            if (_screenLabels.TryGetValue(screenTag, out var screenLabel)) s.TaskbarBatteryScreenLabel = screenLabel;
-        }
-        else
-        {
-            s.TaskbarBatteryScreen = MonitorSelection.PrimaryToken;
-        }
-        s.WindowBackdrop = (BackdropCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? WindowBackdrop.Auto;
-        s.LogLevel = LogLevelNames.Normalize((LogLevelCombo.SelectedItem as ComboBoxItem)?.Tag as string);
-        s.LogRetentionDays = (int)LogRetentionBox.Value;
-        // 插件开关与任务栏设备勾选只从各自的弹窗改，确定时已经落过盘，这里不重复写：
-        // 页面上的控件里根本没有它们的值，硬写会把弹窗里刚改的结果覆盖掉。
-        // 保存失败必须让用户看见：以前这里把返回值丢掉，界面毫无反馈，用户以为"点了没反应"。
-        // 写不进去时（目录不可写 / 磁盘满 / 安全软件拦截）继续往下走只会让内存与磁盘不一致，直接停。
-        if (!TrySaveSettings()) return;
-
-        // 自启写失败不拦其他设置（注册表被拒 ≠ 设置无效），但必须说出来：否则用户以为设上了，
-        // 下次开机才发现没起来。异常在这里就地收口，不能再逸出到熔断器（dev/runtime-pitfalls.md §20）。
-        var autostartError = AutostartService.TrySetEnabled(AutostartToggle.IsOn, out var autostartReason)
-            ? null
-            : autostartReason;
-        App.Services.Manager.ApplySettings();
-        App.Services.DeviceImages.NotifySettingsChanged();
-
-        // 小组件开关即时生效
-        if (s.WidgetEnabled && App.Services.Widget == null)
-        {
-            App.Services.Widget = new WidgetWindow();
-            App.Services.Widget.Activate();
-        }
-        else if (!s.WidgetEnabled && App.Services.Widget != null)
-        {
-            App.Services.Widget.Close();
-            App.Services.Widget = null;
-        }
-        else if (s.WidgetEnabled)
-        {
-            // 已开着的小组件：先把配置落到位再重画，让"显示方式/最多显示设备数"当场生效，
-            // 不必关掉再开。RefreshFromSettings 内部会重新应用层级并重算窗口高度。
-            App.Services.Widget?.RefreshFromSettings();
-        }
-
-        // 任务栏贴片开关即时生效（与小组件同一条路）
-        if (s.ShowTaskbarPill && App.Services.TaskbarBattery == null)
-        {
-            App.Services.TaskbarBattery = new TaskbarPillManager();
-        }
-        else if (!s.ShowTaskbarPill && App.Services.TaskbarBattery != null)
-        {
-            App.Services.TaskbarBattery.Dispose();
-            App.Services.TaskbarBattery = null;
-        }
-        else if (s.ShowTaskbarPill)
-        {
-            App.Services.TaskbarBattery?.RefreshFromSettings();
-        }
-
-        // 窗口背景即时生效：改完就想看到效果，不该逼用户重启应用
-        App.Services.MainWindow?.ApplyBackdrop();
-
-        // 历史清理立即执行一次
-        App.Services.Manager.CleanupHistoryNow();
-
-        // 日志级别不热更新（重启生效），保存后给一句提示，避免用户以为"点了没反应"
-        var feedback = autostartError == null
-            ? s.LogLevel == LogLevelNames.Default ? "已保存" : "已保存（日志级别重启后生效）"
-            : "已保存（开机自启未生效）";
-        UpdateGroupSummaries();
-        ShowSavedFeedback(feedback);
-
-        if (autostartError != null)
-        {
-            Native.MessageBoxW(
-                IntPtr.Zero,
-                "其他设置已保存，但开机自启没能写入注册表，本次不会生效。\r\n\r\n" +
-                $"错误：{autostartError}\r\n\r\n" +
-                "常见原因：进程跑在受限权限下（沙箱 / 安全软件 / 非当前用户配置），" +
-                "此时 HKEY_CURRENT_USER 的 Run 键是只读的。\r\n" +
-                "可以从资源管理器直接双击 VigilWatt.App.exe 再试一次。",
-                "VigilWatt 开机自启未生效",
-                0x00000030 /* MB_ICONWARNING */);
-        }
+            s.TaskbarBatteryScreen = (string)v;
+            if (_screenLabels.TryGetValue((string)v, out var label)) s.TaskbarBatteryScreenLabel = label;
+        }, ApplyPill);
     }
 
     private void OpenLogDir_Click(object sender, RoutedEventArgs e)
@@ -1152,19 +845,10 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    /// <summary>底部保存栏的即时反馈：显示一句话，2 秒后自动隐去。</summary>
     private void ShowSavedFeedback(string text)
     {
-        SavedIcon.Visibility = Visibility.Visible;
-        SavedText.Text = text;
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromSeconds(2);
-        timer.Tick += (_, _) =>
-        {
-            SavedText.Text = "";
-            SavedIcon.Visibility = Visibility.Collapsed;
-            timer.Stop();
-        };
-        timer.Start();
+        Notice.Severity = InfoBarSeverity.Informational;
+        Notice.Message = text;
+        Notice.IsOpen = true;
     }
 }

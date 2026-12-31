@@ -278,9 +278,15 @@ public static class IslandLayout
         return ClampToWork(new IslandRect(x, y, w, h), work);
     }
 
-    public static int PointerDelay(bool entered, bool hover, bool capsule, bool pinned, bool keyboard,
-        bool docked = false) =>
-        entered ? hover && capsule ? 330 : 0 : !pinned && !keyboard && (!capsule || docked) ? 400 : 0;
+    public static int PointerDelay(bool entered, bool capsule, bool pinned, bool keyboard,
+        IslandOptions options, bool docked = false, bool hidden = false)
+    {
+        if (pinned || keyboard) return 0;
+        if (hidden) return entered ? options.WakeMs : 0;
+        if (entered) return options.Hover && capsule ? options.HoverMs : 0;
+        if (!capsule) return options.CollapseMs;
+        return docked && options.AutoHide ? options.HideMs : 0;
+    }
 
     private enum Axis
     {

@@ -355,10 +355,8 @@ public sealed partial class IslandWindow : Window
             }
             return;
         }
-        if (_pinned || _keyboard) return;
-        int delay = _edgeHidden ? (inside ? Options.WakeMs : 0)
-            : inside ? (Options.Hover && _mode == Mode.Capsule ? Options.HoverMs : 0)
-            : _mode != Mode.Capsule ? Options.CollapseMs : CanHide ? Options.HideMs : 0;
+        int delay = IslandLayout.PointerDelay(inside, _mode == Mode.Capsule, _pinned, _keyboard,
+            Options, CanHide, _edgeHidden);
         if (delay > 0)
         {
             _hover.Interval = TimeSpan.FromMilliseconds(delay);
@@ -409,8 +407,8 @@ public sealed partial class IslandWindow : Window
                 if (_mode == Mode.QuickDevice) { _mode = Mode.Panel; _tab = 1; }
             }
         }
-        if (!_shown) return;
-        if (_dragging) return;
+        // 隐藏时只更新快照。唤醒时 Draw 会从当前快照完整构建视图。
+        if (!_shown || _edgeHidden || _dragging) return;
         if (_overlay == Overlay.Low)
         {
             var current = _low.Select(_owner.CurrentLow).OfType<DeviceStatus>().OrderBy(d => d.BatteryPercent).ToArray();

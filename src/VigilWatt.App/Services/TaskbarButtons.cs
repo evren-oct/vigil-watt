@@ -12,7 +12,7 @@ internal static class TaskbarButtons
     private interface IAccessible
     {
         [DispId(-5001)] int ChildCount { get; }
-        [DispId(-5006)] object Role([MarshalAs(UnmanagedType.Struct)] object child);
+        [DispId(-5006)] object this[[MarshalAs(UnmanagedType.Struct)] object child] { get; }
         [DispId(-5015)] void Location(out int left, out int top, out int width, out int height,
             [MarshalAs(UnmanagedType.Struct)] object child);
     }
@@ -46,7 +46,7 @@ internal static class TaskbarButtons
         {
             if (remaining-- <= 0 || depth > 12) return;
             // 按钮、切换按钮、列表项、分页项等，仅取任务栏内的可见范围。
-            if (node.Role(child) is int role && role is 0x2b or 0x2c or 0x2d or 0x22 or 0x25 or 0x38)
+            if (node[child] is int role && role is 0x2b or 0x2c or 0x2d or 0x22 or 0x25 or 0x38)
             {
                 node.Location(out int x, out int y, out int w, out int h, child);
                 if (w > 0 && h > 0 && x < bar.Right && x + w > bar.Left && y < bar.Bottom && y + h > bar.Top &&

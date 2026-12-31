@@ -90,22 +90,22 @@ public static class TaskbarPillRenderer
             cells.Add(10 + i, new Cell(d.Id, PercentText(d), $"{d.DisplayName} {PercentText(d)}", chipWidth, d));
         }
         var keys = cells.Keys.ToList();
+        Cell MetricCell(TaskbarLayout.Metric metric, bool brief)
+        {
+            string Format(string value)
+            {
+                string label = metric.Heading == null ? "" : brief ? "今 " : "今日流量 ";
+                return label + (brief ? value.Replace("CPU ", "C ").Replace("GPU ", "G ")
+                    .Replace("RAM ", "M ").Replace("B/s", "").Replace("b/s", "b") : value);
+            }
+            string text = Format(metric.Text);
+            int width = Math.Max(Sample(Format(metric.WidthSample)), Actual(text));
+            return new Cell(":sys:" + metric.Flag, text, metric.Tooltip, width);
+        }
         foreach (var metric in metrics)
         {
             int key = System.Numerics.BitOperations.TrailingZeroCount((uint)metric.Flag);
-            string title = metric.Heading == null ? "" : options.ShortLabels ? "今日 " : "今日流量 ";
-            string Compact(string text) => text.Replace("CPU ", "C ").Replace("GPU ", "G ")
-                .Replace("RAM ", "M ").Replace("B/s", "").Replace("b/s", "b");
-            string Value(string text, bool brief) => brief ? Compact(text) : text;
-            Cell Make(bool brief)
-            {
-                string label = brief && title.Length > 0 ? "今 " : title;
-                string text = label + Value(metric.Text, brief);
-                int width = Math.Max(Sample(label + Value(metric.WidthSample, brief)), Actual(text));
-                return new Cell(":sys:" + metric.Flag, text, metric.Tooltip, width);
-            }
-            var cell = Make(options.ShortLabels);
-            cells.Add(key, cell);
+            cells.Add(key, MetricCell(metric, options.ShortLabels));
             keys.Add(key);
         }
         if (options.Advanced) keys = options.Order(keys).ToList();
@@ -166,10 +166,7 @@ public static class TaskbarPillRenderer
             foreach (var m in metrics)
             {
                 int key = System.Numerics.BitOperations.TrailingZeroCount((uint)m.Flag);
-                string Short(string value) => (m.Flag == 32 ? "今 " : "") + value.Replace("CPU ", "C ")
-                    .Replace("GPU ", "G ").Replace("RAM ", "M ").Replace("B/s", "").Replace("b/s", "b");
-                var value = Short(m.Text);
-                cells[key] = cells[key] with { Text = value, Width = Math.Max(Actual(value), Sample(Short(m.WidthSample))) };
+                cells[key] = MetricCell(m, true);
             }
             if (!Fit(visible))
             {

@@ -40,9 +40,11 @@ public class TaskbarLayoutTests
             new(8, "ram"), new(16, "gpu"), new(128, "gpu temp"), new(32, "today"),
             new(512, "gpu watts"), new(256, "cpu watts")];
         var columns = TaskbarLayout.GroupMetrics(input, true);
-        Assert.Equal(new[] { "2,1", "4,16", "8", "64,128", "32", "512,256" },
+        Assert.Equal(new[] { "2,1", "4,16", "64,128", "8", "32", "512,256" },
             columns.Select(c => string.Join(",", c.Select(m => m.Flag))).ToArray());
-        Assert.All(TaskbarLayout.GroupMetrics(input, false), c => Assert.Single(c));
+        var singles = TaskbarLayout.GroupMetrics(input, false);
+        Assert.All(singles, c => Assert.Single(c));
+        Assert.Equal(input, singles.SelectMany(c => c).ToArray());
     }
 
     [Theory]

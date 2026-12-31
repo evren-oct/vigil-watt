@@ -679,7 +679,7 @@ public sealed class TaskbarPillWindow : IDisposable
         else if (settings.PillTextColor is 1 or 2)
             skin = skin with { Text = TaskbarPillRenderer.SkinFor(settings.PillTextColor == 2).Text };
         return TaskbarPillRenderer.Render(devices, overflow, icons, estimates, skin, height, scale,
-            out width, out hits, App.Services.Telemetry.PillColumns(false).SelectMany(c => c).ToArray(),
+            out width, out hits, App.Services.Telemetry.PillColumns(!settings.PillStyle.Advanced && settings.PillLayout == 3).SelectMany(c => c).ToArray(),
             budget, settings.PillLayout, settings.PillStyle, vertical);
     }
 

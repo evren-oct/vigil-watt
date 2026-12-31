@@ -46,7 +46,8 @@ public static class TaskbarLayout
     }
 
     internal static Metric[][] GroupMetrics(IEnumerable<Metric> metrics, bool pair) =>
-        metrics.GroupBy(item => item.Group).SelectMany(group => group.Chunk(pair ? 2 : 1)).ToArray();
+        pair ? metrics.GroupBy(item => item.Group).SelectMany(group => group.Chunk(2)).ToArray()
+             : metrics.Select(item => new[] { item }).ToArray();
 
     internal static int ColumnWidth(float widest, float gap, bool first) =>
         (int)Math.Ceiling(widest + (first ? 0 : gap));

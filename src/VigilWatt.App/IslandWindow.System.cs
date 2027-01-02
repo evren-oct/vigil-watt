@@ -4,6 +4,7 @@ using VigilWatt.App.Services;
 using VigilWatt.Core.SystemTelemetry;
 using static VigilWatt.App.Services.SystemTelemetryService;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App;
 
 /// <summary>
@@ -57,19 +58,19 @@ public sealed partial class IslandWindow
     {
         "network" => $"↓ {Rate(Telemetry.Latest?.Download)}  ↑ {Rate(Telemetry.Latest?.Upload)}",
         "gpu" => "GPU " + SystemTelemetryService.Percent(Telemetry.BusyGpu),
-        "memory" => "内存 " + SystemTelemetryService.Percent(Telemetry.Latest?.MemoryPercent),
+        "memory" => Strings.Current.Get("S_b85d5ea199") + SystemTelemetryService.Percent(Telemetry.Latest?.MemoryPercent),
         _ => "CPU " + SystemTelemetryService.Percent(Telemetry.Latest?.CpuPercent)
     };
 
     private void MetricChip(StackPanel strip, string key)
     {
         var label = Label("");
-        var button = ActionButton("快捷系统状态", () => Open(Mode.QuickSystem), label);
+        var button = ActionButton(Strings.Current.Get("S_1937bbc90d"), () => Open(Mode.QuickSystem), label);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "IslandMetric-" + key);
         strip.Children.Add(button);
         _systemRefresh.Add(() =>
         {
-            var value = App.Services.Settings.SystemMonitorEnabled ? MetricText(key) : "监控已关闭";
+            var value = App.Services.Settings.SystemMonitorEnabled ? MetricText(key) : Strings.Current.Get("S_7a0fcf6872");
             if (label.Text == value) return;
             label.Text = value;
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, value);
@@ -79,7 +80,7 @@ public sealed partial class IslandWindow
     private void SystemSummary(bool full)
     {
         bool panel = _mode == Mode.Panel;
-        string linkTitle = full ? "打开系统监控" : "查看详情";
+        string linkTitle = full ? Strings.Current.Get("S_c169c24d37") : Strings.Current.Get("S_faea8c1db9");
         void ShowDetails()
         {
             if (full)
@@ -89,11 +90,11 @@ public sealed partial class IslandWindow
             }
             else Open(Mode.Panel, 2);
         }
-        Body.Children.Add(Pair(panel ? PanelTitle(full ? "系统实时状态" : "系统状态") : Label("系统监控", 15, true),
+        Body.Children.Add(Pair(panel ? PanelTitle(full ? Strings.Current.Get("S_96b7d6ef28") : Strings.Current.Get("S_9c073bbfe1")) : Label(Strings.Current.Get("S_1c88f09624"), 15, true),
             panel ? PanelLink(linkTitle, ShowDetails) : ActionButton(linkTitle, ShowDetails)));
         if (!App.Services.Settings.SystemMonitorEnabled)
         {
-            Body.Children.Add(Label("系统监控已关闭，可在主窗口的系统监控页开启。"));
+            Body.Children.Add(Label(Strings.Current.Get("S_3e6a934b11")));
             return;
         }
         var grid = new Grid { ColumnSpacing = 12 };
@@ -105,7 +106,7 @@ public sealed partial class IslandWindow
             var unit = Muted("%");
             if (panel)
             {
-                cell.Children.Add(Muted(key switch { "cpu" => "CPU", "gpu" => "GPU", _ => "内存" }));
+                cell.Children.Add(Muted(key switch { "cpu" => "CPU", "gpu" => "GPU", _ => Strings.Current.Get("S_7d8f8c37ec") }));
                 var reading = Row(text, unit);
                 reading.Spacing = 2;
                 unit.VerticalAlignment = VerticalAlignment.Bottom;
@@ -144,7 +145,7 @@ public sealed partial class IslandWindow
         {
             var down = Label("", 12, true);
             var up = Label("", 12, true);
-            var rates = Pair(Muted("实时网速"), Row(down, up));
+            var rates = Pair(Muted(Strings.Current.Get("S_ca97bbc64f")), Row(down, up));
             rates.Margin = new Thickness(0, 4, 0, 2);
             Body.Children.Add(rates);
             _systemRefresh.Add(() =>
@@ -155,21 +156,21 @@ public sealed partial class IslandWindow
         }
         else Line(() => MetricText("network"));
         if (!full) return;
-        Line(() => Telemetry.Latest is { } s ? $"采样于 {s.At.LocalDateTime:HH:mm:ss} · 可用内存 {Bytes(s.AvailableBytes)} / {Bytes(s.TotalBytes)}" : "等待有效采样", 11);
-        Line(() => App.Services.Settings.PillGpuPath == null ? "GPU · 最忙引擎" : "GPU · 跟随指定显卡");
+        Line(() => Telemetry.Latest is { } s ? Strings.Current.Format("S_dfffdd3d97", s.At.LocalDateTime, Bytes(s.AvailableBytes), Bytes(s.TotalBytes)) : Strings.Current.Get("S_e8e939f31d"), 11);
+        Line(() => App.Services.Settings.PillGpuPath == null ? Strings.Current.Get("S_3b036f048d") : Strings.Current.Get("S_ef11bdf82e"));
         Line(() => string.Join("\n", Telemetry.Cards.Select(p => $"{Telemetry.CardLabel(p.Key)}   {SystemTelemetryService.Percent(p.Value)}")), 11);
-        Line(() => App.Services.Settings.SensorsEnabled ? "温度与功耗" : "温度与功耗 · 传感器未开启");
+        Line(() => App.Services.Settings.SensorsEnabled ? Strings.Current.Get("S_32fe97a8ef") : Strings.Current.Get("S_4dea70dba0"));
         Line(() => App.Services.Settings.SensorsEnabled ? string.Join("\n", Telemetry.Sensors.Select(s =>
             $"{s.Device} · {s.Label}   {s.Display}")) : "");
         Line(() => Telemetry.SensorStatus, 11);
-        Line(() => App.Services.Settings.RecordTraffic ? "流量统计 · 下载 / 上传" : "流量记录未开启");
+        Line(() => App.Services.Settings.RecordTraffic ? Strings.Current.Get("S_d342bd1da7") : Strings.Current.Get("S_f9aa75d00c"));
         Line(() =>
         {
             if (!App.Services.Settings.RecordTraffic) return "";
             var today = DateOnly.FromDateTime(DateTime.Today);
-            return "今日  " + (Telemetry.History.TryGetValue(today, out var day) ? Traffic(day) : "—") +
-                "\n本月  " + (Telemetry.Months.TryGetValue((today.Year, today.Month), out var month) ? Traffic(month) : "—") +
-                "\n累计  " + (Telemetry.Coverage.Length == 0 ? "—" : Traffic(Telemetry.Lifetime));
+            return Strings.Current.Get("S_76357310ff") + (Telemetry.History.TryGetValue(today, out var day) ? Traffic(day) : "—") +
+                Strings.Current.Get("S_f4311642b2") + (Telemetry.Months.TryGetValue((today.Year, today.Month), out var month) ? Traffic(month) : "—") +
+                Strings.Current.Get("S_eb4680bafe") + (Telemetry.Coverage.Length == 0 ? "—" : Traffic(Telemetry.Lifetime));
         });
         Line(() => Telemetry.Coverage, 11);
         Line(() => Telemetry.Warning, 11);

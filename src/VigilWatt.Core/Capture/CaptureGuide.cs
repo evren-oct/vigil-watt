@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 采集引导：把「自己想办法制造状态变化」变成一步一步照着做，每步自动记一条用户标记。
@@ -34,32 +35,32 @@ public sealed class CaptureGuide
         new CaptureGuideStep
         {
             Id = "device-action",
-            Title = "操作设备",
-            Hint = "按几下按键、移动鼠标或按手柄按钮，持续 5 秒左右。",
+            Title = UiText.Get("S_dc14be2757", UiText.Get("S_dc14be2757", "操作设备")),
+            Hint = UiText.Get("S_558f24c286", UiText.Get("S_558f24c286", "按几下按键、移动鼠标或按手柄按钮，持续 5 秒左右。")),
         },
         new CaptureGuideStep
         {
             Id = "plug-charger",
-            Title = "连接充电器",
-            Hint = "插上充电线，等 5 秒。充电状态通常会改变报文里的某些字节。",
+            Title = UiText.Get("S_58b23cc549", UiText.Get("S_58b23cc549", "连接充电器")),
+            Hint = UiText.Get("S_4b676456ab", UiText.Get("S_4b676456ab", "插上充电线，等 5 秒。充电状态通常会改变报文里的某些字节。")),
         },
         new CaptureGuideStep
         {
             Id = "unplug-charger",
-            Title = "断开充电器",
-            Hint = "拔掉充电线，等 5 秒。和上一步对照就能看出哪个字节是充电标志。",
+            Title = UiText.Get("S_8253ffddc2", UiText.Get("S_8253ffddc2", "断开充电器")),
+            Hint = UiText.Get("S_969a9046c1", UiText.Get("S_969a9046c1", "拔掉充电线，等 5 秒。和上一步对照就能看出哪个字节是充电标志。")),
         },
         new CaptureGuideStep
         {
             Id = "power-off",
-            Title = "关闭设备",
-            Hint = "把设备电源关掉，等 5 秒。关机帧常用来判断离线/休眠标志。",
+            Title = UiText.Get("S_53868ea4ed", UiText.Get("S_53868ea4ed", "关闭设备")),
+            Hint = UiText.Get("S_e703ce573d", UiText.Get("S_e703ce573d", "把设备电源关掉，等 5 秒。关机帧常用来判断离线/休眠标志。")),
         },
         new CaptureGuideStep
         {
             Id = "power-on",
-            Title = "重新开启设备",
-            Hint = "把设备重新打开，等 5 秒。和上一步对照可看出唤醒帧。",
+            Title = UiText.Get("S_88df570604", UiText.Get("S_88df570604", "重新开启设备")),
+            Hint = UiText.Get("S_1c2db217c2", UiText.Get("S_1c2db217c2", "把设备重新打开，等 5 秒。和上一步对照可看出唤醒帧。")),
         },
     ]);
 

@@ -1,6 +1,7 @@
 using VigilWatt.Core.Hid;
 using VigilWatt.Core.Plugins;
 
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture.Hid;
 /// <summary>
 /// 功 能： USB/HID 采集来源：被动读输入报告，可选按用户指定的 report ID 做只读 GET_REPORT。
@@ -36,20 +37,20 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
     {
         if (!_allowSend)
         {
-            error = "本会话没有开启「允许发送」，句柄是只读的";
+            error = UiText.Get("S_5d50893eb0", UiText.Get("S_5d50893eb0", "本会话没有开启「允许发送」，句柄是只读的"));
             return false;
         }
 
         var handle = _handle;
         if (handle == null)
         {
-            error = "采集未在运行（句柄已释放）";
+            error = UiText.Get("S_5245fdb80f", UiText.Get("S_5245fdb80f", "采集未在运行（句柄已释放）"));
             return false;
         }
 
         if (!handle.WriteOutput(report, TimeSpan.FromSeconds(1), ActiveOperation.ManualDiagnostic))
         {
-            error = "WriteFile 失败，设备可能不接受这一帧";
+            error = UiText.Get("S_c1f3551a17", UiText.Get("S_c1f3551a17", "WriteFile 失败，设备可能不接受这一帧"));
             return false;
         }
 
@@ -122,7 +123,7 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
             lastPresenceCheck = clock.ElapsedMs;
             if (IsPresent()) continue;
 
-            sink.Error(Error(clock, CaptureErrorKind.DeviceRemoved, "目标接口已从系统消失（设备拔出或重置）", null));
+            sink.Error(Error(clock, CaptureErrorKind.DeviceRemoved, UiText.Get("S_bcbd96bc86", UiText.Get("S_bcbd96bc86", "目标接口已从系统消失（设备拔出或重置）")), null));
             return;
         }
     }
@@ -142,11 +143,11 @@ public sealed class UsbHidCaptureSource : ICaptureSource, ICaptureWriter
 
             _consecutiveFeatureFailures++;
             sink.Error(Error(clock, CaptureErrorKind.FeatureFailed,
-                $"读取 Feature report 0x{reportId:X2} 失败", null));
+                UiText.Format("S_b3da051769", "读取 Feature report 0x{0} 失败", reportId), null));
             if (_consecutiveFeatureFailures >= 3)
             {
                 sink.Error(Error(clock, CaptureErrorKind.FeatureFailed,
-                    "Feature 读取连续失败 3 次，本次会话已停止 Feature 轮询（输入报告继续采集）", null));
+                    UiText.Get("S_784f8385b2", UiText.Get("S_784f8385b2", "Feature 读取连续失败 3 次，本次会话已停止 Feature 轮询（输入报告继续采集）")), null));
                 return;
             }
         }

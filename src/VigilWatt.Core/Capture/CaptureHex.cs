@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 解析用户在「手动发帧」里输入的十六进制。
@@ -16,26 +17,26 @@ public static class CaptureHex
         error = null;
         if (string.IsNullOrWhiteSpace(text))
         {
-            error = "先填一帧十六进制";
+            error = UiText.Get("S_a0e0419712", UiText.Get("S_a0e0419712", "先填一帧十六进制"));
             return false;
         }
 
         var cleaned = new string(text.Where(c => !char.IsWhiteSpace(c) && c is not (',' or '-' or ':')).ToArray());
         if (cleaned.Length == 0)
         {
-            error = "没解析到任何十六进制字符";
+            error = UiText.Get("S_65ef03a2b0", UiText.Get("S_65ef03a2b0", "没解析到任何十六进制字符"));
             return false;
         }
 
         if (cleaned.Length % 2 != 0)
         {
-            error = "十六进制位数必须是偶数（两个字符一个字节）";
+            error = UiText.Get("S_0ca7a92015", UiText.Get("S_0ca7a92015", "十六进制位数必须是偶数（两个字符一个字节）"));
             return false;
         }
 
         if (cleaned.Length / 2 > MaxBytes)
         {
-            error = $"一帧最多 {MaxBytes} 字节";
+            error = UiText.Format("S_2c89b84c65", "一帧最多 {0} 字节", MaxBytes);
             return false;
         }
 
@@ -45,7 +46,7 @@ public static class CaptureHex
             if (!byte.TryParse(cleaned.AsSpan(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture,
                     out result[i]))
             {
-                error = $"第 {i + 1} 个字节不是合法十六进制";
+                error = UiText.Format("S_26b651e79b", "第 {0} 个字节不是合法十六进制", i + 1);
                 return false;
             }
         }

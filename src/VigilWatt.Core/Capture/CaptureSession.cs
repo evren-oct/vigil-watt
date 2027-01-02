@@ -1,5 +1,6 @@
 using System.Text;
 
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 一次采集会话：状态机、记录/事件/错误汇聚、落盘与收尾出包。停止幂等，失败也保留证据；只有用户主动「放弃」才删目录。
@@ -84,33 +85,33 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
         error = null;
         if (!_allowSend)
         {
-            error = "本会话没有开启「允许发送」";
+            error = UiText.Get("S_476ea3e92e", UiText.Get("S_476ea3e92e", "本会话没有开启「允许发送」"));
             return false;
         }
 
         if (_source is not ICaptureWriter writer)
         {
-            error = "当前采集来源不支持发送";
+            error = UiText.Get("S_8645e52a96", UiText.Get("S_8645e52a96", "当前采集来源不支持发送"));
             return false;
         }
 
         if (_machine.State is not (CaptureSessionState.Running or CaptureSessionState.Paused))
         {
-            error = "只有在采集进行中才能发送";
+            error = UiText.Get("S_8c230831d7", UiText.Get("S_8c230831d7", "只有在采集进行中才能发送"));
             return false;
         }
 
         // 长度和 report ID 先按 caps 校验：HID 对长度是严格的，发错长度只会得到一个 Win32 错误
         if (_device.OutputReportLength > 0 && report.Length != _device.OutputReportLength)
         {
-            error = $"长度必须是 {_device.OutputReportLength} 字节（该接口的 output 报文长度），当前 {report.Length} 字节";
+            error = UiText.Format("S_5e79f515ba", "长度必须是 {0} 字节（该接口的 output 报文长度），当前 {1} 字节", _device.OutputReportLength, report.Length);
             return false;
         }
 
         if (_device.UsesOutputReportId && !_device.OutputReportIds.Contains(report[0]))
         {
             var ids = string.Join("、", _device.OutputReportIds.Select(id => $"0x{id:X2}"));
-            error = $"首字节必须是 caps 里存在的 report ID（{ids}），当前 0x{report[0]:X2}";
+            error = UiText.Format("S_316f431874", "首字节必须是 caps 里存在的 report ID（{0}），当前 0x{1}", ids, report[0]);
             return false;
         }
 
@@ -131,7 +132,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
             Error = ok ? null : error,
         });
 
-        if (!ok) Log($"发帧失败：{error}");
+        if (!ok) Log(UiText.Format("S_23efd63f8c", "发帧失败：{0}", error));
         return ok;
     }
 
@@ -171,7 +172,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
         CaptureStore.WriteSession(directory, info);
         CaptureStore.WriteDevice(directory, device);
         session.OpenWriters();
-        session.Log($"会话 {info.Id} 已创建：{device.InterfaceKey}，{actualLimits.Describe()}");
+        session.Log(UiText.Format("S_924e9a7b9e", "会话 {0} 已创建：{1}，{2}", info.Id, device.InterfaceKey, actualLimits.Describe()));
         return session;
     }
 
@@ -180,8 +181,8 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
         if (!_machine.Start()) return false;
         _info.State = _machine.State;
         _clock.Start();
-        AddEvent(CaptureEventKind.SessionStarted, "开始采集");
-        Log($"开始采集：{_device.InterfacePath}");
+        AddEvent(CaptureEventKind.SessionStarted, UiText.Get("S_dc6daec103", UiText.Get("S_dc6daec103", "开始采集")));
+        Log(UiText.Format("S_056e9f3d1f", "开始采集：{0}", _device.InterfacePath));
         StartSource();
         return true;
     }
@@ -191,8 +192,8 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
     {
         if (!_machine.Pause()) return;
         _info.State = _machine.State;
-        AddEvent(CaptureEventKind.Paused, "暂停采集（期间不读取设备）");
-        Log("暂停采集");
+        AddEvent(CaptureEventKind.Paused, UiText.Get("S_e90e7c69ce", UiText.Get("S_e90e7c69ce", "暂停采集（期间不读取设备）")));
+        Log(UiText.Get("S_a99c626301", UiText.Get("S_a99c626301", "暂停采集")));
         await StopSourceAsync().ConfigureAwait(false);
     }
 
@@ -200,15 +201,15 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
     {
         if (!_machine.Resume()) return;
         _info.State = _machine.State;
-        AddEvent(CaptureEventKind.Resumed, "继续采集");
-        Log("继续采集");
+        AddEvent(CaptureEventKind.Resumed, UiText.Get("S_d388395729", UiText.Get("S_d388395729", "继续采集")));
+        Log(UiText.Get("S_d388395729", UiText.Get("S_d388395729", "继续采集")));
         StartSource();
     }
 
     public void Mark(string? note, string? stepId = null)
     {
         if (_machine.State is not (CaptureSessionState.Running or CaptureSessionState.Paused)) return;
-        AddEvent(CaptureEventKind.UserMark, string.IsNullOrWhiteSpace(note) ? "(未填写)" : note.Trim(), stepId);
+        AddEvent(CaptureEventKind.UserMark, string.IsNullOrWhiteSpace(note) ? UiText.Get("S_e7c8aef49b", UiText.Get("S_e7c8aef49b", "(未填写)")) : note.Trim(), stepId);
     }
 
     /// <summary>停止并出包。重复调用返回同一个结果，不会重复写文件。</summary>
@@ -238,7 +239,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
                 _info.RecordCount = records.Count;
             }
 
-            AddEvent(CaptureEventKind.SessionStopped, deleteSession ? "放弃采集" : "结束采集");
+            AddEvent(CaptureEventKind.SessionStopped, deleteSession ? UiText.Get("S_d8dbe7962a", UiText.Get("S_d8dbe7962a", "放弃采集")) : UiText.Get("S_359ae3682c", UiText.Get("S_359ae3682c", "结束采集")));
             _eventWriter?.Dispose();
             _eventWriter = null;
             _errorWriter?.Dispose();
@@ -270,9 +271,9 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
             if (deleteSession)
             {
                 // 放弃：不写 analysis / report / zip，直接把目录删掉。删不掉要如实记下来，别假装成功。
-                Log($"放弃采集：{records.Count} 条记录，删除目录 {_directory}");
+                Log(UiText.Format("S_79a423ca58", "放弃采集：{0} 条记录，删除目录 {1}", records.Count, _directory));
                 RecordsDeleted = await _store.TryDeleteSessionAsync(_directory).ConfigureAwait(false);
-                Log(RecordsDeleted ? "会话目录已删除" : "会话目录未能删除（文件被占用）");
+                Log(RecordsDeleted ? UiText.Get("S_eedf292731", UiText.Get("S_eedf292731", "会话目录已删除")) : UiText.Get("S_916ec5ac60", UiText.Get("S_916ec5ac60", "会话目录未能删除（文件被占用）")));
             }
             else
             {
@@ -302,13 +303,13 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
             CaptureStore.WriteReport(_directory, bundle, zipPath);
             CapturePackageWriter.Write(_directory, zipPath, overwrite: true);
             PackagePath = zipPath;
-            Log($"收尾完成：{_info.RecordCount} 条记录，诊断包 {zipPath}");
+            Log(UiText.Format("S_0923f11d0c", "收尾完成：{0} 条记录，诊断包 {1}", _info.RecordCount, zipPath));
             CaptureStore.WriteBackendLog(_directory, _backendLog.ToString());
         }
         catch (Exception ex)
         {
             Utils.Log.Error($"采集收尾失败 {_directory}", ex);
-            Log($"收尾失败：{ex.Message}");
+            Log(UiText.Format("S_61b53d366a", "收尾失败：{0}", ex.Message));
         }
     }
 
@@ -351,7 +352,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
                     TimestampMono = _clock.ElapsedMs,
                     TimestampUtc = DateTimeOffset.UtcNow,
                     Kind = CaptureErrorKind.BufferLimit,
-                    Message = $"达到采集上限（{_limits.Describe()}），后续报文未记录",
+                    Message = UiText.Format("S_16751bdadf", "达到采集上限（{0}），后续报文未记录", _limits.Describe()),
                     DeviceId = _device.DeviceId,
                 };
                 _errors.Add(limit);
@@ -368,7 +369,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
         }
 
         if (!reachedLimit) return;
-        Log("达到采集上限，停止记录");
+        Log(UiText.Get("S_d02fc98811", UiText.Get("S_d02fc98811", "达到采集上限，停止记录")));
         CancelSource();
     }
 
@@ -448,7 +449,7 @@ public sealed class CaptureSession : ICaptureSink, IDisposable
                     TimestampMono = clock.ElapsedMs,
                     TimestampUtc = DateTimeOffset.UtcNow,
                     Kind = CaptureErrorKind.SourceException,
-                    Message = $"采集来源异常退出：{ex.Message}",
+                    Message = UiText.Format("S_423ba014a8", "采集来源异常退出：{0}", ex.Message),
                     DeviceId = _device.DeviceId,
                 });
                 _machine.Fail();

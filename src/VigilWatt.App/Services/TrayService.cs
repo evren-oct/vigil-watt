@@ -5,6 +5,7 @@ using Microsoft.UI.Dispatching;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>
@@ -200,7 +201,7 @@ public sealed class TrayService : IDisposable
         bool charging = lowest != null && DeviceStatusFormatter.IsCharging(lowest.Charging);
 
         var tip = lowest == null
-            ? "VigilWatt · 暂无在线设备"
+            ? Strings.Current.Get("Tray_NoDevices")
             : $"VigilWatt · {DevicePresentation.DisplayName(lowest.Id, lowest.DisplayName, _services.Settings)} {lowest.BatteryPercent}%";
         return (percent, charging, tip);
     }
@@ -298,7 +299,7 @@ public sealed class TrayService : IDisposable
         try
         {
             uint deviceIndex = 0;
-            Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdOpen, "打开主窗口");
+            Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdOpen, Strings.Current.Get("Tray_OpenMain"));
             Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
 
             foreach (var raw in _services.Manager.Devices)
@@ -308,7 +309,7 @@ public sealed class TrayService : IDisposable
                 var text = d.IsOnline
                     ? $"{d.DisplayName}　{DeviceStatusFormatter.PercentText(d.BatteryPercent, "?")}" +
                       (DeviceStatusFormatter.IsCharging(d.Charging) ? " ⚡" : "")
-                    : $"{d.DisplayName}　离线";
+                    : Strings.Current.Format("S_efbd839ee3", d.DisplayName);
                 Native.AppendMenuW(menu, Native.MF_STRING | Native.MF_GRAYED,
                     (IntPtr)(IdDeviceBase + deviceIndex), text);
             }
@@ -316,10 +317,10 @@ public sealed class TrayService : IDisposable
             Native.AppendMenuW(menu, Native.MF_SEPARATOR, IntPtr.Zero, null);
             if (App.Services.Settings.Island.Enabled)
             {
-                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30001, App.Services.Island.Hidden ? "显示灵动岛" : "隐藏灵动岛");
-                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30002, "聚焦灵动岛");
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30001, App.Services.Island.Hidden ? Strings.Current.Get("S_914c7bc0b2") : Strings.Current.Get("S_0d66c62a39"));
+                Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)30002, Strings.Current.Get("S_bf0b5ae1de"));
             }
-            Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdExit, "退出");
+            Native.AppendMenuW(menu, Native.MF_STRING, (IntPtr)IdExit, Strings.Current.Get("Tray_Exit"));
 
             // TrackPopupMenu 前必须 SetForegroundWindow，否则点击菜单外区域不会关闭
             Native.SetForegroundWindow(_hwnd);
@@ -357,7 +358,7 @@ public sealed class TrayService : IDisposable
         {
             // 异常不能穿过原生 WndProc 边界。
             Log.Error("打开主窗口失败", ex);
-            StartupGuard.Warn("VigilWatt 无法打开主窗口", ex.Message);
+            StartupGuard.Warn(Strings.Current.Get("S_c2b021260d"), ex.Message);
         }
     }
 
@@ -391,8 +392,8 @@ public sealed class TrayService : IDisposable
                 hWnd = _hwnd,
                 uID = 1,
                 uFlags = Native.NIF_INFO,
-                szInfo = $"{device.DisplayName} 电量仅剩 {device.BatteryPercent}%，请及时充电",
-                szInfoTitle = others == 0 ? "电量不足" : $"电量不足 · 另有 {others} 台设备",
+                szInfo = Strings.Current.Format("S_c4f7f99b66", device.DisplayName, device.BatteryPercent),
+                szInfoTitle = others == 0 ? Strings.Current.Get("Tray_LowBatteryTitle") : Strings.Current.Format("S_232036d853", others),
                 dwInfoFlags = Native.NIIF_WARNING,
             };
             Native.Shell_NotifyIconW(Native.NIM_MODIFY, ref data);
@@ -405,20 +406,20 @@ public sealed class TrayService : IDisposable
 
     public void ShowUpdateAvailable(string version)
     {
-        ShowBalloon("发现 VigilWatt 更新",
-            $"版本 {version} 已就绪。打开 VigilWatt 后可选择下载并安装。");
+        ShowBalloon(Strings.Current.Get("Tray_UpdateAvailableTitle"),
+            Strings.Current.Format("S_fde1d5015f", version));
     }
 
     public void ShowUpdateDownloading(string version) =>
-        ShowBalloon("正在下载更新", $"正在下载 VigilWatt {version}…");
+        ShowBalloon(Strings.Current.Get("Tray_UpdateDownloadingTitle"), Strings.Current.Format("S_35b3b6ff9b", version));
 
     public void ShowUpdateDownloadDone(string version) =>
-        ShowBalloon("下载完成", $"VigilWatt {version} 下载完成，即将重启安装");
+        ShowBalloon(Strings.Current.Get("Tray_UpdateDownloadDoneTitle"), Strings.Current.Format("S_b67121e04d", version));
 
     public void ShowUpdateDownloadFailed(string detail)
     {
-        var msg = string.IsNullOrWhiteSpace(detail) ? "请稍后重试或到设置页查看原因。" : TrimBalloon(detail);
-        ShowBalloon("更新下载失败", msg);
+        var msg = string.IsNullOrWhiteSpace(detail) ? Strings.Current.Get("Tray_UpdateDownloadFailedRetry") : TrimBalloon(detail);
+        ShowBalloon(Strings.Current.Get("Tray_UpdateDownloadFailedTitle"), msg);
     }
 
     private void ShowBalloon(string title, string body)

@@ -4,22 +4,22 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid RowDefinitions="Auto,*,Auto" Padding="28,18,28,16" RowSpacing="12">
         <Border x:Name="CardSurface" Visibility="Collapsed" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-        <Button Content="监控设置  ›" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Configure_Click" Canvas.ZIndex="1"/>
+        <Button Content="{Binding S_037f09f489, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Configure_Click" Canvas.ZIndex="1"/>
         <StackPanel x:Name="HeaderPanel" Margin="0,0,128,0" Spacing="4">
-            <TextBlock Text="系统监控" Style="{StaticResource AppPageTitleStyle}" />
+            <TextBlock Text="{Binding S_1c88f09624, Mode=OneWay}" Style="{StaticResource AppPageTitleStyle}" />
         </StackPanel>
         <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled">
             <StackPanel Spacing="12" Margin="0,4,16,12">
                 <StackPanel x:Name="Overview" Spacing="12" />
                 <Border x:Name="HardwareCard" Style="{StaticResource AppCardPaddedStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="硬件状态" Style="{StaticResource AppSectionTitleStyle}" />
+                        <TextBlock Text="{Binding S_eb1f0d9435, Mode=OneWay}" Style="{StaticResource AppSectionTitleStyle}" />
                         <StackPanel x:Name="Hardware" Spacing="6" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource AppCardPaddedStyle}">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="流量统计" Style="{StaticResource AppSectionTitleStyle}" />
+                        <TextBlock Text="{Binding S_ff3790a87c, Mode=OneWay}" Style="{StaticResource AppSectionTitleStyle}" />
                         <StackPanel x:Name="Traffic" Spacing="10" />
                     </StackPanel>
                 </Border>

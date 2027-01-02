@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Velopack;
 using VigilWatt.Core.Utils;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>
@@ -62,20 +63,20 @@ internal sealed class UpdateCoordinator : IDisposable
             if (!_service.IsInstalled)
             {
                 Stage = UpdateStage.Idle;
-                App.UpdateStatusMessage = "当前是未安装的运行副本，无法自动安装更新";
+                App.UpdateStatusMessage = Strings.Current.Get("S_24da32d0e5");
                 return;
             }
-            App.UpdateStatusMessage = "正在检查更新…";
+            App.UpdateStatusMessage = Strings.Current.Get("S_c8bea479ed");
             _info = await _service.CheckAsync();
             if (_disposed) return;
             if (_info == null)
             {
                 Stage = UpdateStage.Idle;
-                App.UpdateStatusMessage = $"已是最新版本（{_service.CurrentVersion} · {_service.SourceName}）";
+                App.UpdateStatusMessage = Strings.Current.Format("S_7cdaf0d23f", _service.CurrentVersion, _service.SourceName);
                 return;
             }
             Stage = UpdateStage.Available;
-            App.UpdateStatusMessage = $"发现新版本 {Version} · {_service.SourceName}";
+            App.UpdateStatusMessage = Strings.Current.Format("S_04cd15e624", Version, _service.SourceName);
             if (_manual) await PromptAsync();
             else Route();
         }
@@ -121,7 +122,7 @@ internal sealed class UpdateCoordinator : IDisposable
         Stage = UpdateStage.Confirming;
         try
         {
-            if (!await UpdatePrompt.ShowAsync(_service!, _info!, root, "稍后"))
+            if (!await UpdatePrompt.ShowAsync(_service!, _info!, root, Strings.Current.Get("S_479fcc1cc0")))
             {
                 Later();
                 return;
@@ -145,7 +146,7 @@ internal sealed class UpdateCoordinator : IDisposable
         _island = false;
         if (Stage is UpdateStage.Available or UpdateStage.Confirming)
         {
-            App.UpdateStatusMessage = $"已选择稍后安装版本 {Version}";
+            App.UpdateStatusMessage = Strings.Current.Format("S_4e3f70279f", Version);
             Stage = UpdateStage.Idle;
         }
     }
@@ -156,7 +157,7 @@ internal sealed class UpdateCoordinator : IDisposable
             (modal == null && !_island) || !_confirmation.Consume(ticket, _service.IsInstalled)) return;
         Stage = UpdateStage.Downloading;
         Percent = 0;
-        Message = "正在准备下载…";
+        Message = Strings.Current.Get("S_5b612cbd3a");
         try
         {
             if (_island) _owner.UpdateChanged();
@@ -178,7 +179,7 @@ internal sealed class UpdateCoordinator : IDisposable
     private void Failed(Exception ex)
     {
         if (_disposed) return;
-        Message = (Stage == UpdateStage.Checking ? "检查更新失败：" : "更新安装失败：") + ex.Message;
+        Message = (Stage == UpdateStage.Checking ? Strings.Current.Get("S_4c790c1808") : Strings.Current.Get("S_a39977f860")) + ex.Message;
         _confirmation.Cancel();
         Stage = UpdateStage.Failed;
         Log.Warn(Message);

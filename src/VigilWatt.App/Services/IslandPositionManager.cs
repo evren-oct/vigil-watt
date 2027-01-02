@@ -1,6 +1,7 @@
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>
@@ -58,7 +59,7 @@ internal sealed class IslandPositionManager
     }
 
     private IslandOptions Options => _app.Settings.Island;
-    internal MonitorScreen Screen => _screen ?? throw new InvalidOperationException("未找到可用工作区");
+    internal MonitorScreen Screen => _screen ?? throw new InvalidOperationException(Strings.Current.Get("S_5c9b93de3b"));
     internal bool Docked => _docked && Options.SnapEdges && Options.PositionMode == IslandPositionMode.Free;
 
     internal IslandRect DockRect(IslandRect visible, double dpi, bool hidden) =>
@@ -69,7 +70,7 @@ internal sealed class IslandPositionManager
         if (_drag != null) return false;
         var screens = MonitorCatalog.AllScreens();
         var target = MonitorSelection.Resolve(screens, Options.Screen, out string note)
-            ?? throw new InvalidOperationException("未找到可用工作区");
+            ?? throw new InvalidOperationException(Strings.Current.Get("S_5c9b93de3b"));
         bool changed = _screen is not { } previous || !SameScreen(previous, target);
         if (note != _lastFallback)
         {

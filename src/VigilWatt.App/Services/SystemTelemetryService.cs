@@ -3,6 +3,7 @@ using VigilWatt.Core.Settings;
 using VigilWatt.Core.SystemTelemetry;
 using VigilWatt.Core.Utils;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>
@@ -206,7 +207,7 @@ public sealed class SystemTelemetryService : IDisposable
         if (Sensors.Length != 0 && !SystemSampler.Fresh(now, _lastSensors, 5000))
         {
             Sensors = [];
-            SensorStatus = "传感器数据已过期";
+            SensorStatus = Strings.Current.Get("S_947efd9c5e");
             expired = true;
         }
         if (Latest != null && !SystemSampler.Fresh(now, _lastSample, (long)_timer.Interval.TotalMilliseconds))
@@ -254,16 +255,16 @@ public sealed class SystemTelemetryService : IDisposable
                             history = _ledger.Days();
                             months = _ledger.Months;
                             lifetime = _ledger.Lifetime;
-                            if (_storageFailed) warning = "上次流量结算中断，请核对记录";
+                            if (_storageFailed) warning = Strings.Current.Get("S_a262c68a16");
                             _storageFailed = false;
-                            coverage = _ledger.First == null ? "" : $"从 {_ledger.First?.ToLocalTime():yyyy-MM-dd HH:mm} 起 · 仅含有效采样区间";
-                            if (_ledger.LastGap is { } gap) coverage += $" · 最近恢复 {gap.ToLocalTime():MM-dd HH:mm}";
+                            coverage = _ledger.First == null ? "" : Strings.Current.Format("S_ecba3a51bf", _ledger.First?.ToLocalTime());
+                            if (_ledger.LastGap is { } gap) coverage += Strings.Current.Format("S_3b1926490a", gap.ToLocalTime());
                             _ledger.Flush(false);
-                            if (_ledger.Unsaved) warning = "流量尚未保存";
+                            if (_ledger.Unsaved) warning = Strings.Current.Get("S_b01944f78e");
                         }
                         catch (Exception ex)
                         {
-                            warning = "流量库不可用或未保存";
+                            warning = Strings.Current.Get("S_9f5015ac33");
                             Log.InfoThrottled("traffic-store", ex.Message, TimeSpan.FromMinutes(1));
                         }
                     }
@@ -306,12 +307,12 @@ public sealed class SystemTelemetryService : IDisposable
             var local = Task.Run(() => SensorReader.ReadAsync(token), token);
             var driver = Options.NvidiaQuery ? Task.Run(() => SensorReader.NvidiaAsync(token), token) : Task.FromResult(Array.Empty<SensorReader.Reading>());
             SensorReader.Reading[] values;
-            string missing = "本机服务未报告支持的温度或功耗项目";
+            string missing = Strings.Current.Get("S_84c5014772");
             try { values = await local; }
             catch (Exception ex)
             {
                 values = [];
-                missing = ex is System.Text.Json.JsonException ? "本机服务数据格式不匹配" : "本机传感器服务不可达";
+                missing = ex is System.Text.Json.JsonException ? Strings.Current.Get("S_82b32979fa") : Strings.Current.Get("S_bc404161f4");
                 if (!token.IsCancellationRequested)
                     Log.InfoThrottled("sensor-read", ex.Message, TimeSpan.FromMinutes(5));
             }
@@ -321,14 +322,14 @@ public sealed class SystemTelemetryService : IDisposable
             _lastSensors = started;
             Sensors = values;
             string source = string.Join(" + ", values.Select(v => v.Id.StartsWith("SMI/") ? "NVIDIA SMI" : "LibreHardwareMonitor").Distinct());
-            SensorStatus = values.Length == 0 ? missing : $"{source} · 获取于 {DateTime.Now:HH:mm:ss}";
+            SensorStatus = values.Length == 0 ? missing : Strings.Current.Format("S_0eb1c6f433", source, DateTime.Now);
             if (values.Length == 0) _nextSensors = Environment.TickCount64 + 30000;
         }
         catch (Exception)
         {
             if (_disposed || generation != _generation) return;
             Sensors = [];
-            SensorStatus = "本机传感器服务不可用或数据格式不匹配";
+            SensorStatus = Strings.Current.Get("S_6d492b39ca");
             _nextSensors = Environment.TickCount64 + 30000;
         }
         finally { _readingSensors = false; }

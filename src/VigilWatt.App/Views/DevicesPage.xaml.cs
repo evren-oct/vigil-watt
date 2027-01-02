@@ -19,6 +19,7 @@ using Windows.Storage.Pickers;
 using System.Collections.ObjectModel;
 using System.Text;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Views;
 /// <summary>
 /// 功 能： 设备列表页。
@@ -40,6 +41,7 @@ public sealed partial class DevicesPage : Page
     public DevicesPage()
     {
         InitializeComponent();
+        DataContext = Strings.Current;
         NavigationCacheMode = NavigationCacheMode.Required;
         DeviceList.ItemsSource = _rows;
         Loaded += OnPageLoaded;
@@ -125,16 +127,16 @@ public sealed partial class DevicesPage : Page
 
         var online = devices.Count(d => d.IsOnline);
         // 带上时间戳：即使设备数没变，用户也能一眼看出这次刷新确实跑过了
-        SummaryText.Text = $"{online} 台在线 / 共 {devices.Count} 台 · {DateTime.Now:HH:mm:ss} 更新";
+        SummaryText.Text = Strings.Current.Format("S_63ec387d75", online, devices.Count, DateTime.Now);
 
         // 不在列表里的设备只能从这里恢复，所以两个入口都要跟着名单实时变
         int blocked = App.Services.Manager.BlockedDevices.Count;
         BlockedBar.Visibility = blocked > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BlockedText.Text = $"已屏蔽 {blocked} 台设备 · 管理";
+        BlockedText.Text = Strings.Current.Format("S_0959df313f", blocked);
 
         int ignored = App.Services.Manager.IgnoredDevices.Count;
         IgnoredBar.Visibility = ignored > 0 ? Visibility.Visible : Visibility.Collapsed;
-        IgnoredText.Text = $"已忽略 {ignored} 台设备 · 管理";
+        IgnoredText.Text = Strings.Current.Format("S_355437cca7", ignored);
 
         HiddenBars.Visibility = blocked > 0 || ignored > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -143,8 +145,8 @@ public sealed partial class DevicesPage : Page
         EmptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         // 全被忽略时还说"未发现设备"会把人引向"是不是没扫到"，得指向真正的恢复入口
         EmptyHint.Text = ignored > 0
-            ? $"已忽略 {ignored} 台设备，可在下方恢复"
-            : "连接蓝牙设备或插入 2.4G 接收器，然后点击刷新";
+            ? Strings.Current.Format("S_9040773dbb", ignored)
+            : Strings.Current.Get("S_13f817fd67");
     }
 
     /// <summary>把 _rows 对齐到 fresh 的顺序：同实例同位置一律不动，只处理换位与新增（换位才会触发重排动画）。</summary>
@@ -180,11 +182,11 @@ public sealed partial class DevicesPage : Page
         {
             Text = current?.Name ?? device.DisplayName,
             MaxLength = 20,
-            PlaceholderText = "输入设备名称",
+            PlaceholderText = Strings.Current.Get("S_5e9b40fad7"),
         };
         var nameError = new TextBlock
         {
-            Text = "名称不能为空。",
+            Text = Strings.Current.Get("S_8e86429ab7"),
             FontSize = 12,
             Foreground = Application.Current.Resources["AppDangerBrush"] as Brush,
             Visibility = Visibility.Collapsed,
@@ -192,7 +194,7 @@ public sealed partial class DevicesPage : Page
         };
         var nameHint = new TextBlock
         {
-            Text = "中文、英文、数字与常见标点，最多 20 个字。",
+            Text = Strings.Current.Get("S_d152c13691"),
             FontSize = 11,
             Foreground = Application.Current.Resources["TextFillColorTertiaryBrush"] as Brush,
             Margin = new Thickness(0, 6, 0, 0),
@@ -253,7 +255,7 @@ public sealed partial class DevicesPage : Page
             iconGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var options = new List<(string Tag, DeviceIconSelection Selection, string PreviewKey, string Label)>
         {
-            (autoTag, DeviceIconSelection.Auto(), automaticKey, "自动"),
+            (autoTag, DeviceIconSelection.Auto(), automaticKey, Strings.Current.Get("S_4afad87755")),
         };
         options.AddRange(BuiltInDeviceIconCatalog.Entries.Select(icon => (
             Tag: icon.Key,
@@ -349,8 +351,8 @@ public sealed partial class DevicesPage : Page
         var customStatus = new TextBlock
         {
             Text = hasCustomCurrent
-                ? "当前使用上传图标"
-                : "支持透明背景的 PNG 或 ICO，最大 5 MB；选择图片后先裁剪再保存。",
+                ? Strings.Current.Get("S_e2e401a32d")
+                : Strings.Current.Get("S_9190eb6365"),
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
             Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
@@ -358,13 +360,13 @@ public sealed partial class DevicesPage : Page
         var customPreview = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
         var originalRadio = new RadioButton
         {
-            Content = "保留原色",
+            Content = Strings.Current.Get("S_d7f4888ad1"),
             GroupName = "DeviceCustomUploadMode",
             IsChecked = uploadMode == DeviceIconColorMode.Original,
         };
         var batteryRadio = new RadioButton
         {
-            Content = "按电量着色",
+            Content = Strings.Current.Get("S_07436058d7"),
             GroupName = "DeviceCustomUploadMode",
             IsChecked = uploadMode == DeviceIconColorMode.Battery,
         };
@@ -384,7 +386,7 @@ public sealed partial class DevicesPage : Page
             {
                 new TextBlock
                 {
-                    Text = "拖动图片调整位置，滚轮或滑块缩放；方框内就是最终图标。",
+                    Text = Strings.Current.Get("S_3fa432889c"),
                     FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = GetBrush("TextFillColorSecondaryBrush", primaryBrush),
@@ -404,14 +406,14 @@ public sealed partial class DevicesPage : Page
                             {
                                 new TextBlock
                                 {
-                                    Text = "预览",
+                                    Text = Strings.Current.Get("S_13d61fea9f"),
                                     FontSize = 11,
                                     Foreground = GetBrush("TextFillColorTertiaryBrush", primaryBrush),
                                 },
                                 cropPreview,
                                 new TextBlock
                                 {
-                                    Text = "预览按设备当前电量状态显示。",
+                                    Text = Strings.Current.Get("S_cd7c7a540c"),
                                     FontSize = 11,
                                     TextWrapping = TextWrapping.Wrap,
                                     Width = 140,
@@ -427,10 +429,10 @@ public sealed partial class DevicesPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "设备外观",
-            PrimaryButtonText = "保存",
-            SecondaryButtonText = "恢复默认",
-            CloseButtonText = "取消",
+            Title = Strings.Current.Get("S_7ed1e14c30"),
+            PrimaryButtonText = Strings.Current.Get("S_fadf24dbc5"),
+            SecondaryButtonText = Strings.Current.Get("S_a191935bc6"),
+            CloseButtonText = Strings.Current.Get("S_4d0b4688c7"),
             DefaultButton = ContentDialogButton.Primary,
         };
         var body = new StackPanel { MinWidth = 500 };
@@ -501,7 +503,7 @@ public sealed partial class DevicesPage : Page
             }
             catch (Exception ex)
             {
-                cropStatus.Text = $"裁剪结果无法生成：{ex.Message}";
+                cropStatus.Text = Strings.Current.Format("S_8a54589c79", ex.Message);
                 Log.Warn($"自定义设备图标裁剪失败: {ex.Message}");
                 return false;
             }
@@ -543,10 +545,10 @@ public sealed partial class DevicesPage : Page
             batteryRadio.IsChecked = false;
             var preview = App.Services.DeviceIcons.PreviewBitmap(loaded.PreviewPng);
             cropEditor.SetSource(preview, loaded.Source.Width, loaded.Source.Height);
-            dialog.Title = "裁剪图标";
-            dialog.PrimaryButtonText = "应用裁剪";
+            dialog.Title = Strings.Current.Get("S_49773676ca");
+            dialog.PrimaryButtonText = Strings.Current.Get("S_5a2a4223e3");
             dialog.SecondaryButtonText = "";
-            dialog.CloseButtonText = "取消裁剪";
+            dialog.CloseButtonText = Strings.Current.Get("S_7c6e927940");
             dialog.Content = cropStage;
             ApplyCrop();
         }
@@ -557,10 +559,10 @@ public sealed partial class DevicesPage : Page
             loadedSource = null;
             loadedFileName = null;
             lastStagedId = null;
-            dialog.Title = "设备外观";
-            dialog.PrimaryButtonText = "保存";
-            dialog.SecondaryButtonText = "恢复默认";
-            dialog.CloseButtonText = "取消";
+            dialog.Title = Strings.Current.Get("S_7ed1e14c30");
+            dialog.PrimaryButtonText = Strings.Current.Get("S_fadf24dbc5");
+            dialog.SecondaryButtonText = Strings.Current.Get("S_a191935bc6");
+            dialog.CloseButtonText = Strings.Current.Get("S_4d0b4688c7");
             dialog.Content = body;
         }
         void CancelCropStep()
@@ -591,7 +593,7 @@ public sealed partial class DevicesPage : Page
         }
         cropEditor.CropChanged += (_, _) => ScheduleCrop();
 
-        var uploadButton = new Button { Content = "上传图标…" };
+        var uploadButton = new Button { Content = Strings.Current.Get("S_89d590b783") };
         uploadButton.Click += async (_, _) =>
         {
             try
@@ -614,7 +616,7 @@ public sealed partial class DevicesPage : Page
             }
             catch (Exception ex)
             {
-                customStatus.Text = $"无法使用该图片：{ex.Message}";
+                customStatus.Text = Strings.Current.Format("S_289e6c928a", ex.Message);
                 Log.Warn($"自定义设备图标导入失败: {ex.Message}");
             }
         };
@@ -629,14 +631,14 @@ public sealed partial class DevicesPage : Page
             Margin = new Thickness(0, topMargin, 0, 0),
         };
 
-        body.Children.Add(SectionLabel("名称", 0));
+        body.Children.Add(SectionLabel(Strings.Current.Get("S_1be7ae4fc2"), 0));
         body.Children.Add(nameBox);
         body.Children.Add(nameHint);
         body.Children.Add(nameError);
-        body.Children.Add(SectionLabel("图标", 20));
+        body.Children.Add(SectionLabel(Strings.Current.Get("S_1f24c1e5aa"), 20));
         body.Children.Add(new TextBlock
         {
-            Text = "列表、小组件和详情页都按这里的选择显示。",
+            Text = Strings.Current.Get("S_03ec7b47a1"),
             FontSize = 11,
             Foreground = GetBrush("TextFillColorTertiaryBrush", primaryBrush),
             Margin = new Thickness(0, 4, 0, 10),
@@ -646,7 +648,7 @@ public sealed partial class DevicesPage : Page
         {
             builtInPanel.Children.Add(new TextBlock
             {
-                Text = "当前图标配置无法识别，暂时按自动图标显示；选择新图标前不会改写原配置。",
+                Text = Strings.Current.Get("S_531f8c403b"),
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = 12,
                 Foreground = Application.Current.Resources["AppDangerBrush"] as Brush,
@@ -673,7 +675,7 @@ public sealed partial class DevicesPage : Page
         uploadPanel.Children.Add(customPreview);
         uploadPanel.Children.Add(new TextBlock
         {
-            Text = "预览按设备当前电量状态显示。",
+            Text = Strings.Current.Get("S_cd7c7a540c"),
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
             Foreground = GetBrush("TextFillColorTertiaryBrush", new SolidColorBrush(Color.FromArgb(255, 100, 100, 100))),
@@ -683,8 +685,8 @@ public sealed partial class DevicesPage : Page
             Height = 320,
             Items =
             {
-                new PivotItem { Header = "内置图标", Content = builtInPanel },
-                new PivotItem { Header = "上传图标", Content = uploadPanel },
+                new PivotItem { Header = Strings.Current.Get("S_0f4a5756e7"), Content = builtInPanel },
+                new PivotItem { Header = Strings.Current.Get("S_3e2f67d903"), Content = uploadPanel },
             },
         };
         if (hasCustomCurrent) appearanceTabs.SelectedIndex = 1;
@@ -696,7 +698,7 @@ public sealed partial class DevicesPage : Page
             {
                 args.Cancel = true;
                 if (!FlushCrop()) return;
-                string appliedStatus = $"已裁剪：{loadedFileName}（{loadedSource!.Source.Width}×{loadedSource.Source.Height}）";
+                string appliedStatus = Strings.Current.Format("S_eeba33640e", loadedFileName, loadedSource!.Source.Width, loadedSource.Source.Height);
                 ExitCropStep();
                 customStatus.Text = appliedStatus;
                 appearanceTabs.SelectedIndex = 1;
@@ -745,7 +747,7 @@ public sealed partial class DevicesPage : Page
                 !App.Services.DeviceIcons.TryPublish(uploadedIcon, out var publishError))
             {
                 App.Services.DeviceIcons.DiscardPending(generatedAssetIds, savedAssetId);
-                await ShowMessageAsync("图标未保存", $"图标资源写入失败。\n{publishError}");
+                await ShowMessageAsync(Strings.Current.Get("S_8659b7462e"), Strings.Current.Format("S_168e824271", publishError));
                 return;
             }
             var originalName = App.Services.Manager.Find(id)?.Name;
@@ -764,7 +766,7 @@ public sealed partial class DevicesPage : Page
         if (!saved)
         {
             App.Services.DeviceIcons.DiscardPending(generatedAssetIds, savedAssetId);
-            await ShowMessageAsync("设备外观未保存", $"配置写入失败，现有外观保持不变。\n{saveError}");
+            await ShowMessageAsync(Strings.Current.Get("S_f785f11472"), Strings.Current.Format("S_b519a0b365", saveError));
             return;
         }
         string? finalAssetId = result != ContentDialogResult.Secondary &&
@@ -819,7 +821,7 @@ public sealed partial class DevicesPage : Page
         // 详情放第一项：它是唯一无损的动作，其余三项都会改状态
         var detail = new MenuFlyoutItem
         {
-            Text = "查看详情",
+            Text = Strings.Current.Get("S_faea8c1db9"),
             Tag = model.Id,
         };
         detail.Click += OpenDetail_Click;
@@ -827,7 +829,7 @@ public sealed partial class DevicesPage : Page
 
         var customize = new MenuFlyoutItem
         {
-            Text = "自定义名称和图标",
+            Text = Strings.Current.Get("S_c3e7dc0e04"),
             Tag = model.Id,
         };
         customize.Click += CustomizeDevice_Click;
@@ -836,7 +838,7 @@ public sealed partial class DevicesPage : Page
         // 忽略对在线设备也开放：直连电源的设备永远在线，"删除"那条路永远走不到（issue #52）
         var ignore = new MenuFlyoutItem
         {
-            Text = "忽略此设备（不在列表显示）",
+            Text = Strings.Current.Get("S_9ea78b8a22"),
             Tag = model.Id,
         };
         ignore.Click += IgnoreDevice_Click;
@@ -847,7 +849,7 @@ public sealed partial class DevicesPage : Page
         // 在线设备不给删：删了插件下一轮又报回来，等于什么都没做
         var delete = new MenuFlyoutItem
         {
-            Text = model.IsOnline ? "删除设备（离线后可删）" : "删除设备…",
+            Text = model.IsOnline ? Strings.Current.Get("S_96030ae365") : Strings.Current.Get("S_74df625ee0"),
             Tag = model.Id,
             IsEnabled = !model.IsOnline,
         };
@@ -867,14 +869,14 @@ public sealed partial class DevicesPage : Page
         // 条数要写进确认框：只说"无法恢复"用户没概念，写出多少条才知道代价
         var summary = await Task.Run(() => App.Services.History.GetDeviceSummary(id));
         string historyLine = summary.Count == 0
-            ? "该设备没有历史记录。"
-            : $"将同时删除 {summary.Count:N0} 条历史记录（{summary.First:MM-dd} ~ {summary.Last:MM-dd}），无法恢复。";
+            ? Strings.Current.Get("S_520cb0e751")
+            : Strings.Current.Format("S_0ec2fb5757", summary.Count, summary.First, summary.Last);
 
         var permanent = new CheckBox
         {
             Content = new TextBlock
             {
-                Text = "永久移除此设备（加入黑名单，以后不再扫描；需要恢复时到本页底部「已屏蔽设备」解除）",
+                Text = Strings.Current.Get("S_4a13900d1f"),
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 320,
             },
@@ -888,9 +890,9 @@ public sealed partial class DevicesPage : Page
         var receiver = DeviceConnectionInfo.ReceiverLabel(device.Receiver);
         body.Children.Add(new TextBlock
         {
-            Text = $"连接：{DeviceConnectionInfo.Describe(device.Connection, device.Source, device.IsOnline)}"
+            Text = Strings.Current.Format("S_f196a03a79", DeviceConnectionInfo.Describe(device.Connection, device.Source, device.IsOnline))
                    + (receiver is null ? "" : $"（{receiver}）")
-                   + $" · 最后更新 {device.LastUpdated:MM-dd HH:mm}",
+                   + Strings.Current.Format("S_d4c0b4bb13", device.LastUpdated),
             FontSize = 12,
             Foreground = secondary,
         });
@@ -905,7 +907,7 @@ public sealed partial class DevicesPage : Page
         });
         body.Children.Add(new TextBlock
         {
-            Text = "设备重新连接后会自动回到列表。",
+            Text = Strings.Current.Get("S_00273f9014"),
             FontSize = 12,
             Foreground = secondary,
         });
@@ -914,10 +916,10 @@ public sealed partial class DevicesPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = $"删除「{device.DisplayName}」？",
+            Title = Strings.Current.Format("S_33d2cb8f16", device.DisplayName),
             Content = body,
-            PrimaryButtonText = "删除",
-            CloseButtonText = "取消",
+            PrimaryButtonText = Strings.Current.Get("S_3755f56f2f"),
+            CloseButtonText = Strings.Current.Get("S_4d0b4688c7"),
             DefaultButton = ContentDialogButton.Close,   // 回车不误删
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -925,12 +927,12 @@ public sealed partial class DevicesPage : Page
         var result = App.Services.Manager.RemoveOfflineDevice(id, permanent.IsChecked == true);
         if (result != DeviceRemoveResult.Removed)
         {
-            await ShowMessageAsync("无法删除", result switch
+            await ShowMessageAsync(Strings.Current.Get("S_d42a1d1d29"), result switch
             {
-                DeviceRemoveResult.Online => "设备已经上线，未删除。",
-                DeviceRemoveResult.NotFound => "设备已不在列表中。",
-                DeviceRemoveResult.SystemDevice => "本机电量不能删除。",
-                _ => "设置写入失败，未删除。",
+                DeviceRemoveResult.Online => Strings.Current.Get("S_c560b9f6d7"),
+                DeviceRemoveResult.NotFound => Strings.Current.Get("S_ac7002789c"),
+                DeviceRemoveResult.SystemDevice => Strings.Current.Get("S_f6c40b9a26"),
+                _ => Strings.Current.Get("S_12ff0d9be8"),
             });
             Refresh();
             return;
@@ -950,7 +952,7 @@ public sealed partial class DevicesPage : Page
         catch (Exception ex)
         {
             Log.Error("删除设备历史失败", ex);
-            await ShowMessageAsync("历史未删净", $"设备已从列表移除，但历史删除失败：{ex.Message}");
+            await ShowMessageAsync(Strings.Current.Get("S_7e0dc51c77"), Strings.Current.Format("S_ed2da4669c", ex.Message));
         }
 
         Refresh();
@@ -962,7 +964,7 @@ public sealed partial class DevicesPage : Page
         // 可逆操作不弹确认框：底部「已忽略 N 台设备」就是恢复入口
         if (!App.Services.Manager.IgnoreDevice(id))
         {
-            _ = ShowMessageAsync("无法忽略", "设置写入失败，未忽略该设备。");
+            _ = ShowMessageAsync(Strings.Current.Get("S_857f377392"), Strings.Current.Get("S_c21b59a67a"));
             return;
         }
         Refresh();
@@ -970,23 +972,23 @@ public sealed partial class DevicesPage : Page
 
     private async void ManageBlocked_Click(object sender, RoutedEventArgs e)
         => await ShowManagedDialogAsync(
-            "已屏蔽的设备",
-            "没有已屏蔽的设备。",
+            Strings.Current.Get("S_132d44038e"),
+            Strings.Current.Get("S_b4a4a85346"),
             () => App.Services.Manager.BlockedDevices
-                .Select(kv => (kv.Id, kv.Info.Name, kv.Info.BlockedAt, "屏蔽于")).ToList(),
-            "解除",
+                .Select(kv => (kv.Id, kv.Info.Name, kv.Info.BlockedAt, Strings.Current.Get("S_fdaa7681f5"))).ToList(),
+            Strings.Current.Get("S_ec7ae06b09"),
             App.Services.Manager.UnblockDevice,
-            "解除失败：设置写入失败，未解除屏蔽。");
+            Strings.Current.Get("S_a864d705c9"));
 
     private async void ManageIgnored_Click(object sender, RoutedEventArgs e)
         => await ShowManagedDialogAsync(
-            "已忽略的设备",
-            "没有已忽略的设备。",
+            Strings.Current.Get("S_9e1fd62c3c"),
+            Strings.Current.Get("S_db0c3faaca"),
             () => App.Services.Manager.IgnoredDevices
-                .Select(kv => (kv.Id, kv.Info.Name, kv.Info.IgnoredAt, "忽略于")).ToList(),
-            "恢复",
+                .Select(kv => (kv.Id, kv.Info.Name, kv.Info.IgnoredAt, Strings.Current.Get("S_11e1a93972"))).ToList(),
+            Strings.Current.Get("S_79748ca1c6"),
             App.Services.Manager.UnignoreDevice,
-            "恢复失败：设置写入失败，未恢复该设备。");
+            Strings.Current.Get("S_1e785c875d"));
 
     /// <summary>「已忽略 / 已屏蔽」共用一套列表：两份名单只差标题、时间前缀和动作，抄两份早晚会改漏一边。</summary>
     private async Task ShowManagedDialogAsync(
@@ -1012,7 +1014,7 @@ public sealed partial class DevicesPage : Page
             XamlRoot = XamlRoot,
             Title = title,
             Content = root,
-            CloseButtonText = "关闭",
+            CloseButtonText = Strings.Current.Get("S_6c14bd7f6f"),
         };
 
         void Rebuild()
@@ -1085,7 +1087,7 @@ public sealed partial class DevicesPage : Page
             XamlRoot = XamlRoot,
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-            CloseButtonText = "知道了",
+            CloseButtonText = Strings.Current.Get("S_cb63c62e50"),
         };
         await dialog.ShowAsync();
     }
@@ -1172,6 +1174,6 @@ public sealed partial class DevicesPage : Page
         RefreshRing.IsActive = on;
         RefreshRing.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         RefreshIcon.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-        RefreshText.Text = on ? "刷新中…" : "刷新";
+        RefreshText.Text = on ? Strings.Current.Get("S_ea0ab1492c") : Strings.Current.Get("S_38108eaa1d");
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VigilWatt.Core.Localization;
 using VigilWatt.Core.Media;
 using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
@@ -14,6 +15,9 @@ namespace VigilWatt.Core.Settings;
 
 public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    /// <summary>界面语言：空 = 跟随系统（首次启动按系统 culture 选一次），zh-CN / ru-RU；未知值回退 zh-CN。</summary>
+    public string Language { get; set; } = AppLanguage.Auto;
+
     public bool SystemMonitorEnabled { get; set; }
     public bool NvidiaQuery { get; set; }
     public bool SensorsEnabled { get; set; }
@@ -259,6 +263,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
             }
 
             _cached = loaded ?? new AppSettings { PillEnabled = false };
+            _cached.Language = AppLanguage.Normalize(_cached.Language);
             _cached.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
             _cached.BlockedDevices ??= new ConcurrentDictionary<string, BlockedDevice>();
             _cached.DismissedDevices ??= new ConcurrentDictionary<string, long>();
@@ -445,7 +450,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     private static AppSettings ReadSnapshot(string path)
     {
         var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOpts)
-            ?? throw new InvalidDataException("settings.json 内容为空。");
+            ?? throw new InvalidDataException(UiText.Get("S_520208d444", UiText.Get("S_520208d444", "settings.json 内容为空。")));
         loaded.DeviceCustomizations ??= new Dictionary<string, DeviceCustomization>();
         return loaded;
     }
@@ -454,7 +459,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     {
         var json = JsonSerializer.Serialize(source, JsonOpts);
         return JsonSerializer.Deserialize<AppSettings>(json, JsonOpts)
-            ?? throw new InvalidDataException("当前设置快照无法复制。");
+            ?? throw new InvalidDataException(UiText.Get("S_152cc1ad12", UiText.Get("S_152cc1ad12", "当前设置快照无法复制。")));
     }
 
     private static void ValidateExistingSnapshot(string path)

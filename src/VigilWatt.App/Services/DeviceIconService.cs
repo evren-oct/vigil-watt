@@ -12,6 +12,7 @@ using Gdi = System.Drawing;
 using Gdi2 = System.Drawing.Drawing2D;
 using GdiImaging = System.Drawing.Imaging;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>已解码的上传源图与其界面预览 PNG；裁剪只读 Source，不重新解码。</summary>
@@ -47,11 +48,11 @@ public sealed class DeviceIconService
     {
         using var stream = await file.OpenReadAsync().AsTask(ct);
         if (stream.Size == 0 || stream.Size > DeviceIconImageCodec.MaxInputBytes)
-            throw new InvalidDataException("图标文件为空或超过 5 MB。");
+            throw new InvalidDataException(Strings.Current.Get("S_d550ae0559"));
         using var reader = new DataReader(stream.GetInputStreamAt(0));
         uint loaded = await reader.LoadAsync((uint)stream.Size).AsTask(ct);
         if (loaded != stream.Size)
-            throw new InvalidDataException("图标文件未完整读取。");
+            throw new InvalidDataException(Strings.Current.Get("S_259af65325"));
         var bytes = new byte[checked((int)stream.Size)];
         reader.ReadBytes(bytes);
         var source = await DeviceIconImageImporter.DecodeAsync(bytes, ct);

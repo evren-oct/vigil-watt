@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 一个 HID 字段的结构（来自 caps 明细）。**不是原始报告描述符**，是它派生出来的字段表。
@@ -43,10 +44,10 @@ public sealed class HidFieldInfo
             ? $"0x{UsagePage:X4}/0x{UsageMin:X4}–0x{UsageMax:X4}"
             : $"0x{UsagePage:X4}/0x{UsageMin:X4}";
         var size = IsButton
-            ? $"按键 {ReportCount} 个"
+            ? UiText.Format("S_113e4af427", "按键 {0} 个", ReportCount)
             : $"{BitSize} bit × {ReportCount}";
         var range = IsButton ? "" : $" · {LogicalMin}..{LogicalMax}";
-        var kind = IsButton ? "按键" : IsAbsolute ? "绝对" : "相对";
+        var kind = IsButton ? UiText.Get("S_02eafaf25a", UiText.Get("S_02eafaf25a", "按键")) : IsAbsolute ? UiText.Get("S_1964504422", UiText.Get("S_1964504422", "绝对")) : UiText.Get("S_cff420626f", UiText.Get("S_cff420626f", "相对"));
         return $"{ReportType} {id} · {usage} · {size}{range} · {kind}";
     }
 }

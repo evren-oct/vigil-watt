@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 对采集记录做基础统计、分组与首末帧差异；**只读输入，不修改任何原始证据**。
@@ -168,7 +169,7 @@ public static class CaptureAnalyzer
             }
             marks.Add(new CaptureMarkComparison
             {
-                Note = string.IsNullOrWhiteSpace(mark.Note) ? "(未填写)" : mark.Note,
+                Note = string.IsNullOrWhiteSpace(mark.Note) ? UiText.Get("S_e7c8aef49b", UiText.Get("S_e7c8aef49b", "(未填写)")) : mark.Note,
                 TimestampMono = mark.TimestampMono,
                 TimestampUtc = mark.TimestampUtc,
                 RecordsBefore = before.Count,

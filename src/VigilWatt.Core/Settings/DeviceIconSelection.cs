@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Settings;
 
 public enum DeviceIconSource
@@ -112,7 +113,7 @@ public sealed class DeviceIconSelection
     internal static DeviceIconSelection Parse(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object)
-            throw new JsonException("设备图标配置必须是对象。");
+            throw new JsonException(UiText.Get("S_ea8e2eea01", UiText.Get("S_ea8e2eea01", "设备图标配置必须是对象。")));
 
         var result = new DeviceIconSelection { Raw = element.Clone() };
         foreach (var property in element.EnumerateObject())
@@ -141,7 +142,7 @@ public sealed class DeviceIconSelection
         {
             JsonValueKind.String => value.GetString(),
             JsonValueKind.Null => null,
-            _ => throw new JsonException($"设备图标字段 {name} 必须是字符串或 null。"),
+            _ => throw new JsonException(UiText.Format("S_351d11bb36", "设备图标字段 {0} 必须是字符串或 null。", name)),
         };
 
     internal void Write(Utf8JsonWriter writer)

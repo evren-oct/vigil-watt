@@ -6,6 +6,7 @@ using VigilWatt.App.Services;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Views;
 
 /// <summary>
@@ -110,7 +111,7 @@ public sealed partial class SettingsPage
                     ? new[] { title, column[0].Text }
                     : column.Select(m => m.Text).ToArray())).ToArray();
             var items = columns.SelectMany(column => column).ToArray();
-            if (items.Length == 0) return "暂无可显示的项目";
+            if (items.Length == 0) return Strings.Current.Get("S_24962471b5");
             if (columns.Any(column => column.Length == 2))
                 return string.Join("    ", columns.Select(column => column[0])) + "\n" +
                     string.Join("    ", columns.Select(column => column.ElementAtOrDefault(1) ?? ""));
@@ -120,16 +121,16 @@ public sealed partial class SettingsPage
         if (section == Widgets)
         {
             var rows = devices.Where(d => d.IsOnline).Take(WidgetMaxDevicesOptions.Clamp(s.WidgetMaxDevices)).Select(d => DevicePresentation.Apply(d.Clone(), s).DisplayName + "  " + Battery(d));
-            return string.Join("\n", rows.DefaultIfEmpty("暂无在线设备"));
+            return string.Join("\n", rows.DefaultIfEmpty(Strings.Current.Get("S_fbaff846cc")));
         }
         var device = devices.FirstOrDefault(d => d.Id == island.Preferred) ?? devices.FirstOrDefault(d => d.IsOnline) ?? devices.FirstOrDefault();
         var parts = new List<string>();
         foreach (var key in island.Mini ? new[] { "device" } : island.Components)
         {
-            if (key == "device") parts.Add(device == null ? "暂无在线设备" : !device.IsOnline ? "离线" : Battery(device));
+            if (key == "device") parts.Add(device == null ? Strings.Current.Get("S_fbaff846cc") : !device.IsOnline ? Strings.Current.Get("Tray_Offline") : Battery(device));
             else if (s.SystemMonitorEnabled) parts.Add(IslandWindow.MetricText(key));
         }
-        return parts.Count == 0 ? "请选择外设或开启系统监控" : string.Join("   ·   ", parts);
+        return parts.Count == 0 ? Strings.Current.Get("S_d9238605bf") : string.Join("   ·   ", parts);
     }
 
     private Action Preview(string section)
@@ -186,7 +187,7 @@ public sealed partial class SettingsPage
 
     private ToggleSwitch Switch(string label, bool value, Action<bool> save, bool master = false)
     {
-        var toggle = new ToggleSwitch { IsOn = value, OnContent = "开", OffContent = "关", MinWidth = 0 };
+        var toggle = new ToggleSwitch { IsOn = value, OnContent = Strings.Current.Get("S_b4217093bc"), OffContent = Strings.Current.Get("S_a3332f1c94"), MinWidth = 0 };
         if (master)
         {
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, label);
@@ -207,7 +208,7 @@ public sealed partial class SettingsPage
 
     private void PositionGrid(IslandFixedPosition selected, bool enabled, Action<IslandFixedPosition> save)
     {
-        string[] labels = ["左上", "上", "右上", "左", "居中", "右", "左下", "下", "右下"];
+        string[] labels = [Strings.Current.Get("S_fef304a690"), Strings.Current.Get("S_db5ba671d2"), Strings.Current.Get("S_ddf11974a7"), Strings.Current.Get("S_e2e0c454e5"), Strings.Current.Get("S_4cc3885c18"), Strings.Current.Get("S_14ab1f2bce"), Strings.Current.Get("S_8537c17b8e"), Strings.Current.Get("S_13c12b064b"), Strings.Current.Get("S_eae5305a5c")];
         var grid = new Grid { ColumnSpacing = 8, RowSpacing = 8 };
         for (int i = 0; i < 3; i++)
         {
@@ -227,13 +228,13 @@ public sealed partial class SettingsPage
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Center
             };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, "固定位置：" + labels[i]);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Strings.Current.Get("S_19d11d1b89") + labels[i]);
             button.Click += (_, _) => save(position);
             Grid.SetColumn(button, i % 3);
             Grid.SetRow(button, i / 3);
             grid.Children.Add(button);
         }
-        Surface.Children.Add(Caption("固定位置"));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_7230466e39")));
         Surface.Children.Add(new Border
         {
             Style = (Style)Application.Current.Resources["AppCardStyle"],
@@ -251,7 +252,7 @@ public sealed partial class SettingsPage
         {
             _pending = null;
             NavigateTo(_section, SettingsScrollViewer.VerticalOffset);
-            Error("保存失败，已恢复上次设置。请重试。" + AppSettings.LastSaveError);
+            Error(Strings.Current.Get("S_0c72505be7") + AppSettings.LastSaveError);
             return;
         }
         ApplyIsland();
@@ -264,8 +265,8 @@ public sealed partial class SettingsPage
         island.Apply();
         if (Preferences.Island.Enabled && !island.Hidden && !island.HasWindow)
         {
-            Error("偏好已保存，灵动岛窗口未能启动。");
-            Notice.ActionButton = ActionButton("重试", () => { Notice.IsOpen = false; ApplyIsland(); });
+            Error(Strings.Current.Get("S_20684283b8"));
+            Notice.ActionButton = ActionButton(Strings.Current.Get("S_b8784c8dd5"), () => { Notice.IsOpen = false; ApplyIsland(); });
         }
     }
 
@@ -280,31 +281,31 @@ public sealed partial class SettingsPage
             if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
         }, true);
         Observe(Preview(Island));
-        if (!old.Enabled) Surface.Children.Add(Caption("已关闭。可继续调整预览，重新开启后沿用这些设置。", 13));
-        if (App.Services.Island.Hidden) Surface.Children.Add(Caption("灵动岛已暂时隐藏，修改外观不会重新显示。"));
-        if (!Preferences.SystemMonitorEnabled) Surface.Children.Add(Link(Monitor, "系统监控已关闭 · 管理采集"));
-        Surface.Children.Add(Caption("显示方式"));
-        var screens = new Dictionary<string,string> { [MonitorSelection.PrimaryToken] = "跟随主显示器" };
+        if (!old.Enabled) Surface.Children.Add(Caption(Strings.Current.Get("S_9b24faba44"), 13));
+        if (App.Services.Island.Hidden) Surface.Children.Add(Caption(Strings.Current.Get("S_853c75787f")));
+        if (!Preferences.SystemMonitorEnabled) Surface.Children.Add(Link(Monitor, Strings.Current.Get("S_9bee22ed7b")));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_75589922ea")));
+        var screens = new Dictionary<string,string> { [MonitorSelection.PrimaryToken] = Strings.Current.Get("S_cd1ffa09b6") };
         foreach (var monitor in MonitorCatalog.AllScreens()) screens[monitor.Id] = monitor.Label;
         string missing = string.IsNullOrWhiteSpace(old.ScreenLabel)
-            ? "原显示器（暂未连接）"
-            : old.ScreenLabel + "（暂未连接）";
+            ? Strings.Current.Get("S_10b888d63a")
+            : old.ScreenLabel + Strings.Current.Get("S_84193375fd");
         screens.TryAdd(old.Screen, missing);
-        var devices = new Dictionary<string,string> { [""] = "自动选择在线设备" };
+        var devices = new Dictionary<string,string> { [""] = Strings.Current.Get("S_17e2b24183") };
         foreach (var d in App.Services.Manager.Devices.Where(d => d.Source != VigilWatt.Core.Models.DeviceSource.System))
             devices[d.Id] = DevicePresentation.Apply(d.Clone(), Preferences).DisplayName;
-        devices.TryAdd(old.Preferred, "原设备（暂未连接）");
-        Choice("默认形态", old.Mini ? 1 : 0, ["常规", "极简"], i =>
+        devices.TryAdd(old.Preferred, Strings.Current.Get("S_9f6160c137"));
+        Choice(Strings.Current.Get("S_19821d947a"), old.Mini ? 1 : 0, [Strings.Current.Get("S_40fae00b7c"), Strings.Current.Get("S_2e67474d8d")], i =>
         {
             Flush();
             SaveIsland(o => o with { Mini = i == 1 });
             if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
         });
-        Choice("首选设备", devices.Keys.ToList().IndexOf(old.Preferred), devices.Values.ToArray(),
+        Choice(Strings.Current.Get("S_9b44d3761b"), devices.Keys.ToList().IndexOf(old.Preferred), devices.Values.ToArray(),
             i => SaveIsland(o => o with { Preferred = devices.Keys.ElementAt(i) }));
-        Surface.Children.Add(Caption("位置与行为"));
-        Choice("定位模式", old.PositionMode == IslandPositionMode.Fixed ? 1 : 0,
-            ["自由悬浮", "固定位置"], i =>
+        Surface.Children.Add(Caption(Strings.Current.Get("S_2e6cf09686")));
+        Choice(Strings.Current.Get("S_0055f82266"), old.PositionMode == IslandPositionMode.Fixed ? 1 : 0,
+            [Strings.Current.Get("S_316ef853c8"), Strings.Current.Get("S_7230466e39")], i =>
             {
                 Flush();
                 SaveIsland(o => o with
@@ -319,7 +320,7 @@ public sealed partial class SettingsPage
                 PositionMode = IslandPositionMode.Fixed,
                 FixedPosition = position
             }));
-        Choice("显示器", screens.Keys.ToList().IndexOf(old.Screen), screens.Values.ToArray(),
+        Choice(Strings.Current.Get("S_1a13ea5910"), screens.Keys.ToList().IndexOf(old.Screen), screens.Values.ToArray(),
             i =>
             {
                 string id = screens.Keys.ElementAt(i);
@@ -329,10 +330,10 @@ public sealed partial class SettingsPage
                     ScreenLabel = id == MonitorSelection.PrimaryToken ? "" : screens[id]
                 });
             });
-        Switch("位置锁定", old.LockPosition, v => SaveIsland(o => o with { LockPosition = v }));
-        Switch("位置记忆", old.RememberPosition, v => SaveIsland(o => o with { RememberPosition = v }));
-        Switch("边缘吸附", old.SnapEdges, v => SaveIsland(o => o with { SnapEdges = v }));
-        Surface.Children.Add(ActionButton("恢复默认位置", () =>
+        Switch(Strings.Current.Get("S_c6b57527e3"), old.LockPosition, v => SaveIsland(o => o with { LockPosition = v }));
+        Switch(Strings.Current.Get("S_28c599a7ba"), old.RememberPosition, v => SaveIsland(o => o with { RememberPosition = v }));
+        Switch(Strings.Current.Get("S_779146d314"), old.SnapEdges, v => SaveIsland(o => o with { SnapEdges = v }));
+        Surface.Children.Add(ActionButton(Strings.Current.Get("S_db96771fdc"), () =>
         {
             _pending = null;
             SaveIsland(o => o with
@@ -348,8 +349,8 @@ public sealed partial class SettingsPage
             });
             if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
         }));
-        Surface.Children.Add(Caption("外观"));
-        Choice("主题", old.Theme, ["跟随系统","浅色","深色"], i => SaveIsland(o => o with { Theme = i }));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_09b58aa342")));
+        Choice(Strings.Current.Get("S_788db1cfec"), old.Theme, [Strings.Current.Get("Language_Auto"),Strings.Current.Get("S_aa0819dfc4"),Strings.Current.Get("S_a6b75d0680")], i => SaveIsland(o => o with { Theme = i }));
         var opacity = new Slider { Width = 200, Minimum = 72, Maximum = 100, Value = old.Opacity };
         var scale = new Slider { Width = 200, Minimum = 85, Maximum = 125, StepFrequency = 5, Value = old.Scale };
         void Update()
@@ -366,27 +367,27 @@ public sealed partial class SettingsPage
         {
             Opacity = (int)opacity.Value, Scale = (int)scale.Value
         }), opacity, scale);
-        Row("不透明度", opacity);
-        Row("界面缩放", scale);
-        Surface.Children.Add(ActionButton("恢复默认外观", () =>
+        Row(Strings.Current.Get("S_04405e4a9f"), opacity);
+        Row(Strings.Current.Get("S_3a3ebd8ad6"), scale);
+        Surface.Children.Add(ActionButton(Strings.Current.Get("S_1ffb176f0f"), () =>
         {
             _pending = null;
             SaveIsland(o => o with { Theme = 0, Opacity = 92, Scale = 100 });
             if (!Notice.IsOpen) NavigateTo(Island, SettingsScrollViewer.VerticalOffset);
         }));
-        Switch("悬停展开", old.Hover, v => SaveIsland(o => o with { Hover = v }));
-        Switch("减少动画", old.ReduceMotion, v => SaveIsland(o => o with { ReduceMotion = v }));
-        Switch("全屏免打扰", old.Quiet, v => SaveIsland(o => o with { Quiet = v }));
-        if (old.Mini) Surface.Children.Add(Caption("极简仅显示首选设备。切换为常规后可编辑组件顺序。", 13));
+        Switch(Strings.Current.Get("S_120efdc30a"), old.Hover, v => SaveIsland(o => o with { Hover = v }));
+        Switch(Strings.Current.Get("S_5a481a1d63"), old.ReduceMotion, v => SaveIsland(o => o with { ReduceMotion = v }));
+        Switch(Strings.Current.Get("S_c11997b971"), old.Quiet, v => SaveIsland(o => o with { Quiet = v }));
+        if (old.Mini) Surface.Children.Add(Caption(Strings.Current.Get("S_3e5c05b6b2"), 13));
         if (!old.Mini)
         {
             var keys = IslandOptions.Keys.ToList();
-            Order(keys.Select(k => k switch { "device" => "外设", "memory" => "内存", "network" => "网速", _ => k.ToUpperInvariant() }).ToArray(),
+            Order(keys.Select(k => k switch { "device" => Strings.Current.Get("S_949926cfe6"), "memory" => Strings.Current.Get("S_7d8f8c37ec"), "network" => Strings.Current.Get("S_de43684d1b"), _ => k.ToUpperInvariant() }).ToArray(),
                 old.Components.Union(keys).Select(k => keys.IndexOf(k)).ToList(),
                 i => Preferences.Island.Components.Contains(keys[i]),
                 (order, selected) => SaveIsland(o => o with { Components = order.Where(selected.Contains).Select(i => keys[i]).ToArray() }));
         }
-        Surface.Children.Add(Link(Alerts, "低电与更新提醒  ›"));
+        Surface.Children.Add(Link(Alerts, Strings.Current.Get("S_97f5c0c80e")));
     }
 
     private void BindSliders(Action update, Action save, params Slider[] sliders)
@@ -427,21 +428,21 @@ public sealed partial class SettingsPage
     private void BuildAlerts()
     {
         var old = Preferences.Island;
-        Surface.Children.Add(Caption("外设电量"));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_53e9ea6b30")));
         var threshold = new Slider { Width = 200, Minimum = 0, Maximum = 80, StepFrequency = 1, Value = Preferences.LowBatteryThreshold };
-        BindSliders(() => threshold.Header = threshold.Value == 0 ? "已关闭" : $"{threshold.Value:0}%",
+        BindSliders(() => threshold.Header = threshold.Value == 0 ? Strings.Current.Get("S_6744b4c6a9") : $"{threshold.Value:0}%",
             () => Commit(s => s.LowBatteryThreshold = (int)threshold.Value), threshold);
-        Row("低电量提醒阈值 · 0 表示关闭", threshold);
-        Choice("低电提醒", old.SystemBatteryAlert ? 1 : 0, ["优先灵动岛", "系统提醒"],
+        Row(Strings.Current.Get("S_d4c4b4ed5b"), threshold);
+        Choice(Strings.Current.Get("S_c11f529644"), old.SystemBatteryAlert ? 1 : 0, [Strings.Current.Get("S_3a46d82fb6"), Strings.Current.Get("S_c286c42c98")],
             i => SaveIsland(o => o with { SystemBatteryAlert = i == 1 }));
-        Surface.Children.Add(Caption("软件更新"));
-        Choice("发现新版本", old.UpdateChannel, ["优先灵动岛", "系统提醒", "仅手动查看"],
+        Surface.Children.Add(Caption(Strings.Current.Get("S_651f274470")));
+        Choice(Strings.Current.Get("S_ac217e4d1c"), old.UpdateChannel, [Strings.Current.Get("S_3a46d82fb6"), Strings.Current.Get("S_c286c42c98"), Strings.Current.Get("S_f4709086a6")],
             i => SaveIsland(o => o with { UpdateChannel = i }));
-        Surface.Children.Add(Caption("灵动岛提醒"));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_8c50f9e7f6")));
         int[] durations = [5, 8, 15];
-        Choice("紧凑提醒停留", Array.IndexOf(durations, old.Seconds), ["5 秒", "8 秒", "15 秒"],
+        Choice(Strings.Current.Get("S_dba6be5408"), Array.IndexOf(durations, old.Seconds), [Strings.Current.Get("S_03510755ab"), Strings.Current.Get("S_6fc85930cc"), Strings.Current.Get("S_7b53eb921d")],
             i => SaveIsland(o => o with { Seconds = durations[i] }));
-        Switch("全屏免打扰", old.Quiet, v => SaveIsland(o => o with { Quiet = v }));
-        Surface.Children.Add(Caption("灵动岛关闭、暂时隐藏或不可用时，按原通知规则回退。阈值不影响电量状态色。", 13));
+        Switch(Strings.Current.Get("S_c11997b971"), old.Quiet, v => SaveIsland(o => o with { Quiet = v }));
+        Surface.Children.Add(Caption(Strings.Current.Get("S_7273a44a9d"), 13));
     }
 }

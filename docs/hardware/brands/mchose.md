@@ -646,6 +646,23 @@ dongle `3837:100C`、回包自报本体 `41E4:1101/1102`。
 - 本机没有 K7 Ultra；官方实现已核对并作为支持证据，但不要写成“本机已验证”，
   也不恢复未知接口试探测。
 
+### 7.4 A7 V2 Ultra+（共享接收器 `3837:100B` + 自报本体 `3837:4021`）—— 真机实测
+
+`3837:100B`（产品串 `MCHOSE A7 V2 Ultra+`，厂商 `RealTek`）在官方 productKey 中由 A7 V2 Ultra+（`3837:4021`）与 A7 V2 Pro+（`3837:4023`）共享，因此按共享 transport 登记（`Pending` → Feature `0x11/0x06` 自报本体 PID → `ReportedModel`），A7 V2 Pro+ 缺真机样本保持 `candidate`。
+
+接口地图（真机 `3837:100B`）：
+
+| 接口 | UsagePage / Usage | IN / OUT / FEAT | 结论 |
+|---|---|---|---|
+| `MI_02&Col01` | `0xFF0B` / `0x0104` | 61 / 61 / 61 | ❌ 旁路接口（report `0x2A..0x2D`），保持 Unknown、零写入 |
+| **`MI_02&Col02`** | **`0xFF01` / `0x0001`** | **65 / 65 / 65** | ✅ 命令通道；Feature `0x11`（21B）/ `0x12`（65B）/ `0x14`（21B），Input `0x13`，无 Output `0x11` |
+
+真机实测（2027-01-02）：
+- 发官方只读 `SetFeature(0x11, F9 FF×19, 21)` 后，约 150–240ms 收到 Input 通知 `13 1A F9 FF…`；
+- 收到通知后再 `GetFeature(0x11, 21)` 稳定拿到 `11 F9 C8 C7 DE BF FA D1 FD FB F6 C3 FF C2 FF FF FF FF FF FF FF`：
+  取反解出本体 `3837:4021`、固件 `0x04022E05`、`connectMode=1`（2.4G）、`connectStatus=1`、电量 `0x3C`（60%）、充电 `0`（未充电）；
+- **时序关键**：在 `13 1A F9` 通知到达前提前 `GetFeature(0x11)` 会打断接收器在途无线查询，导致连续返回 `11 F9 FF…` / `11 06 00…` 交替回显。`MchoseK7UltraProtocol.ReadWindowAsync` 因此在存在输入端点时先等通知，窗口超时仍无通知时才在末尾兜底读一次 Feature。
+
 ## 8. 身份账本与协议族切换（2026-12-13）
 
 > 方案与验收见 [mchose-vendor-identity-plan.md](../../architecture/mchose-vendor-identity-plan.md)；

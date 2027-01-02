@@ -939,7 +939,7 @@ public sealed class ProtocolSpecLoaderTests
         var bundle = ProtocolSpecLoader.Load(MchoseProtocols, MchoseDevices);
 
         Assert.Equal(11, bundle.Protocols.Count);
-        Assert.Equal(119, bundle.Devices.Count);
+        Assert.Equal(118, bundle.Devices.Count);
         Assert.Contains("keyboard-v3", bundle.Protocols.Keys);
         Assert.Contains("mchose-k7-ultra", bundle.Protocols.Keys);
 

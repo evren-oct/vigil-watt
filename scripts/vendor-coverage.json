@@ -92,6 +92,10 @@
       "capabilityEvidence": {
         "device:0x291d:0x385d": { "batteryRead": "S2: docs/hardware/brands/mchose.md §6" },
         "device:0x3554:0xfa09": { "batteryRead": "S2: docs/hardware/brands/mchose.md §5" },
+        "device:0x3837:0x4021": {
+          "batteryRead": "S2: docs/hardware/brands/mchose.md §7.4 (3837:100B Feature 0x11/0x06, 60%)",
+          "connectionRead": "S2: docs/hardware/brands/mchose.md §7.4 (3837:100B connectMode=1)"
+        },
         "device:0x3837:0x4026": {
           "batteryRead": "S1: docs/hardware/brands/mchose.md §3.3",
           "chargingRead": "S1: docs/hardware/brands/mchose.md §3.3",

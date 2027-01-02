@@ -143,6 +143,29 @@
       "source": "runtime-ledger:5253:1020 product string only; docs/architecture/mchose-vendor-identity-plan.md §7.1"
     },
     {
+      "id": "mchose:a7-v2-ultra-plus",
+      "model": "A7 V2 Ultra+",
+      "kind": "mouse",
+      "protocol": "mchose-k7-ultra",
+      "identificationPath": "reported-identity",
+      "status": "active",
+      "capabilities": {
+        "batteryRead": "supported",
+        "connectionRead": "supported"
+      },
+      "activeOperations": ["batteryRead"],
+      "source": "capture:3837:100B Feature 0x11/0x06 (0x3837:0x4021, 60%, connectMode=1)"
+    },
+    {
+      "id": "mchose:a7-v2-pro-plus",
+      "model": "A7 V2 Pro+",
+      "kind": "mouse",
+      "protocol": "mchose-k7-ultra",
+      "identificationPath": "reported-identity",
+      "status": "candidate",
+      "source": "productKey:MCHOSE A7 V2 Pro+$$$14391$$$16419"
+    },
+    {
       "id": "mchose:a5-v3-ultra-plus",
       "model": "A5 V3 Ultra+",
       "kind": "mouse",
@@ -291,6 +314,17 @@
       "kind": "transport",
       "transportId": "mchose:a7-v2-pro-dongle",
       "source": "runtime-ledger:support-matrix 3837:100A"
+    },
+    {
+      "vid": "0x3837",
+      "pid": "0x100b",
+      "usagePage": "0xff01",
+      "usage": "0x0001",
+      "featureLengthMin": 21,
+      "priority": 0,
+      "kind": "transport",
+      "transportId": "mchose:a7-v2-dongle-100b",
+      "source": "capture:3837:100B MI_02&Col02 0xFF01/0x0001 FEAT=65"
     },
     {
       "vid": "0x3837",
@@ -467,6 +501,30 @@
       "kind": "device",
       "modelId": "mchose:k7-ultra",
       "source": "runtime-ledger:official mouseDeviceReadOrder 5253:1021 / docs/hardware/brands/mchose.md §7"
+    },
+    {
+      "vid": "0x3837",
+      "pid": "0x4021",
+      "usagePage": "0xff01",
+      "usage": "0x0001",
+      "featureLengthMin": 21,
+      "priority": 1,
+      "kind": "device",
+      "modelId": "mchose:a7-v2-ultra-plus",
+      "runtime": true,
+      "source": "capture:3837:100B Feature 0x11/0x06 reports 3837:4021"
+    },
+    {
+      "vid": "0x3837",
+      "pid": "0x4023",
+      "usagePage": "0xff01",
+      "usage": "0x0001",
+      "featureLengthMin": 21,
+      "priority": 1,
+      "kind": "device",
+      "modelId": "mchose:a7-v2-pro-plus",
+      "runtime": false,
+      "source": "productKey:MCHOSE A7 V2 Pro+$$$14391$$$16419 (candidate)"
     },
     {
       "vid": "0x3837",
@@ -720,6 +778,18 @@
       "capabilities": { "batteryRead": "supported" },
       "activeOperations": ["batteryRead"],
       "source": "runtime-ledger:support-matrix 3837:100A"
+    },
+    {
+      "id": "mchose:a7-v2-dongle-100b",
+      "vid": "0x3837",
+      "pid": "0x100b",
+      "role": "dongle-wireless",
+      "protocols": ["mchose-k7-ultra"],
+      "sharedBy": ["mchose:a7-v2-ultra-plus", "mchose:a7-v2-pro-plus"],
+      "identityCommand": "0x1106",
+      "displayName": "",
+      "status": "active",
+      "source": "capture:3837:100B Feature 0x11/0x06 shared dongle (A7 V2 Ultra+/Pro+)"
     },
     {
       "id": "mchose:0x4d-dongle-1018",

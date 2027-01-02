@@ -71,6 +71,14 @@
   },
   {
    "vid": "0x3837",
+   "pid": "0x100B",
+   "role": "dongle-wireless",
+   "protocol": "mchose-k7-ultra",
+   "note": "A7 V2 Ultra+ / A7 V2 Pro+ 共享接收器；单独 PID 不出型号，走 Feature 0x11/0x06 自报本体 VID/PID（3837:4021 真机 60% / connectMode=1）",
+   "status": "active"
+  },
+  {
+   "vid": "0x3837",
    "pid": "0x3033",
    "role": "dongle-cz",
    "protocol": "cz-block",
@@ -591,13 +599,6 @@
   },
   {
    "vid": "0x3837",
-   "pid": "0x100b",
-   "model": "A7 V2 Ultra+",
-   "protocol": "qhw",
-   "status": "candidate"
-  },
-  {
-   "vid": "0x3837",
    "pid": "0x1012",
    "model": "MAGDOCK",
    "protocol": "qhw",
@@ -733,14 +734,17 @@
    "vid": "0x3837",
    "pid": "0x4021",
    "model": "A7 V2 Ultra+",
-   "protocol": "qhw",
-   "status": "candidate"
+   "protocol": "mchose-k7-ultra",
+   "capabilities": {
+    "batteryRead": "supported",
+    "connectionRead": "supported"
+   }
   },
   {
    "vid": "0x3837",
    "pid": "0x4023",
    "model": "A7 V2 Pro+",
-   "protocol": "qhw",
+   "protocol": "mchose-k7-ultra",
    "status": "candidate"
   },
   {

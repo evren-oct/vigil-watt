@@ -34,6 +34,56 @@
       "source": "support-matrix:3837:100A"
     },
     {
+      "name": "A7 V2 shared dongle 100B alone",
+      "vid": "0x3837", "pid": "0x100b",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 65, "outputLength": 65, "featureLength": 65,
+      "state": "Pending", "model": "", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "support-matrix:3837:100B"
+    },
+    {
+      "name": "A7 V2 dongle 100B reports A7 V2 Ultra+",
+      "vid": "0x3837", "pid": "0x100b",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 65, "outputLength": 65, "featureLength": 65,
+      "reportedVid": "0x3837", "reportedPid": "0x4021",
+      "state": "ReportedModel", "model": "A7 V2 Ultra+", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "capture:3837:100B Feature 0x11/0x06 A7 V2 Ultra+"
+    },
+    {
+      "name": "A7 V2 dongle 100B reports A7 V2 Pro+ candidate",
+      "vid": "0x3837", "pid": "0x100b",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 65, "outputLength": 65, "featureLength": 65,
+      "reportedVid": "0x3837", "reportedPid": "0x4023",
+      "state": "ReportedModel", "model": "A7 V2 Pro+", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "productKey:3837:4023 on 100B"
+    },
+    {
+      "name": "A7 V2 Ultra+ wired",
+      "vid": "0x3837", "pid": "0x4021",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 65, "outputLength": 65, "featureLength": 65,
+      "state": "ExactModel", "model": "A7 V2 Ultra+", "protocol": "mchose-k7-ultra", "claimable": true,
+      "source": "support-matrix:3837:4021"
+    },
+    {
+      "name": "A7 V2 Pro+ wired candidate",
+      "vid": "0x3837", "pid": "0x4023",
+      "usagePage": "0xff01", "usage": "0x0001",
+      "inputLength": 65, "outputLength": 65, "featureLength": 65,
+      "state": "ExactModel", "model": "A7 V2 Pro+", "protocol": "mchose-k7-ultra", "claimable": false,
+      "source": "productKey:3837:4023 wired"
+    },
+    {
+      "name": "A7 V2 100B bypass interface",
+      "vid": "0x3837", "pid": "0x100b",
+      "usagePage": "0xff0b", "usage": "0x0104",
+      "inputLength": 61, "outputLength": 61, "featureLength": 61,
+      "state": "Unknown", "model": "", "protocol": "", "claimable": false,
+      "source": "negative:3837:100B MI_02&Col01 bypass"
+    },
+    {
       "name": "0x4D shared dongle alone",
       "vid": "0x3837", "pid": "0x1018",
       "usagePage": "0xff01", "usage": "0x0001",

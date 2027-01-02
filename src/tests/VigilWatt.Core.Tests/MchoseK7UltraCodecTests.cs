@@ -176,6 +176,91 @@ public sealed class MchoseK7UltraCodecTests
     }
 
     [Fact]
+    public void ParsesRealA7V2UltraPlusCaptureFrame()
+    {
+        // 实机 3837:100B MI_02&Col02 的 GetFeature(0x11, 21) 回包：自报 3837:4021、60%、未充电、2.4G。
+        var raw = Convert.FromHexString("11F9C8C7DEBFFAD1FDFBF6C3FFC2FFFFFFFFFFFFFF");
+        Assert.True(MchoseK7UltraCodec.TryParse(raw, out var reading));
+        Assert.True(reading.Connected);
+        Assert.Equal((ushort)0x3837, reading.Vid);
+        Assert.Equal((ushort)0x4021, reading.Pid);
+        Assert.Equal(0x04022E05u, reading.FirmwareVersion);
+        Assert.Equal(60, reading.Percent);
+        Assert.Equal(ChargingState.Discharging, reading.Charging);
+        Assert.Equal(ConnectionKind.Wireless24G, reading.Connection);
+        Assert.True(reading.ConnectStatus);
+    }
+
+    [Fact]
+    public async Task ReadWindowWaitForNotification_DefersFeatureReadUntilNotificationArrives()
+    {
+        int inputCalls = 0;
+        int featureCalls = 0;
+        var notification = Convert.FromHexString("131AF9FFFFFFFF");
+        var valid = Convert.FromHexString("11F9C8C7DEBFFAD1FDFBF6C3FFC2FFFFFFFFFFFFFF");
+
+        var result = await MchoseK7UltraProtocol.ReadWindowAsync(
+            () => Task.FromResult<byte[]?>(++inputCalls < 3 ? null : notification),
+            () =>
+            {
+                featureCalls++;
+                return valid;
+            },
+            windowMs: 1000,
+            attempts: 6,
+            waitForNotification: true);
+
+        Assert.Equal(3, inputCalls);
+        Assert.Equal(1, featureCalls);
+        Assert.True(result.HasValue);
+        Assert.Equal(60, result.Value.Percent);
+        Assert.Equal((ushort)0x4021, result.Value.Pid);
+    }
+
+    [Fact]
+    public async Task ReadWindowWaitForNotification_FallsBackOnceAfterTimeoutWindow()
+    {
+        int featureCalls = 0;
+        var valid = Convert.FromHexString("11F9C8C7DEBFFAD1FDFBF6C3FFC2FFFFFFFFFFFFFF");
+
+        var result = await MchoseK7UltraProtocol.ReadWindowAsync(
+            () => Task.FromResult<byte[]?>(null),
+            () =>
+            {
+                featureCalls++;
+                return valid;
+            },
+            windowMs: 1000,
+            attempts: 3,
+            waitForNotification: true);
+
+        Assert.Equal(1, featureCalls);
+        Assert.True(result.HasValue);
+        Assert.Equal(60, result.Value.Percent);
+    }
+
+    [Fact]
+    public void SharedA7V2DongleDoesNotUseK7SerialDeviceId()
+    {
+        var dongle = new HidDeviceInfo
+        {
+            DevicePath = @"\\?\hid#vid_3837&pid_100b&mi_02&col02#test",
+            VendorId = 0x3837,
+            ProductId = 0x100B,
+            UsagePage = 0xFF01,
+            Usage = 0x0001,
+            InputReportLength = 65,
+            OutputReportLength = 65,
+            FeatureReportLength = 65,
+            SerialNumber = "0123456789",
+            Product = "MCHOSE A7 V2 Ultra+",
+        };
+
+        var id = new MchosePlugin().DeviceIdForTest(dongle);
+        Assert.DoesNotContain(":k7:", id);
+    }
+
+    [Fact]
     public void ParsesZeroBatteryAsDisconnected()
     {
         Assert.True(MchoseK7UltraCodec.TryParse(

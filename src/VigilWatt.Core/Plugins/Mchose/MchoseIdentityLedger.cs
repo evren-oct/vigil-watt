@@ -165,6 +165,13 @@ internal static class MchoseIdentityLedger
         return true;
     }
 
+    public static bool HasMultipleDeviceInterfaces(string modelId, ushort vendorId, ushort productId)
+        => Data.Value.Identities.Count(identity =>
+            identity.Kind == "device"
+            && string.Equals(identity.ModelId, modelId, StringComparison.Ordinal)
+            && identity.VendorId == vendorId
+            && identity.ProductId == productId) > 1;
+
     public static bool TryGetTransportByPid(ushort vendorId, ushort productId, out MchoseTransportSpec transport)
     {
         transport = null!;

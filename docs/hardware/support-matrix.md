@@ -114,6 +114,7 @@
 | 盖世小鸡 GameSir | Super Nova | `3537:103E` | FFA0 厂商接口 | 仅离线，充电哨兵无电量 | 未启用 | [协议](brands/gamesir.md) |
 | 盖世小鸡 GameSir | 启明星 2 接收器 | `3537:1098` | MI_02、FF7A 设备信息百分比 | 仅离线，外部实现，本项目待验 | 未启用 | [gamesir.md](brands/gamesir.md) §2 |
 | 盖世小鸡 GameSir | G7 Pro CE | `3537:10B9` / `3537:0575` | 心跳 `0F F2 00` + 0x12 状态流 | 贡献者真机 | 关 | [gamesir.md](brands/gamesir.md) §1 |
+| 盖世小鸡 GameSir | G7 Pro（XGIP 接收器，无 HID 接口） | `3537:1004` | XInput 四档电量（XInputGamepadWatcher） | 贡献者真机，四档、充电未知 | 开 | [gamesir.md](brands/gamesir.md) §3 |
 | 前行者 EWEADN | X87 键盘 | `0C45:FEFE` | 33 字节查询帧 | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.1 |
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |

@@ -224,6 +224,22 @@ PollOnceAsync 尾部 → if (Settings.MonitorSystemBattery) _system.Refresh()
 | 低电量提醒 | 正常参与（共用 `CheckLowBattery` 阈值与气泡通道） |
 | **托盘"最低电量"** | **排除**——`TrayService.Render()` 里 `if (d.Source == DeviceSource.System) continue;` |
 
+### 3.2 XInput 手柄流（XInputGamepadWatcher，2026-12-31 新增）
+
+**不是插件**，范式同 §3.1：给"整台设备是 Xbox 协议复合设备、没有任何 HID 接口"的手柄（盖世小鸡 G7 Pro 的 XGIP 接收器 `3537:1004` 等）供电量与链路。只读 `XInputGetState` / `XInputGetBatteryInformation` / `XInputGetCapabilities`，零写入。
+
+```
+DeviceManager 构造 → _xinput.DeviceUpdated += Upsert
+DeviceManager.Start() → if (Settings.MonitorXInputGamepads) _xinput.Start()
+DiscoverOnlyAsync（15 秒节拍）/ PollOnceAsync 尾部 → _xinput.Refresh()   // 手柄开关机不产生设备变更广播
+```
+
+**身份**：XInput 不给 VID/PID。`XInputDeviceNodes` 用 SetupAPI 枚举服务为 `dc1-controller` / `xboxgip` / `xusb22` 的 PnP 节点（缓存 5 秒），`XInputBatteryMap.Pair` **只在"槽数 = 节数"时**按槽位升序 ↔ 实例 ID 升序一一配对，对不上的槽位不显示。设备 Id `xinput:<VID>:<PID>:<实例哈希>`，`Source = Hid24G`（`DeviceSourceInfo.FromId` 的默认分支），`Kind = Gamepad`，`Usb` 取节点的 VID/PID/序列号。
+
+**读数**：四档映射 满=100 / 中=60 / 低=30 / 空=10；插线恒报 WIRED/FULL → 电量未知（保留上次读数）；**手柄休眠后接收器仍占槽位**，电池信息变成占位值（`DISCONNECTED`、类型 192 / 档位 UNKNOWN），`NativeXInputBackend.IsPresent` 据此判离线。链路：WIRELESS 能力位或电池类型非 WIRED 即无线，USB 节点推断 2.4G（Inferred）、蓝牙节点即蓝牙，否则有线。协议细节与未验证项见 [gamesir.md](../hardware/brands/gamesir.md) §3。
+
+**与 HID 插件去重**（`Upsert` 入口）：同一 VID:PID 已被别的来源读着（如 G7 Pro CE 的 FFF0 配置通道）时 XInput 条目不入库；HID 侧后认领则 `DropShadowedXInputEntries` 撤掉 XInput 那行——保留能读到精确电量的一侧。开关 `MonitorXInputGamepads` 默认开（只读通道），关闭时 `ApplyXInputSetting` 停止读取并撤下全部 `xinput:` 条目，墓碑恢复同样跳过。
+
 ## 4. 2.4G 插件流（以 MchosePlugin 为例，最重要的一条链路）
 
 ### 4.1 认领（Attach，每轮调用、幂等）

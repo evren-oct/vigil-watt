@@ -147,6 +147,11 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// 注意：纯 bool，老 settings.json 缺该字段时反序列化直接用属性默认值 false，不需要像 <see cref="PluginEnabled"/> 那样手动补键。</summary>
     public bool MonitorSystemBattery { get; set; } = false;
 
+    /// <summary>是否把 XInput 手柄也纳入监控：整台设备是 Xbox 协议复合设备、没有任何 HID 接口的手柄（如盖世小鸡 G7 Pro 的 XGIP 接收器 3537:1004）
+    /// HID 插件认不到，只能读 XInput——电量只有四档（满/中/低/空），只读、零写入；同一设备若已被 HID 插件读到则不重复显示。
+    /// 默认开启：与蓝牙监视器同类的只读通道。纯 bool，老 settings.json 缺该字段时直接用属性默认值。</summary>
+    public bool MonitorXInputGamepads { get; set; } = true;
+
     /// <summary>是否允许联网下载产品图。关闭后只使用本地用户图与已有缓存，不发任何图片请求。</summary>
     public bool DeviceImagesOnline { get; set; } = true;
 

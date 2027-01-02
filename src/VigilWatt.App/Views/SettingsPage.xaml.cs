@@ -85,6 +85,7 @@ public sealed partial class SettingsPage : Page
         WidgetToggle.IsOn = s.WidgetEnabled;
         OnlyMatchRegisteredToggle.IsOn = s.OnlyMatchRegisteredDevices;
         SystemBatteryToggle.IsOn = s.MonitorSystemBattery;
+        XInputGamepadToggle.IsOn = s.MonitorXInputGamepads;
         DeviceImagesOnlineToggle.IsOn = s.DeviceImagesOnline;
         SelectByTag(DeviceImageSourceCombo,
             DeviceImageSourceModes.Normalize(s.DeviceImageSourceMode));
@@ -975,6 +976,7 @@ public sealed partial class SettingsPage : Page
         s.WidgetEnabled = WidgetToggle.IsOn;
         s.OnlyMatchRegisteredDevices = OnlyMatchRegisteredToggle.IsOn;
         s.MonitorSystemBattery = SystemBatteryToggle.IsOn;
+        s.MonitorXInputGamepads = XInputGamepadToggle.IsOn;
         s.DeviceImagesOnline = DeviceImagesOnlineToggle.IsOn;
         s.DeviceImageSourceMode = DeviceImageSourceModes.Normalize(
             (DeviceImageSourceCombo.SelectedItem as ComboBoxItem)?.Tag as string);

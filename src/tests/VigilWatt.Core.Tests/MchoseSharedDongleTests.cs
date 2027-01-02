@@ -60,6 +60,41 @@ public sealed class MchoseSharedDongleTests
         Assert.Equal(VigorWatt.MchoseResolutionState.Unknown, resolution.State);
     }
 
+    [Fact]
+    public void SharedA7V2DongleAloneIsPendingAndResolvesReportedBody()
+    {
+        var dongle = new HidDeviceInfo
+        {
+            DevicePath = "test-3837-100B",
+            VendorId = 0x3837,
+            ProductId = 0x100B,
+            UsagePage = 0xFF01,
+            Usage = 0x0001,
+            InputReportLength = 65,
+            OutputReportLength = 65,
+            FeatureReportLength = 65,
+            Product = "MCHOSE A7 V2 Ultra+",
+        };
+        var pending = VigorWatt.MchoseIdentityResolver.Default.Resolve(dongle);
+        Assert.Equal(VigorWatt.MchoseResolutionState.Pending, pending.State);
+        Assert.Empty(pending.Model);
+        Assert.Equal("mchose-k7-ultra", pending.Protocol);
+        Assert.True(pending.AllowsIdentityQuery);
+
+        var ultra = VigorWatt.MchoseIdentityResolver.Default.Resolve(
+            dongle, new VigorWatt.MchoseReportedIdentity(0x3837, 0x4021));
+        Assert.Equal(VigorWatt.MchoseResolutionState.ReportedModel, ultra.State);
+        Assert.Equal("A7 V2 Ultra+", ultra.Model);
+        Assert.True(ultra.Claimable);
+        Assert.False(ultra.IsCandidate);
+
+        var pro = VigorWatt.MchoseIdentityResolver.Default.Resolve(
+            dongle, new VigorWatt.MchoseReportedIdentity(0x3837, 0x4023));
+        Assert.Equal(VigorWatt.MchoseResolutionState.ReportedModel, pro.State);
+        Assert.Equal("A7 V2 Pro+", pro.Model);
+        Assert.True(pro.IsCandidate);
+    }
+
     private static HidDeviceInfo Info(ushort pid)
         => new()
         {

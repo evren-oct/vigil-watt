@@ -38,6 +38,7 @@
 | 迈从 MCHOSE | G87 V2 等共用 2.4G 接收器（含 G75 V2 / K87S / K99 V3） | `3837:3033` | CZ 分块读 `cz-block` | 本机已验证 G87 V2 通道；[G87 V2-1](https://gitee.com/YGWG-LX/vigil-watt/issues/IKOQJ0) 待原反馈者复测 | 关 | [mchose.md](brands/mchose.md) §2.4 |
 | 迈从 MCHOSE | G87 V2 | `3837:201B` | transport / `keyboard-v1` | 贡献者真机；本体 PID 未登记 | 关 | [mchose.md](brands/mchose.md) §1.6 |
 | 迈从 MCHOSE | A7 V2 Pro | `3837:100A` | transport / `mouse-v2` | 贡献者真机；唯一性待证 | 关 | [mchose.md](brands/mchose.md) §1.6 |
+| 迈从 MCHOSE | A7 V2 Ultra+ | `3837:100B` + 自报 `3837:4021` | shared transport / Feature `0x11/0x06` | 贡献者真机（60% / 2.4G；充电待验） | 关 | [mchose.md](brands/mchose.md) §7.4 |
 | 美商海盗船 Corsair | SCIMITAR ELITE WIRELESS SE | `1B1C:2B22` | Bragi GET | 电量、充电、档位原码和回报率仅离线 | 未启用 | [corsair.md](brands/corsair.md) |
 | 迈从 MCHOSE | 0x4D 鼠标通道（K7 V2 Ultra+ 等） | `3837:1018` | shared transport + `0x0900` | 贡献者真机；Pending → ReportedModel | 关 | [mchose.md](brands/mchose.md) §3 |
 | 迈从 MCHOSE | 0x4D 通用 dongle | `3837:1014` / `1016` / `101C` / `101D` | shared transport + `0x0900` | 仅官方 PID 列表；Pending、零能力 | 关 | [mchose.md](brands/mchose.md) §3.8 |

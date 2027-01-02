@@ -2302,13 +2302,13 @@
     {
       "officialKey": "MCHOSE A7 V2 Ultra+$$$14391$$$16417",
       "model": "A7 V2 Ultra+",
-      "kind": "unknown",
-      "officialProtocolFamily": "productKey",
+      "kind": "mouse",
+      "officialProtocolFamily": "mchose-k7-ultra",
       "identities": [
         {
           "vid": "0x3837",
           "pid": "0x4021",
-          "role": "unknown"
+          "role": "device"
         },
         {
           "vid": "0x3837",
@@ -2318,7 +2318,7 @@
         {
           "vid": "0x3837",
           "pid": "0x100b",
-          "role": "unknown"
+          "role": "transport"
         },
         {
           "vid": "0x5253",
@@ -2326,10 +2326,13 @@
           "role": "unknown"
         }
       ],
-      "coverage": "candidate",
-      "runtimeRef": null,
-      "evidence": [],
-      "notes": "厂商资料/文档记录；运行身份、接口与证据未闭环"
+      "coverage": "runtime-active",
+      "runtimeRef": "device:0x3837:0x4021",
+      "evidence": [
+        "batteryRead: S2: docs/hardware/brands/mchose.md §7.4 (3837:100B Feature 0x11/0x06, 60%)",
+        "connectionRead: S2: docs/hardware/brands/mchose.md §7.4 (3837:100B connectMode=1)"
+      ],
+      "notes": "3837:100B 共享接收器走 Feature 0x11/0x06 自报本体 3837:4021（真机 60% / connectMode=1）；充电态未留证"
     },
     {
       "officialKey": "MCHOSE G87 V2 (1K)$$$14391$$$8218",

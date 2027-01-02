@@ -60,6 +60,10 @@ public sealed class MchoseActiveQueryPolicyTests
         var info = Info(0x3837, 0x1018, 0xFF01, 0x0001, 64, 64, 0, 0x4D);
         Assert.False(MchoseActiveQueryPolicy.Allows(info, "mchose-0x4d"));
         Assert.True(MchoseActiveQueryPolicy.AllowsIdentityQuery(info));
+
+        var a7Dongle = Info(0x3837, 0x100B, 0xFF01, 0x0001, 65, 65, 65, 0x13);
+        Assert.False(MchoseActiveQueryPolicy.Allows(a7Dongle, "mchose-k7-ultra"));
+        Assert.True(MchoseActiveQueryPolicy.AllowsIdentityQuery(a7Dongle));
     }
 
     [Fact]

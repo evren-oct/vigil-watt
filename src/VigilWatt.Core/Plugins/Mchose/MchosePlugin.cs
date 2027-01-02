@@ -348,7 +348,8 @@ public sealed class MchosePlugin : BatteryPluginBase
 
     /// <summary>K7 同 SN 的 0xFF01 / 0xFF0B 归一到同一设备 ID；身份规则不变。</summary>
     protected override string BuildDeviceId(HidDeviceInfo info)
-        => Resolve(info).Family == MchoseProtocolFamily.K7Ultra
+        => Resolve(info) is { Family: MchoseProtocolFamily.K7Ultra, State: MchoseResolutionState.ExactModel, ModelId: { } modelId }
+           && MchoseIdentityLedger.HasMultipleDeviceInterfaces(modelId, info.VendorId, info.ProductId)
            && !string.IsNullOrWhiteSpace(info.SerialNumber)
             ? $"{Name.ToLowerInvariant()}:k7:{info.SerialNumber}"
             : base.BuildDeviceId(info);
@@ -456,6 +457,7 @@ public sealed class MchosePlugin : BatteryPluginBase
         {
             MchoseProtocolHandler.KeyboardV3 => ProbeKeyboardV3(handle, resolution, identityOnly: true),
             MchoseProtocolHandler.Mouse4D => Try0x4D(handle, requireReading: false, resolution),
+            MchoseProtocolHandler.K7Ultra => ProbeK7(handle, resolution, identityOnly: true),
             _ => null,
         };
 
@@ -508,6 +510,7 @@ public sealed class MchosePlugin : BatteryPluginBase
         {
             MchoseProtocolHandler.KeyboardV3 => PollKeyboardV3(dev, resolution, identityOnly: true),
             MchoseProtocolHandler.Mouse4D => Poll0x4D(dev, resolution, pending: true),
+            MchoseProtocolHandler.K7Ultra => PollK7(dev, resolution, identityOnly: true),
             _ => null,
         };
 
@@ -668,31 +671,56 @@ public sealed class MchosePlugin : BatteryPluginBase
     }
 
     private (string Protocol, int? Percent, ChargingState Charging)? ProbeK7(
-        HidDeviceHandle handle, MchoseResolution resolution)
+        HidDeviceHandle handle, MchoseResolution resolution, bool identityOnly = false)
     {
-        if (!MchoseActiveQueryPolicy.Allows(resolution, "mchose-k7-ultra")) return null;
-        var read = MchoseK7UltraProtocol.QueryAsync(handle, WritesEnabled).GetAwaiter().GetResult();
+        if (!MchoseActiveQueryPolicy.AllowsIdentityQuery(resolution)
+            && !MchoseActiveQueryPolicy.Allows(resolution, MchoseK7UltraCodec.ProtocolName))
+            return null;
+        var operation = identityOnly ? ActiveOperation.IdentityQuery : ActiveOperation.BatteryRead;
+        var read = MchoseK7UltraProtocol.QueryAsync(handle, WritesEnabled, operation)
+            .GetAwaiter().GetResult();
         if (read is not { } value || !value.Connected) return null;
+        var updated = resolution.TransportId is not null && value.Vid != 0 && value.Pid != 0
+            ? RememberReported(handle, value.Vid, value.Pid)
+            : resolution;
         KnownProbeConnection[handle.SessionId] = value.Connection;
-        return ("mchose-k7-ultra", value.Percent, value.Charging);
+        if (!string.Equals(updated.Protocol, MchoseK7UltraCodec.ProtocolName, StringComparison.Ordinal))
+            return null;
+        if (updated.State == MchoseResolutionState.ReportedUnresolved) return null;
+        if (identityOnly && (updated.State != MchoseResolutionState.ReportedModel || updated.IsCandidate))
+            return null;
+        return (MchoseK7UltraCodec.ProtocolName, value.Percent, value.Charging);
     }
 
     private (int? Percent, ChargingState Charging)? PollK7(
-        TrackedDevice dev, MchoseResolution resolution)
+        TrackedDevice dev, MchoseResolution resolution, bool identityOnly = false)
     {
-        if (!MchoseActiveQueryPolicy.Allows(resolution, "mchose-k7-ultra")) return null;
-        var read = MchoseK7UltraProtocol.QueryAsync(dev.Handle, WritesEnabled).GetAwaiter().GetResult();
+        if (!MchoseActiveQueryPolicy.AllowsIdentityQuery(resolution)
+            && !MchoseActiveQueryPolicy.Allows(resolution, MchoseK7UltraCodec.ProtocolName))
+            return null;
+        var operation = identityOnly ? ActiveOperation.IdentityQuery : ActiveOperation.BatteryRead;
+        var read = MchoseK7UltraProtocol.QueryAsync(dev.Handle, WritesEnabled, operation)
+            .GetAwaiter().GetResult();
         if (read is not { } value)
         {
-            ReportPollFailure(dev);
+            if (!identityOnly) ReportPollFailure(dev);
             return null;
         }
         ReportPollAnswered(dev);
         if (!value.Connected)
         {
-            RequestOffline(dev);
+            if (!identityOnly) RequestOffline(dev);
             return null;
         }
+        var updated = resolution.TransportId is not null && value.Vid != 0 && value.Pid != 0
+            ? RememberReported(dev.Handle, value.Vid, value.Pid)
+            : resolution;
+        if (resolution.TransportId is not null) PublishIdentity(dev);
+        if (updated.State == MchoseResolutionState.ReportedUnresolved) return null;
+        if (!string.Equals(updated.Protocol, MchoseK7UltraCodec.ProtocolName, StringComparison.Ordinal))
+            return null;
+        if (identityOnly && (updated.State != MchoseResolutionState.ReportedModel || updated.IsCandidate))
+            return null;
         SetConnection(dev, value.Connection);
         return (value.Percent, value.Charging);
     }

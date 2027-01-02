@@ -44,6 +44,6 @@
         </Viewbox>
         <Border x:Name="EdgeHandle" Visibility="Collapsed" CornerRadius="3"
                 Background="{ThemeResource AccentButtonBackground}"
-                AutomationProperties.Name="展开灵动岛"/>
+                AutomationProperties.Name="{Binding S_248b92b6da, Mode=OneWay}"/>
     </Grid>
 </Window>

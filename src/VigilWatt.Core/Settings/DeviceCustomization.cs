@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using VigilWatt.Core.DeviceIcons;
 using VigilWatt.Core.Models;
 
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Settings;
 
 /// <summary>
@@ -27,7 +28,7 @@ public sealed class DeviceCustomization
     public void SetIconSelection(DeviceIconSelection selection)
     {
         if (!selection.IsCanonical)
-            throw new ArgumentException("显式修改图标必须使用规范化的新选择。", nameof(selection));
+            throw new ArgumentException(UiText.Get("S_b23e05f46a", UiText.Get("S_b23e05f46a", "显式修改图标必须使用规范化的新选择。")), nameof(selection));
         Icon = selection;
         UnparsedIcon = null;
         IconKind = selection.IsCanonical &&
@@ -83,7 +84,7 @@ internal sealed class DeviceCustomizationJsonConverter : JsonConverter<DeviceCus
         if (reader.TokenType == JsonTokenType.Null) return null;
         using var document = JsonDocument.ParseValue(ref reader);
         if (document.RootElement.ValueKind != JsonValueKind.Object)
-            throw new JsonException("设备自定义配置必须是对象。");
+            throw new JsonException(UiText.Get("S_f467a2cf4b", UiText.Get("S_f467a2cf4b", "设备自定义配置必须是对象。")));
 
         var result = new DeviceCustomization();
         foreach (var property in document.RootElement.EnumerateObject())
@@ -176,7 +177,7 @@ internal sealed class DeviceCustomizationJsonConverter : JsonConverter<DeviceCus
         if (value.ValueKind == JsonValueKind.Null) return null;
         if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
             return (DeviceKind)number;
-        throw new JsonException("IconKind 必须是数字或 null。");
+        throw new JsonException(UiText.Get("S_189f2f3ceb", UiText.Get("S_189f2f3ceb", "IconKind 必须是数字或 null。")));
     }
 
     private static string? ReadNullableString(JsonElement value, string name) =>
@@ -184,7 +185,7 @@ internal sealed class DeviceCustomizationJsonConverter : JsonConverter<DeviceCus
         {
             JsonValueKind.String => value.GetString(),
             JsonValueKind.Null => null,
-            _ => throw new JsonException($"{name} 必须是字符串或 null。"),
+            _ => throw new JsonException(UiText.Format("S_c0350314e4", "{0} 必须是字符串或 null。", name)),
         };
 
     private static void WriteNullableString(Utf8JsonWriter writer, string name, string? value)

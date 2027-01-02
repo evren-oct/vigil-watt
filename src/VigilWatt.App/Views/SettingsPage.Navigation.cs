@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using VigilWatt.App.Localization;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Utils;
@@ -69,7 +70,7 @@ public sealed partial class SettingsPage
         {
             Reload();
             NavigateTo(_section, SettingsScrollViewer.VerticalOffset);
-            Error($"未保存，已还原。请重试。{AppSettings.LastSaveError}");
+            Error(Strings.Current.Format("S_f6c98de3cd", AppSettings.LastSaveError));
             return false;
         }
         try
@@ -81,8 +82,8 @@ public sealed partial class SettingsPage
         catch (Exception ex)
         {
             Log.Error("应用设置失败", ex);
-            Error($"偏好已保存，应用失败，请重试。{ex.Message}");
-            if (apply != null) Notice.ActionButton = ActionButton("重试", () =>
+            Error(Strings.Current.Format("S_343184b1d1", ex.Message));
+            if (apply != null) Notice.ActionButton = ActionButton(Strings.Current.Get("S_b8784c8dd5"), () =>
             {
                 try { apply(); Notice.IsOpen = false; }
                 catch (Exception retry) { Log.Error("重试失败", retry); Error(retry.Message); }
@@ -144,7 +145,8 @@ public sealed partial class SettingsPage
         _draggingSlider = false;
         _sample = null;
         _sampleText = null;
-        _section = Heading.Text = section;
+        _section = section;
+        Heading.Text = SectionTitle(section);
         Notice.ActionButton = null;
         Notice.IsOpen = false;
         _links.Clear();
@@ -152,7 +154,7 @@ public sealed partial class SettingsPage
         SwitchHost.Children.Clear();
         SearchHost.Visibility = section == Home ? Visibility.Visible : Visibility.Collapsed;
         Back.Visibility = section == Home ? Visibility.Collapsed : Visibility.Visible;
-        Back.Content = "‹ 返回";
+        Back.Content = Strings.Current.Get("S_34fc7eb1d6");
         void Show(FrameworkElement item, string destination)
         {
             item.Visibility = destination == section ? Visibility.Visible : Visibility.Collapsed;
@@ -184,7 +186,7 @@ public sealed partial class SettingsPage
         if (_section == Home && IsLoaded) Dashboard();
     }
 
-    private static string State(bool enabled) => enabled ? "已开启" : "已关闭";
+    private static string State(bool enabled) => enabled ? Strings.Current.Get("S_8a4ef3e48e") : Strings.Current.Get("S_6744b4c6a9");
 
     private void Dashboard()
     {
@@ -200,9 +202,10 @@ public sealed partial class SettingsPage
         }
         void Entry(string name, string details, string keywords, string glyph, bool desktop = false)
         {
-            if (!(name + details + keywords).Contains(query, StringComparison.OrdinalIgnoreCase)) return;
+            var titleText = SectionTitle(name);
+            if (!(titleText + name + details + keywords).Contains(query, StringComparison.OrdinalIgnoreCase)) return;
             found++;
-            var button = Link(name);
+            var button = Link(name, titleText);
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "Settings." + name);
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
             button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
@@ -211,7 +214,7 @@ public sealed partial class SettingsPage
             button.Padding = new Thickness(14, 10, 14, 10);
             button.CornerRadius = new CornerRadius(12);
             var body = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-            var title = Caption(name, desktop ? 17 : 15);
+            var title = Caption(titleText, desktop ? 17 : 15);
             title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
             body.Children.Add(title);
             var sub = Caption(details, 13);
@@ -245,20 +248,36 @@ public sealed partial class SettingsPage
             }
             else { button.Content = row; Surface.Children.Add(button); }
         }
-        Group("桌面显示");
+        Group(Strings.Current.Get("S_2120283c81"));
         if (query.Length == 0) Surface.Children.Add(cards);
-        Entry(Island, State(s.Island.Enabled) + (s.Island.Mini ? " · 极简" : " · 常规"), "缩放 不透明度 主题 组件 首选设备 减少动画 悬停展开 显示器 全屏", "\uE7F4", true);
-        Entry(Pill, State(s.PillRequested) + " · " + LayoutLabel(s.PillLayout), "外设电量 颜色 双行 锁定位置 显示器 排序 网速 下载 上传 CPU GPU 温度 内存 功耗 今日流量 重置 " + string.Join(" ", CollectTaskbarDeviceNames()), "\uE7F8", true);
-        Entry(Widgets, State(s.WidgetEnabled) + " · " + SelectedLabel(WidgetModeCombo, "普通"), "最多显示设备 窗口层级 置顶", "\uE80F", true);
-        Group("监控与提醒");
-        Entry(Monitor, $"{State(s.SystemMonitorEnabled)} · 采集、网卡、显卡与传感器", "网络 流量记录 NVIDIA CPU GPU 温度 功耗 清空", "\uE9D9");
-        Entry(Alerts, $"低电阈值 {s.LowBatteryThreshold}% · 软件更新与提醒方式", "通知 全屏免打扰 停留时间 系统提醒", "\uE7ED");
-        Entry(Devices, "品牌插件、设备与产品图片", "2.4G 联网 缓存 图片来源 " + string.Join(" ", OrderedPlugins().Select(p => p.DisplayName + " " + p.DisplayNameEn)), "\uE962");
-        Group("应用");
-        Entry(Basic, "启动与后台运行、剩余时间估算", "开机自动启动 最小化 托盘", "\uE713");
-        Entry(Look, "窗口背景与显示效果", "云母 Mica Acrylic 亚克力", "\uE790");
-        Entry(History, "数据采集、保留天数与日志", "历史 采样间隔 系统电池 仅匹配已注册设备 日志级别 清空日志 打开目录", "\uE81C");
-        Entry(About, "版本与更新", "检查更新", "\uE946");
-        if (found == 0) Surface.Children.Add(Caption("没有匹配的设置项"));
+        Entry(Island, State(s.Island.Enabled) + (s.Island.Mini ? Strings.Current.Get("S_9177921aff") : Strings.Current.Get("S_3d4967811b")), Strings.Current.Get("S_57b6552502"), "\uE7F4", true);
+        Entry(Pill, State(s.PillRequested) + " · " + LayoutLabel(s.PillLayout), Strings.Current.Get("S_64fd430c9d") + string.Join(" ", CollectTaskbarDeviceNames()), "\uE7F8", true);
+        Entry(Widgets, State(s.WidgetEnabled) + " · " + SelectedLabel(WidgetModeCombo, Strings.Current.Get("S_de907d10df")), Strings.Current.Get("S_28a4d8f2b0"), "\uE80F", true);
+        Group(Strings.Current.Get("S_5256c8a94a"));
+        Entry(Monitor, Strings.Current.Format("S_79a7087d7e", State(s.SystemMonitorEnabled)), Strings.Current.Get("S_f51ab76db8"), "\uE9D9");
+        Entry(Alerts, Strings.Current.Format("S_197dd1427a", s.LowBatteryThreshold), Strings.Current.Get("S_d18925430d"), "\uE7ED");
+        Entry(Devices, Strings.Current.Get("S_b779520081"), Strings.Current.Get("S_1021997490") + string.Join(" ", OrderedPlugins().Select(p => p.DisplayName + " " + p.DisplayNameEn)), "\uE962");
+        Group(Strings.Current.Get("S_63c73c4730"));
+        Entry(Basic, Strings.Current.Get("S_9ca469b075"), Strings.Current.Get("S_8a34bc9381"), "\uE713");
+        Entry(Look, Strings.Current.Get("S_95237a6df5"), Strings.Current.Get("S_3914339139"), "\uE790");
+        Entry(History, Strings.Current.Get("S_2ae2aa9045"), Strings.Current.Get("S_56c6963175"), "\uE81C");
+        Entry(About, Strings.Current.Get("S_cebbc1f61c"), Strings.Current.Get("S_a6df38586d"), "\uE946");
+        if (found == 0) Surface.Children.Add(Caption(Strings.Current.Get("S_fafc98f909")));
     }
+
+    private static string SectionTitle(string section) => section switch
+    {
+        Home => Strings.Current.Get("Settings_Title"),
+        Island => Strings.Current.Get("S_dc27d875f5"),
+        Pill => Strings.Current.Get("S_d6319bd3a9"),
+        Monitor => Strings.Current.Get("S_b89a9d7632"),
+        Alerts => Strings.Current.Get("S_f92be4912e"),
+        Devices => Strings.Current.Get("S_2e70804f4d"),
+        Basic => Strings.Current.Get("S_59ec3e229b"),
+        Look => Strings.Current.Get("S_09b58aa342"),
+        History => Strings.Current.Get("S_1ed8f347e8"),
+        Widgets => Strings.Current.Get("S_1f3f1d8033"),
+        About => Strings.Current.Get("S_bed172efc9"),
+        _ => section,
+    };
 }

@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.ViewModels;
 
 /// <summary>
@@ -152,15 +153,15 @@ public sealed class DeviceRowModel : INotifyPropertyChanged
     /// <summary>副行摘要：状态/剩余时间在前，指针指标按 DPI → 档位 → 回报率追加；离线不显示指标。</summary>
     private static string BuildMetaText(DeviceStatus d, RemainingTimeEstimateResult remaining, DateTimeOffset now)
     {
-        if (!d.IsOnline) return $"离线 · 最后已知 {d.LastUpdated:MM-dd HH:mm}";
+        if (!d.IsOnline) return Strings.Current.Format("S_b98799630f", d.LastUpdated);
 
         var parts = new List<string>(4);
-        if (d.Charging == ChargingState.Charging) parts.Add("充电中");
-        else if (d.Charging == ChargingState.Full) parts.Add("已充满");
+        if (d.Charging == ChargingState.Charging) parts.Add(Strings.Current.Get("S_cdea9cf90d"));
+        else if (d.Charging == ChargingState.Full) parts.Add(Strings.Current.Get("S_078cbc36e3"));
         else if (remaining.IsAvailable)
-            parts.Add($"约{RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)}剩余");
+            parts.Add(Strings.Current.Format("S_44a28ed449", RemainingTimeEstimator.FormatWithTotalHours(remaining.Remaining!.Value)));
         else if (!d.BatteryPercent.HasValue)
-            parts.Add("尚未读到电量");
+            parts.Add(Strings.Current.Get("S_0a468adf3d"));
 
         foreach (var metric in PointerTelemetryFormatter.Metrics(d, now))
             parts.Add($"{metric.Label} {metric.Value}");

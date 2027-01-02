@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using VigilWatt.App.Localization;
 using VigilWatt.App.Services;
 using VigilWatt.App.Views;
 using VigilWatt.Core.Utils;
@@ -32,6 +33,8 @@ public sealed partial class MainWindow : Window
     {
         if (_contentReady) return;
         InitializeComponent();
+        // Window 本身没有 DataContext；绑定要落在根 FrameworkElement 上。
+        Root.DataContext = Strings.Current;
 
         Title = "VigilWatt";
         AppWindow.Title = "VigilWatt";
@@ -92,7 +95,7 @@ public sealed partial class MainWindow : Window
                 const uint yesNoWarningDefaultNo = 0x00000004 | 0x00000030 | 0x00000100;
                 const int yes = 6;
                 if (Native.MessageBoxW(WinRT.Interop.WindowNative.GetWindowHandle(this),
-                        "暂时无法隐藏到托盘。要退出 VigilWatt 吗？", "VigilWatt 托盘不可用",
+                        Strings.Current.Get("S_45a6b73ac0"), Strings.Current.Get("S_af47dd1644"),
                         yesNoWarningDefaultNo) == yes)
                     TrayService.ExitApplication();
                 return;

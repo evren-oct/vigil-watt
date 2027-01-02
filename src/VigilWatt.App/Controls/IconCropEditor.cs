@@ -8,6 +8,7 @@ using VigilWatt.Core.DeviceIcons;
 using Windows.Foundation;
 using Windows.UI;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Controls;
 
 /// <summary>
@@ -86,7 +87,7 @@ public sealed class IconCropEditor : ContentControl
             Width = 150,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        AutomationProperties.SetName(_zoomSlider, "裁剪缩放");
+        AutomationProperties.SetName(_zoomSlider, Strings.Current.Get("S_45215b6544"));
         _zoomSlider.ValueChanged += ZoomSlider_ValueChanged;
         _zoomText = new TextBlock
         {
@@ -97,7 +98,7 @@ public sealed class IconCropEditor : ContentControl
         };
         var resetButton = new Button
         {
-            Content = "重置",
+            Content = Strings.Current.Get("S_3d81345303"),
             FontSize = 12,
             Padding = new Thickness(8, 4, 8, 4),
             VerticalAlignment = VerticalAlignment.Center,

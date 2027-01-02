@@ -1,7 +1,9 @@
 using System.Threading;
 using Velopack;
+using VigilWatt.App.Localization;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Devices;
+using VigilWatt.Core.Localization;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Storage;
 using VigilWatt.Core.Utils;
@@ -74,7 +76,7 @@ public sealed class AppServices : IDisposable
 public partial class App : Application
 {
     public static AppServices Services { get; private set; } = null!;
-    private static string _updateStatusMessage = "启动时检查更新";
+    private static string _updateStatusMessage = UiText.Get("S_213f55e5e5", UiText.Get("S_213f55e5e5", "启动时检查更新"));
     public static event Action<string>? UpdateStatusChanged;
     public static string UpdateStatusMessage
     {
@@ -99,6 +101,8 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        // 文案表单例：XAML 页面通过 DataContext 绑定它，C# 通过 Strings.Current 取文案
+        _ = new Strings();
 
         // 全局异常兜底：写日志便于排错。
         // 熔断（CR-08）：以前一律 e.Handled=true 无限吞掉，应用会"看起来在跑、实际什么都没做"。
@@ -169,7 +173,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            StartupGuard.Fatal("初始化服务与窗口", ex);
+            StartupGuard.Fatal(Strings.Current.Get("S_44542b2183"), ex);
             ShutdownLogging();
             Environment.Exit(1);
         }
@@ -182,13 +186,15 @@ public partial class App : Application
         // 进而没法判断到底卡在哪。先探一次，不行就明说，别让人对着一个哑巴应用猜。
         if (!Log.TryProbeWriter(out var logError))
         {
-            StartupGuard.Warn("VigilWatt 日志不可写",
-                $"无法写入日志文件：\r\n{logError}\r\n\r\n" +
-                "应用会继续运行，但日志、设置和历史记录都可能无法保存。\r\n" +
-                "常见原因：数据目录权限被改、磁盘已满、或被安全软件拦截。");
+            StartupGuard.Warn(Strings.Current.Get("S_c23ebb5b7a"),
+                Strings.Current.Format("S_29812524d6", logError) +
+                Strings.Current.Get("S_0e18b858ed") +
+                Strings.Current.Get("S_5b85f3f010"));
         }
 
         Services = new AppServices();
+        // 语言必须在任何窗口/托盘/贴片创建前定下来：XAML 绑定取的就是 Strings.Current 这张表
+        Strings.Current.Initialize(Services.Settings.Language);
         // 日志级别与按日保留天数：启动时应用（重启生效，不追求热更新）
         Log.MinLevel = LogLevelNames.Parse(Services.Settings.LogLevel);
         Log.RetentionDays = Services.Settings.LogRetentionDays;
@@ -223,6 +229,14 @@ public partial class App : Application
         }
 
         Services.Island.Apply();
+        // 自绘界面不走 XAML 绑定：语言切换后按各自的重绘入口刷新
+        Strings.LanguageChanged += () =>
+        {
+            Services.Tray.RequestUpdate();
+            Services.TaskbarBattery?.RefreshFromSettings();
+            Services.Widget?.RefreshForLanguage();
+            Services.Island.RefreshForLanguage();
+        };
         _ = Services.Island.Updates.CheckAsync(false);
     }
 }

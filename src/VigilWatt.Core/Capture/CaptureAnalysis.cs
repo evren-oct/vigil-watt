@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 基础分析结果（analysis.json）：分组统计、重复率、字节差异、用户标记前后对照。
@@ -41,7 +42,7 @@ public sealed class CaptureAnalysis
         => Groups.Where(g => g.Count >= StaticGroupMinRecords && g.DistinctPayloads == 1).ToList();
 
     /// <summary>「哪些分组整场没变」的一句话描述：报告、摘要、界面共用同一份措辞。</summary>
-    public string StaticGroupText => string.Join("、", StaticGroups.Select(g => $"{g.DisplayName}（{g.Count} 帧）"));
+    public string StaticGroupText => string.Join("、", StaticGroups.Select(g => UiText.Format("S_8dc1e42428", "{0}（{1} 帧）", g.DisplayName, g.Count)));
 }
 
 /// <summary>一条用户输入的电量参照，用来核对报文里哪个字节是电量。</summary>

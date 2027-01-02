@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>屏幕坐标下的像素矩形（左上角 + 宽高）。任务栏定位全程物理像素，包一个类型免得四处传四个 int。</summary>
@@ -26,7 +27,7 @@ public static class TaskbarLayout
             _ => Flag
         };
 
-        public string? Heading => Flag == 32 ? "今日流量" : null;
+        public string? Heading => Flag == 32 ? UiText.Get("S_9e48d359fc", "今日流量") : null;
         public string Tooltip => Heading is { } heading ? $"{heading}\n{Text}" : Text;
 
         public string WidthSample => Flag switch

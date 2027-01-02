@@ -7,6 +7,7 @@ using VigilWatt.App.Services;
 using VigilWatt.Core.Models;
 using Windows.UI.Text;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App;
 
 /// <summary>
@@ -82,7 +83,7 @@ public sealed partial class IslandWindow
             {
                 IsOpen = true,
                 Severity = InfoBarSeverity.Error,
-                Title = "位置未保存",
+                Title = Strings.Current.Get("S_d5f8a6f5c9"),
                 Message = _positionNotice,
                 IsClosable = true
             };
@@ -102,13 +103,13 @@ public sealed partial class IslandWindow
             case Mode.QuickDevice:
                 var d = _selected ?? Preferred();
                 if (d != null) { QuickDeviceRow(d); Details(d); }
-                else Body.Children.Add(Label("未检测到设备"));
-                Body.Children.Add(ActionButton("查看全部设备 ›", () => Open(Mode.Panel, 1)));
+                else Body.Children.Add(Label(Strings.Current.Get("S_9514487168")));
+                Body.Children.Add(ActionButton(Strings.Current.Get("S_673800c1a4"), () => Open(Mode.Panel, 1)));
                 break;
             case Mode.QuickSystem:
-                Body.Children.Add(Label("系统状态", 17));
+                Body.Children.Add(Label(Strings.Current.Get("S_9c073bbfe1"), 17));
                 SystemSummary(false);
-                Body.Children.Add(ActionButton("打开系统面板 ›", () => Open(Mode.Panel, 2)));
+                Body.Children.Add(ActionButton(Strings.Current.Get("S_173c04f324"), () => Open(Mode.Panel, 2)));
                 break;
             case Mode.Panel: PanelView(); break;
         }
@@ -123,7 +124,7 @@ public sealed partial class IslandWindow
         _refresh.Add(update);
     }
 
-    private static string Percent(DeviceStatus? d) => d is { IsOnline: false } ? "离线" :
+    private static string Percent(DeviceStatus? d) => d is { IsOnline: false } ? Strings.Current.Get("Tray_Offline") :
         DeviceStatusFormatter.PercentText(d?.BatteryPercent, "—");
 
     private static Windows.UI.Color Tone(DeviceStatus? d) => d is { IsOnline: true }
@@ -132,14 +133,14 @@ public sealed partial class IslandWindow
     private void Capsule()
     {
         Body.Margin = new Thickness(8, 4, 8, 4);
-        var strip = Row(ActionButton("展开概览", () => Open(Mode.Panel), Logo()));
+        var strip = Row(ActionButton(Strings.Current.Get("S_eb90f9db7d"), () => Open(Mode.Panel), Logo()));
         strip.Spacing = 4;
         foreach (var key in Options.Mini ? new[] { "device" } : Options.Components)
         {
             if (key != "device") { MetricChip(strip, key); continue; }
             var number = Label("", 15, true);
             var icon = new ContentControl { MinWidth = 0, Padding = new Thickness(0) };
-            var button = ActionButton("快捷设备", () => { _selected = Preferred(); Open(Mode.QuickDevice); },
+            var button = ActionButton(Strings.Current.Get("S_9c19c404d8"), () => { _selected = Preferred(); Open(Mode.QuickDevice); },
                 Options.Mini ? number : Row(icon, number));
             AutomationProperties.SetAutomationId(button, "IslandDevice");
             string? previous = null;
@@ -156,13 +157,13 @@ public sealed partial class IslandWindow
                     DevicePresentation.ResolveIcon(d, App.Services.Settings), Tone(d), 20);
                 else icon.Content = null;
                 number.Foreground = UiPalette.Brush(Tone(d));
-                AutomationProperties.SetName(button, $"{d?.DisplayName ?? "无设备"} {value}，查看设备");
+                AutomationProperties.SetName(button, Strings.Current.Format("S_807649bd6c", d?.DisplayName ?? Strings.Current.Get("S_6b14c67471"), value));
             });
             strip.Children.Add(button);
         }
         if (!Options.Mini && Options.Components.Length == 0)
-            strip.Children.Add(ActionButton("选择显示项目", () => App.Services.MainWindow?.ShowIslandSettings()));
-        if (!Options.Mini) strip.Children.Add(Glyph("展开面板", "\uE70D", () => Open(Mode.Panel)));
+            strip.Children.Add(ActionButton(Strings.Current.Get("S_95c408190f"), () => App.Services.MainWindow?.ShowIslandSettings()));
+        if (!Options.Mini) strip.Children.Add(Glyph(Strings.Current.Get("S_41457ebc16"), "\uE70D", () => Open(Mode.Panel)));
         Body.Children.Add(new ScrollViewer
         {
             Content = strip, HorizontalScrollMode = ScrollMode.Enabled,
@@ -200,12 +201,12 @@ public sealed partial class IslandWindow
         Body.Margin = new Thickness(16, 13, 16, 12);
         Body.Spacing = 7;
         Body.Children.Add(Pair(Row(Logo(), PanelTitle("VigilWatt Island", 15)), Row(
-            Glyph(_pinned ? "取消固定" : "固定", _pinned ? "\uE77A" : "\uE718", () => { _pinned = !_pinned; Draw(false); }),
-            Glyph("灵动岛设置", "\uE713", () => App.Services.MainWindow?.ShowIslandSettings()),
-            Glyph("收起", "\uE70E", () => { _pinned = false; Open(Mode.Capsule); }))));
+            Glyph(_pinned ? Strings.Current.Get("S_20590a6a7b") : Strings.Current.Get("S_d4b3f49cd2"), _pinned ? "\uE77A" : "\uE718", () => { _pinned = !_pinned; Draw(false); }),
+            Glyph(Strings.Current.Get("S_d548e16a47"), "\uE713", () => App.Services.MainWindow?.ShowIslandSettings()),
+            Glyph(Strings.Current.Get("S_afd4b78353"), "\uE70E", () => { _pinned = false; Open(Mode.Capsule); }))));
         var tabs = Row();
         tabs.Spacing = 17;
-        string[] titles = ["概览", "设备", "系统", "未来扩展"];
+        string[] titles = [Strings.Current.Get("S_fea405f9b0"), Strings.Current.Get("S_e1506406a5"), Strings.Current.Get("S_1a1f6dff78"), Strings.Current.Get("S_f63415626c")];
         string[] glyphs = ["\uE80A", "\uE962", "\uE7F4", "\uECAA"];
         for (int i = 0; i < titles.Length; i++)
         {
@@ -225,8 +226,8 @@ public sealed partial class IslandWindow
         Body.Children.Add(new Grid { Children = { baseline, tabs } });
         if (_tab is 0 or 1)
         {
-            Body.Children.Add(Pair(PanelTitle(_tab == 0 ? "设备概览" : "设备"), Muted($"{_devices.Length} 台设备")));
-            if (_devices.Length == 0) Body.Children.Add(Label("未检测到设备，连接受支持的设备后将显示状态。"));
+            Body.Children.Add(Pair(PanelTitle(_tab == 0 ? Strings.Current.Get("S_69e845a7c1") : Strings.Current.Get("S_e1506406a5")), Muted(Strings.Current.Format("S_b3ffb6e982", _devices.Length))));
+            if (_devices.Length == 0) Body.Children.Add(Label(Strings.Current.Get("S_c7ead13028")));
             var list = new StackPanel { Spacing = 1 };
             Body.Children.Add(list);
             foreach (var device in _devices)
@@ -238,14 +239,14 @@ public sealed partial class IslandWindow
         if (_tab is 0 or 2) SystemSummary(_tab == 2);
         if (_tab == 3)
         {
-            Body.Children.Add(Label("未来扩展", 17));
-            foreach (var feature in new[] { "媒体控制", "系统通知", "日程与快捷入口" })
-                Body.Children.Add(Pair(Label(feature), Label("规划中", 11)));
+            Body.Children.Add(Label(Strings.Current.Get("S_f63415626c"), 17));
+            foreach (var feature in new[] { Strings.Current.Get("S_8d78799ecf"), Strings.Current.Get("S_94b7513ead"), Strings.Current.Get("S_6311d22e35") })
+                Body.Children.Add(Pair(Label(feature), Label(Strings.Current.Get("S_1a462d56ad"), 11)));
         }
         Body.Children.Add(Rule());
-        Body.Children.Add(Pair(Row(new FontIcon { Glyph = "\uEA18", FontSize = 13 }, Muted("只读遥测")),
-            Row(PanelLink("关于与更新", () => App.Services.MainWindow?.ShowAbout()),
-                PanelLink("打开 VigilWatt", TrayService.ShowMainWindow))));
+        Body.Children.Add(Pair(Row(new FontIcon { Glyph = "\uEA18", FontSize = 13 }, Muted(Strings.Current.Get("S_afd0388dee"))),
+            Row(PanelLink(Strings.Current.Get("S_12e4ccda58"), () => App.Services.MainWindow?.ShowAbout()),
+                PanelLink(Strings.Current.Get("S_0bf034ca5e"), TrayService.ShowMainWindow))));
     }
 
     private Button PanelDeviceRow(DeviceStatus initial)
@@ -291,7 +292,7 @@ public sealed partial class IslandWindow
         {
             var d = _devices.First(x => x.Id == initial.Id);
             var connection = DeviceConnectionInfo.Badge(d.Connection, d.Source, d.IsOnline);
-            var subtitle = d.IsOnline ? $"连接 {connection}" : connection;
+            var subtitle = d.IsOnline ? Strings.Current.Format("S_43dee2ee9c", connection) : connection;
             var charge = d.IsOnline ? DeviceStatusFormatter.ChargeSuffix(d.Charging).Trim() : "";
             if (charge.Length > 0) subtitle = $"{charge} · {subtitle}";
             var resolved = DevicePresentation.ResolveIcon(d, App.Services.Settings);
@@ -316,7 +317,7 @@ public sealed partial class IslandWindow
         var grid = new Grid { ColumnSpacing = 12 };
         var tile = new Border { Style = (Style)Root.Resources["IslandTile"], Padding = new Thickness(12, 8, 12, 8), Child = grid };
         var fields = new Dictionary<PointerMetricKind, TextBlock>();
-        foreach (var (kind, title) in new[] { (PointerMetricKind.Dpi, "DPI"), (PointerMetricKind.Level, "DPI 档位"), (PointerMetricKind.Rate, "回报率") })
+        foreach (var (kind, title) in new[] { (PointerMetricKind.Dpi, "DPI"), (PointerMetricKind.Level, Strings.Current.Get("S_ed77a68c9f")), (PointerMetricKind.Rate, Strings.Current.Get("S_b1b21ff68b")) })
         {
             var value = PanelTitle("", 15);
             fields.Add(kind, value);
@@ -365,7 +366,7 @@ public sealed partial class IslandWindow
         {
             var d = _devices.First(x => x.Id == initial.Id);
             var connection = DeviceConnectionInfo.Badge(d.Connection, d.Source, d.IsOnline);
-            var subtitle = d.IsOnline ? DeviceStatusFormatter.ChargeSuffix(d.Charging).Trim() : "已离线";
+            var subtitle = d.IsOnline ? DeviceStatusFormatter.ChargeSuffix(d.Charging).Trim() : Strings.Current.Get("S_c599740114");
             var summary = d.IsOnline ? PointerTelemetryFormatter.Summary(d, DateTimeOffset.Now) : null;
             var detail = string.Join(" · ", new[] { subtitle, summary }.Where(s => !string.IsNullOrEmpty(s)));
             var stamp = $"{d.DisplayName}/{connection}/{detail}/{Percent(d)}/{d.Kind}/{d.Charging}/{DevicePresentation.ResolveIcon(d, App.Services.Settings)}";
@@ -397,7 +398,7 @@ public sealed partial class IslandWindow
         Bind(() =>
         {
             var d = _devices.First(x => x.Id == device.Id);
-            description.Text = $"{d.Source} · {d.Protocol} · 更新于 {d.LastUpdated.LocalDateTime:HH:mm:ss}";
+            description.Text = Strings.Current.Format("S_abd074c684", d.Source, d.Protocol, d.LastUpdated.LocalDateTime);
             var values = PointerTelemetryFormatter.DetailMetrics(d, DateTimeOffset.Now);
             var missing = new List<string>();
             if (d.Kind == DeviceKind.Mouse)
@@ -405,16 +406,16 @@ public sealed partial class IslandWindow
                 foreach (var (kind, cap, title) in new[]
                 {
                     (PointerMetricKind.Dpi, DeviceCapability.DpiRead, "DPI"),
-                    (PointerMetricKind.Level, DeviceCapability.DpiLevelRead, "档位"),
-                    (PointerMetricKind.Rate, DeviceCapability.RateRead, "回报率")
+                    (PointerMetricKind.Level, DeviceCapability.DpiLevelRead, Strings.Current.Get("S_2cfe7e4072")),
+                    (PointerMetricKind.Rate, DeviceCapability.RateRead, Strings.Current.Get("S_b1b21ff68b"))
                 })
                 {
                     if (values.Any(v => v.Kind == kind)) continue;
                     var state = d.Capabilities[cap] switch
                     {
-                        CapabilityState.Unsupported => "不适用",
-                        CapabilityState.Supported => "暂无读数",
-                        _ => "待验证"
+                        CapabilityState.Unsupported => Strings.Current.Get("S_2746d99580"),
+                        CapabilityState.Supported => Strings.Current.Get("S_1d88ff99ad"),
+                        _ => Strings.Current.Get("S_76a2e875d9")
                     };
                     missing.Add($"{title} · {state}");
                 }
@@ -433,7 +434,7 @@ public sealed partial class IslandWindow
             }
         });
         Body.Children.Add(metrics);
-        Body.Children.Add(Pair(description, ActionButton("设备详情", () => App.Services.MainWindow?.ShowDevice(device.Id))));
+        Body.Children.Add(Pair(description, ActionButton(Strings.Current.Get("S_7be3a5a40b"), () => App.Services.MainWindow?.ShowDevice(device.Id))));
     }
 
     private void LowCard()
@@ -441,11 +442,11 @@ public sealed partial class IslandWindow
         var d = _low[0];
         var number = Label(Percent(d), 32, true);
         number.Foreground = UiPalette.Brush(Tone(d));
-        Body.Children.Add(Pair(Row(new FontIcon { Glyph = "\uEBA0", Foreground = number.Foreground }, Label("电量不足", 17, true)),
-            Glyph("关闭", "\uE711", Dismiss)));
-        Body.Children.Add(Pair(Label(d.DisplayName + (_low.Length > 1 ? $" 等 {_low.Length} 台" : "") + "，请及时充电", 15), number));
-        Body.Children.Add(Pair(Label($"提醒阈值 {App.Services.Settings.LowBatteryThreshold}%"),
-            ActionButton("查看设备", () =>
+        Body.Children.Add(Pair(Row(new FontIcon { Glyph = "\uEBA0", Foreground = number.Foreground }, Label(Strings.Current.Get("Tray_LowBatteryTitle"), 17, true)),
+            Glyph(Strings.Current.Get("S_6c14bd7f6f"), "\uE711", Dismiss)));
+        Body.Children.Add(Pair(Label(d.DisplayName + (_low.Length > 1 ? Strings.Current.Format("S_b175f97623", _low.Length) : "") + Strings.Current.Get("S_58bef14756"), 15), number));
+        Body.Children.Add(Pair(Label(Strings.Current.Format("S_d8c0711ef9", App.Services.Settings.LowBatteryThreshold)),
+            ActionButton(Strings.Current.Get("S_8686a751ec"), () =>
             {
                 var id = _low.Length == 1 ? _owner.CurrentLow(d)?.Id : null;
                 Dismiss();
@@ -458,12 +459,12 @@ public sealed partial class IslandWindow
         var u = _owner.Updates;
         var title = u.Stage switch
         {
-            UpdateStage.Downloading => "正在下载更新",
-            UpdateStage.Applying => "下载完成，正在重启",
-            UpdateStage.Failed => "更新失败",
-            _ => "发现新版本"
+            UpdateStage.Downloading => Strings.Current.Get("Tray_UpdateDownloadingTitle"),
+            UpdateStage.Applying => Strings.Current.Get("S_1aebd7a451"),
+            UpdateStage.Failed => Strings.Current.Get("S_ec99e5c45d"),
+            _ => Strings.Current.Get("S_ac217e4d1c")
         };
-        Body.Children.Add(Pair(Row(Logo(), Label(title, 17, true)), Glyph("收起", "\uE711", Dismiss)));
+        Body.Children.Add(Pair(Row(Logo(), Label(title, 17, true)), Glyph(Strings.Current.Get("S_afd4b78353"), "\uE711", Dismiss)));
         Body.Children.Add(Label(u.Summary));
         if (u.Stage == UpdateStage.Downloading)
         {
@@ -473,21 +474,21 @@ public sealed partial class IslandWindow
             return;
         }
         if (u.Stage == UpdateStage.Applying) return;
-        var later = ActionButton("稍后", Dismiss);
+        var later = ActionButton(Strings.Current.Get("S_479fcc1cc0"), Dismiss);
         if (u.Stage == UpdateStage.Confirming)
         {
             long ticket = u.Ticket;
             var notes = ReleaseNotes.FromFeed(u.Notes, u.Version);
             if (ReleaseNotesView.BuildScrollable(notes, 240) is { } content) Body.Children.Add(content);
-            Body.Children.Add(Label("安装完成后应用会自动重启"));
-            Body.Children.Add(Pair(later, ActionButton("下载并安装", () => _ = u.InstallAsync(ticket), primary: true)));
+            Body.Children.Add(Label(Strings.Current.Get("S_e1fd9a1da1")));
+            Body.Children.Add(Pair(later, ActionButton(Strings.Current.Get("S_f4df9977ea"), () => _ = u.InstallAsync(ticket), primary: true)));
         }
         else if (u.Stage == UpdateStage.Failed)
         {
             Body.Children.Add(Label(u.Message));
-            Body.Children.Add(Pair(later, ActionButton("重试", () => { Dismiss(); _ = u.CheckAsync(false); }, primary: true)));
+            Body.Children.Add(Pair(later, ActionButton(Strings.Current.Get("S_b8784c8dd5"), () => { Dismiss(); _ = u.CheckAsync(false); }, primary: true)));
         }
-        else Body.Children.Add(Pair(later, ActionButton("查看更新", u.Details, primary: true)));
+        else Body.Children.Add(Pair(later, ActionButton(Strings.Current.Get("S_2a55c0f908"), u.Details, primary: true)));
     }
 
     private void PaintProgress()

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
+using VigilWatt.App.Localization;
 using VigilWatt.App.Services;
 using VigilWatt.Core.Devices;
 using VigilWatt.Core.Models;
@@ -49,7 +50,20 @@ public sealed partial class IslandWindow : Window
     private bool Compact => _overlay == Overlay.Low ||
         (_overlay == Overlay.Update && _owner.Updates.Stage == UpdateStage.Available);
 
-    public IslandWindow() => InitializeComponent();
+    public IslandWindow()
+    {
+        InitializeComponent();
+        Root.DataContext = Strings.Current;
+    }
+
+    internal void RefreshForLanguage()
+    {
+        _dirty = true;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_closed && _shown) Draw(false);
+        });
+    }
 
     internal void Initialize(IslandController owner)
     {
@@ -235,7 +249,7 @@ public sealed partial class IslandWindow : Window
         else UpdateCornerRegion(_windowRect, _dpi);
         if (!Native.SetWindowPos(Handle, Native.HWND_TOPMOST, _windowRect.X, _windowRect.Y,
             _windowRect.Width, _windowRect.Height, Native.SWP_NOACTIVATE))
-            throw new InvalidOperationException("无法定位桌面岛");
+            throw new InvalidOperationException(Strings.Current.Get("S_08d8d9980c"));
     }
 
     private void UpdateCornerRegion(IslandRect rect, double dpi)
@@ -603,7 +617,7 @@ public sealed partial class IslandWindow : Window
     private void SetPositionNotice(string error)
     {
         string detail = string.IsNullOrWhiteSpace(error) ? "" : $" {error.Trim()}";
-        _positionNotice = "位置保存失败，已恢复拖动前的位置。" + detail;
+        _positionNotice = Strings.Current.Get("S_49ce050cc6") + detail;
         _noticeTimer.Stop();
         _noticeTimer.Start();
     }

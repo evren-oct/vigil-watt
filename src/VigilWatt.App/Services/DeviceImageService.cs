@@ -7,6 +7,7 @@ using VigilWatt.Core.Models;
 using VigilWatt.Core.Utils;
 using Windows.Storage.Streams;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Services;
 
 /// <summary>取图失败的原因；详情页只在 <see cref="DownloadFailed"/> 时提示，其余属于“本来就没图”。</summary>
@@ -62,8 +63,8 @@ public sealed class DeviceImageService : IDisposable
 
         var builtInRoot = Path.Combine(AppContext.BaseDirectory, "Assets", "device-images");
         var userRoot = Path.Combine(AppPaths.RootDir, "device-images");
-        _builtIn = new Lazy<DeviceImageCatalog>(() => Load("内置", builtInRoot, requireLocalFiles: false));
-        _user = new Lazy<DeviceImageCatalog>(() => Load("用户", userRoot, requireLocalFiles: true));
+        _builtIn = new Lazy<DeviceImageCatalog>(() => Load(Strings.Current.Get("S_09ceea7644"), builtInRoot, requireLocalFiles: false));
+        _user = new Lazy<DeviceImageCatalog>(() => Load(Strings.Current.Get("S_9ba763ea34"), userRoot, requireLocalFiles: true));
 
         if (sources.Count == 0)
             Log.Warn("产品图远端源未配置：只使用本地用户图与已有缓存");
@@ -156,7 +157,7 @@ public sealed class DeviceImageService : IDisposable
         {
             Log.Warn($"产品图加载失败 {asset.RemoteRelativePath}: {ex.Message}");
             if (!asset.IsUserOverride)
-                result = new(null, DeviceImageLoadFailure.DownloadFailed, "图片加载失败");
+                result = new(null, DeviceImageLoadFailure.DownloadFailed, Strings.Current.Get("S_572993f582"));
         }
         finally
         {
@@ -190,7 +191,7 @@ public sealed class DeviceImageService : IDisposable
 
         var settings = App.Services.Settings;
         if (!settings.DeviceImagesOnline)
-            return new(null, DeviceImageLoadFailure.OnlineDisabled, "已关闭联网下载");
+            return new(null, DeviceImageLoadFailure.OnlineDisabled, Strings.Current.Get("S_47a32a3241"));
         var cachePath = CachePath(asset);
         if (cachePath is null) return DeviceImageLoadResult.None;
         var mode = DeviceImageSourceModes.Parse(settings.DeviceImageSourceMode);
@@ -218,7 +219,7 @@ public sealed class DeviceImageService : IDisposable
         // 先解码再发布，损坏的数据不能覆盖已有缓存。
         var image = await DecodeAsync(result.Data, decodeWidth).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        if (image is null) return new(null, DeviceImageLoadFailure.DownloadFailed, "图片解码失败");
+        if (image is null) return new(null, DeviceImageLoadFailure.DownloadFailed, Strings.Current.Get("S_a3a188b7ee"));
         try
         {
             await WriteCacheAsync(cachePath, result.Data, ct).ConfigureAwait(false);

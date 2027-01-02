@@ -218,6 +218,7 @@ internal sealed class IslandController : IDisposable
 
     internal void UpdateChanged() => _window?.UpdateChanged();
     internal void ClearUpdate() => _window?.ClearUpdate();
+    internal void RefreshForLanguage() => _window?.RefreshForLanguage();
 
     internal void Fail(Exception ex)
     {

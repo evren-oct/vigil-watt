@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
+using VigilWatt.App.Localization;
 namespace VigilWatt.App.Views;
 
 /// <summary>
@@ -24,6 +25,7 @@ public sealed partial class AboutPage : Page
     public AboutPage()
     {
         InitializeComponent();
+        DataContext = Strings.Current;
         NavigationCacheMode = NavigationCacheMode.Required;
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
@@ -52,7 +54,7 @@ public sealed partial class AboutPage : Page
 
         VersionText.Text = "v" + (GetType().Assembly.GetName().Version?.ToString(3) ?? "—");
         UpdateStatusText.Text = string.IsNullOrEmpty(App.UpdateStatusMessage)
-            ? "检查更新"
+            ? Strings.Current.Get("S_a6df38586d")
             : App.UpdateStatusMessage;
         RenderReleaseNotes();
     }
@@ -87,7 +89,7 @@ public sealed partial class AboutPage : Page
             });
             NotesHost.Children.Add(new TextBlock
             {
-                Text = "更早的版本",
+                Text = Strings.Current.Get("S_e23e6d53fa"),
                 FontSize = 11,
                 FontWeight = Microsoft.UI.Text.FontWeights.Medium,
                 Foreground = Application.Current.Resources["TextFillColorTertiaryBrush"] as Brush,

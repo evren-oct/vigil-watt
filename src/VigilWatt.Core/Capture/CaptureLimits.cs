@@ -1,3 +1,4 @@
+using VigilWatt.Core.Localization;
 namespace VigilWatt.Core.Capture;
 /// <summary>
 /// 功 能： 采集上限与时钟。上限防日志无限增长，时钟给单调时间戳（排序/间隔）。
@@ -12,7 +13,7 @@ public sealed class CaptureLimits
 
     public bool IsExceeded(int recordCount, long bytes) => recordCount >= MaxRecords || bytes >= MaxBytes;
 
-    public string Describe() => $"上限 {MaxRecords:N0} 条 / {MaxBytes / 1024 / 1024} MB";
+    public string Describe() => UiText.Format("S_757386199f", "上限 {0} 条 / {1} MB", MaxRecords, MaxBytes / 1024 / 1024);
 }
 
 /// <summary>会话单调时钟：所有记录的时间戳都相对它，保证同一会话内可比较。</summary>

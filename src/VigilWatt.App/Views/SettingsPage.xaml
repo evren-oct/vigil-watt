@@ -244,6 +244,19 @@
                                               OnContent="开" OffContent="关"
                                               MinWidth="0" VerticalAlignment="Center" />
                             </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="20,18" MinHeight="64"
+                                  Background="Transparent"
+                                  PointerEntered="SettingsRow_PointerEntered"
+                                  PointerExited="SettingsRow_PointerExited">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="监控 XInput 手柄" Style="{StaticResource RowTitleStyle}" />
+                                    <TextBlock Text="整台设备是 Xbox 协议、没有任何 HID 接口的手柄（如盖世小鸡 G7 Pro 的 2.4G 接收器）只能读 XInput：电量只有满/中/低/空四档。只读、不发任何指令"
+                                               Style="{StaticResource RowDescStyle}" MaxWidth="460" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" x:Name="XInputGamepadToggle"
+                                              OnContent="开" OffContent="关"
+                                              MinWidth="0" VerticalAlignment="Center" />
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </Expander>

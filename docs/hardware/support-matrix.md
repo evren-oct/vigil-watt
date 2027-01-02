@@ -91,6 +91,8 @@
 | 狼蛛 AULA | L9 Ultra | `38A6:28FD` | `0x81` 查询 | 仅实现待验 | 关 | [aula.md](brands/aula.md) §4 |
 | 狼蛛 AULA | HERO 68 Air | `372E:106C` | Bytech 8K 分片查询 | 贡献者真机 | 关 | [aula.md](brands/aula.md) §2 |
 | 狼蛛 AULA | F108 Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | GANSS 同款查询帧（查询-应答，USBPcap 证实无自发推送） | 贡献者真机，充电未知 | 关 | [valkyrie.md](brands/valkyrie.md) |
+| 乌龟海岸 TURTLE BEACH | Stealth 600X Gen 3（600 MAX） | `10F5:2275` | RACE `SGSI` 查询（中断 OUT 写、GET_REPORT 读应答） | 本机已验证 | 关 | [turtlebeach.md](brands/turtlebeach.md) |
 | 黑爵 AJAZZ | AK870 | `3151:4011` | Feature `F7` 状态查询 | 贡献者真机 | 关 | [ak870-ml903.md](devices/ak870-ml903.md) |
 | 机械师 Machenike | L7 Arctic（产品串 L7 Mix） | `248A:FF4C/FF4E` | Feature 51 | 外部真机帧回放，无线 64%、有线 74% 充电，本项目待实测 | 关 | [协议](brands/machenike.md) |
 | 游狼 G-Wolves | 其余 17 款及共享 8K 接收器 | `33E4` 目录 | Feature / 17 字节 | 仅回放，接收器不代表具体鼠标 | 未启用 | [协议](brands/gwolves.md) |
@@ -103,7 +105,6 @@
 | 阿斯盾 AUSDOM | G04 Ultra 接收器 | `363C:FF9D` | 被动状态与信息帧 | 贡献者真机，充电未知 | 关 | [ausdom.md](brands/ausdom.md) |
 | 阿斯盾 AUSDOM | G04 Ultra 有线、Pro / AIR 接收器及有线 | `363C:FF9C / FF9B / FF9A / FF93 / FF92` | 只接收 | 已适配、待验证 | 关 | [ausdom.md](brands/ausdom.md) |
 | 蝰蛇 K-snake | X11 | `A8A5:2255` | Gmouse 单次查询 | 贡献者真机，电量与充电 | 关 | [ksnake.md](brands/ksnake.md) |
-| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | 只接收 VK99Pro Wireless Receiver 推送 | 贡献者真机，充电未知 | 关 | [valkyrie.md](brands/valkyrie.md) |
 | 高斯 GANSS | GS3075T | `0C45:FEFE` | SONiX AA 10 18 | 外部真机，项目待验 | 关 | [协议](brands/ganss.md) §9 |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | 33 字节查询帧 | 贡献者真机，充电未知 | 关 | [ganss.md](brands/ganss.md) §8 |
 | 高斯 GANSS | GS3104T-Pro | `05AC:024F` | 33 字节查询帧 | 贡献者真机 | 关 | [ganss.md](brands/ganss.md) §7 |
@@ -113,6 +114,7 @@
 | 盖世小鸡 GameSir | Super Nova | `3537:103E` | FFA0 厂商接口 | 仅离线，充电哨兵无电量 | 未启用 | [协议](brands/gamesir.md) |
 | 盖世小鸡 GameSir | 启明星 2 接收器 | `3537:1098` | MI_02、FF7A 设备信息百分比 | 仅离线，外部实现，本项目待验 | 未启用 | [gamesir.md](brands/gamesir.md) §2 |
 | 盖世小鸡 GameSir | G7 Pro CE | `3537:10B9` / `3537:0575` | 心跳 `0F F2 00` + 0x12 状态流 | 贡献者真机 | 关 | [gamesir.md](brands/gamesir.md) §1 |
+| 盖世小鸡 GameSir | G7 Pro（XGIP 接收器，无 HID 接口） | `3537:1004` | XInput 四档电量（XInputGamepadWatcher） | 贡献者真机，四档、充电未知 | 开 | [gamesir.md](brands/gamesir.md) §3 |
 | 前行者 EWEADN | X87 键盘 | `0C45:FEFE` | 33 字节查询帧 | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.1 |
 | 前行者 EWEADN | S9 鼠标 | `372E:1026` | Feature `0x03` | 贡献者真机 | 关 | [eweadn.md](brands/eweadn.md) §1.2 |
 | 凌豹 Lingbao | M5PRO Max | `3151:402D` | 65 字节 `F7` 查询 | 贡献者真机 | 关 | [lingbao.md](brands/lingbao.md) §1 |

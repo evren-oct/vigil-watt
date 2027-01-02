@@ -8,6 +8,7 @@ using VigilWatt.Core.Power;
 using VigilWatt.Core.Settings;
 using VigilWatt.Core.Storage;
 using VigilWatt.Core.Utils;
+using VigilWatt.Core.XInput;
 
 namespace VigilWatt.Core.Devices;
 
@@ -36,6 +37,7 @@ public sealed class DeviceManager : IDisposable
     private readonly BleBatteryWatcher _ble = new();
     private readonly BluetoothClassicWatcher _classic = new();
     private readonly SystemBatteryWatcher _system = new();
+    private readonly XInputGamepadWatcher _xinput = new();
     private readonly List<IBatteryPlugin> _plugins;
     private readonly DeviceClaimRegistry _claims = new();
     private readonly ConcurrentDictionary<string, DeviceStatus> _devices = new();
@@ -87,6 +89,7 @@ public sealed class DeviceManager : IDisposable
         _ble.DeviceUpdated += d => Upsert(d);
         _classic.DeviceUpdated += Upsert;
         _system.DeviceUpdated += Upsert;
+        _xinput.DeviceUpdated += Upsert;
         // 罗技等插件的 HID++ 自发通知（插拔电）不走 60 秒轮询，直接推送
         foreach (var p in _plugins)
             p.StatusPushed += Upsert;
@@ -169,6 +172,7 @@ public sealed class DeviceManager : IDisposable
         _ble.Start();
         _classic.Start();
         if (_settings.MonitorSystemBattery) _system.Start();
+        if (_settings.MonitorXInputGamepads) _xinput.Start();
         RestoreOfflineTombstones();
         Interlocked.Exchange(ref _fullMatchPending, 1);
         StartTimers();
@@ -202,6 +206,7 @@ public sealed class DeviceManager : IDisposable
 
                 // 本机电量同理：开关关着时，历史里的系统电量记录不该把它复活成离线占位。
                 if (stat.DeviceId == SystemBatteryWatcher.DeviceId && !_settings.MonitorSystemBattery) continue;
+                if (stat.DeviceId.StartsWith(XInputGamepadWatcher.IdPrefix, StringComparison.Ordinal) && !_settings.MonitorXInputGamepads) continue;
 
                 // 2.4G 插件的设备 ID 带插件名前缀；离线占位优先复用插件声明的类型，不从品牌产品名猜。
                 var pluginKind = _plugins
@@ -289,6 +294,7 @@ public sealed class DeviceManager : IDisposable
     public void ApplySettings()
     {
         ApplySystemBatterySetting();
+        ApplyXInputSetting();
         foreach (var plugin in _plugins)
             if (!IsPluginEnabled(plugin)) plugin.RevokeWrites();
         StartTimers();
@@ -315,6 +321,29 @@ public sealed class DeviceManager : IDisposable
             _tombstoneIds.TryRemove(SystemBatteryWatcher.DeviceId, out _);
             _lowBatteryNotified.TryRemove(SystemBatteryWatcher.DeviceId, out _);
             Log.Info("已关闭本机电量监控，移除系统电量条目");
+            DevicesChanged?.Invoke();
+        }
+    }
+
+    /// <summary>同步"监控 XInput 手柄"开关：关掉时停止读取并撤下全部 <c>xinput:</c> 条目（理由同 <see cref="ApplySystemBatterySetting"/>）。</summary>
+    private void ApplyXInputSetting()
+    {
+        if (_settings.MonitorXInputGamepads)
+        {
+            _xinput.Start();
+            return;
+        }
+
+        _xinput.Stop();
+        int dropped = 0;
+        foreach (var id in _devices.Keys.Where(id => id.StartsWith(XInputGamepadWatcher.IdPrefix, StringComparison.Ordinal)).ToList())
+        {
+            DropEntry(id);
+            dropped++;
+        }
+        if (dropped > 0)
+        {
+            Log.Info($"已关闭 XInput 手柄监控，移除 {dropped} 个条目");
             DevicesChanged?.Invoke();
         }
     }
@@ -753,6 +782,13 @@ public sealed class DeviceManager : IDisposable
                     Upsert(d);
             }
 
+            // XInput 手柄：开关机不产生设备变更广播（接收器一直在位），靠这条节拍发现断开/重连
+            try { _xinput.Refresh(); }
+            catch (Exception ex)
+            {
+                Log.Error("XInput 手柄刷新失败", ex);
+            }
+
             // 认领之后再半开探活：刚重连的设备由上面的 Upsert 处理，这里只捞"还在停写退避里"的。
             // 闸门用 HasHalfOpenProbe（= 插件自己覆写了 BreakerProbeInterval），**不用上面那两个发现 flag**：
             // 那是"要不要 15 秒重探"的意愿，与"要不要在熔断期探活"是两件事——绑在一起会让只开一半的插件静默空转（CR-108）。
@@ -847,6 +883,7 @@ public sealed class DeviceManager : IDisposable
             await _ble.PollConnectedAsync();
             _classic.RefreshBattery();
             if (_settings.MonitorSystemBattery) _system.Refresh();
+            _xinput.Refresh();
             DevicesChanged?.Invoke();
         }
         catch (Exception ex)
@@ -956,6 +993,9 @@ public sealed class DeviceManager : IDisposable
         string owner = OwnerOf(incoming.Id);
         if (owner.Length > 0 && !IsPluginEnabledByName(owner, defaultOn: true)) return;
         if (incoming.SessionId != 0 && !_sessions.Accept(incoming.Id, incoming.SessionId)) return;
+        bool fromXInput = incoming.Id.StartsWith(XInputGamepadWatcher.IdPrefix, StringComparison.Ordinal);
+        // XInput 条目只补 HID 插件认不到的手柄：同一 VID:PID 已被别的来源读着（如 G7 Pro CE 的 HID 配置通道），不重复占一行
+        if (fromXInput && SharesUsbIdentityWithOther(incoming)) return;
 
         // 同一台设备的经典/LE 端点会各报一次（手机最明显），先收敛成一条再走后面的流程
         if (AbsorbDualChannel(ref incoming)) return;
@@ -1002,7 +1042,12 @@ public sealed class DeviceManager : IDisposable
             snapshot = status.Clone();
         }
         if (!IsCurrent(status, snapshot)) return;
-        RegisterHidDevice(snapshot);
+        // XInput 条目没有任何 HID 接口，不登记进 RegisteredHidDevices（那是 HID 后台扫描的白名单，登记了也永远匹配不到）
+        if (!fromXInput)
+        {
+            RegisterHidDevice(snapshot);
+            DropShadowedXInputEntries(snapshot);
+        }
         if (isNew) DevicesChanged?.Invoke();
 
         // 占位条目一旦被真实来源接管（重新上线），就不再按占位规则过期剔除
@@ -1027,6 +1072,34 @@ public sealed class DeviceManager : IDisposable
         if (!IsCurrent(status, snapshot)) return;
         if (!ignored) CheckLowBattery(snapshot, previousPercent);
         RefreshRemainingTimeEstimate(snapshot, notify: true);
+    }
+
+    private bool SharesUsbIdentityWithOther(DeviceStatus incoming)
+    {
+        if (incoming.Usb is not { IsValid: true } usb) return false;
+        foreach (var d in _devices.Values)
+        {
+            if (d.Id == incoming.Id || d.Id.StartsWith(XInputGamepadWatcher.IdPrefix, StringComparison.Ordinal)) continue;
+            if (d.Usb is { IsValid: true } other && other.VidPid == usb.VidPid) return true;
+        }
+        return false;
+    }
+
+    /// <summary>HID 插件认领了同一 VID:PID 的接口（先有 XInput 条目、后认领）：撤掉 XInput 那行，保留能读到精确电量的一侧。</summary>
+    private bool DropShadowedXInputEntries(DeviceStatus hidDevice)
+    {
+        if (hidDevice.Usb is not { IsValid: true } usb) return false;
+        bool dropped = false;
+        foreach (var d in _devices.Values)
+        {
+            if (!d.Id.StartsWith(XInputGamepadWatcher.IdPrefix, StringComparison.Ordinal)) continue;
+            if (d.Usb is not { IsValid: true } other || other.VidPid != usb.VidPid) continue;
+            DropEntry(d.Id);
+            Log.Info($"同一设备已由 {OwnerOf(hidDevice.Id)} 接管，移除 XInput 条目: {d.DisplayName}");
+            dropped = true;
+        }
+        if (dropped) DevicesChanged?.Invoke();
+        return dropped;
     }
 
     /// <summary>同一台设备的经典与 LE 端点会各报一次（手机最明显），按 MAC 收敛到经典那条；返回 true 表示本条已被吸收、不再入库。</summary>
@@ -1180,6 +1253,7 @@ public sealed class DeviceManager : IDisposable
         _ble.Dispose();
         _classic.Dispose();
         _system.Dispose();
+        _xinput.Dispose();
         _passGate.Dispose();
     }
 }

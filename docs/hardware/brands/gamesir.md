@@ -1,6 +1,6 @@
 # 盖世小鸡 GameSir G7 Pro CE（dongle 3537）
 
-> G7 Pro CE 的证据见 §1。启明星2 的采集摘要和未验证范围另见 §2。
+> G7 Pro CE 的证据见 §1。启明星2 的采集摘要和未验证范围另见 §2。G7 Pro（非 CE，XGIP 接收器，走 XInput 监视器）见 §3。
 
 ## 1. 盖世小鸡 GameSir G7 Pro CE（dongle VID_3537）—— ✅ 已打通（心跳开流，不依赖官方软件）
 
@@ -76,3 +76,20 @@ parseGamepadState(e){
 ## Super Nova 仅离线
 
 [接口记录](https://github.com/battery-hub/battery-hub/issues/430)与[参考实现](https://github.com/battery-hub/battery-hub/blob/b4062f7d57128b92d819fd7f989e29a7dbc31002/src/main/hid/drivers/table.js)。3537:103E、FFA0:0001，32 字节输出 07 03 0A 01 补零，64 字节输入 06 要求偏移 2 回显 0A 01。偏移 13 为 FF 只表示充电，1–100 只取电量。拒绝普通状态流，缺少迟到应答关联。
+
+## 3. G7 Pro（非 CE）：XGIP 接收器 `3537:1004`，走 XInput 监视器（2026-12-31 真机）
+
+**没有 HID 接口**：接收器整台是 Xbox 协议复合设备（PnP 类 `XboxComposite`，驱动 `dc1-controller`，兼容 ID `USB\MS_COMP_XGIP10`，总线自报产品串 `GameSir-G7 Pro`，实例 ID 带序列号 `0000F810C5588C3D`），设备树下没有任何 `HID\VID_3537` 节点。§1 的心跳 / 状态流协议对它不适用，HID 插件无从认领——这是"插着接收器却识别不到"的真因。
+
+**GameInput 不通**：`GameInputCreate` 可用、能枚举到该设备（family=XboxOne），但第三方 XGIP 设备要先 `EnableOemDeviceSupport(3537,1004,0,0)`，本机 GameInput 0.2309.26100 返回 `E_NOTIMPL`，枚举出的电池状态全零。精确百分比拿不到。
+
+**只剩 XInput**（`xinput1_4`，只读）：槽位 0 可见，`XInputGetBatteryInformation` 报 ALKALINE + 四档（满 / 中 / 低 / 空）；`XInputGetCapabilities` 的 Flags 本机为 0（不报 WIRELESS）。由 `XInputGamepadWatcher` 接入（非插件，仿本机电量监视器的事件式数据源，流程见 [code-flow.md](../../project/code-flow.md) §3.2）：
+
+- 身份：XInput 不给 VID/PID。`XInputDeviceNodes` 用 SetupAPI 枚举服务为 `dc1-controller` / `xboxgip` / `xusb22` 的设备节点，**只在"槽数 = 节数"时**按槽位升序 ↔ 实例 ID 升序一一配对；对不上的槽位不显示（宁漏不错认）。设备 Id `xinput:<VID>:<PID>:<实例哈希>`，显示名取总线自报产品串。
+- 电量：四档映射 满=100 / 中=60 / 低=30 / 空=10（`XInputBatteryMap.PercentOf`）。插线时 XInput 恒报 WIRED/FULL，那是"由 USB 供电"，按未知处理（保留上次读数）。XInput 没有充电标志：靠电池供电记放电中，其余 Unknown。
+- 链路：WIRELESS 能力位，或电池类型不是 WIRED（报出电池档位 = 在靠电池供电），即视为无线；USB 节点推断 2.4G（来源 Inferred），蓝牙节点即蓝牙，否则有线。
+- **手柄休眠后接收器仍占槽位**：`XInputGetState` 照样成功，但电池信息变成 `DISCONNECTED`、类型 192 / 档位 UNKNOWN 这类占位值（真机三种都见过），`NativeXInputBackend.IsPresent` 据此判为离线；手柄开机后 15 秒发现节拍内回来。
+- 与 HID 插件去重：同一 VID:PID 已被别的来源读到（如 G7 Pro CE 的 FFF0 配置通道）时不重复占一行；HID 侧后认领则撤掉 XInput 条目。
+- 开关 `MonitorXInputGamepads` 默认开（只读通道，与蓝牙监视器同类），设置页「监控 XInput 手柄」。
+
+复测：四档的真实阈值、充电态（插线充电）的表现、多只手柄同插时的槽位顺序、Xbox 无线适配器与蓝牙 Xbox 手柄的节点形态、其它第三方 XGIP 接收器（飞智 / 北通 / 雷神）是否同样适用。

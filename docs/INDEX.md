@@ -96,6 +96,7 @@
 | [razer.md](hardware/brands/razer.md) | 雷蛇 Razer (VID_1532) —— 经典 90 字节 feature 协议 —— ✅ 插件已落地（会写帧，默认关闭） | — | 2026-12-23 |
 | [rose.md](hardware/brands/rose.md) | 弱水时砂 ROSE FIRST ANGEL（2.4G dongle = 38FF:0001）—— ❌ 2.4G 无电量通道（2026-10-05 完整勘察） | — | 2026-11-11 |
 | [steelseries.md](hardware/brands/steelseries.md) | 赛睿 SteelSeries · Aerox 3 Wireless | — | 2026-12-29 |
+| [turtlebeach.md](hardware/brands/turtlebeach.md) | 乌龟海岸 Stealth 600X Gen 3（600 MAX）RACE 电量 | — | 2026-10-25 |
 | [valkyrie.md](hardware/brands/valkyrie.md) | 瓦尔基里 VALKYRIE VK99 接收器 | — | 2026-12-26 |
 | [vgn.md](hardware/brands/vgn.md) | VGN 鼠标、键盘与耳机 | — | 2026-12-26 |
 

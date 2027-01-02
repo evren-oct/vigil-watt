@@ -484,12 +484,15 @@ public sealed class TaskbarPillWindow : IDisposable
 
         // 尺寸每拍按当前矩形与当前缩放重算，不能只在"矩形变了"时算：换线（Type-C / 扩展坞）后
         // 缩放会变而任务栏像素尺寸可能不变，那时贴片会一直用旧尺寸。
+        // 横向任务栏：厚度决定高度，宽度渲染后量出；竖向任务栏：厚度决定宽度，高度渲染后量出（竖排小格堆叠）。
         float scale = dpi / 96f;
-        int height = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
-        if (height != _pillH || scale != _renderScale)
+        int thicknessSize = TaskbarLayout.PillHeight(rect, scale, TaskbarMarginDip, MinHeightDip, MaxHeightDip);
+        int otherBefore = _taskbarHorizontal ? _pillW : _pillH;
+        if (thicknessSize != (_taskbarHorizontal ? _pillH : _pillW) || scale != _renderScale || otherBefore == 0)
         {
-            Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{height}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
-            _pillH = height;
+            Log.Debug($"任务栏贴片：尺寸重算 {_pillW}×{_pillH}，scale={scale:0.00}，任务栏={rect.Width}×{rect.Height}");
+            if (_taskbarHorizontal) _pillH = thicknessSize;
+            else _pillW = thicknessSize;
             _renderScale = scale;
             _needRender = true;
         }
@@ -582,22 +585,36 @@ public sealed class TaskbarPillWindow : IDisposable
 
     private void Render()
     {
-        if (_pillH <= 0) return;   // 还没算出任务栏厚度，等下一拍
+        if (_taskbarHorizontal ? _pillH <= 0 : _pillW <= 0)
+            return;   // 还没算出任务栏厚度，等下一拍
 
         var devices = SelectDevices(out var overflowNames);
         var iconKeys = devices.ToDictionary(
             device => device.Id,
             device => DevicePresentation.ResolveIcon(device, App.Services.Settings));
-        var bmp = TaskbarPillRenderer.Render(
-            devices, overflowNames, iconKeys,
-            devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d)),
-            TaskbarPillRenderer.SkinFor(IsLightTheme()), _pillH, Scale,
-            out int width, out var hits);
+        var remaining = devices.ToDictionary(d => d.Id, d => App.Services.Manager.GetRemainingTimeEstimate(d));
+        var skin = TaskbarPillRenderer.SkinFor(IsLightTheme());
+
+        Gdi.Bitmap bmp;
+        if (_taskbarHorizontal)
+        {
+            bmp = TaskbarPillRenderer.Render(
+                devices, overflowNames, iconKeys, remaining, skin, _pillH, Scale,
+                out int width, out var hits);
+            _pillW = width;
+            _hits = hits;
+        }
+        else
+        {
+            bmp = TaskbarPillRenderer.RenderVertical(
+                devices, overflowNames, iconKeys, remaining, skin, _pillW, Scale,
+                out int height, out var hits);
+            _pillH = height;
+            _hits = hits;
+        }
 
         _bitmap?.Dispose();
         _bitmap = bmp;
-        _pillW = width;
-        _hits = hits;
         _renderVersion++;
         _needRender = false;
 
@@ -957,7 +974,8 @@ public sealed class TaskbarPillWindow : IDisposable
 
         long lp = lParam.ToInt64();
         int x = unchecked((short)(lp & 0xFFFF));
-        string? id = HitIdAt(x);
+        int y = unchecked((short)((lp >> 16) & 0xFFFF));
+        string? id = HitIdAt(x, y);
 
         if (id != _hoverId)
         {
@@ -1011,13 +1029,18 @@ public sealed class TaskbarPillWindow : IDisposable
         return ms == 0 ? 400u : ms;
     }
 
-    private string? HitIdAt(int clientX)
+    private string? HitIdAt(int clientX, int clientY)
     {
         // 直接线性扫 _hits：鼠标移动很频繁，别再为 HitTest 拷一个数组。
+        // 竖排贴片按 Y 区间命中（HitChip.Y/Height 由 RenderVertical 填）。
         for (int i = 0; i < _hits.Count; i++)
         {
             var hit = _hits[i];
-            if (clientX >= hit.X && clientX < hit.X + hit.Width) return hit.Id;
+            if (_taskbarHorizontal)
+            {
+                if (clientX >= hit.X && clientX < hit.X + hit.Width) return hit.Id;
+            }
+            else if (clientY >= hit.Y && clientY < hit.Y + hit.Height) return hit.Id;
         }
         return null;
     }
@@ -1146,7 +1169,10 @@ public sealed class TaskbarPillWindow : IDisposable
     {
         rect = default;
         if (_hwnd == IntPtr.Zero || !Native.GetWindowRect(_hwnd, out var wr)) return false;
-        rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        if (_taskbarHorizontal)
+            rect = new PixelRect(wr.Left + chip.X, wr.Top, chip.Width, _pillH);
+        else
+            rect = new PixelRect(wr.Left, wr.Top + chip.Y, _pillW, chip.Height);
         return true;
     }
 

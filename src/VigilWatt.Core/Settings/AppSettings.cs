@@ -126,6 +126,7 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
         ["Pulsar"] = false,   // 派世 X2 V2：17 字节 STATUS/POWER 查询，要写帧，默认关闭
         ["Eweadn"] = false,   // 前行者 X87 键盘 / S9 鼠标：两套协议都要发查询帧，默认关闭（eweadn.md §1）
         ["Machenike"] = false,
+        ["TurtleBeach"] = false,  // 乌龟海岸 Stealth 600 Gen 3/MAX：要发 RACE SGSI 查询帧才拿得到电量，默认关闭（turtlebeach.md §1）
         ["Razer"] = false,      // 雷蛇鼠标 Feature 与耳机 PA 电量查询需要发帧，默认关闭（razer.md）
         ["SonyInzone"] = false, // 索尼 INZONE H9 II：0xFF04 控制传输查询，要写帧，默认关闭（inzone-h9.md）
         ["Atk"] = false,        // ATK 8K 接收器（FF02 口 17B）：发 08 04…49 只读查询，要写帧，默认关闭（atk.md）
@@ -145,6 +146,11 @@ public class AppSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// <summary>是否把本机（笔记本）电池也纳入监控。默认关闭——它是"另一类设备"，不像外设那样需要盯着，用户明确要时才开（见设置页「监控本机电量」）。
     /// 注意：纯 bool，老 settings.json 缺该字段时反序列化直接用属性默认值 false，不需要像 <see cref="PluginEnabled"/> 那样手动补键。</summary>
     public bool MonitorSystemBattery { get; set; } = false;
+
+    /// <summary>是否把 XInput 手柄也纳入监控：整台设备是 Xbox 协议复合设备、没有任何 HID 接口的手柄（如盖世小鸡 G7 Pro 的 XGIP 接收器 3537:1004）
+    /// HID 插件认不到，只能读 XInput——电量只有四档（满/中/低/空），只读、零写入；同一设备若已被 HID 插件读到则不重复显示。
+    /// 默认开启：与蓝牙监视器同类的只读通道。纯 bool，老 settings.json 缺该字段时直接用属性默认值。</summary>
+    public bool MonitorXInputGamepads { get; set; } = true;
 
     /// <summary>是否允许联网下载产品图。关闭后只使用本地用户图与已有缓存，不发任何图片请求。</summary>
     public bool DeviceImagesOnline { get; set; } = true;

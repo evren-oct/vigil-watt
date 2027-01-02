@@ -33,7 +33,7 @@
    ⚠️ **固定 10 分钟是错的口径**（2026-10-11 改，CR-53）：设备休眠是常态，固定长退避会把"唤醒检测"一起挡死——实测唤醒后盲区达 **12 分 52 秒**。
    配套三条：① **事件驱动放行**——设备自己推通知触发的那次"核实查询"不受熔断限制（仍受插件开关约束），放行频率 ≤1 帧/30 秒；
    ② 退避期满由被动空闲 tick **立刻**发起半开重试，不再苦等 60 秒轮询拍。
-   ③ **半开探活是第三条通道，默认关闭、按品牌逐个评估**（`BreakerProbeInterval`，2026-10-27 起只有 ATK 开）。
+   ③ **半开探活是第三条通道，默认关闭、按品牌逐个评估**（`BreakerProbeInterval`，2026-10-27 起 ATK 开；2026-12-30 起瓦尔基里 VK99 与乌龟海岸 Stealth 600 也开）。
       它只在**熔断停写期间**发帧——设备本来就不应答，所以边际写入不落在正常使用时段；成功即解除熔断，
       失败不记账、不升档。**各厂商对"睡着的设备被定期戳一帧"的容忍度不一样，能不能开、间隔多长，
       必须按实际设备确认，不能照抄**（有会话占用史的协议、对同刻第二帧不应答的 dongle 尤其要小心）。
@@ -56,6 +56,10 @@
      `BreakerProbeInterval` **30 秒**做半开探活（间隔取用户口径"建议 30 秒起步"）。写入由 `ProbeCooldown`
      10 秒与探活间隔双重兜住：认领成功后 `Attach` 零写入、熔断期探活**失败不记账不升档**，
      最坏 ≈1 帧/30 秒。见 `atk.md` §5、`dev/runtime-pitfalls.md` §23。
+   - **例外（2026-12-30，#143）**：瓦尔基里 VK99 与乌龟海岸 Stealth 600X Gen 3 参与 **15 秒发现节拍** + 30 秒半开探活，
+     写入由 `ProbeCooldown` 10 秒兜住：设备睡/关着时最坏 1 帧/15 秒（发现）与 1 帧/30 秒（探活），认领后 `Attach` 零写入。
+     VK99 发的帧与官方驱动每 15 秒发的查询逐字节相同（USBPcap 抓包），容忍度有官方节奏背书；
+     Stealth 600 的 SGSI 是官方 Swarm II / Neap 的常驻查询。见 `valkyrie.md` §2、`turtlebeach.md` §4。
 5. **被动优先**：能靠监听（input report / feature GET）解决的不写入。迈从 dongle 的自发推送（`13 0A` 帧）就是免费数据源。
 6. **新设备接入流程**：先被动监听看日志 → 再查官方驱动是否支持（支持就抓官方的包）→ 拿到精确帧后才允许写入验证。全程用户知情。
 7. **任何"诊断/扫描"代码不得留在正常执行路径上**（哪怕有开关）。要实验就在独立脚本（test-*.ps1 / python）里做，用户点头后再跑。
@@ -86,12 +90,13 @@
 | VGN | `PluginEnabled["Vgn"]` | **false** | 依据目录、接口和报告类型区分查询与监听。V98 Pro V4 走 09 87 查询，蜻蜓 3 Pro 仅监听。见 [vgn.md](brands/vgn.md) |
 | 凌豹 | `PluginEnabled["Lingbao"]` | **false** | M5PRO Max 发官方驱动同款 `F7` feature 查询；K98 只发 `13 05 01` 会话帧，按型号码 `0x0212` 与 AULA 区分。**参与 15 秒发现节拍**（`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，插件级、两条链路都算），见 `lingbao.md` §2.2 |
 | 阿斯盾 | `PluginEnabled["Ausdom"]` | **false** | 只读句柄接收 G04 报告，不发起查询 |
-| 瓦尔基里 | `PluginEnabled["Valkyrie"]` | **false** | VK99 只读句柄，GANSS 排除 VK99 / VALKYRIE |
+| 瓦尔基里 | `PluginEnabled["Valkyrie"]` | **false** | VK99 发 GANSS 同款电量查询帧（仅中断 OUT，`AllowsRequest` 只放行这一帧；应答读中断 IN）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s；GANSS 排除 VK99 / VALKYRIE，见 [valkyrie.md](brands/valkyrie.md) §2 |
+| 乌龟海岸 | `PluginEnabled["TurtleBeach"]` | **false** | Stealth 600X Gen 3 只发 SGSI 查询帧（中断 OUT，提交前失败才回退 SET_REPORT）、应答仅 7 号报告的 GET_REPORT（`AllowsRequest` 显式放行 GetInput）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s，见 [turtlebeach.md](brands/turtlebeach.md) §4 |
 | 蝰蛇 | `PluginEnabled["Ksnake"]` | **false** | X11 只在已核对的 MI_02 上单次读取电量，不继承迈从开关 |
 | GANSS / 狼蛛 F108 | `PluginEnabled["Ganss"]` | **false** | 发固定查询帧才能读电量；两个品牌同指纹共用这一行开关；不进 15 秒发现，见 `ganss.md` §7 |
 | DualSense | `PluginEnabled["DualSense"]` | **true** | `WritesEnabled => false` + `ProbeWrites => false`；只读蓝牙 HID `054C:0CE6` |
 | Haute42 | `PluginEnabled["Haute42Gaming"]` | **false** | 只发 `HidD_GetFeature`（`0xF8` 固件串 / `0xFA` 芯片 ID / `0xF9` 电量），零写入；与 DualSense 插件按「USB / 蓝牙」互斥，见 `haute42.md` §5 |
-| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧（含 F58E，仅中断 OUT）、键盘发 VIA `02 96 24`、A9 2.0 NK 发 FF05 寄存器读（`1223` 本体 / `1216` 接收器，只读两条路由）；各链路共用一个开关，见 `atk.md` §5 §7 §11。**唯一开了半开探活的插件**：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
+| ATK | `PluginEnabled["Atk"]` | **false** | 鼠标发 17 字节 op 帧（含 F58E，仅中断 OUT）、键盘发 VIA `02 96 24`、A9 2.0 NK 发 FF05 寄存器读（`1223` 本体 / `1216` 接收器，只读两条路由）；各链路共用一个开关，见 `atk.md` §5 §7 §11。半开探活：`SupportsDiscoveryProbe` + `ProbeCooldown` 10s + `BreakerProbeInterval` 30s（`safety.md` §3 规则 3 ③） |
 | HyperX | `PluginEnabled["HyperX"]` | **true** | Cloud Flight 2 与 Haste 2 S 均被动读取，耳机的心跳超时不适用于鼠标。见 [hyperx.md](brands/hyperx.md) |
 | 墨将 | `PluginEnabled["Mojhon"]` | **false** | `E2B7:122C` 厂商页 `0xFFAB` 只发官方助手实录里的只读帧 `A5 04 04`（电量+充电标志）与认领时一次的 `A5 04 E2`（型号标识）；`SupportsDiscoveryProbe` + `ProbeCooldown` 10s，见 `mojhon.md` §7 |
 | 飞智 | `PluginEnabled["Flydigi"]` | **false** | `37D7:2501`（APEX5）与 `37D7:2502`（APEX6）厂商口 `0xFFA0/0x0001` 发官方同款心跳（帧出自官方 `service_log`）；见 `flydigi.md` §2 |

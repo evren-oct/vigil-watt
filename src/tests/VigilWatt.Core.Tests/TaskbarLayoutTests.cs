@@ -257,6 +257,20 @@ public class TaskbarLayoutTests
         Assert.Equal(1700 - 200 - 6, x);
         Assert.Equal(0, applied);
     }
+
+    // ---- 竖排贴片（竖向任务栏）----
+
+    // V5：竖排命中按 Y 区间；缝隙/越界返回 -1
+    [Fact]
+    public void HitTestV_ByClientY()
+    {
+        var regions = new (int Y, int Height)[] { (4, 34), (38, 34), (72, 34) };
+        Assert.Equal(0, TaskbarLayout.HitTestV(regions, 4));
+        Assert.Equal(1, TaskbarLayout.HitTestV(regions, 55));
+        Assert.Equal(2, TaskbarLayout.HitTestV(regions, 105));
+        Assert.Equal(-1, TaskbarLayout.HitTestV(regions, 3));
+        Assert.Equal(-1, TaskbarLayout.HitTestV(regions, 38 + 34 + 34));  // 三格终点之外
+    }
 }
 
 /// <summary>任务栏贴片的两个设置项收敛（T10–T12）：手改坏了的 settings.json 不能把界面带崩。</summary>

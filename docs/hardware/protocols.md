@@ -69,7 +69,7 @@
 | Haute42 | Adapter 4DS（DualSense 适配器，USB） | `054C:0CE6`（借用 DualSense 号） | [haute42.md](devices/haute42.md) | 贡献者声明 |
 | 阿斯盾 AUSDOM | G04 系列 | `363C:FF9D / FF9C / FF9B / FF9A / FF93 / FF92` | [ausdom.md](brands/ausdom.md) | 只接收 0A |
 | 蝰蛇 K-snake | X11 | `A8A5:2255` | [ksnake.md](brands/ksnake.md) | 独立开关，复用 Gmouse |
-| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | [valkyrie.md](brands/valkyrie.md) | 只接收 20 01 00 |
+| 瓦尔基里 VALKYRIE | VK99 | `05AC:024F` | [valkyrie.md](brands/valkyrie.md) | 发 GANSS 同款查询 20 01 00，中断 IN 应答 |
 | 高斯 GANSS | GS3075T | `0C45:FEFE` | [高斯](brands/ganss.md) §9 | 实录对应的厂商集合 |
 | 高斯 GANSS | GS3108T-PRO | `05AC:024F` | [ganss.md](brands/ganss.md) §8 | 见支持矩阵 |
 | GANSS | GS3104T-Pro | `05AC:024F` | [ganss.md](brands/ganss.md) | 贡献者真机 |
@@ -94,6 +94,7 @@
 | 黑爵 AJAZZ | AK870 | `3151:4011` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 机械师 | L7 Arctic / L7 Mix | `248A:FF4C/FF4E` | [机械师](brands/machenike.md) | 接收器缓存过滤 |
 | 游狼 | VUK、HTX Mini 等 | `33E4` | [游狼](brands/gwolves.md) | 仅离线按 PID 分流 |
+| 乌龟海岸 TURTLE BEACH | Stealth 600X Gen 3（600 MAX） | `10F5:2275` | [turtlebeach.md](brands/turtlebeach.md) | 本机验证（RACE 查询型，控制传输） |
 | 雷神 THUNDEROBOT | ML903 NearLink Se | `369B:0234` | [ak870-ml903.md](devices/ak870-ml903.md) | 贡献者真机 |
 | 弱水时砂 ROSE | FIRST ANGEL | `38FF:0001` | [rose.md](brands/rose.md) | ❌ 2.4G 无电量通道，不再投入 |
 | 飞智 FLYDIGI | APEX6（型号 ID 150） | `37D7:2502` | [flydigi.md](brands/flydigi.md) §7 | 见支持矩阵 |
@@ -122,7 +123,8 @@
   按 VID 猜协议族一定错，判据必须带 usage + 报文长度；`3554:FA09` 上还叠了 AULA F99 Pro、凌豹 K98 与迈从 G75，三者指纹完全一致，
   只能靠会话 ACK 里的型号码分流（[aula.md](brands/aula.md) §1.1、[lingbao.md](brands/lingbao.md) §2、[mchose.md](brands/mchose.md) §5）。
 - **`05AC:024F` 是借用苹果号段**：GANSS GS3104T-Pro、GS3108T-PRO、瓦尔基里 VK99 与狼蛛 F108 Pro 的五条接口判据逐条一致，HID 层分不出品牌，
-  唯一可用证据是产品名。
+  唯一可用证据是产品名。两插件按产品名互斥（GANSS 排除 `VK99/VALKYRIE` 名，瓦尔基里只认完整产品名）；
+  VK99 的电量同样是查询-应答（官方驱动每 15 秒发与 GANSS 逐字节相同的查询帧，USBPcap 证实），不是自发推送，见 [valkyrie.md](brands/valkyrie.md) §2。
 - **`1D57:FA65` 被两个品牌共用**：英菲克 ZHEN 读被动 `0x03` 帧，DELUX M900 Pro 读 `0x000A`，靠长度与块结构区分。
 - **`248A` 是 Telink 通用号段**：英菲克 IN9（`5B2F`）与不少键鼠共用它，按 VID 猜协议一定错；
   判据必须带 usage（`0xFF00/0x0001`）与 feature 报文长度（33），见 [inphic.md](brands/inphic.md) §2.1。
